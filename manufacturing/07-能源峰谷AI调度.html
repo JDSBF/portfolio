@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>成均AI · 能源峰谷AI调度</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#071408;--card:#0c1f0e;--card2:#0a1a0c;--line:#1c3a24;--line2:#2a5c34;
+  --green:#34d399;--lime:#a3e635;--txt:#d7f0dd;--dim:#93b09c;--mute:#6d8b78;
+  --peak:#fb7185;--flat:#f5c451;--valley:#4ec9d9;--warn:#fbbf24;--err:#f87171;
+}
+html,body{height:100%}
+body{
+  background:var(--bg);color:var(--txt);font-size:12.5px;overflow:hidden;
+  font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(760px 420px at 12% -8%,rgba(52,211,153,.10),transparent 66%),
+    radial-gradient(620px 380px at 98% 104%,rgba(163,230,53,.06),transparent 70%);
+}
+.app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  flex:0 0 auto;height:52px;display:flex;align-items:center;justify-content:space-between;
+  gap:16px;padding:0 16px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#0a1c0d,#08180b);
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:26px;height:26px;flex:0 0 auto;color:var(--green)}
+.brand-1{font-size:14px;color:#e8fff0;letter-spacing:.03em}
+.brand-2{font-size:11px;color:var(--mute);margin-top:2px;letter-spacing:.02em}
+.top-right{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+.pill{
+  display:flex;align-items:center;gap:6px;padding:4px 9px;border-radius:6px;
+  border:1px solid var(--line2);background:rgba(52,211,153,.06);color:var(--dim);font-size:11px;
+}
+.pill b{color:var(--lime);font-weight:600}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 7px var(--green);animation:bp 2.2s ease-in-out infinite}
+@keyframes bp{0%,100%{opacity:1}50%{opacity:.35}}
+.clock{
+  display:flex;align-items:center;gap:7px;padding:4px 10px;border-radius:6px;
+  border:1px solid var(--line2);background:#0a1b0d;font-size:11.5px;color:var(--dim);
+}
+.clock #clockTime{color:#e8fff0;font-size:13px;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+
+/* ---------- 主骨架 ---------- */
+.shell{flex:1;display:flex;min-height:0}
+.side{
+  flex:0 0 190px;border-right:1px solid var(--line);background:linear-gradient(180deg,#0a1b0d,#08170b);
+  display:flex;flex-direction:column;padding:9px 7px;gap:3px;min-height:0;
+}
+.nav-item{
+  display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;cursor:pointer;
+  color:var(--dim);font-size:12.5px;border:1px solid transparent;background:none;
+  font-family:inherit;text-align:left;width:100%;transition:background .14s,color .14s;
+}
+.nav-item svg{width:15px;height:15px;flex:0 0 auto;opacity:.85}
+.nav-item:hover{background:rgba(52,211,153,.07);color:#d5f7e2}
+.nav-item.active{
+  background:rgba(52,211,153,.12);color:#eafff1;border-color:#1f5133;
+  box-shadow:inset 2px 0 0 var(--green);
+}
+.nav-item.active svg{opacity:1;color:var(--green)}
+.nav-item .badge{
+  margin-left:auto;min-width:17px;height:16px;padding:0 4px;border-radius:8px;
+  background:rgba(251,113,133,.18);border:1px solid rgba(251,113,133,.5);
+  color:#ffc9d1;font-size:10.5px;line-height:14px;text-align:center;font-variant-numeric:tabular-nums;
+}
+.side-foot{margin-top:auto;border-top:1px solid var(--line);padding:9px 4px 2px}
+.sf-row{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);padding:3px 4px}
+.sf-row b{color:var(--dim);font-weight:500}
+.main{flex:1;min-width:0;overflow:auto;padding:13px 15px 15px}
+
+/* ---------- 视图通用 ---------- */
+.view{display:none}
+.view.active{display:block;animation:vf .18s ease-out}
+@keyframes vf{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.view-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px;flex-wrap:wrap}
+.view-title{font-size:15px;color:#eafff1;letter-spacing:.03em;display:flex;align-items:baseline;gap:9px}
+.vt-sub{font-size:11px;color:var(--mute);letter-spacing:0}
+.view-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seg{display:flex;border:1px solid var(--line2);border-radius:6px;overflow:hidden;background:#091a0c}
+.seg-btn{
+  padding:5px 11px;font-size:11.5px;background:none;border:0;color:var(--dim);cursor:pointer;
+  font-family:inherit;border-right:1px solid var(--line);transition:background .13s,color .13s;
+}
+.seg-btn:last-child{border-right:0}
+.seg-btn:hover{background:rgba(52,211,153,.08);color:#d5f7e2}
+.seg-btn.on{background:rgba(52,211,153,.18);color:#eafff1;box-shadow:inset 0 -2px 0 var(--green)}
+.dater{display:flex;align-items:center;gap:4px;border:1px solid var(--line2);border-radius:6px;background:#091a0c;padding:2px}
+.dater span{font-size:11.5px;color:#dff5e7;padding:0 7px;font-variant-numeric:tabular-nums;min-width:118px;text-align:center}
+.ibtn{
+  width:22px;height:22px;display:flex;align-items:center;justify-content:center;border:0;
+  background:none;color:var(--dim);cursor:pointer;border-radius:4px;font-size:13px;line-height:1;font-family:inherit;
+}
+.ibtn:hover{background:rgba(52,211,153,.12);color:#eafff1}
+.btn{
+  padding:5px 12px;border-radius:6px;border:1px solid rgba(52,211,153,.45);
+  background:rgba(52,211,153,.12);color:#d9ffe9;font-size:11.5px;cursor:pointer;font-family:inherit;
+  transition:background .13s,box-shadow .13s;
+}
+.btn:hover{background:rgba(52,211,153,.22);box-shadow:0 0 12px rgba(52,211,153,.18)}
+.btn:disabled{opacity:.55;cursor:default;box-shadow:none}
+.btn.ghost{border-color:var(--line2);background:#0b1d0e;color:var(--dim)}
+.btn.ghost:hover{background:#0f2713;color:#eafff1;box-shadow:none}
+.btn.sm{padding:3px 9px;font-size:11px}
+
+/* ---------- 面板 ---------- */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.panel-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 11px;border-bottom:1px solid var(--line);background:rgba(52,211,153,.045);
+  font-size:11.5px;color:#cfeeda;
+}
+.panel-head .hint{font-size:10.5px;color:var(--mute)}
+.panel-body{padding:9px 11px 11px}
+.legend{display:flex;align-items:center;gap:10px;font-size:10.5px;color:var(--mute)}
+.lg{display:flex;align-items:center;gap:4px}
+.lg i{width:9px;height:3px;border-radius:2px;display:block}
+
+/* ---------- 发电计划 ---------- */
+.plan-grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:12px;align-items:start}
+.col-stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.chart-wrap{position:relative}
+#chart{width:100%;display:block;height:auto;cursor:crosshair}
+.chart-tip{
+  position:absolute;top:6px;left:0;min-width:132px;padding:6px 8px;border-radius:6px;
+  background:rgba(6,20,9,.96);border:1px solid var(--line2);font-size:11px;color:#d7f0dd;
+  pointer-events:none;opacity:0;transition:opacity .1s;box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:5;
+}
+.chart-tip.show{opacity:1}
+.chart-tip .tt{font-size:11px;color:#eafff1;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.chart-tip .tr{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums;line-height:1.6}
+.chart-tip .tr span{color:var(--mute)}
+.seg-facts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.seg-fact{background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:6px 7px}
+.seg-fact .k{font-size:10px;color:var(--mute);margin-bottom:3px}
+.seg-fact .v{font-size:12.5px;color:#e2f8ea;font-variant-numeric:tabular-nums}
+.seg-fact .v.up{color:var(--peak)}
+.seg-fact .v.dn{color:var(--valley)}
+
+/* ---------- 表格 ---------- */
+.table-scroll{overflow:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl thead th{
+  position:sticky;top:0;z-index:2;background:#0e2412;color:var(--mute);font-weight:600;
+  font-size:10.5px;letter-spacing:.05em;text-align:left;padding:7px 10px;
+  border-bottom:1px solid var(--line2);white-space:nowrap;
+}
+.tbl td{
+  padding:5.5px 10px;border-bottom:1px solid rgba(29,58,36,.55);color:#c9e6d3;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.tbl tbody tr:hover{background:rgba(52,211,153,.055)}
+.tbl tbody tr.click{cursor:pointer}
+.tbl tbody tr.sel{background:rgba(52,211,153,.13);box-shadow:inset 2px 0 0 var(--green)}
+.tbl tbody tr.sel td{color:#eafff1}
+.tbl tbody tr:last-child td{border-bottom:0}
+.num{font-variant-numeric:tabular-nums}
+.tag{
+  display:inline-block;padding:1px 7px;border-radius:10px;font-size:10.5px;line-height:16px;
+  border:1px solid transparent;white-space:nowrap;
+}
+.tag.pk{color:#ffc9d1;background:rgba(251,113,133,.13);border-color:rgba(251,113,133,.4)}
+.tag.fl{color:#ffe6ae;background:rgba(245,196,81,.12);border-color:rgba(245,196,81,.38)}
+.tag.vl{color:#bdeef5;background:rgba(78,201,217,.12);border-color:rgba(78,201,217,.38)}
+.tag.ok{color:#b6f5d3;background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.38)}
+.tag.wt{color:#ffe6ae;background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.4)}
+.tag.bad{color:#ffc9d1;background:rgba(248,113,113,.14);border-color:rgba(248,113,113,.45)}
+.tag.gy{color:var(--dim);background:rgba(110,139,120,.12);border-color:var(--line2)}
+.dev-up{color:#ff9aab}
+.dev-dn{color:#7fd8e4}
+
+/* ---------- 调度策略 ---------- */
+.strat-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:12px}
+.scard{
+  position:relative;background:var(--card);border:1px solid var(--line);border-radius:9px;
+  padding:10px 12px 11px;cursor:pointer;transition:border-color .14s,background .14s,box-shadow .14s;
+}
+.scard:hover{border-color:var(--line2);background:#0e2412}
+.scard.on{border-color:rgba(52,211,153,.6);background:rgba(52,211,153,.09);box-shadow:0 0 0 1px rgba(52,211,153,.25),0 0 18px rgba(52,211,153,.12)}
+.scard .sn{display:flex;align-items:center;gap:7px;font-size:13px;color:#eafff1}
+.scard .sn em{font-style:normal;font-size:10px;color:var(--lime);border:1px solid rgba(163,230,53,.4);background:rgba(163,230,53,.1);border-radius:4px;padding:0 4px}
+.scard .sd{font-size:11px;color:var(--mute);line-height:1.62;margin:6px 0 8px;min-height:52px}
+.scard .sp{display:flex;flex-wrap:wrap;gap:5px}
+.scard .sp b{
+  font-weight:500;font-size:10.5px;color:var(--dim);border:1px solid var(--line);
+  background:#091a0c;border-radius:4px;padding:1px 6px;font-variant-numeric:tabular-nums;
+}
+.scard .st{position:absolute;top:9px;right:10px;font-size:10px;color:var(--mute)}
+.strat-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:12px;align-items:start}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 11px}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fld-l{font-size:11px;color:var(--dim)}
+.fld-h{font-style:normal;font-size:10px;color:var(--mute)}
+.fld input,.fld select{
+  width:100%;padding:5px 8px;border-radius:6px;border:1px solid var(--line2);
+  background:#08180b;color:#e2f8ea;font-size:12px;font-family:inherit;font-variant-numeric:tabular-nums;
+  outline:none;transition:border-color .13s,box-shadow .13s;
+}
+.fld input:focus,.fld select:focus{border-color:rgba(52,211,153,.7);box-shadow:0 0 0 2px rgba(52,211,153,.13)}
+.fld.bad input,.fld.bad select{border-color:rgba(248,113,113,.7);box-shadow:0 0 0 2px rgba(248,113,113,.12)}
+.err{font-size:10px;color:#ff9aab;min-height:12px;line-height:1.2}
+.form-foot{display:flex;align-items:center;gap:9px;margin-top:11px;padding-top:10px;border-top:1px solid var(--line);flex-wrap:wrap}
+.form-note{font-size:10.5px;color:var(--mute)}
+.form-note b{color:var(--lime);font-weight:500}
+
+/* ---------- 日志 ---------- */
+.log-tbl td{font-size:11.5px}
+.log-tbl .lg-lv{font-size:10.5px}
+.log-tbl tr.fresh td{animation:fl 1.6s ease-out}
+@keyframes fl{0%{background:rgba(52,211,153,.22)}100%{background:transparent}}
+.log-tbl td.msg{color:#a9c9b4;white-space:normal;min-width:190px}
+.log-tbl td.tm{color:var(--mute)}
+.lv-i{color:#8fd7b4}
+.lv-w{color:var(--warn)}
+.lv-e{color:var(--err)}
+
+/* ---------- 告警 ---------- */
+.op{display:flex;gap:5px}
+.op button{
+  padding:2px 8px;font-size:10.5px;border-radius:5px;cursor:pointer;font-family:inherit;
+  border:1px solid var(--line2);background:#0b1d0e;color:var(--dim);transition:background .13s,color .13s,border-color .13s;
+}
+.op button:hover:not(:disabled){background:rgba(52,211,153,.16);color:#eafff1;border-color:rgba(52,211,153,.55)}
+.op button.ok:hover:not(:disabled){background:rgba(52,211,153,.2);border-color:rgba(52,211,153,.6)}
+.op button.no:hover:not(:disabled){background:rgba(251,191,36,.16);color:#ffe6ae;border-color:rgba(251,191,36,.55)}
+.op button:disabled{opacity:.35;cursor:default}
+.who{font-size:10.5px;color:var(--mute)}
+
+/* ---------- 结算 ---------- */
+.settle-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:12px;align-items:start;margin-bottom:12px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:4.5px 0;border-bottom:1px dashed rgba(29,58,36,.9);font-size:11.5px}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--mute)}
+.kv b{color:#e2f8ea;font-weight:500;font-variant-numeric:tabular-nums}
+.eff-table{width:100%;border-collapse:collapse;font-size:11.5px}
+.eff-table td{padding:5px 10px;border-bottom:1px solid rgba(29,58,36,.55);color:#c9e6d3}
+.eff-table td:first-child{color:var(--mute);width:150px}
+.eff-table tr:last-child td{border-bottom:0}
+.eff-note{font-size:10.5px;color:var(--mute);line-height:1.7;padding:9px 11px 0}
+.mini-note{font-size:11px;color:var(--mute);line-height:1.75}
+
+/* ---------- 底栏 ---------- */
+.statusbar{
+  flex:0 0 auto;height:27px;display:flex;align-items:center;justify-content:space-between;
+  gap:14px;padding:0 14px;border-top:1px solid var(--line);background:#08170b;
+  font-size:10.5px;color:var(--mute);
+}
+.statusbar b{color:var(--dim);font-weight:500}
+.statusbar .sb-r{display:flex;gap:14px;align-items:center}
+
+/* ---------- 提示条 ---------- */
+.toast{
+  position:fixed;right:16px;bottom:40px;z-index:60;max-width:330px;
+  padding:9px 13px;border-radius:7px;background:rgba(9,28,13,.97);
+  border:1px solid rgba(52,211,153,.55);color:#e2f8ea;font-size:11.5px;line-height:1.6;
+  opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .18s,transform .18s;
+  box-shadow:0 10px 26px rgba(0,0,0,.55);
+}
+.toast.show{opacity:1;transform:none}
+.toast.warn{border-color:rgba(251,191,36,.6)}
+
+@media(max-width:1160px){
+  .plan-grid,.strat-grid,.settle-grid{grid-template-columns:minmax(0,1fr)}
+  .seg-facts{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3c3.4 2.6 5.4 5.4 5.4 8.6A5.4 5.4 0 0 1 12 17a5.4 5.4 0 0 1-5.4-5.4C6.6 8.4 8.6 5.6 12 3Z"/>
+        <path d="M4 21h16M9 21l1-3.4M15 21l-1-3.4"/>
+      </svg>
+      <div>
+        <div class="brand-1">澄星钢铁 · 余气发电调度台</div>
+        <div class="brand-2">成均AI 调度求解器 · 高炉 / 转炉 / 焦炉余气联合出力</div>
+      </div>
+    </div>
+    <a class="gohome" href="index.html" title="返回首页" style="display:inline-flex;align-items:center;gap:5px;margin-left:14px;padding:3px 10px;border:1px solid currentColor;border-radius:999px;font-size:11.5px;color:inherit;text-decoration:none;opacity:.75;white-space:nowrap">← 返回首页</a>
+    <div class="top-right">
+      <div class="pill"><span class="dot"></span>求解器在线</div>
+      <div class="pill">约束库 <b id="consCount">268</b> 条</div>
+      <div class="clock"><span id="clockDate">—</span><span id="clockTime">—</span></div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="side">
+      <nav id="nav">
+        <button class="nav-item active" data-nav="plan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18"/><path d="M6 15.5l4-5 3 3.2 5-7"/></svg>
+          发电计划
+        </button>
+        <button class="nav-item" data-nav="strategy">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h7M17 7h3M4 12h3M13 12h7M4 17h10M20 17h0"/><circle cx="14.5" cy="7" r="1.9"/><circle cx="10.5" cy="12" r="1.9"/><circle cx="17.5" cy="17" r="1.9"/></svg>
+          调度策略
+        </button>
+        <button class="nav-item" data-nav="log">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 10h9M4 15h12M4 20h6"/></svg>
+          运行日志
+        </button>
+        <button class="nav-item" data-nav="alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5l7.5 14h-15z"/><path d="M12 10v3.6M12 16h0"/></svg>
+          告警处理
+          <span class="badge" id="badgeAlert">0</span>
+        </button>
+        <button class="nav-item" data-nav="settle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3h11v18l-2.75-1.8L12 21l-2.75-1.8L6.5 21z"/><path d="M9.5 8h5M9.5 11.5h5"/></svg>
+          结算与成效
+        </button>
+      </nav>
+      <div class="side-foot">
+        <div class="sf-row"><span>值班调度长</span><b>谭文军</b></div>
+        <div class="sf-row"><span>调度员</span><b>冯雪</b></div>
+        <div class="sf-row"><span>当班</span><b>白班 08:00-20:00</b></div>
+      </div>
+    </aside>
+
+    <main class="main">
+
+      <!-- ========== ① 发电计划 ========== -->
+      <section class="view active" id="view-plan">
+        <div class="view-head">
+          <div class="view-title">发电计划<span class="vt-sub">24 小时余气发电出力计划与偏差跟踪</span></div>
+          <div class="view-tools">
+            <div class="seg" id="modeSeg">
+              <button class="seg-btn on" data-mode="day">日</button>
+              <button class="seg-btn" data-mode="week">周</button>
+            </div>
+            <div class="dater">
+              <button class="ibtn" id="datePrev" title="前一天">‹</button>
+              <span id="dateLabel">—</span>
+              <button class="ibtn" id="dateNext" title="后一天">›</button>
+            </div>
+            <button class="btn" id="btnResolve">重新求解</button>
+          </div>
+        </div>
+
+        <div class="plan-grid" id="planDay">
+          <div class="col-stack">
+            <div class="panel">
+              <div class="panel-head">
+                <span>24 小时出力曲线 · 实际 vs 预测</span>
+                <div class="legend">
+                  <span class="lg"><i style="background:#a3e635"></i>预测</span>
+                  <span class="lg"><i style="background:#34d399"></i>实际</span>
+                  <span class="lg"><i style="background:var(--peak)"></i>峰</span>
+                  <span class="lg"><i style="background:var(--flat)"></i>平</span>
+                  <span class="lg"><i style="background:var(--valley)"></i>谷</span>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="chart-wrap" id="chartWrap">
+                  <svg id="chart" viewBox="0 0 720 250" role="img" aria-label="24 小时出力曲线"></svg>
+                  <div class="chart-tip" id="chartTip"></div>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <span>时段片段 · <b id="segTitle" class="num">09:00-10:00</b></span>
+                <span class="hint">点击表格行或曲线切换时段</span>
+              </div>
+              <div class="panel-body"><div id="segBody"></div></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><span>计划明细 · 单位 MW</span><span class="hint" id="planTblHint">—</span></div>
+            <div class="table-scroll" style="max-height:552px">
+              <table class="tbl" id="planTbl">
+                <thead>
+                  <tr><th>时段</th><th>电价</th><th>计划出力</th><th>实际出力</th><th>偏差</th><th>状态</th></tr>
+                </thead>
+                <tbody id="planBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" id="planWeek" style="display:none">
+          <div class="panel-head"><span>周计划汇总</span><span class="hint">点击任意行查看该日 24 小时计划</span></div>
+          <div class="table-scroll" style="max-height:520px">
+            <table class="tbl" id="weekTbl">
+              <thead>
+                <tr><th>日期</th><th>星期</th><th>峰段电量 MWh</th><th>谷段电量 MWh</th><th>峰谷出力差 MW</th><th>计划偏差率</th><th>求解状态</th><th>操作</th></tr>
+              </thead>
+              <tbody id="weekBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== ② 调度策略 ========== -->
+      <section class="view" id="view-strategy">
+        <div class="view-head">
+          <div class="view-title">调度策略<span class="vt-sub">三套策略模板与出力参数下发</span></div>
+          <div class="view-tools">
+            <span class="pill">当前生效 <b id="curVer">v3.4.2</b></span>
+          </div>
+        </div>
+
+        <div class="strat-cards" id="stratCards"></div>
+
+        <div class="strat-grid">
+          <div class="panel">
+            <div class="panel-head"><span>策略参数 · <b id="formStratName">均衡</b></span><span class="hint">保存后写入策略版本记录</span></div>
+            <div class="panel-body">
+              <div class="form-grid">
+                <label class="fld" id="wrapDis">
+                  <span class="fld-l">储能放电阀值 (%)</span>
+                  <input id="fDis" type="number" min="0" max="100" step="1" value="82">
+                  <em class="fld-h">峰段放电触发 SOC 上阀值</em>
+                  <div class="err" id="eDis"></div>
+                </label>
+                <label class="fld" id="wrapCha">
+                  <span class="fld-l">储能充电阀值 (%)</span>
+                  <input id="fCha" type="number" min="0" max="100" step="1" value="26">
+                  <em class="fld-h">谷段充电触发 SOC 下阀值</em>
+                  <div class="err" id="eCha"></div>
+                </label>
+                <label class="fld" id="wrapOut">
+                  <span class="fld-l">单机出力上限 (MW)</span>
+                  <input id="fOut" type="number" min="0" max="80" step="0.5" value="48">
+                  <em class="fld-h">机组额定 60 MW</em>
+                  <div class="err" id="eOut"></div>
+                </label>
+                <label class="fld" id="wrapPre">
+                  <span class="fld-l">余气缓冲压力下限 (kPa)</span>
+                  <input id="fPre" type="number" min="0" max="30" step="0.1" value="6.5">
+                  <em class="fld-h">低于此值抬升出力保供</em>
+                  <div class="err" id="ePre"></div>
+                </label>
+                <label class="fld">
+                  <span class="fld-l">峰段调用优先序</span>
+                  <select id="fPri">
+                    <option>高炉煤气优先</option>
+                    <option>转炉煤气优先</option>
+                    <option>焦炉煤气优先</option>
+                  </select>
+                  <em class="fld-h">影响峰段余气消纳顺序</em>
+                  <div class="err"></div>
+                </label>
+                <label class="fld" id="wrapRate">
+                  <span class="fld-l">谷段充电倍率 (C)</span>
+                  <input id="fRate" type="number" min="0" max="2" step="0.01" value="0.35">
+                  <em class="fld-h">储能谷段充电速率</em>
+                  <div class="err" id="eRate"></div>
+                </label>
+                <label class="fld" id="wrapTol">
+                  <span class="fld-l">偏差容差 (%)</span>
+                  <input id="fTol" type="number" min="0" max="20" step="0.1" value="3">
+                  <em class="fld-h">超出即生成偏差告警工单</em>
+                  <div class="err" id="eTol"></div>
+                </label>
+                <label class="fld">
+                  <span class="fld-l">策略生效范围</span>
+                  <select id="fScope">
+                    <option>三台余气机组 · 全时段</option>
+                    <option>峰段与晚峰时段</option>
+                    <option>仅夜班谷段</option>
+                  </select>
+                  <em class="fld-h">下发后的执行范围</em>
+                  <div class="err"></div>
+                </label>
+              </div>
+              <div class="form-foot">
+                <button class="btn" id="btnSave">保存并写入版本记录</button>
+                <button class="btn ghost" id="btnReset">恢复成均AI 推荐参数</button>
+                <span class="form-note" id="formNote">参数校验通过才允许下发</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><span>策略版本记录</span><span class="hint">最近 8 次下发</span></div>
+            <div class="table-scroll" style="max-height:340px">
+              <table class="tbl">
+                <thead><tr><th>版本</th><th>策略</th><th>关键参数</th><th>下发人</th><th>时间</th></tr></thead>
+                <tbody id="verBody"></tbody>
+              </table>
+            </div>
+            <div class="eff-note" style="padding-top:8px">
+              版本记录由成均AI 调度求解器留档, 每次保存自动递增, 可在发电计划页回溯对应时段的出力依据。
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== ③ 运行日志 ========== -->
+      <section class="view" id="view-log">
+        <div class="view-head">
+          <div class="view-title">运行日志<span class="vt-sub">求解器逐轮迭代记录</span></div>
+          <div class="view-tools">
+            <div class="seg" id="logSeg">
+              <button class="seg-btn on" data-lv="all">全部</button>
+              <button class="seg-btn" data-lv="INFO">INFO</button>
+              <button class="seg-btn" data-lv="WARN">WARN</button>
+              <button class="seg-btn" data-lv="ERROR">ERROR</button>
+            </div>
+            <button class="btn ghost" id="btnPause">暂停推送</button>
+            <span class="pill">累计 <b id="logTotal">0</b> 条</span>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span>日志流 · 最新在上</span><span class="hint" id="logHint">每 2.8 秒追加一轮求解记录</span></div>
+          <div class="table-scroll" style="max-height:620px">
+            <table class="tbl log-tbl">
+              <thead><tr><th>时间</th><th>级别</th><th>目标函数 (元)</th><th>约束</th><th>耗时 ms</th><th>摘要</th></tr></thead>
+              <tbody id="logBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== ④ 告警处理 ========== -->
+      <section class="view" id="view-alert">
+        <div class="view-head">
+          <div class="view-title">告警处理<span class="vt-sub">偏差告警工单与状态流转</span></div>
+          <div class="view-tools">
+            <div class="seg" id="alertSeg">
+              <button class="seg-btn on" data-st="all">全部</button>
+              <button class="seg-btn" data-st="pending">待处理</button>
+              <button class="seg-btn" data-st="acked">已确认</button>
+              <button class="seg-btn" data-st="ignored">已忽略</button>
+            </div>
+            <span class="pill">待处理 <b id="pendCount">0</b> 张</span>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span>偏差告警工单</span><span class="hint">确认表示已核入计划, 忽略表示判定为设备侧扰动</span></div>
+          <div class="table-scroll" style="max-height:600px">
+            <table class="tbl">
+              <thead>
+                <tr><th>工单号</th><th>时间</th><th>类型</th><th>时段</th><th>偏差值</th><th>级别</th><th>状态</th><th>处理</th></tr>
+              </thead>
+              <tbody id="alertBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== ⑤ 结算与成效 ========== -->
+      <section class="view" id="view-settle">
+        <div class="view-head">
+          <div class="view-title">结算与成效<span class="vt-sub">月度结算口径与上线成效</span></div>
+          <div class="view-tools">
+            <div class="dater">
+              <button class="ibtn" id="monPrev" title="上一月">‹</button>
+              <span id="monLabel">—</span>
+              <button class="ibtn" id="monNext" title="下一月">›</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settle-grid">
+          <div class="panel">
+            <div class="panel-head"><span>月度结算表</span><span class="hint">点击行切换月份</span></div>
+            <div class="table-scroll" style="max-height:400px">
+              <table class="tbl" id="settleTbl">
+                <thead>
+                  <tr><th>月份</th><th>发电量 万度</th><th>峰段占比</th><th>谷段占比</th><th>峰谷套利 万元</th><th>余气利用率</th><th>吨钢电耗 kWh</th><th>状态</th></tr>
+                </thead>
+                <tbody id="settleBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="col-stack">
+            <div class="panel">
+              <div class="panel-head"><span>当月结算明细</span><span class="hint" id="settleMonHint">—</span></div>
+              <div class="panel-body" id="settleKv"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><span>电力结算价</span></div>
+              <div class="panel-body">
+                <div class="kv"><span>峰段单价</span><b>0.965 元/kWh</b></div>
+                <div class="kv"><span>平段单价</span><b>0.612 元/kWh</b></div>
+                <div class="kv"><span>谷段单价</span><b>0.302 元/kWh</b></div>
+                <div class="kv"><span>峰谷价差倍数</span><b>3.20 倍</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><span>上线成效</span><span class="hint">成均AI 调度求解器上线 12 个月结算口径</span></div>
+          <table class="eff-table">
+            <tbody>
+              <tr><td>年增发电量</td><td>655 万度</td><td>峰谷效益倍数</td><td>4.24 倍</td></tr>
+              <tr><td>年增效益</td><td>800 万+ 元</td><td>一次性投入</td><td>200~300 万元</td></tr>
+              <tr><td>投入回本周期</td><td>3~5 个月</td><td>统计口径</td><td>余气发电侧月度结算数据</td></tr>
+            </tbody>
+          </table>
+          <div class="eff-note">
+            成效口径说明: 峰段与谷段电量按当月分时计量表计口径统计, 峰谷效益倍数按峰段与谷段单位电量收益之比测算,
+            投入含求解器授权、现场采集改造与储能配套。以上数值为结算口径汇总, 不参与页面实时计算。
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <footer class="statusbar">
+    <div class="sb-l">
+      成均AI 调度求解器 v3.4.2 · 约束库 <b>268</b> 条 · 今日求解 <b id="solveCount">96</b> 次 · 客户名称与运行数据为虚构设定
+    </div>
+    <div class="sb-r">
+      <span>值班 谭文军 / 冯雪</span>
+      <span>数据截止 <b id="sbUpdate">—</b></span>
+    </div>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ==================== 工具 ==================== */
+var $ = function(s){ return document.querySelector(s); };
+function p2(n){ return n < 10 ? '0' + n : '' + n; }
+function r1(v){ return Math.round(v * 10) / 10; }
+function r2(v){ return Math.round(v * 100) / 100; }
+function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+
+var TODAY = new Date();
+var WK = ['日','一','二','三','四','五','六'];
+function dateOf(shift){
+  return new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + shift);
+}
+function fmtDate(d){ return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+function fmtWeek(d){ return '周' + WK[d.getDay()]; }
+function nowTime(){
+  var d = new Date();
+  return p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
+}
+function shortTime(){
+  var d = new Date();
+  return p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+}
+
+/* ==================== 基础数据 ==================== */
+/* 电价类型: 峰 08-11 / 18-21 ; 平 07 / 11-18 / 21-23 ; 谷 00-07 / 23-24 */
+var HOUR_TYPE = (function(){
+  var out = [];
+  for (var h = 0; h < 24; h++){
+    var t = '谷';
+    if ((h >= 8 && h < 11) || (h >= 18 && h < 21)) t = '峰';
+    else if (h === 7 || (h >= 11 && h < 18) || (h >= 21 && h < 23)) t = '平';
+    out.push(t);
+  }
+  return out;
+})();
+
+/* 基线计划出力 (MW) 与当日偏差 (MW) */
+var PLAN = [30.5,29.2,28.4,27.6,28.0,29.8,32.4,36.8,47.2,49.6,50.4,43.8,
+            42.6,41.9,42.4,43.1,44.0,44.8,50.2,51.0,50.6,45.2,41.6,34.2];
+var DEV  = [0.6,0.3,-0.4,-0.2,0.5,0.9,0.7,-0.5,-1.2,0.4,2.6,0.6,
+            -0.7,-2.1,0.3,0.8,-0.4,-1.3,0.7,2.2,-1.8,0.4,-0.8,0.2];
+
+/* 周汇总 (shift -6 ~ 0) */
+var WEEK = [
+  {shift:-6, peak:288.4, valley:233.6, gap:21.2, dev:2.6, status:'已收敛'},
+  {shift:-5, peak:295.7, valley:236.9, gap:22.4, dev:1.9, status:'已收敛'},
+  {shift:-4, peak:302.3, valley:239.5, gap:24.1, dev:2.3, status:'已收敛'},
+  {shift:-3, peak:291.8, valley:231.4, gap:20.7, dev:3.1, status:'已收敛'},
+  {shift:-2, peak:283.6, valley:229.8, gap:19.4, dev:1.7, status:'已收敛'},
+  {shift:-1, peak:297.1, valley:237.2, gap:21.9, dev:2.4, status:'已收敛'},
+  {shift: 0, peak:299.0, valley:240.1, gap:23.4, dev:2.1, status:'本次计划'}
+];
+
+/* 策略模板 */
+var STRATS = {
+  conservative:{
+    name:'保守', tag:'低偏差 · 低收益',
+    desc:'优先保余气零放散, 峰段留 12% 出力余量, 储能阀值收窄, 适合设备检修或夜班单人值守。',
+    params:{dis:74, cha:30, out:42, pre:8.0, pri:'高炉煤气优先', rate:0.25, tol:2.0, scope:'三台余气机组 · 全时段'}
+  },
+  balanced:{
+    name:'均衡', tag:'成均AI 推荐',
+    desc:'峰段满出力、谷段储能深充, 在偏差容差与套利收益之间取平衡, 为默认下发策略。',
+    params:{dis:82, cha:26, out:48, pre:6.5, pri:'转炉煤气优先', rate:0.35, tol:3.0, scope:'三台余气机组 · 全时段'}
+  },
+  aggressive:{
+    name:'激进', tag:'高收益 · 需盯盘',
+    desc:'峰段贴近额定出力运行, 储能深度放电, 偏差容差放宽至 5%, 需调度员全程盯盘复核。',
+    params:{dis:91, cha:18, out:56, pre:5.2, pri:'焦炉煤气优先', rate:0.48, tol:5.0, scope:'峰段与晚峰时段'}
+  }
+};
+
+/* 版本记录 */
+var VERSIONS = [
+  {v:'v3.4.2', strat:'均衡', p:'放电 82% / 充电 26% / 上限 48MW', who:'谭文军', t:'今日 08:12'},
+  {v:'v3.4.1', strat:'保守', p:'放电 74% / 充电 30% / 上限 42MW', who:'冯雪', t:'昨日 20:40'},
+  {v:'v3.4.0', strat:'均衡', p:'放电 80% / 充电 28% / 上限 46MW', who:'谭文军', t:'昨日 08:05'},
+  {v:'v3.3.9', strat:'激进', p:'放电 91% / 充电 18% / 上限 56MW', who:'冯雪', t:'前日 19:22'}
+];
+
+/* 告警工单 */
+var ALERTS = [
+  {id:'AL-2410-0317', t:'14:26', type:'峰段偏差超容差', slot:'19:00-20:00', dev:'+2.2 MW', lv:'高', st:'pending'},
+  {id:'AL-2410-0316', t:'13:52', type:'平段偏差超容差', slot:'13:00-14:00', dev:'-2.1 MW', lv:'中', st:'pending'},
+  {id:'AL-2410-0315', t:'11:40', type:'储能 SOC 低于阀值', slot:'11:00-12:00', dev:'-1.4 %', lv:'中', st:'acked', who:'冯雪', ht:'11:47'},
+  {id:'AL-2410-0314', t:'10:34', type:'峰段偏差超容差', slot:'10:00-11:00', dev:'+2.6 MW', lv:'高', st:'pending'},
+  {id:'AL-2410-0313', t:'09:18', type:'余气压力低限', slot:'09:00-10:00', dev:'-0.6 kPa', lv:'中', st:'acked', who:'谭文军', ht:'09:26'},
+  {id:'AL-2410-0312', t:'07:55', type:'平段偏差超容差', slot:'07:00-08:00', dev:'-0.5 MW', lv:'低', st:'ignored', who:'谭文军', ht:'08:03'},
+  {id:'AL-2410-0311', t:'06:42', type:'机组出力受限', slot:'06:00-07:00', dev:'+0.7 MW', lv:'低', st:'pending'},
+  {id:'AL-2410-0310', t:'05:20', type:'谷段偏差超容差', slot:'05:00-06:00', dev:'+0.9 MW', lv:'低', st:'ignored', who:'冯雪', ht:'05:31'},
+  {id:'AL-2410-0309', t:'03:12', type:'采集数据断点', slot:'03:00-04:00', dev:'0.0 MW', lv:'中', st:'acked', who:'冯雪', ht:'03:19'},
+  {id:'AL-2410-0308', t:'20:47', type:'峰段偏差超容差', slot:'20:00-21:00', dev:'-1.8 MW', lv:'中', st:'pending'},
+  {id:'AL-2410-0307', t:'18:36', type:'余气压力低限', slot:'18:00-19:00', dev:'-0.4 kPa', lv:'低', st:'acked', who:'谭文军', ht:'18:44'}
+];
+
+/* 月度结算 */
+var SETTLE = [
+  {m:'2024-03', gen:402.6, peak:41.2, val:33.8, arb:128.4, util:91.4, kwh:468, st:'已结算'},
+  {m:'2024-04', gen:418.2, peak:42.0, val:33.1, arb:136.7, util:92.1, kwh:464, st:'已结算'},
+  {m:'2024-05', gen:431.7, peak:43.4, val:32.6, arb:145.2, util:92.8, kwh:459, st:'已结算'},
+  {m:'2024-06', gen:456.3, peak:44.1, val:31.9, arb:158.6, util:93.5, kwh:452, st:'已结算'},
+  {m:'2024-07', gen:471.8, peak:44.8, val:31.4, arb:167.3, util:94.0, kwh:448, st:'已结算'},
+  {m:'2024-08', gen:462.4, peak:43.9, val:32.2, arb:161.9, util:93.6, kwh:451, st:'已结算'},
+  {m:'2024-09', gen:449.5, peak:43.1, val:32.8, arb:152.4, util:93.1, kwh:455, st:'已结算'},
+  {m:'2024-10', gen:320.7, peak:42.6, val:33.2, arb:104.8, util:92.6, kwh:461, st:'结算中'}
+];
+
+/* ==================== 运行态 ==================== */
+var state = {
+  nav:'plan', mode:'day', shift:0, hour:9,
+  strat:'balanced', verMinor:2,
+  logFilter:'all', logPaused:false,
+  alertFilter:'all',
+  monthIdx: SETTLE.length - 1,
+  solves:96,
+  jitter: PLAN.map(function(){ return 0; }),
+  logs: [],
+  selDate: null
+};
+
+/* ==================== 出力数据派生 ==================== */
+function planOf(shift, i){
+  if (shift === 0) return PLAN[i];
+  var f = 1 + (Math.sin((i + 1) * 0.7 + shift * 1.3) * 0.9 + shift * 0.1) / 100;
+  return r1(PLAN[i] * f);
+}
+function actualOf(shift, i){
+  var f = shift === 0 ? 1 : (1 + (Math.sin((i + 1) * 0.7 + shift * 1.3) * 0.9 + shift * 0.1) / 100);
+  var d = shift === 0 ? DEV[i] : DEV[i] * (0.7 + ((i * 7 + Math.abs(shift)) % 5) * 0.09);
+  return r1(PLAN[i] * f + d + state.jitter[i]);
+}
+function statusOf(dev){
+  var a = Math.abs(dev);
+  if (a <= 0.8) return {k:'ok', s:'正常'};
+  if (a <= 1.5) return {k:'wt', s:'关注'};
+  return {k:'bad', s:'超容差'};
+}
+
+/* ==================== 提示条 ==================== */
+var toastT = null;
+function toast(msg, warn){
+  var t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (warn ? ' warn' : '');
+  clearTimeout(toastT);
+  toastT = setTimeout(function(){ t.className = 'toast'; }, 2800);
+}
+
+/* ==================== 时钟 ==================== */
+function tickClock(){
+  var d = new Date();
+  $('#clockDate').textContent = fmtDate(d) + ' ' + fmtWeek(d);
+  $('#clockTime').textContent = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
+  $('#sbUpdate').textContent = p2(d.getHours()) + ':' + p2(d.getMinutes());
+}
+
+/* ==================== 曲线图 ==================== */
+var CW = 720, CH = 250, PL = 38, PR = 14, PT = 22, PB = 26;
+var STEP_X = (CW - PL - PR) / 23;
+var Y_MIN = 10, Y_MAX = 58;
+function xOf(i){ return PL + i * STEP_X; }
+function yOf(v){ return PT + (1 - (v - Y_MIN) / (Y_MAX - Y_MIN)) * (CH - PT - PB); }
+var TYPE_COLOR = {'峰':'#fb7185','平':'#f5c451','谷':'#4ec9d9'};
+var TYPE_TAG = {'峰':'pk','平':'fl','谷':'vl'};
+
+function typeRuns(){
+  var out = [], i = 0;
+  while (i < 24){
+    var j = i;
+    while (j + 1 < 24 && HOUR_TYPE[j + 1] === HOUR_TYPE[i]) j++;
+    out.push({t: HOUR_TYPE[i], i0: i, i1: j});
+    i = j + 1;
+  }
+  return out;
+}
+
+function renderChart(){
+  var sh = state.shift, i, p = [];
+  p.push('<rect x="0" y="0" width="' + CW + '" height="' + CH + '" fill="none"/>');
+
+  /* 峰平谷时段带 */
+  typeRuns().forEach(function(r){
+    var x1 = clamp(xOf(r.i0) - STEP_X / 2, PL - 8, CW - PR + 8);
+    var x2 = clamp(xOf(r.i1) + STEP_X / 2, PL - 8, CW - PR + 8);
+    var c = TYPE_COLOR[r.t];
+    p.push('<rect x="' + x1 + '" y="3" width="' + (x2 - x1) + '" height="10" rx="2" fill="' + c + '" opacity=".14"/>');
+    p.push('<text x="' + ((x1 + x2) / 2) + '" y="11" fill="' + c + '" font-size="8.5" text-anchor="middle" opacity=".92">' + r.t + '</text>');
+    p.push('<rect x="' + x1 + '" y="' + PT + '" width="' + (x2 - x1) + '" height="' + (CH - PT - PB) + '" fill="' + c + '" opacity=".035"/>');
+  });
+
+  /* 网格与坐标 */
+  [10, 20, 30, 40, 50].forEach(function(v){
+    var y = yOf(v);
+    p.push('<line x1="' + PL + '" y1="' + y + '" x2="' + (CW - PR) + '" y2="' + y + '" stroke="#1c3a24" stroke-width=".8"/>');
+    p.push('<text x="' + (PL - 6) + '" y="' + (y + 3) + '" fill="#587a66" font-size="8.5" text-anchor="end">' + v + '</text>');
+  });
+  for (i = 0; i < 24; i += 3){
+    p.push('<text x="' + xOf(i) + '" y="' + (CH - 8) + '" fill="#587a66" font-size="8.5" text-anchor="middle">' + p2(i) + ':00</text>');
+  }
+
+  /* 选中时段高亮 */
+  var sx = xOf(state.hour);
+  p.push('<rect x="' + (sx - STEP_X / 2) + '" y="' + PT + '" width="' + STEP_X + '" height="' + (CH - PT - PB) + '" fill="#34d399" opacity=".1"/>');
+  p.push('<line x1="' + sx + '" y1="' + PT + '" x2="' + sx + '" y2="' + (CH - PB) + '" stroke="#34d399" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>');
+
+  /* 曲线 */
+  var predPts = [], actPts = [];
+  for (i = 0; i < 24; i++){
+    predPts.push(xOf(i) + ' ' + r1(yOf(planOf(sh, i))));
+    actPts.push(xOf(i) + ' ' + r1(yOf(actualOf(sh, i))));
+  }
+  p.push('<defs><filter id="glow" x="-30%" y="-30%" width="160%" height="160%">'
+    + '<feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>');
+  p.push('<polyline points="' + predPts.join(' ') + '" fill="none" stroke="#a3e635" stroke-width="1.3" stroke-dasharray="4 4" opacity=".8"/>');
+  p.push('<polyline points="' + actPts.join(' ') + '" fill="none" stroke="#34d399" stroke-width="2" filter="url(#glow)"/>');
+  for (i = 0; i < 24; i++){
+    p.push('<circle cx="' + xOf(i) + '" cy="' + r1(yOf(actualOf(sh, i))) + '" r="1.9" fill="#06140a" stroke="#34d399" stroke-width="1.2"/>');
+  }
+  p.push('<circle cx="' + sx + '" cy="' + r1(yOf(actualOf(sh, state.hour))) + '" r="4" fill="none" stroke="#a3e635" stroke-width="1.4"/>');
+
+  /* 游标层 */
+  p.push('<line id="curLine" x1="0" y1="' + PT + '" x2="0" y2="' + (CH - PB) + '" stroke="#eafff1" stroke-width="1" opacity="0" stroke-dasharray="2 3"/>');
+  p.push('<circle id="curDot" cx="0" cy="0" r="3.2" fill="#a3e635" opacity="0"/>');
+  p.push('<rect id="hitBox" x="' + PL + '" y="' + PT + '" width="' + (CW - PL - PR) + '" height="' + (CH - PT - PB) + '" fill="transparent"/>');
+
+  $('#chart').innerHTML = p.join('');
+}
+
+function chartHover(ev){
+  var svg = $('#chart'), tip = $('#chartTip'), wrap = $('#chartWrap');
+  var rect = svg.getBoundingClientRect();
+  if (!rect.width) return;
+  var k = CW / rect.width;
+  var sx = (ev.clientX - rect.left) * k;
+  var idx = clamp(Math.round((sx - PL) / STEP_X), 0, 23);
+  var x = xOf(idx);
+  var act = actualOf(state.shift, idx);
+  var line = svg.querySelector('#curLine');
+  var dot = svg.querySelector('#curDot');
+  if (line){
+    line.setAttribute('x1', x); line.setAttribute('x2', x); line.setAttribute('opacity', '.55');
+  }
+  if (dot){
+    dot.setAttribute('cx', x); dot.setAttribute('cy', yOf(act)); dot.setAttribute('opacity', '1');
+  }
+  var plan = planOf(state.shift, idx);
+  var dev = r1(act - plan);
+  var devTxt = (dev > 0 ? '+' : '') + dev.toFixed(1) + ' MW';
+  tip.innerHTML =
+    '<div class="tt">' + p2(idx) + ':00 - ' + p2(idx + 1) + ':00 · ' + HOUR_TYPE[idx] + '段</div>' +
+    '<div class="tr"><span>计划</span><b>' + plan.toFixed(1) + ' MW</b></div>' +
+    '<div class="tr"><span>实际</span><b>' + act.toFixed(1) + ' MW</b></div>' +
+    '<div class="tr"><span>偏差</span><b style="color:' + (dev > 0 ? '#ff9aab' : '#7fd8e4') + '">' + devTxt + '</b></div>' +
+    '<div class="tr"><span>状态</span><b>' + statusOf(dev).s + '</b></div>';
+  var px = x * rect.width / CW;
+  var left = px + 12;
+  if (left > wrap.clientWidth - 150) left = px - 148;
+  tip.style.left = Math.max(2, left) + 'px';
+  tip.className = 'chart-tip show';
+}
+function chartLeave(){
+  var svg = $('#chart');
+  var line = svg.querySelector('#curLine'), dot = svg.querySelector('#curDot');
+  if (line) line.setAttribute('opacity', '0');
+  if (dot) dot.setAttribute('opacity', '0');
+  $('#chartTip').className = 'chart-tip';
+}
+
+/* ==================== 时段片段 ==================== */
+var SEG_P = [[0.014, -0.006, 0.009, -0.004], [-0.1, 0.18, -0.22, 0.08]];
+var SEG_A = [[0.006, 0.011, -0.008, -0.003], [0.12, -0.16, 0.2, -0.06]];
+
+function renderSeg(){
+  var i = state.hour, sh = state.shift;
+  var plan = planOf(sh, i), act = actualOf(sh, i);
+  var dev = r1(act - plan);
+  var pr = [], ar = [], k;
+  for (k = 0; k < 4; k++){
+    pr.push(r1(plan * (1 + SEG_P[0][k]) + SEG_P[1][k]));
+    ar.push(r1(act * (1 + SEG_A[0][k]) + SEG_A[1][k]));
+  }
+  var allv = pr.concat(ar);
+  var lo = Math.min.apply(null, allv) - 0.8, hi = Math.max.apply(null, allv) + 0.8;
+  var W = 340, H = 108, pL = 30, pR = 10, pT = 10, pB = 18;
+  function X(n){ return pL + n * (W - pL - pR) / 3; }
+  function Y(v){ return pT + (1 - (v - lo) / (hi - lo)) * (H - pT - pB); }
+
+  var s = [];
+  s.push('<line x1="' + pL + '" y1="' + Y(plan) + '" x2="' + (W - pR) + '" y2="' + Y(plan) + '" stroke="#a3e635" stroke-width=".8" stroke-dasharray="3 3" opacity=".45"/>');
+  s.push('<polyline points="' + pr.map(function(v, n){ return X(n) + ' ' + r1(Y(v)); }).join(' ') + '" fill="none" stroke="#a3e635" stroke-width="1.3" stroke-dasharray="4 4" opacity=".85"/>');
+  s.push('<polyline points="' + ar.map(function(v, n){ return X(n) + ' ' + r1(Y(v)); }).join(' ') + '" fill="none" stroke="#34d399" stroke-width="1.9"/>');
+  ar.forEach(function(v, n){
+    s.push('<circle cx="' + X(n) + '" cy="' + r1(Y(v)) + '" r="2.4" fill="#06140a" stroke="#34d399" stroke-width="1.2"/>');
+    s.push('<text x="' + X(n) + '" y="' + (H - 6) + '" fill="#587a66" font-size="8" text-anchor="middle">' + p2(i) + ':' + p2(n * 15) + '</text>');
+  });
+  s.push('<text x="' + (pL - 5) + '" y="' + (Y(hi) + 4) + '" fill="#587a66" font-size="8" text-anchor="end">' + r1(hi) + '</text>');
+  s.push('<text x="' + (pL - 5) + '" y="' + (Y(lo) - 2) + '" fill="#587a66" font-size="8" text-anchor="end">' + r1(lo) + '</text>');
+
+  var store = HOUR_TYPE[i] === '谷' ? '充电 ' + r1(plan * 0.18) + ' MW'
+            : (HOUR_TYPE[i] === '峰' ? '放电 ' + r1(plan * 0.11) + ' MW' : '气柜缓冲');
+  var unit = i < 6 ? '1# 高炉煤气机组' : (i < 14 ? '2# 转炉煤气机组' : '3# 焦炉煤气机组');
+
+  $('#segTitle').textContent = p2(i) + ':00-' + p2(i + 1) + ':00';
+  $('#segBody').innerHTML =
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block">' + s.join('') + '</svg>' +
+    '<div class="seg-facts">' +
+      '<div class="seg-fact"><div class="k">电价类型</div><div class="v"><span class="tag ' + TYPE_TAG[HOUR_TYPE[i]] + '">' + HOUR_TYPE[i] + '段</span></div></div>' +
+      '<div class="seg-fact"><div class="k">计划出力</div><div class="v">' + plan.toFixed(1) + ' MW</div></div>' +
+      '<div class="seg-fact"><div class="k">实际出力</div><div class="v">' + act.toFixed(1) + ' MW</div></div>' +
+      '<div class="seg-fact"><div class="k">偏差</div><div class="v ' + (dev > 0 ? 'up' : 'dn') + '">' + (dev > 0 ? '+' : '') + dev.toFixed(1) + ' MW</div></div>' +
+      '<div class="seg-fact"><div class="k">储能动作</div><div class="v">' + store + '</div></div>' +
+    '</div>' +
+    '<div class="mini-note" style="margin-top:6px">执行机组: ' + unit + ' · 计划下发时间 ' + p2(i === 23 ? 23 : i) + ':00 前 · 余气来源 高炉 / 转炉 / 焦炉混配</div>';
+}
+
+/* ==================== 发电计划表 ==================== */
+function renderPlanTable(){
+  var sh = state.shift, rows = [], i;
+  for (i = 0; i < 24; i++){
+    var plan = planOf(sh, i), act = actualOf(sh, i), dev = r1(act - plan), st = statusOf(dev);
+    rows.push(
+      '<tr class="click' + (i === state.hour ? ' sel' : '') + '" data-hour="' + i + '">' +
+      '<td class="num">' + p2(i) + ':00-' + p2((i + 1) % 24) + ':00</td>' +
+      '<td><span class="tag ' + TYPE_TAG[HOUR_TYPE[i]] + '">' + HOUR_TYPE[i] + '</span></td>' +
+      '<td class="num">' + plan.toFixed(1) + '</td>' +
+      '<td class="num">' + act.toFixed(1) + '</td>' +
+      '<td class="num ' + (dev > 0 ? 'dev-up' : (dev < 0 ? 'dev-dn' : '')) + '">' + (dev > 0 ? '+' : '') + dev.toFixed(1) + '</td>' +
+      '<td><span class="tag ' + st.k + '">' + st.s + '</span></td>' +
+      '</tr>');
+  }
+  $('#planBody').innerHTML = rows.join('');
+  var d = dateOf(sh);
+  $('#planTblHint').textContent = fmtDate(d) + ' ' + fmtWeek(d) + ' · 计划已下发';
+  $('#dateLabel').textContent = fmtDate(d) + ' ' + fmtWeek(d);
+}
+
+function renderWeekTable(){
+  var rows = WEEK.map(function(w){
+    var d = dateOf(w.shift);
+    var isSel = w.shift === state.shift;
+    return '<tr class="click' + (isSel ? ' sel' : '') + '" data-shift="' + w.shift + '">' +
+      '<td class="num">' + fmtDate(d) + '</td>' +
+      '<td>' + fmtWeek(d) + '</td>' +
+      '<td class="num">' + w.peak.toFixed(1) + '</td>' +
+      '<td class="num">' + w.valley.toFixed(1) + '</td>' +
+      '<td class="num">' + w.gap.toFixed(1) + '</td>' +
+      '<td class="num">' + w.dev.toFixed(1) + '%</td>' +
+      '<td><span class="tag ' + (w.dev > 3 ? 'wt' : 'ok') + '">' + w.status + '</span></td>' +
+      '<td><button class="op" style="all:unset;color:#8fd7b4;font-size:11px;cursor:pointer">查看当日</button></td>' +
+      '</tr>';
+  });
+  $('#weekBody').innerHTML = rows.join('');
+  var d0 = dateOf(WEEK[0].shift), d1 = dateOf(WEEK[WEEK.length - 1].shift);
+  $('#planWeek').querySelector('.panel-head span').textContent =
+    '周计划汇总 · ' + fmtDate(d0) + ' 至 ' + fmtDate(d1);
+}
+
+function renderPlan(){
+  var day = state.mode === 'day';
+  $('#planDay').style.display = day ? '' : 'none';
+  $('#planWeek').style.display = day ? 'none' : '';
+  if (day){ renderChart(); renderPlanTable(); renderSeg(); }
+  else { renderWeekTable(); }
+}
+
+/* ==================== 调度策略 ==================== */
+function fillForm(key){
+  var p = STRATS[key].params;
+  $('#fDis').value = p.dis;
+  $('#fCha').value = p.cha;
+  $('#fOut').value = p.out;
+  $('#fPre').value = p.pre;
+  $('#fPri').value = p.pri;
+  $('#fRate').value = p.rate;
+  $('#fTol').value = p.tol;
+  $('#fScope').value = p.scope;
+  $('#formStratName').textContent = STRATS[key].name;
+  clearErrors();
+  $('#formNote').textContent = '已载入 ' + STRATS[key].name + ' 模板参数, 保存后写入版本记录';
+}
+
+function renderStratCards(){
+  var html = Object.keys(STRATS).map(function(k){
+    var s = STRATS[k], on = k === state.strat;
+    return '<div class="scard' + (on ? ' on' : '') + '" data-strat="' + k + '">' +
+      '<div class="st">' + (on ? '● 已载入' : '点击载入') + '</div>' +
+      '<div class="sn">' + s.name + '<em>' + s.tag + '</em></div>' +
+      '<div class="sd">' + s.desc + '</div>' +
+      '<div class="sp"><b>放电 ' + s.params.dis + '%</b><b>充电 ' + s.params.cha + '%</b><b>上限 ' + s.params.out + ' MW</b><b>容差 ' + s.params.tol + '%</b></div>' +
+      '</div>';
+  });
+  $('#stratCards').innerHTML = html.join('');
+}
+
+function renderVersions(){
+  $('#verBody').innerHTML = VERSIONS.slice(0, 8).map(function(v){
+    var tag = v.strat === '均衡' ? 'ok' : (v.strat === '保守' ? 'vl' : 'wt');
+    return '<tr><td class="num" style="color:#eafff1">' + v.v + '</td>' +
+      '<td><span class="tag ' + tag + '">' + v.strat + '</span></td>' +
+      '<td style="color:#a9c9b4">' + v.p + '</td>' +
+      '<td>' + v.who + '</td>' +
+      '<td class="num" style="color:#6d8b78">' + v.t + '</td></tr>';
+  }).join('');
+  $('#curVer').textContent = VERSIONS[0].v;
+}
+
+function clearErrors(){
+  ['Dis','Cha','Out','Pre','Rate','Tol'].forEach(function(k){
+    $('#e' + k).textContent = '';
+    $('#wrap' + k).classList.remove('bad');
+  });
+}
+
+function validateForm(){
+  clearErrors();
+  var bad = 0;
+  var dis = parseFloat($('#fDis').value);
+  var cha = parseFloat($('#fCha').value);
+  var out = parseFloat($('#fOut').value);
+  var pre = parseFloat($('#fPre').value);
+  var rate = parseFloat($('#fRate').value);
+  var tol = parseFloat($('#fTol').value);
+
+  function err(k, msg){
+    $('#e' + k).textContent = msg;
+    $('#wrap' + k).classList.add('bad');
+    bad++;
+  }
+  if (isNaN(dis) || dis < 60 || dis > 95) err('Dis', '放电阀值需在 60~95% 之间');
+  if (isNaN(cha) || cha < 10 || cha > 50) err('Cha', '充电阀值需在 10~50% 之间');
+  if (!isNaN(dis) && !isNaN(cha) && dis - cha < 20) err('Cha', '与放电阀值需相差 20 个百分点以上');
+  if (isNaN(out) || out < 20 || out > 60) err('Out', '出力上限需在 20~60 MW 之间 (机组额定 60 MW)');
+  if (isNaN(pre) || pre < 4 || pre > 12) err('Pre', '缓冲压力下限需在 4~12 kPa 之间');
+  if (isNaN(rate) || rate < 0.1 || rate > 0.6) err('Rate', '充电倍率需在 0.10~0.60 C 之间');
+  if (isNaN(tol) || tol < 0.5 || tol > 8) err('Tol', '偏差容差需在 0.5~8.0% 之间');
+  return bad === 0;
+}
+
+function saveStrategy(){
+  if (!validateForm()){
+    $('#formNote').textContent = '参数校验未通过, 请修正后再下发';
+    toast('策略参数校验未通过, 已阻止下发', true);
+    return;
+  }
+  var dis = parseFloat($('#fDis').value);
+  var cha = parseFloat($('#fCha').value);
+  var out = parseFloat($('#fOut').value);
+  var pre = parseFloat($('#fPre').value);
+  var tol = parseFloat($('#fTol').value);
+  var stratName = STRATS[state.strat].name;
+  var matched = stratName;
+  if (dis >= 88) matched = '激进';
+  else if (dis <= 78) matched = '保守';
+
+  state.verMinor++;
+  var nv = 'v3.4.' + state.verMinor;
+  VERSIONS.unshift({
+    v: nv,
+    strat: matched,
+    p: '放电 ' + dis + '% / 充电 ' + cha + '% / 上限 ' + out + 'MW',
+    who: '谭文军',
+    t: '今日 ' + (function(){ var d = new Date(); return p2(d.getHours()) + ':' + p2(d.getMinutes()); })()
+  });
+  renderVersions();
+  $('#formNote').innerHTML = '参数已通过校验并下发, 版本 <b>' + nv + '</b> 已写入策略版本记录';
+  addLog(makeLog('策略参数下发 ' + nv + ' · 放电 ' + dis + '% / 上限 ' + out + 'MW', 'INFO'));
+  toast('策略参数已保存并下发, 版本 ' + nv + ' 已留档');
+}
+
+/* ==================== 运行日志 ==================== */
+var LOG_TPL = {
+  INFO: [
+    function(){ return '峰段出力重排完成, 转炉煤气柜压降 ' + (0.3 + Math.random() * 0.3).toFixed(2) + ' kPa'; },
+    function(){ return '谷段储能充电完成, SOC ' + (24 + Math.random() * 6).toFixed(1) + '%'; },
+    function(){ return '焦炉煤气平衡校验通过, 余量 ' + (12 + Math.random() * 9).toFixed(1) + ' km³/h'; },
+    function(){ return '出力计划已下发至 ' + (2 + Math.floor(Math.random() * 2)) + ' 台机组, 待执行确认'; },
+    function(){ return '约束集热启动完成, 生效 268 条, 缓存命中 ' + (78 + Math.floor(Math.random() * 18)) + '%'; },
+    function(){ return '峰谷套利目标刷新, 当日边际收益 ' + (11.2 + Math.random() * 2.6).toFixed(2) + ' 万元'; }
+  ],
+  WARN: [
+    function(){ return '高炉煤气压力接近下限, 已抬升 1# 机组出力保供'; },
+    function(){ return '晚峰出力偏差 ' + (1.6 + Math.random() * 1.4).toFixed(1) + ' MW, 触发局部复算'; },
+    function(){ return '储能 SOC 低于策略阀值, 提前转入充电阶段'; },
+    function(){ return '采集通道抖动 ' + (40 + Math.floor(Math.random() * 50)) + ' ms, 已切换备用通道'; }
+  ],
+  ERROR: [
+    function(){ return '本轮求解未收敛, 违反出力约束 ' + (1 + Math.floor(Math.random() * 2)) + ' 处, 已回退上一版本'; },
+    function(){ return '煤气热值采样断点超过 90 秒, 计划转为保守出力执行'; }
+  ]
+};
+var logSeq = 0;
+function makeLog(msg, forceLv){
+  var r = Math.random();
+  var lv = forceLv || (r > 0.94 ? 'ERROR' : (r > 0.68 ? 'WARN' : 'INFO'));
+  if (forceLv) lv = forceLv;
+  var text = msg;
+  if (!text){
+    var pool = LOG_TPL[lv];
+    text = pool[Math.floor(Math.random() * pool.length)]();
+  }
+  var consOk = lv === 'INFO' ? 268 : (lv === 'WARN' ? 267 : 264);
+  logSeq++;
+  return {
+    id: logSeq,
+    t: nowTime(),
+    lv: lv,
+    obj: 1240000 + Math.floor(Math.random() * 96000),
+    cons: consOk + '/268',
+    ms: lv === 'ERROR' ? (900 + Math.floor(Math.random() * 500)) : (280 + Math.floor(Math.random() * 320)),
+    msg: text
+  };
+}
+function fmtObj(v){
+  return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function renderLogs(){
+  var list = state.logs.filter(function(e){
+    return state.logFilter === 'all' || e.lv === state.logFilter;
+  });
+  var lvCls = {INFO:'lv-i', WARN:'lv-w', ERROR:'lv-e'};
+  $('#logBody').innerHTML = list.map(function(e, n){
+    return '<tr' + (n === 0 && state.logs[0] && e.id === state.logs[0].id ? ' class="fresh"' : '') + '>' +
+      '<td class="tm num">' + e.t + '</td>' +
+      '<td class="' + lvCls[e.lv] + ' lg-lv">' + e.lv + '</td>' +
+      '<td class="num">' + fmtObj(e.obj) + '</td>' +
+      '<td class="num" style="color:' + (e.cons === '268/268' ? '#8fd7b4' : '#fbbf24') + '">' + e.cons + '</td>' +
+      '<td class="num">' + e.ms + '</td>' +
+      '<td class="msg">' + e.msg + '</td>' +
+      '</tr>';
+  }).join('');
+  $('#logTotal').textContent = state.logs.length;
+}
+function addLog(entry){
+  state.logs.unshift(entry);
+  if (state.logs.length > 160) state.logs.length = 160;
+  renderLogs();
+}
+
+/* ==================== 告警 ==================== */
+var ST_TXT = {pending:'待处理', acked:'已确认', ignored:'已忽略'};
+var ST_CLS = {pending:'wt', acked:'ok', ignored:'gy'};
+var LV_CLS = {'高':'bad','中':'wt','低':'gy'};
+
+function renderAlerts(){
+  var list = ALERTS.filter(function(a){
+    return state.alertFilter === 'all' || a.st === state.alertFilter;
+  });
+  $('#alertBody').innerHTML = list.map(function(a){
+    var done = a.st !== 'pending';
+    return '<tr>' +
+      '<td class="num" style="color:#b9d8c6">' + a.id + '</td>' +
+      '<td class="num" style="color:#6d8b78">' + a.t + '</td>' +
+      '<td>' + a.type + '</td>' +
+      '<td class="num">' + a.slot + '</td>' +
+      '<td class="num" style="color:' + (a.dev.charAt(0) === '-' ? '#7fd8e4' : '#ff9aab') + '">' + a.dev + '</td>' +
+      '<td><span class="tag ' + LV_CLS[a.lv] + '">' + a.lv + '</span></td>' +
+      '<td><span class="tag ' + ST_CLS[a.st] + '">' + ST_TXT[a.st] + '</span>' +
+        (done ? '<span class="who" style="margin-left:6px">' + a.who + ' ' + a.ht + '</span>' : '') + '</td>' +
+      '<td><div class="op">' +
+        '<button class="ok" data-act="ack" data-id="' + a.id + '"' + (done ? ' disabled' : '') + '>确认</button>' +
+        '<button class="no" data-act="ign" data-id="' + a.id + '"' + (done ? ' disabled' : '') + '>忽略</button>' +
+      '</div></td>' +
+      '</tr>';
+  }).join('');
+  var pend = ALERTS.filter(function(a){ return a.st === 'pending'; }).length;
+  $('#pendCount').textContent = pend;
+  $('#badgeAlert').textContent = pend;
+  $('#badgeAlert').style.display = pend ? '' : 'none';
+}
+
+function handleAlert(id, act){
+  var a = ALERTS.filter(function(x){ return x.id === id; })[0];
+  if (!a || a.st !== 'pending') return;
+  a.st = act === 'ack' ? 'acked' : 'ignored';
+  a.who = act === 'ack' ? '谭文军' : '冯雪';
+  var d = new Date();
+  a.ht = p2(d.getHours()) + ':' + p2(d.getMinutes());
+  renderAlerts();
+  addLog(makeLog('工单 ' + id + ' ' + (act === 'ack' ? '已确认并入计划' : '判定设备侧扰动, 已忽略'), act === 'ack' ? 'INFO' : 'WARN'));
+  toast('工单 ' + id + ' → ' + ST_TXT[a.st] + ' (处理人 ' + a.who + ')');
+}
+
+/* ==================== 结算 ==================== */
+function renderSettle(){
+  $('#settleBody').innerHTML = SETTLE.map(function(s, n){
+    return '<tr class="click' + (n === state.monthIdx ? ' sel' : '') + '" data-mon="' + n + '">' +
+      '<td class="num">' + s.m + '</td>' +
+      '<td class="num">' + s.gen.toFixed(1) + '</td>' +
+      '<td class="num">' + s.peak.toFixed(1) + '%</td>' +
+      '<td class="num">' + s.val.toFixed(1) + '%</td>' +
+      '<td class="num">' + s.arb.toFixed(1) + '</td>' +
+      '<td class="num">' + s.util.toFixed(1) + '%</td>' +
+      '<td class="num">' + s.kwh + '</td>' +
+      '<td><span class="tag ' + (s.st === '结算中' ? 'wt' : 'ok') + '">' + s.st + '</span></td>' +
+      '</tr>';
+  }).join('');
+  var m = SETTLE[state.monthIdx];
+  $('#monLabel').textContent = m.m;
+  $('#settleMonHint').textContent = m.st;
+  var peakKwh = r1(m.gen * m.peak / 100);
+  var valKwh = r1(m.gen * m.val / 100);
+  var cyc = Math.round(m.gen * 0.42);
+  $('#settleKv').innerHTML =
+    '<div class="kv"><span>峰段电量</span><b>' + peakKwh.toFixed(1) + ' 万度</b></div>' +
+    '<div class="kv"><span>谷段电量</span><b>' + valKwh.toFixed(1) + ' 万度</b></div>' +
+    '<div class="kv"><span>峰谷套利收益</span><b>' + m.arb.toFixed(1) + ' 万元</b></div>' +
+    '<div class="kv"><span>储能循环次数</span><b>' + cyc + ' 次</b></div>' +
+    '<div class="kv"><span>余气利用率</span><b>' + m.util.toFixed(1) + '%</b></div>' +
+    '<div class="kv"><span>吨钢电耗</span><b>' + m.kwh + ' kWh</b></div>' +
+    '<div class="kv"><span>结算依据</span><b>分时计量表计口径</b></div>';
+}
+
+/* ==================== 视图切换 ==================== */
+function setNav(key){
+  state.nav = key;
+  var items = document.querySelectorAll('.nav-item');
+  for (var i = 0; i < items.length; i++){
+    items[i].classList.toggle('active', items[i].getAttribute('data-nav') === key);
+  }
+  var views = document.querySelectorAll('.view');
+  for (var j = 0; j < views.length; j++){
+    views[j].classList.toggle('active', views[j].id === 'view-' + key);
+  }
+  if (key === 'plan') renderPlan();
+  if (key === 'settle') renderSettle();
+  $('.main').scrollTop = 0;
+}
+
+/* ==================== 事件绑定 ==================== */
+function bind(){
+  /* 导航 */
+  document.getElementById('nav').addEventListener('click', function(ev){
+    var b = ev.target.closest('.nav-item');
+    if (b) setNav(b.getAttribute('data-nav'));
+  });
+
+  /* 日 / 周 */
+  document.getElementById('modeSeg').addEventListener('click', function(ev){
+    var b = ev.target.closest('.seg-btn');
+    if (!b) return;
+    var m = b.getAttribute('data-mode');
+    if (m === state.mode) return;
+    state.mode = m;
+    document.querySelectorAll('#modeSeg .seg-btn').forEach(function(x){ x.classList.toggle('on', x === b); });
+    renderPlan();
+  });
+
+  /* 日期前后 */
+  $('#datePrev').addEventListener('click', function(){ state.shift--; renderPlan(); });
+  $('#dateNext').addEventListener('click', function(){
+    if (state.shift >= 0){ toast('已到最新一日, 未来日期暂不解算', true); return; }
+    state.shift++; renderPlan();
+  });
+
+  /* 重新求解 */
+  $('#btnResolve').addEventListener('click', function(){
+    var b = $('#btnResolve');
+    b.disabled = true;
+    b.textContent = '求解中…';
+    setTimeout(function(){
+      state.jitter = PLAN.map(function(){ return (Math.random() - 0.5) * 0.6; });
+      state.solves++;
+      $('#solveCount').textContent = state.solves;
+      renderPlan();
+      addLog(makeLog('手动复算完成, 24 个时段出力计划已刷新', 'INFO'));
+      b.disabled = false;
+      b.textContent = '重新求解';
+      toast('成均AI 调度求解器复算完成, 计划明细已刷新');
+    }, 850);
+  });
+
+  /* 计划表行点击 */
+  $('#planBody').addEventListener('click', function(ev){
+    var tr = ev.target.closest('tr[data-hour]');
+    if (!tr) return;
+    state.hour = parseInt(tr.getAttribute('data-hour'), 10);
+    renderChart();
+    renderPlanTable();
+    renderSeg();
+  });
+
+  /* 周表行点击 */
+  $('#weekBody').addEventListener('click', function(ev){
+    var tr = ev.target.closest('tr[data-shift]');
+    if (!tr) return;
+    var sh = parseInt(tr.getAttribute('data-shift'), 10);
+    state.shift = sh;
+    state.mode = 'day';
+    document.querySelectorAll('#modeSeg .seg-btn').forEach(function(x){
+      x.classList.toggle('on', x.getAttribute('data-mode') === 'day');
+    });
+    renderPlan();
+    toast('已切换到 ' + fmtDate(dateOf(sh)) + ' 的 24 小时计划');
+  });
+
+  /* 曲线 hover / 点击 */
+  $('#chart').addEventListener('mousemove', chartHover);
+  $('#chart').addEventListener('mouseleave', chartLeave);
+  $('#chart').addEventListener('click', function(ev){
+    var rect = this.getBoundingClientRect();
+    if (!rect.width) return;
+    var sx = (ev.clientX - rect.left) * (CW / rect.width);
+    state.hour = clamp(Math.round((sx - PL) / STEP_X), 0, 23);
+    renderChart();
+    renderPlanTable();
+    renderSeg();
+  });
+
+  /* 策略卡 */
+  $('#stratCards').addEventListener('click', function(ev){
+    var c = ev.target.closest('.scard');
+    if (!c) return;
+    state.strat = c.getAttribute('data-strat');
+    renderStratCards();
+    fillForm(state.strat);
+  });
+
+  /* 表单保存 / 重置 */
+  $('#btnSave').addEventListener('click', saveStrategy);
+  $('#btnReset').addEventListener('click', function(){
+    state.strat = 'balanced';
+    renderStratCards();
+    fillForm('balanced');
+    toast('已恢复成均AI 推荐参数 (均衡)');
+  });
+  ['fDis','fCha','fOut','fPre','fRate','fTol'].forEach(function(id){
+    $('#' + id).addEventListener('input', function(){
+      $('#formNote').textContent = '参数已修改, 保存时将重新校验';
+    });
+  });
+
+  /* 日志筛选 / 暂停 */
+  $('#logSeg').addEventListener('click', function(ev){
+    var b = ev.target.closest('.seg-btn');
+    if (!b) return;
+    state.logFilter = b.getAttribute('data-lv');
+    document.querySelectorAll('#logSeg .seg-btn').forEach(function(x){ x.classList.toggle('on', x === b); });
+    renderLogs();
+  });
+  $('#btnPause').addEventListener('click', function(){
+    state.logPaused = !state.logPaused;
+    this.textContent = state.logPaused ? '继续推送' : '暂停推送';
+    this.classList.toggle('ghost', !state.logPaused);
+    $('#logHint').textContent = state.logPaused ? '推送已暂停, 历史记录仍可筛选' : '每 2.8 秒追加一轮求解记录';
+    toast(state.logPaused ? '日志推送已暂停' : '日志推送已恢复');
+  });
+
+  /* 告警筛选与流转 */
+  $('#alertSeg').addEventListener('click', function(ev){
+    var b = ev.target.closest('.seg-btn');
+    if (!b) return;
+    state.alertFilter = b.getAttribute('data-st');
+    document.querySelectorAll('#alertSeg .seg-btn').forEach(function(x){ x.classList.toggle('on', x === b); });
+    renderAlerts();
+  });
+  $('#alertBody').addEventListener('click', function(ev){
+    var b = ev.target.closest('button[data-act]');
+    if (!b || b.disabled) return;
+    handleAlert(b.getAttribute('data-id'), b.getAttribute('data-act'));
+  });
+
+  /* 结算月份 */
+  $('#monPrev').addEventListener('click', function(){
+    if (state.monthIdx <= 0){ toast('已到最早结算月 2024-03', true); return; }
+    state.monthIdx--; renderSettle();
+  });
+  $('#monNext').addEventListener('click', function(){
+    if (state.monthIdx >= SETTLE.length - 1){ toast('已到最新结算月', true); return; }
+    state.monthIdx++; renderSettle();
+  });
+  $('#settleBody').addEventListener('click', function(ev){
+    var tr = ev.target.closest('tr[data-mon]');
+    if (!tr) return;
+    state.monthIdx = parseInt(tr.getAttribute('data-mon'), 10);
+    renderSettle();
+  });
+}
+
+/* ==================== 初始化 ==================== */
+function init(){
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  state.selDate = dateOf(0);
+
+  /* 初始日志 */
+  var seeds = [
+    '峰段出力重排完成, 转炉煤气柜压降 0.41 kPa',
+    '约束集热启动完成, 生效 268 条, 缓存命中 86%',
+    '焦炉煤气平衡校验通过, 余量 15.8 km³/h',
+    '谷段储能充电完成, SOC 26.4%',
+    '出力计划已下发至 3 台机组, 待执行确认',
+    '晚峰出力偏差 2.2 MW, 触发局部复算',
+    '采集通道抖动 62 ms, 已切换备用通道',
+    '峰谷套利目标刷新, 当日边际收益 12.84 万元'
+  ];
+  for (var n = 0; n < seeds.length; n++){
+    state.logs.push(makeLog(seeds[n], n === 5 ? 'WARN' : 'INFO'));
+  }
+  state.logs.reverse();
+
+  renderStratCards();
+  fillForm(state.strat);
+  renderVersions();
+  renderAlerts();
+  renderSettle();
+  renderLogs();
+  renderPlan();
+  bind();
+
+  /* 日志定时推送 */
+  setInterval(function(){
+    if (state.logPaused) return;
+    addLog(makeLog(null, null));
+  }, 2800);
+
+  addLog(makeLog('成均AI 调度求解器接入运行, 余气发电调度台已就绪', 'INFO'));
+}
+
+init();
+})();
+</script>
+</body>
+</html>

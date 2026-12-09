@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>设备故障诊断智能体 · 选矿厂AI智能体管控平台</title>
+<link rel="stylesheet" href="css/common.css">
+<style>
+.dev-tab { display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border-radius: 4px; cursor: pointer; font-size: 12.5px; border: 1px solid var(--line2); color: var(--txt2); background: rgba(13,32,60,.5); transition: all .18s; }
+.dev-tab.active { color: var(--cyan); border-color: rgba(41,197,255,.55); background: rgba(41,197,255,.12); }
+.dev-tab:hover { color: var(--txt); }
+.topo-node { cursor: pointer; }
+.topo-node text { pointer-events: none; }
+.meas-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.meas-row .mr-label { width: 92px; flex: none; font-size: 12px; color: var(--txt2); }
+.meas-row .mr-val { width: 70px; flex: none; text-align: right; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.meas-row .mr-val.hl { color: var(--red); }
+</style>
+</head>
+<body>
+<div class="screen">
+
+  <!-- 顶部栏 -->
+  <div class="topbar">
+    <div class="tb-left">
+      <a class="btn-back" href="index.html"><span data-ic="back"></span>返回首页</a>
+      <div style="margin-left:10px">
+        <div class="tb-title" style="font-size:19px"><span data-ic="gear" style="color:var(--cyan);font-size:20px;margin-right:8px"></span>设备故障诊断智能体</div>
+        <div class="tb-sub">全厂设备 · 预测性维护 / 频谱诊断 / 剩余寿命预测</div>
+      </div>
+    </div>
+    <div class="tb-center"><span class="page-tag">关键设备 42 台在线监测 · 1 条预警研判中</span></div>
+    <div class="tb-right">
+      <span class="tb-status warn" id="tbStatus"><span class="dot warn pulse"></span>预警研判中</span>
+      <div class="tb-item"><span data-ic="clock" style="font-size:16px;color:var(--cyan)"></span><span class="tb-time" data-clock>--:--:--</span></div>
+      <div class="dd" id="ddRefresh">
+        <button class="dd-btn"><span data-ic="refresh"></span><span class="dd-label">刷新 5s</span><span>▾</span></button>
+        <div class="dd-menu">
+          <div class="dd-item" data-dd-val="5s" data-act="setRefresh"><span class="dd-lb">刷新 5s</span></div>
+          <div class="dd-item" data-dd-val="10s" data-act="setRefresh"><span class="dd-lb">刷新 10s</span></div>
+          <div class="dd-item" data-dd-val="30s" data-act="setRefresh"><span class="dd-lb">刷新 30s</span></div>
+        </div>
+      </div>
+      <div class="dd" id="ddDrill">
+        <button class="dd-btn btn-warn" style="border-color:rgba(255,176,32,.5);color:var(--yellow)"><span data-ic="fire"></span><span class="dd-label">维修处置</span><span>▾</span></button>
+        <div class="dd-menu">
+          <div class="dd-item" data-dd-val="order" data-act="showOrder"><span class="dd-lb">生成维修工单</span></div>
+          <div class="dd-sep"></div>
+          <div class="dd-item" data-dd-val="lib" data-act="showLib"><span class="dd-lb">历史故障库检索</span></div>
+          <div class="dd-item" data-dd-val="parts" data-act="showParts"><span class="dd-lb">备件库存核查</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="body">
+    <!-- 左侧功能标签 -->
+    <div class="fn-tabs" data-tabs="panels">
+      <div class="fn-item active" data-tab="monitor"><span class="fn-ic" data-ic="monitor"></span><span class="fn-name">实时监测</span><span class="fn-en">REALTIME</span></div>
+      <div class="fn-item" data-tab="trend"><span class="fn-ic" data-ic="chart"></span><span class="fn-name">趋势分析</span><span class="fn-en">TREND</span></div>
+      <div class="fn-item" data-tab="alarms"><span class="fn-ic" data-ic="bell"></span><span class="fn-name">告警记录</span><span class="fn-en">ALARM</span></div>
+      <div class="fn-item" data-tab="config"><span class="fn-ic" data-ic="gear"></span><span class="fn-name">参数配置</span><span class="fn-en">CONFIG</span></div>
+      <div class="fn-card fn-foot">
+        <div style="font-weight:700;color:var(--cyan);margin-bottom:5px"><span data-ic="chip" style="margin-right:6px"></span>智能体状态</div>
+        <div class="fc-row"><span>诊断引擎</span><b class="hl-green">在线</b></div>
+        <div class="fc-row"><span>监测测点</span><b>428 个</b></div>
+        <div class="fc-row"><span>预警准确率</span><b>92%</b></div>
+        <div class="fc-row"><span>本次会话</span><b>6.8 h</b></div>
+      </div>
+    </div>
+
+    <!-- 中部主区 -->
+    <div class="main" id="panels">
+      <!-- ===== 实时监测 ===== -->
+      <div class="tab-panel active" data-panel="monitor">
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <div class="kpi-label">设备开机率 <span class="kpi-unit">目标 ≥96%</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kAvail">96.8</span><span class="unit">%</span></div>
+            <div class="kpi-foot"><span class="delta up">▲ +0.6pp</span><span class="kpi-sub">较上月 · 42 台关键设备</span></div>
+          </div>
+          <div class="kpi-card c-green">
+            <div class="kpi-label">非计划停机时长 <span class="kpi-unit">月度</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kDowntime">1.2</span><span class="unit">h</span></div>
+            <div class="kpi-foot"><span class="delta up">▼ -23%</span><span class="kpi-sub">同比 · 预测性维护成效</span></div>
+          </div>
+          <div class="kpi-card c-purple">
+            <div class="kpi-label">故障预警准确率 <span class="kpi-unit">近90日</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kAcc">92</span><span class="unit">%</span></div>
+            <div class="kpi-foot"><span class="delta up">▲ +4pp</span><span class="kpi-sub">模型持续迭代优化</span></div>
+          </div>
+          <div class="kpi-card c-warn">
+            <div class="kpi-label">备件库存充足率 <span class="kpi-unit">预警线 85%</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kParts">95.4</span><span class="unit">%</span></div>
+            <div class="kpi-foot"><span class="delta flat">◆ 充足</span><span class="kpi-sub">关键备件 6 类在库</span></div>
+          </div>
+        </div>
+
+        <div class="viz-row" style="flex:none;height:44%;gap:12px;display:flex">
+          <!-- 设备拓扑 -->
+          <div class="panel" style="flex:4.6">
+            <div class="panel-hd"><div class="ph-t">全厂关键设备拓扑</div><div class="ph-r"><span class="dot err"></span> 预警 1 <span class="dot ok"></span> 正常 41</div></div>
+            <div class="panel-bd">
+              <svg class="topo-svg" viewBox="0 0 640 300" style="width:100%;height:100%" preserveAspectRatio="xMidYMid meet">
+                <defs>
+                  <linearGradient id="dg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123a63"/><stop offset="1" stop-color="#0a2038"/></linearGradient>
+                </defs>
+                <text x="36" y="24" fill="#5d7fa6" font-size="12">破碎车间</text>
+                <text x="210" y="24" fill="#5d7fa6" font-size="12">磨矿车间</text>
+                <text x="420" y="24" fill="#5d7fa6" font-size="12">浮选车间</text>
+                <text x="540" y="150" fill="#5d7fa6" font-size="12">脱水车间</text>
+                <!-- 破碎机 -->
+                <g class="topo-node" data-dev="crusher">
+                  <rect x="46" y="60" width="52" height="34" rx="6" fill="url(#dg1)" stroke="#2ea8ff" stroke-width="1.6"/>
+                  <path d="M72 60 L72 48 L96 54 L96 60" fill="url(#dg1)" stroke="#2ea8ff" stroke-width="1.6"/>
+                  <circle cx="72" cy="94" r="4" fill="#2ee6a8"><animate attributeName="r" values="4;5.5;4" dur="2s" repeatCount="indefinite"/></circle>
+                  <text x="72" y="118" text-anchor="middle" fill="#d9e7ff" font-size="13">破碎机</text>
+                  <text x="72" y="134" text-anchor="middle" fill="#5d7fa6" font-size="10.5">负荷 82%</text>
+                </g>
+                <!-- 球磨机 -->
+                <g class="topo-node" data-dev="mill">
+                  <rect x="168" y="66" width="120" height="44" rx="22" fill="url(#dg1)" stroke="#ff4d5e" stroke-width="2"/>
+                  <circle cx="228" cy="88" r="15" fill="none" stroke="#ff4d5e" stroke-width="1.5" stroke-dasharray="4 5">
+                    <animateTransform attributeName="transform" type="rotate" from="0 228 88" to="360 228 88" dur="7s" repeatCount="indefinite"/>
+                  </circle>
+                  <circle cx="228" cy="88" r="4" fill="#ff4d5e">
+                    <animate attributeName="opacity" values="1;.35;1" dur="1s" repeatCount="indefinite"/>
+                  </circle>
+                  <text x="228" y="136" text-anchor="middle" fill="#ff8a8a" font-size="13">球磨机</text>
+                  <text x="228" y="152" text-anchor="middle" fill="#ff8a8a" font-size="10.5">轴承预警</text>
+                </g>
+                <!-- 旋流器 -->
+                <g class="topo-node" data-dev="cyclone">
+                  <path d="M322 66 L352 66 L362 94 L344 138 L330 138 L312 94 Z" fill="url(#dg1)" stroke="#2ea8ff" stroke-width="1.6"/>
+                  <circle cx="337" cy="138" r="3.5" fill="#2ee6a8"/>
+                  <text x="337" y="162" text-anchor="middle" fill="#d9e7ff" font-size="13">旋流器组</text>
+                </g>
+                <!-- 渣浆泵 -->
+                <g class="topo-node" data-dev="pump">
+                  <circle cx="262" cy="196" r="20" fill="url(#dg1)" stroke="#2ea8ff" stroke-width="1.6"/>
+                  <path d="M262 178 A18 18 0 0 1 280 196 A18 18 0 0 1 262 214 A18 18 0 0 1 244 196 A18 18 0 0 1 262 178" fill="none" stroke="#2ea8ff" stroke-width="1.4">
+                    <animateTransform attributeName="transform" type="rotate" from="0 262 196" to="360 262 196" dur="2.4s" repeatCount="indefinite"/>
+                  </path>
+                  <circle cx="262" cy="196" r="3.5" fill="#2ee6a8"/>
+                  <text x="262" y="242" text-anchor="middle" fill="#d9e7ff" font-size="13">渣浆泵 ×3</text>
+                  <text x="262" y="258" text-anchor="middle" fill="#5d7fa6" font-size="10.5">3#振动偏高</text>
+                </g>
+                <!-- 浮选机 -->
+                <g class="topo-node" data-dev="cells">
+                  <rect x="388" y="60" width="150" height="58" rx="8" fill="url(#dg1)" stroke="#2ea8ff" stroke-width="1.6"/>
+                  <line x1="416" y1="60" x2="416" y2="118" stroke="#1d4a7d" stroke-width="2"/>
+                  <line x1="463" y1="60" x2="463" y2="118" stroke="#1d4a7d" stroke-width="2"/>
+                  <line x1="510" y1="60" x2="510" y2="118" stroke="#1d4a7d" stroke-width="2"/>
+                  <path d="M400 84 Q 424 80 448 84 M400 96 Q 424 92 448 96" fill="none" stroke="#29c5ff" stroke-width="1.3" opacity=".8"/>
+                  <circle cx="463" cy="118" r="3.5" fill="#2ee6a8"/>
+                  <text x="463" y="142" text-anchor="middle" fill="#d9e7ff" font-size="13">浮选机 42台</text>
+                  <text x="463" y="158" text-anchor="middle" fill="#5d7fa6" font-size="10.5">电机监测正常</text>
+                </g>
+                <!-- 浓缩机 -->
+                <g class="topo-node" data-dev="thickener">
+                  <ellipse cx="572" cy="206" rx="44" ry="16" fill="url(#dg1)" stroke="#2ea8ff" stroke-width="1.6"/>
+                  <ellipse cx="572" cy="206" rx="24" ry="8" fill="none" stroke="#29c5ff" stroke-width="1.2">
+                    <animateTransform attributeName="transform" type="rotate" from="0 572 206" to="360 572 206" dur="9s" repeatCount="indefinite"/>
+                  </ellipse>
+                  <circle cx="572" cy="222" r="3.5" fill="#2ee6a8"/>
+                  <text x="572" y="248" text-anchor="middle" fill="#d9e7ff" font-size="13">浓缩机</text>
+                </g>
+                <!-- 压滤机 -->
+                <g class="topo-node" data-dev="filter">
+                  <rect x="490" y="262" width="120" height="22" rx="4" fill="url(#dg1)" stroke="#2ea8ff" stroke-width="1.6"/>
+                  <line x1="505" y1="262" x2="505" y2="284" stroke="#1d4a7d" stroke-width="2"/>
+                  <line x1="535" y1="262" x2="535" y2="284" stroke="#1d4a7d" stroke-width="2"/>
+                  <line x1="565" y1="262" x2="565" y2="284" stroke="#1d4a7d" stroke-width="2"/>
+                  <line x1="595" y1="262" x2="595" y2="284" stroke="#1d4a7d" stroke-width="2"/>
+                  <circle cx="550" cy="284" r="3.5" fill="#2ee6a8"/>
+                  <text x="550" y="300" text-anchor="middle" fill="#d9e7ff" font-size="12">压滤机 ×4</text>
+                </g>
+                <text x="640" y="16" text-anchor="end" fill="#5d7fa6" font-size="11">点击设备切换诊断对象</text>
+              </svg>
+            </div>
+          </div>
+          <!-- 设备详情 -->
+          <div class="panel" style="flex:5.4">
+            <div class="panel-hd">
+              <div class="ph-t" id="devTitle">设备详情 · 球磨机（2#系列）</div>
+              <div class="ph-r">
+                <span class="dev-tab active" data-dev="mill">球磨机</span>
+                <span class="dev-tab" data-dev="pump">渣浆泵</span>
+                <span class="dev-tab" data-dev="cells">浮选机</span>
+              </div>
+            </div>
+            <div class="panel-bd pad" style="display:flex;gap:14px">
+              <div style="flex:1;border:1px solid var(--line);border-radius:6px;background:rgba(9,22,42,.5);display:flex;align-items:center;justify-content:center;overflow:hidden" id="devSketch"></div>
+              <div style="flex:1.25;padding:6px 8px">
+                <div class="meas-row"><span class="mr-label">驱动端轴承温度</span><div class="pbar" style="flex:1;height:10px"><div class="pbar-fill err" id="pmTemp" style="width:74%"></div></div><span class="mr-val hl" id="pvTemp">74.2℃</span></div>
+                <div class="meas-row"><span class="mr-label">驱动端振动烈度</span><div class="pbar" style="flex:1;height:10px"><div class="pbar-fill err" id="pmVib" style="width:82%"></div></div><span class="mr-val hl" id="pvVib">4.6mm/s</span></div>
+                <div class="meas-row"><span class="mr-label">稀油站油压</span><div class="pbar" style="flex:1;height:10px"><div class="pbar-fill" id="pmOil" style="width:58%"></div></div><span class="mr-val" id="pvOil">0.28MPa</span></div>
+                <div class="meas-row"><span class="mr-label">磨机电流</span><div class="pbar" style="flex:1;height:10px"><div class="pbar-fill" id="pmCur" style="width:50%"></div></div><span class="mr-val" id="pvCur">198A</span></div>
+                <div class="m-block mt10" style="margin-bottom:0">
+                  <div class="mb-t"><span data-ic="warn"></span>测点诊断结论</div>
+                  <div class="mb-txt" id="devDiag" style="font-size:11.5px">驱动端轴承温度、振动同步抬升，频谱出现内圈故障特征频率，判定<b style="color:var(--red)">轴承内圈早期磨损</b>。</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="viz-row" style="flex:1;min-height:0;gap:12px;display:flex">
+          <div class="panel">
+            <div class="panel-hd"><div class="ph-t" id="specTitle">振动频谱分析 · 球磨机驱动端</div><div class="ph-r"><span class="tag warn">采样 25.6kHz · 4,096 线</span></div></div>
+            <div class="panel-bd"><div class="chart" id="chSpec"></div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-hd"><div class="ph-t">关键部件剩余寿命预测</div><div class="ph-r"><span class="tag warn">轴承进入更换窗口</span></div></div>
+            <div class="panel-bd pad" style="display:flex;flex-direction:column;justify-content:center;gap:16px">
+              <div>
+                <div class="pbar-label"><span>驱动端轴承（SKF 23064）</span><b class="hl-red">剩余 21% · 约 72 小时</b></div>
+                <div class="pbar"><div class="pbar-fill err" style="width:21%"></div></div>
+              </div>
+              <div>
+                <div class="pbar-label"><span>筒体衬板</span><b class="hl-green">剩余 72% · 5.8 个月</b></div>
+                <div class="pbar"><div class="pbar-fill green" style="width:72%"></div></div>
+              </div>
+              <div>
+                <div class="pbar-label"><span>渣浆泵叶轮（3#泵）</span><b class="hl-yellow">剩余 68% · 42 天</b></div>
+                <div class="pbar"><div class="pbar-fill" style="width:68%"></div></div>
+              </div>
+              <div>
+                <div class="pbar-label"><span>浮选机电机绝缘</span><b class="hl-green">剩余 55% · 26 个月</b></div>
+                <div class="pbar"><div class="pbar-fill green" style="width:55%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-strip">
+          <div class="panel">
+            <div class="panel-hd"><div class="ph-t">全厂关键设备运行状态</div><div class="ph-r"><span class="mut" data-hd-update>更新于 刚刚</span></div></div>
+            <div class="panel-bd tbl-scroll"><div id="tblDevices"></div></div>
+          </div>
+          <div class="panel" style="max-width:420px">
+            <div class="panel-hd"><div class="ph-t">诊断报告记录</div><div class="ph-r"><span class="tag info">今日 4 份</span></div></div>
+            <div class="panel-bd" style="overflow-y:auto"><div id="logPanel" style="padding:8px 10px"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 趋势分析 ===== -->
+      <div class="tab-panel" data-panel="trend">
+        <div class="viz">
+          <div class="viz-col c1">
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">球磨机驱动端振动趋势 · 24小时</div><div class="ph-r"><span class="mut">红线 = 报警阈值 4.5mm/s</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendVib"></div></div>
+            </div>
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">设备开机率 · 近6个月</div><div class="ph-r"><span class="tag ok">稳定提升</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendAvail"></div></div>
+            </div>
+          </div>
+          <div class="viz-col c1">
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">驱动端轴承温度趋势 · 24小时</div><div class="ph-r"><span class="mut">红线 = 70℃</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendTemp"></div></div>
+            </div>
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">非计划停机时长 · 近6个月</div><div class="ph-r"><span class="tag ok">同比 -23%</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendStop"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 告警记录 ===== -->
+      <div class="tab-panel" data-panel="alarms">
+        <div class="panel" style="flex:1">
+          <div class="panel-hd"><div class="ph-t">设备告警记录（近7日）</div><div class="ph-r"><span class="tag err">未处置 1</span><span class="tag gray">已处置 21</span></div></div>
+          <div class="panel-bd tbl-scroll"><div id="tblAlarms"></div></div>
+        </div>
+      </div>
+
+      <!-- ===== 参数配置 ===== -->
+      <div class="tab-panel" data-panel="config">
+        <div class="panel" style="flex:1">
+          <div class="panel-hd"><div class="ph-t">诊断与预警参数</div><div class="ph-r"><span class="tag info">修改需设备主管权限</span></div></div>
+          <div class="panel-bd pad" style="overflow:auto">
+            <div class="frm" style="max-width:760px;margin:6px auto">
+              <div class="frm-row"><div class="frm-label">轴承温度报警阈值</div><div class="frm-ctrl"><input class="inp" value="70"><div class="inp-hint">℃ · 超过触发温度预警并加密采样</div></div></div>
+              <div class="frm-row"><div class="frm-label">振动烈度报警阈值</div><div class="frm-ctrl"><input class="inp" value="4.5"><div class="inp-hint">mm/s · ISO 10816 三级区边界</div></div></div>
+              <div class="frm-row"><div class="frm-label">频谱采样策略</div><div class="frm-ctrl"><select class="sel"><option>连续采样 25.6kHz（当前）</option><option>整点采样 + 告警加密</option><option>整点采样</option></select></div></div>
+              <div class="frm-row"><div class="frm-label">剩余寿命预警提前量</div><div class="frm-ctrl"><input class="inp" value="72"><div class="inp-hint">小时 · 剩余寿命低于该值自动生成维修工单建议</div></div></div>
+              <div class="frm-row"><div class="frm-label">备件库存预警阈值</div><div class="frm-ctrl"><input class="inp" value="85"><div class="inp-hint">% · 充足率低于该值提醒补库</div></div></div>
+              <div class="frm-row"><div class="frm-label">诊断模型更新</div><div class="frm-ctrl"><select class="sel"><option>自动（月更）</option><option>人工审核后更新</option></select></div></div>
+              <div class="frm-row"><div class="frm-label"></div><div class="frm-ctrl flex gap8">
+                <button class="btn btn-primary" id="btnSaveCfg"><span data-ic="check"></span>保存配置</button>
+                <button class="btn btn-ghost" id="btnResetCfg"><span data-ic="refresh"></span>恢复默认</button>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧信息面板 -->
+    <div class="side">
+      <div class="sec" style="flex:1.1">
+        <div class="sec-hd"><div class="sh-t">故障诊断结果</div><span class="tag err" style="font-size:11px">1 条待处置</span></div>
+        <div class="sec-bd" id="diagPanel">
+          <div class="advice-card">
+            <div class="ac-h" id="faultName">球磨机 · 轴承内圈磨损</div>
+            <div class="ac-body" id="faultBody">
+              置信度 <b>87.3%</b><br>
+              特征频率：BPFI 173Hz 及 2× 谐波<br>
+              原因：润滑不足 + 长期重载，滚动体通过内圈缺陷<br>
+              预计恶化时间：<b>72 小时</b>内进入故障区
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sec" style="flex:1.25">
+        <div class="sec-hd"><div class="sh-t">维修处置建议</div><button class="btn btn-sm btn-warn" id="btnOrder">生成维修工单</button></div>
+        <div class="sec-bd" id="repairPanel">
+          <div class="m-block" style="margin-bottom:8px">
+            <div class="mb-t">排查步骤</div>
+            <div class="mb-txt">1. 停机后手动盘车检查异响<br>2. 拆检轴承端盖，确认滚道磨损<br>3. 更换轴承并恢复稀油站润滑</div>
+          </div>
+          <div class="m-block" style="margin-bottom:8px">
+            <div class="mb-t">备件需求</div>
+            <div class="mb-txt">轴承 SKF 23064 CCK/W33 <b>×2</b> · 密封圈套件 ×1<br>润滑油 Shell Omala S2 G 320 <b>×20L</b><br><span class="hl-green">库存充足（在库 4 套）</span></div>
+          </div>
+          <div class="m-block" style="margin-bottom:0">
+            <div class="mb-t">停机评估</div>
+            <div class="mb-txt">预计停机 <b>6 小时</b> · 建议窗口：夜班 22:00~04:00<br>影响产量约 <b>60 t</b>，可择机补产</div>
+          </div>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-hd"><div class="sh-t">历史故障库</div><span class="mut" style="font-size:11px">同类 3 条</span></div>
+        <div class="sec-bd" id="histPanel">
+          <div class="alert-item" data-hist="0"><span class="dot warn" style="margin-top:4px"></span>
+            <div class="ai-main"><div class="ai-title"><b>球磨机轴承外圈磨损</b><span class="tag gray">已修复</span></div><div class="ai-desc">2025-03-18 · 2#球磨机 · 处置耗时 6.5h</div></div></div>
+          <div class="alert-item" data-hist="1"><span class="dot warn" style="margin-top:4px"></span>
+            <div class="ai-main"><div class="ai-title"><b>渣浆泵叶轮磨损</b><span class="tag gray">已修复</span></div><div class="ai-desc">2025-01-27 · 1#渣浆泵 · 处置耗时 4h</div></div></div>
+          <div class="alert-item" data-hist="2"><span class="dot warn" style="margin-top:4px"></span>
+            <div class="ai-main"><div class="ai-title"><b>浮选机电机转子断条</b><span class="tag gray">已修复</span></div><div class="ai-desc">2024-12-09 · 5#浮选机 · 处置耗时 8h</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/echarts.min.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  /* ================= 设备数据模型 ================= */
+  var DEV = {
+    mill: {
+      name: '球磨机（2#系列）', sketch: 'mill',
+      meas: [
+        { label: '驱动端轴承温度', v: '74.2℃', p: 74, cls: 'err' },
+        { label: '驱动端振动烈度', v: '4.6mm/s', p: 82, cls: 'err' },
+        { label: '稀油站油压', v: '0.28MPa', p: 58, cls: '' },
+        { label: '磨机电流', v: '198A', p: 50, cls: '' }
+      ],
+      diag: '驱动端轴承温度、振动同步抬升，频谱出现内圈故障特征频率，判定<b style="color:var(--red)">轴承内圈早期磨损</b>。',
+      faultName: '球磨机 · 轴承内圈磨损', faultBody: '置信度 <b>87.3%</b><br>特征频率：BPFI 173Hz 及 2× 谐波<br>原因：润滑不足 + 长期重载<br>预计恶化时间：<b>72 小时</b>',
+      specTitle: '振动频谱分析 · 球磨机驱动端',
+      spec: {
+        freq: ['0', '50', '100', '150', '173', '200', '250', '300', '346', '400', '450', '500'],
+        amp: [0.8, 1.2, 0.7, 0.6, 4.2, 0.5, 0.5, 0.4, 2.1, 0.6, 0.5, 0.4],
+        markFreq: '173', markAmp: 4.2, markLabel: '内圈故障特征 BPFI 173Hz'
+      }
+    },
+    pump: {
+      name: '渣浆泵（3#）', sketch: 'pump',
+      meas: [
+        { label: '泵轴承温度', v: '58.6℃', p: 61, cls: '' },
+        { label: '泵体振动烈度', v: '3.8mm/s', p: 62, cls: 'warn' },
+        { label: '出口压力', v: '0.16MPa', p: 55, cls: '' },
+        { label: '电机电流', v: '86A', p: 48, cls: '' }
+      ],
+      diag: '泵体振动呈缓慢上升趋势，叶轮通过频率（5×转频）幅值偏高，判定<b style="color:var(--yellow)">叶轮磨损初期</b>，建议 2 周内安排检查。',
+      faultName: '渣浆泵 · 叶轮磨损初期', faultBody: '置信度 <b>78.6%</b><br>特征频率：BPF = 5×转频 123.5Hz<br>原因：磨蚀性矿浆长期冲刷<br>预计恶化时间：<b>42 天</b>',
+      specTitle: '振动频谱分析 · 渣浆泵（3#）',
+      spec: {
+        freq: ['0', '25', '50', '75', '100', '123.5', '125', '150', '175', '200'],
+        amp: [0.9, 0.8, 1.1, 0.7, 1.5, 4.6, 1.2, 1.0, 0.6, 0.8],
+        markFreq: '123.5', markAmp: 4.6, markLabel: '叶轮通过频率 BPF 123.5Hz'
+      }
+    },
+    cells: {
+      name: '浮选机（5#）', sketch: 'cells',
+      meas: [
+        { label: '电机轴承温度', v: '49.2℃', p: 52, cls: '' },
+        { label: '电机振动烈度', v: '1.9mm/s', p: 30, cls: '' },
+        { label: '气泵压力', v: '0.34MPa', p: 46, cls: '' },
+        { label: '电机电流', v: '52A', p: 44, cls: '' }
+      ],
+      diag: '各测点运行平稳，2×电源频率边带幅值正常，无断条特征，判定<b style="color:var(--green)">运行正常</b>。',
+      faultName: '浮选机 · 运行正常', faultBody: '置信度 <b>96.1%</b><br>2×电源频率 100Hz 边带无异常<br>电机、气泵状态健康<br>预计无维护需求',
+      specTitle: '振动频谱分析 · 浮选机电机（5#）',
+      spec: {
+        freq: ['0', '25', '50', '75', '100', '125', '150', '175', '200'],
+        amp: [0.6, 1.0, 1.8, 0.5, 2.2, 0.4, 0.5, 0.4, 0.3],
+        markFreq: '100', markAmp: 2.2, markLabel: '2×电源频率 100Hz（正常）'
+      }
+    }
+  };
+
+  /* ================= 设备结构示意图 ================= */
+  var SKETCH = {
+    mill: '<svg viewBox="0 0 220 150" style="width:86%;height:auto"><rect x="30" y="52" width="150" height="46" rx="23" fill="#0d2f55" stroke="#2ea8ff" stroke-width="1.6"/><circle cx="105" cy="75" r="17" fill="none" stroke="#29c5ff" stroke-width="1.4" stroke-dasharray="4 5"><animateTransform attributeName="transform" type="rotate" from="0 105 75" to="360 105 75" dur="6s" repeatCount="indefinite"/></circle><rect x="14" y="64" width="16" height="22" rx="3" fill="#0d2f55" stroke="#2ea8ff" stroke-width="1.4"/><rect x="190" y="64" width="16" height="22" rx="3" fill="#0d2f55" stroke="#2ea8ff" stroke-width="1.4"/><circle cx="22" cy="75" r="7" fill="none" stroke="#ff4d5e" stroke-width="2"><animate attributeName="opacity" values="1;.3;1" dur="1.1s" repeatCount="indefinite"/></circle><text x="22" y="56" text-anchor="middle" fill="#ff8a8a" font-size="10">驱动端轴承</text><text x="198" y="56" text-anchor="middle" fill="#8fb0d6" font-size="10">非驱动端</text><text x="105" y="120" text-anchor="middle" fill="#8fb0d6" font-size="11">筒体 · 转速 17.8 r/min</text></svg>',
+    pump: '<svg viewBox="0 0 220 150" style="width:86%;height:auto"><circle cx="105" cy="70" r="34" fill="#0d2f55" stroke="#2ea8ff" stroke-width="1.6"/><path d="M105 38 A32 32 0 0 1 137 70 A32 32 0 0 1 105 102 A32 32 0 0 1 73 70 A32 32 0 0 1 105 38" fill="none" stroke="#29c5ff" stroke-width="1.4"><animateTransform attributeName="transform" type="rotate" from="0 105 70" to="360 105 70" dur="2s" repeatCount="indefinite"/></path><path d="M105 44 L105 52 M127 62 L121 66 M118 82 L112 78" stroke="#29c5ff" stroke-width="2"/><rect x="137" y="62" width="52" height="16" rx="3" fill="#0d2f55" stroke="#2ea8ff" stroke-width="1.4"/><rect x="16" y="62" width="52" height="16" rx="3" fill="#0d2f55" stroke="#2ea8ff" stroke-width="1.4"/><text x="105" y="126" text-anchor="middle" fill="#8fb0d6" font-size="11">叶轮 · 转速 1,480 r/min</text></svg>',
+    cells: '<svg viewBox="0 0 220 150" style="width:86%;height:auto"><rect x="30" y="42" width="160" height="52" rx="8" fill="#0d2f55" stroke="#2ea8ff" stroke-width="1.6"/><line x1="60" y1="42" x2="60" y2="94" stroke="#1d4a7d" stroke-width="2"/><line x1="110" y1="42" x2="110" y2="94" stroke="#1d4a7d" stroke-width="2"/><line x1="160" y1="42" x2="160" y2="94" stroke="#1d4a7d" stroke-width="2"/><path d="M40 64 Q 60 60 80 64 M50 76 Q 70 72 90 76" fill="none" stroke="#29c5ff" stroke-width="1.3" opacity=".8"/><rect x="92" y="8" width="36" height="34" rx="4" fill="#0d2f55" stroke="#2ea8ff" stroke-width="1.6"/><circle cx="110" cy="25" r="9" fill="none" stroke="#29c5ff" stroke-width="1.4"><animateTransform attributeName="transform" type="rotate" from="0 110 25" to="360 110 25" dur="2.6s" repeatCount="indefinite"/></circle><text x="110" y="120" text-anchor="middle" fill="#8fb0d6" font-size="11">搅拌电机 · 1,440 r/min</text></svg>'
+  };
+
+  /* ================= 频谱图 ================= */
+  var chSpec = null;
+  function renderSpec(d) {
+    var opts = {
+      tooltip: { trigger: 'axis' },
+      grid: { left: 10, right: 12, top: 28, bottom: 4, containLabel: true },
+      xAxis: { type: 'category', data: d.spec.freq, name: 'Hz' },
+      yAxis: { type: 'value', name: 'mm/s²', max: 6 },
+      series: [{
+        type: 'line', data: d.spec.amp, symbol: 'none', smooth: true,
+        lineStyle: { width: 2, color: '#29c5ff' }, areaStyle: { color: 'rgba(41,197,255,.14)' },
+        markPoint: { symbol: 'pin', symbolSize: 34, data: [{ coord: [d.spec.markFreq, d.spec.markAmp], value: d.spec.markLabel, itemStyle: { color: d === DEV.mill ? '#ff4d5e' : '#ffc53d' }, label: { fontSize: 9, color: '#fff' } }] },
+        markLine: { silent: true, symbol: 'none', label: { formatter: '报警 4.0', color: '#ff4d5e', fontSize: 9 }, lineStyle: { color: 'rgba(255,77,94,.5)', type: 'dashed' }, data: [{ yAxis: 4 }] }
+      }]
+    };
+    if (!chSpec) chSpec = XK.chart('chSpec', opts);
+    else chSpec.setOption(opts, true);
+  }
+
+  /* ================= 设备切换 ================= */
+  var currentDev = 'mill';
+  function selectDev(key) {
+    currentDev = key;
+    var d = DEV[key];
+    document.querySelectorAll('.dev-tab').forEach(function (t) { t.classList.toggle('active', t.getAttribute('data-dev') === key); });
+    document.getElementById('devTitle').textContent = '设备详情 · ' + d.name;
+    document.getElementById('devSketch').innerHTML = SKETCH[d.sketch];
+    document.getElementById('specTitle').textContent = d.specTitle;
+    // 测点参数
+    var ids = [['pvTemp', 'pmTemp'], ['pvVib', 'pmVib'], ['pvOil', 'pmOil'], ['pvCur', 'pmCur']];
+    d.meas.forEach(function (m, i) {
+      document.getElementById(ids[i][0]).textContent = m.v;
+      document.getElementById(ids[i][0]).className = 'mr-val' + (m.cls === 'err' ? ' hl' : '');
+      var bar = document.getElementById(ids[i][1]);
+      bar.className = 'pbar-fill ' + m.cls;
+      bar.style.width = m.p + '%';
+    });
+    document.getElementById('devDiag').innerHTML = d.diag;
+    document.getElementById('faultName').textContent = d.faultName;
+    document.getElementById('faultBody').innerHTML = d.faultBody;
+    renderSpec(d);
+    // 拓扑高亮
+    document.querySelectorAll('.topo-node').forEach(function (n) {
+      var on = n.getAttribute('data-dev') === key;
+      n.style.opacity = on ? '1' : '.55';
+    });
+  }
+  document.querySelectorAll('.dev-tab').forEach(function (t) {
+    t.addEventListener('click', function () { selectDev(t.getAttribute('data-dev')); });
+  });
+  document.querySelectorAll('.topo-node').forEach(function (n) {
+    n.addEventListener('click', function () {
+      var key = n.getAttribute('data-dev');
+      if (key !== 'crusher' && key !== 'cyclone' && key !== 'thickener' && key !== 'filter') {
+        selectDev(key);
+        XK.toast('已切换诊断对象：' + DEV[key].name, 'info', 2400);
+      } else {
+        XK.toast(n.querySelector('text').textContent + '：运行正常，无诊断事项', 'ok', 2600);
+      }
+    });
+  });
+  selectDev('mill');
+
+  /* ================= 全厂设备表 ================= */
+  var DEV_ROWS = [
+    ['球磨机 2#系列', '轴承内圈磨损', '温度 74.2℃ · 振动 4.6mm/s', '预警'],
+    ['渣浆泵 3#', '叶轮磨损初期', '振动 3.8mm/s 缓慢上升', '关注'],
+    ['浮选机 42台', '正常', '电机监测全部正常', '正常'],
+    ['破碎机 HP500 ×2', '正常', '负荷 82% · 振动 1.6mm/s', '正常'],
+    ['旋流器组', '正常', '压力 0.16MPa 稳定', '正常'],
+    ['浓缩机', '正常', '耙架扭矩正常', '正常'],
+    ['压滤机 ×4', '正常', '3#保养中 · 4#运行', '正常']
+  ];
+  XK.renderTable(document.getElementById('tblDevices'), {
+    head: [{ t: '设备' }, { t: '诊断结论' }, { t: '关键参数' }, { t: '状态', center: true }],
+    rows: DEV_ROWS.map(function (r) {
+      var cls = r[3] === '正常' ? 'ok' : r[3] === '关注' ? 'warn' : 'err';
+      return [{ v: r[0], c: 'cyan' }, { v: r[1], c: r[3] === '预警' ? 'red' : r[3] === '关注' ? 'yellow' : 'green' }, r[2], { v: '<span class="tag ' + cls + '">' + r[3] + '</span>', center: true }];
+    })
+  });
+
+  /* ================= 日志 ================= */
+  var logEl = document.getElementById('logPanel');
+  [
+    { time: '15:58', tag: '诊断', cls: 'warn', txt: '球磨机驱动端轴承：频谱 BPFI 173Hz 幅值 +18%' },
+    { time: '14:20', tag: '诊断', cls: 'ok', txt: '浮选机 42 台电机巡检：全部正常' },
+    { time: '12:44', tag: '诊断', cls: 'warn', txt: '渣浆泵 3#：叶轮通过频率幅值超基线 1.6 倍' },
+    { time: '10:06', tag: '诊断', cls: 'ok', txt: '破碎机 HP500：振动趋势平稳，无异常特征' },
+    { time: '08:30', tag: '工单', cls: 'info', txt: '压滤机 3# 保养工单派发（计划 16:00 完成）' }
+  ].forEach(function (l) { XK.pushLog(logEl, { time: l.time, tag: l.tag, txt: '<b>' + l.txt + '</b>', tagCls: 'tag ' + l.cls }); });
+
+  /* ================= 维修工单 ================= */
+  function showOrder() {
+    XK.modal(
+      '<div class="m-block"><div class="mb-t"><span data-ic="doc"></span>维修工单（预生成）</div>' +
+      '<table class="tbl"><tr><th>工单号</th><td class="c-cyan num">GD-2025-0930-042</td><th>优先级</th><td class="c-red">高（72h内）</td></tr>' +
+      '<tr><th>设备</th><td>球磨机 2#系列 · 驱动端轴承</td><th>故障类型</th><td>轴承内圈磨损</td></tr>' +
+      '<tr><th>维修班组</th><td>机械维修一班</td><th>计划窗口</th><td>夜班 22:00~04:00</td></tr>' +
+      '<tr><th>预计工时</th><td>6 小时</td><th>影响产量</th><td>约 60 t（可补产）</td></tr></table></div>' +
+      '<div class="m-block"><div class="mb-t"><span data-ic="gear"></span>备件需求清单</div>' +
+      '<table class="tbl"><tr><th>备件</th><th>型号</th><th>数量</th><th>库存</th></tr>' +
+      '<tr><td>调心滚子轴承</td><td>SKF 23064 CCK/W33</td><td class="num">2</td><td class="c-green">在库 4</td></tr>' +
+      '<tr><td>轴承密封圈套件</td><td>23064 配套</td><td class="num">1</td><td class="c-green">在库 3</td></tr>' +
+      '<tr><td>齿轮润滑油</td><td>Shell Omala S2 G 320</td><td class="num">20 L</td><td class="c-green">在库 60L</td></tr></table></div>' +
+      '<div class="m-block"><div class="mb-t"><span data-ic="hand"></span>维修步骤（AI生成）</div>' +
+      '<div class="mb-txt">1. 断电挂牌，拆驱动端防护罩；2. 盘车检查异响，确认滚道磨损；3. 拆卸联轴器与轴承座；4. 更换轴承及密封，加注润滑；5. 试车测振，振动 ≤2.5mm/s 验收。</div></div>',
+      { title: '维修工单', icon: 'doc', buttons: [
+        { key: 'go', label: '确认派工', cls: 'btn-primary', onclick: function () {
+          XK.closeModal();
+          XK.toast('工单 GD-2025-0930-042 已派发至机械维修一班', 'ok', 3400);
+          XK.pushLog(logEl, { time: XK.now(), tag: '工单', txt: '<b>维修工单 GD-2025-0930-042 已派发（球磨机轴承）</b>', tagCls: 'tag info' });
+        } },
+        { key: 'c', label: '暂存草稿', cls: 'btn-ghost', onclick: function () { XK.closeModal(); XK.toast('工单已暂存，可稍后确认派工', 'info', 2600); } }
+      ] }
+    );
+  }
+
+  /* ================= 历史故障库 ================= */
+  var HIST = [
+    { t: '球磨机轴承外圈磨损（2025-03-18）', body: '<b>设备：</b>2#球磨机 非驱动端<br><b>特征：</b>BPFO 112Hz 谐波，温度 69℃<br><b>处置：</b>更换轴承 6202 ×2，停机 6.5h<br><b>复盘：</b>预警提前 96 小时，实现计划停机', effect: '避免非计划停机损失约 12 万元' },
+    { t: '渣浆泵叶轮磨损（2025-01-27）', body: '<b>设备：</b>1#渣浆泵<br><b>特征：</b>BPF 123.5Hz 幅值 3 倍基线<br><b>处置：</b>更换耐磨叶轮，停机 4h<br><b>复盘：</b>叶轮寿命 8 个月，符合磨损模型', effect: '备件提前 3 周采购，无等待停机' },
+    { t: '浮选机电机转子断条（2024-12-09）', body: '<b>设备：</b>5#浮选机电机<br><b>特征：</b>2×电源频率 ±滑差边带<br><b>处置：</b>返厂修复转子，停机 8h<br><b>复盘：</b>预警后 12 天完成修复', effect: '避免了电机烧毁的 5 万元损失' }
+  ];
+  document.querySelectorAll('[data-hist]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var h = HIST[+el.getAttribute('data-hist')];
+      XK.modal('<div class="m-block"><div class="mb-t"><span data-ic="clock"></span>' + h.t + '</div><div class="mb-txt">' + h.body + '</div></div>' +
+        '<div class="m-block"><div class="mb-t"><span data-ic="bolt"></span>价值</div><div class="mb-txt">' + h.effect + '</div></div>',
+        { title: '历史故障详情', icon: 'clock', buttons: [{ key: 'c', label: '关闭', cls: 'btn-primary', onclick: XK.closeModal }] });
+    });
+  });
+
+  /* ================= 备件库存核查 ================= */
+  function showParts() {
+    XK.modal(
+      '<div class="m-block"><div class="mb-t"><span data-ic="list"></span>关键备件库存核查</div>' +
+      '<table class="tbl"><tr><th>备件</th><th>库存</th><th>安全库存</th><th>状态</th></tr>' +
+      '<tr><td>轴承 SKF 23064</td><td class="num">4 套</td><td class="num">2 套</td><td class="c-green">充足</td></tr>' +
+      '<tr><td>渣浆泵叶轮</td><td class="num">2 件</td><td class="num">2 件</td><td class="c-yellow">达安全线</td></tr>' +
+      '<tr><td>衬板组件</td><td class="num">6 套</td><td class="num">3 套</td><td class="c-green">充足</td></tr>' +
+      '<tr><td>浮选机电机</td><td class="num">1 台</td><td class="num">1 台</td><td class="c-green">充足</td></tr>' +
+      '<tr><td>润滑油 G320</td><td class="num">60 L</td><td class="num">40 L</td><td class="c-green">充足</td></tr></table></div>' +
+      '<div class="m-block"><div class="mb-t"><span data-ic="check"></span>核查结论</div><div class="mb-txt">备件库存充足率 <b>95.4%</b>；渣浆泵叶轮已达安全库存线，已自动生成补库建议（采购周期 3 周）。</div></div>',
+      { title: '备件库存核查', icon: 'list', buttons: [{ key: 'c', label: '关闭', cls: 'btn-primary', onclick: XK.closeModal }] }
+    );
+  }
+
+  /* ================= 告警 Tab ================= */
+  var ALARM_ROWS = [
+    ['2025-09-30 15:20', '一级', '球磨机轴承', 'BPFI 173Hz 幅值超限，温度 74.2℃', '未处置'],
+    ['2025-09-30 12:44', '三级', '渣浆泵 3#', '叶轮通过频率超基线 1.6 倍', '跟踪中'],
+    ['2025-09-29 21:30', '三级', '压滤机 3#', '液压系统压力波动，安排保养', '已处置'],
+    ['2025-09-29 08:15', '四级', '破碎机', '振动瞬时升高，检查为给料冲击', '已处置'],
+    ['2025-09-28 17:50', '二级', '浓缩机', '耙架扭矩升高，减速机检查', '已处置'],
+    ['2025-09-27 23:10', '三级', '浮选机 5#', '电机电流波动，接线端子紧固', '已处置'],
+    ['2025-09-26 14:35', '四级', '旋流器组', '压力变送器漂移，已校准', '已处置'],
+    ['2025-09-25 09:40', '三级', '渣浆泵 1#', '轴承温度 61℃，润滑加注', '已处置']
+  ];
+  XK.renderTable(document.getElementById('tblAlarms'), {
+    head: [{ t: '时间' }, { t: '等级', center: true }, { t: '设备' }, { t: '内容' }, { t: '状态', center: true }],
+    rows: ALARM_ROWS.map(function (r) {
+      var lvlCls = r[1] === '一级' ? 'lvl-1' : r[1] === '二级' ? 'lvl-2' : r[1] === '三级' ? 'lvl-3' : 'lvl-4';
+      var stCls = r[4] === '已处置' ? 'gray' : r[4] === '跟踪中' ? 'warn' : 'err';
+      return [{ v: r[0], c: 'mut' }, { v: '<span class="lvl ' + lvlCls + '">' + r[1] + '</span>', center: true }, r[2], r[3], { v: '<span class="tag ' + stCls + '">' + r[4] + '</span>', center: true }];
+    })
+  });
+
+  /* ================= 趋势 Tab ================= */
+  function h24() { var arr = []; for (var i = 24 * 12; i >= 0; i--) arr.push(XK.hmOffset(-i * 5)); return arr; }
+  var t24 = h24();
+  function risingTrend(start, end) {
+    var arr = [], n = t24.length;
+    for (var i = 0; i < n; i++) arr.push(+(start + (end - start) * (i / n) + XK.rnd(-0.15, 0.15)).toFixed(1));
+    return arr;
+  }
+  XK.chart('chTrendVib', {
+    tooltip: { trigger: 'axis' }, legend: { data: ['振动烈度'], top: 0 },
+    grid: { left: 10, right: 12, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: t24, boundaryGap: false },
+    yAxis: { type: 'value', name: 'mm/s', min: 0, max: 6 },
+    series: [{ name: '振动烈度', type: 'line', data: risingTrend(2.1, 4.6), smooth: true, symbol: 'none', lineStyle: { width: 2, color: '#ff8a3d' }, areaStyle: { color: 'rgba(255,138,61,.12)' },
+      markLine: { silent: true, symbol: 'none', label: { formatter: '报警 4.5', color: '#ff4d5e', fontSize: 10 }, lineStyle: { color: 'rgba(255,77,94,.6)', type: 'dashed' }, data: [{ yAxis: 4.5 }] } }]
+  });
+  XK.chart('chTrendTemp', {
+    tooltip: { trigger: 'axis' }, legend: { data: ['轴承温度'], top: 0 },
+    grid: { left: 10, right: 12, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: t24, boundaryGap: false },
+    yAxis: { type: 'value', name: '℃', min: 40, max: 90 },
+    series: [{ name: '轴承温度', type: 'line', data: risingTrend(52, 74.2).map(function (v) { return +v.toFixed(1); }), smooth: true, symbol: 'none', lineStyle: { width: 2, color: '#ff4d5e' }, areaStyle: { color: 'rgba(255,77,94,.12)' },
+      markLine: { silent: true, symbol: 'none', label: { formatter: '报警 70℃', color: '#ff4d5e', fontSize: 10 }, lineStyle: { color: 'rgba(255,77,94,.6)', type: 'dashed' }, data: [{ yAxis: 70 }] } }]
+  });
+  XK.chart('chTrendAvail', {
+    tooltip: { trigger: 'axis' },
+    grid: { left: 10, right: 12, top: 24, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: ['04月', '05月', '06月', '07月', '08月', '09月'] },
+    yAxis: { type: 'value', name: '%', min: 90, max: 100 },
+    series: [{ type: 'line', data: [94.1, 94.8, 95.2, 95.7, 96.1, 96.8], smooth: true, symbol: 'circle', symbolSize: 7,
+      lineStyle: { width: 2.5, color: '#1fe6c3' }, itemStyle: { color: '#1fe6c3' }, areaStyle: { color: 'rgba(31,230,195,.12)' },
+      label: { show: true, fontSize: 10, color: '#8fb0d6' } }]
+  });
+  XK.chart('chTrendStop', {
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+    grid: { left: 10, right: 12, top: 24, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: ['04月', '05月', '06月', '07月', '08月', '09月'] },
+    yAxis: { type: 'value', name: 'h/月', max: 4 },
+    series: [{ type: 'bar', barWidth: 20, data: [3.4, 3.0, 2.7, 2.2, 1.6, 1.2],
+      itemStyle: { color: 'rgba(41,197,255,.6)', borderRadius: [3, 3, 0, 0] },
+      label: { show: true, position: 'top', fontSize: 10, color: '#8fb0d6' } }]
+  });
+
+  /* ================= 配置 ================= */
+  document.getElementById('btnSaveCfg').addEventListener('click', function () {
+    XK.toast('诊断与预警参数已保存并生效', 'ok', 3000);
+    XK.pushLog(logEl, { time: XK.now(), tag: '配置变更', txt: '<b>设备诊断预警参数更新（操作人：设备主管）</b>', tagCls: 'tag info' });
+  });
+  document.getElementById('btnResetCfg').addEventListener('click', function () { XK.toast('已恢复默认参数', 'info', 2400); });
+
+  /* ================= 动作注册 ================= */
+  XK.actions.setRefresh = function (val) {
+    XK.toast('数据刷新频率已切换为 ' + val, 'info', 2200);
+  };
+  XK.actions.showOrder = showOrder;
+  XK.actions.showLib = function () {
+    XK.modal('<div class="m-block"><div class="mb-t"><span data-ic="search"></span>同型同部位故障检索（球磨机驱动端轴承）</div>' +
+      '<table class="tbl"><tr><th>日期</th><th>设备</th><th>故障</th><th>处置</th><th>停机</th></tr>' +
+      '<tr><td class="num">2025-03-18</td><td>2#球磨机</td><td>轴承外圈磨损</td><td>更换轴承</td><td class="num">6.5h</td></tr>' +
+      '<tr><td class="num">2024-08-02</td><td>1#球磨机</td><td>轴承保持架损坏</td><td>更换轴承</td><td class="num">7h</td></tr>' +
+      '<tr><td class="num">2023-12-15</td><td>2#球磨机</td><td>轴承内圈磨损</td><td>更换轴承</td><td class="num">6h</td></tr></table></div>' +
+      '<div class="m-block"><div class="mb-t"><span data-ic="hand"></span>参考方案</div><div class="mb-txt">同类故障平均处置工时 <b>6.5 小时</b>，所需备件一致（SKF 23064 ×2），可直接套用本次工单模板。</div></div>',
+      { title: '历史故障库检索', icon: 'search', buttons: [{ key: 'c', label: '关闭', cls: 'btn-primary', onclick: XK.closeModal }] });
+  };
+  XK.actions.showParts = showParts;
+  document.getElementById('btnOrder').addEventListener('click', showOrder);
+
+  XK.startJitter(5000, function () {
+    document.querySelector('[data-hd-update]').textContent = '更新于 ' + XK.now();
+    if (currentDev === 'mill') {
+      var t = 74.2 + XK.rnd(-0.2, 0.2);
+      document.getElementById('pvTemp').textContent = t.toFixed(1) + '℃';
+      document.getElementById('pmTemp').style.width = Math.min(96, t / 1) + '%';
+    }
+  });
+})();
+</script>
+</body>
+</html>

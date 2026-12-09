@@ -1,0 +1,2425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>城市规划研判平台 · UrbanPlan Copilot ｜ CASE04</title>
+<style>
+/* ==========================================================================
+   1. 主题变量与基础排版
+   ========================================================================== */
+:root{
+  --bg:#F7F5F0;          /* 米白底 */
+  --panel:#FFFFFF;
+  --ink:#2E2C28;
+  --ink2:#5B564D;
+  --muted:#8A857A;
+  --line:#E3DED3;
+  --line2:#F0ECE3;
+  --primary:#5A7D5C;     /* 苔绿主色 */
+  --primary-d:#436046;
+  --primary-l:#EDF2EC;
+  --accent:#B5654A;      /* 砖红辅色 */
+  --accent-l:#F7EBE5;
+  --water:#CFE3D6;
+  --road:#EDE8DD;
+  --radius:12px;
+  --shadow:0 1px 2px rgba(46,44,40,.05), 0 10px 26px rgba(46,44,40,.055);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:14px;
+  line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:.2px}
+p{margin:0}
+ul,ol{margin:0;padding:0;list-style:none}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+pre{margin:0;font-family:ui-monospace,"Cascadia Code",Consolas,"Courier New",monospace}
+mark{background:#FBE9A6;color:#4A3A12;padding:0 2px;border-radius:3px}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#D8D2C5;border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ==========================================================================
+   2. 顶部栏 / 导航
+   ========================================================================== */
+.topbar{
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:12px 22px;
+  background:linear-gradient(180deg,#FFFFFF 0%,#FDFCF9 100%);
+  border-bottom:1px solid var(--line);
+  position:relative;z-index:20;
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{
+  width:38px;height:38px;border-radius:10px;flex:0 0 auto;
+  background:linear-gradient(140deg,var(--primary) 0%,#6F9070 100%);
+  color:#fff;font-size:17px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 12px rgba(90,125,92,.32);
+}
+.brand h1{font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{
+  font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;
+  background:var(--primary-l);color:var(--primary-d);border:1px solid #D3E0D3;
+}
+.badge.warn{background:var(--accent-l);color:#8E4A34;border-color:#EFD6CB}
+.sub{font-size:12px;color:var(--muted)}
+.hdr-meta{margin-left:auto;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.meta-item{font-size:12px;color:var(--muted);text-align:right;line-height:1.35}
+.meta-item b{display:block;color:var(--ink2);font-size:13px;font-weight:600}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--primary-d)}
+.live i{width:7px;height:7px;border-radius:50%;background:#5FA36B;box-shadow:0 0 0 3px rgba(95,163,107,.18);animation:breathe 2.2s infinite}
+@keyframes breathe{0%,100%{opacity:1}50%{opacity:.45}}
+
+.mainnav{
+  display:flex;gap:4px;flex-wrap:wrap;
+  padding:8px 22px 0;background:#FDFCF9;border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:18;
+}
+.mainnav button{
+  padding:8px 14px;border-radius:9px 9px 0 0;font-size:13px;color:var(--muted);
+  border:1px solid transparent;border-bottom:none;transition:.15s;
+}
+.mainnav button:hover{color:var(--primary-d);background:#F4F7F3}
+.mainnav button.on{color:var(--primary-d);background:#fff;border-color:var(--line);font-weight:600}
+
+/* ==========================================================================
+   3. 主布局
+   ========================================================================== */
+.wrap{max-width:1560px;margin:0 auto;padding:16px 22px 28px}
+.layout{display:grid;grid-template-columns:minmax(520px,1fr) 386px;gap:16px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;margin-top:16px}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden;
+}
+.card-hd{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:11px 14px;border-bottom:1px solid var(--line2);background:#FDFCFA;
+}
+.card-hd h2{font-size:14px;display:flex;align-items:center;gap:8px}
+.card-hd .hint{font-size:11.5px;color:var(--muted)}
+.card-bd{padding:14px}
+.tag{
+  font-size:11px;padding:1px 7px;border-radius:6px;background:#F2EFE8;color:var(--ink2);
+  border:1px solid var(--line);
+}
+.tag.green{background:var(--primary-l);color:var(--primary-d);border-color:#D3E0D3}
+.tag.red{background:var(--accent-l);color:#8E4A34;border-color:#EFD6CB}
+.tag.blue{background:#EAF0F4;color:#3F6274;border-color:#D8E3EA}
+
+/* 按钮 */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 13px;border-radius:8px;font-size:13px;font-weight:500;
+  background:var(--primary);color:#fff;transition:.16s;border:1px solid transparent;
+}
+.btn:hover{background:var(--primary-d)}
+.btn.ghost{background:#fff;color:var(--ink2);border-color:var(--line)}
+.btn.ghost:hover{background:#F7F5F0;color:var(--primary-d);border-color:#CFDCCF}
+.btn.small{padding:4px 10px;font-size:12px;border-radius:7px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+
+/* ==========================================================================
+   4. 地图区
+   ========================================================================== */
+.map-card .card-bd{padding:10px}
+.map-wrap{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line2);background:#FBFAF6}
+#cityMap{display:block;width:100%;height:auto}
+.map-bg{fill:#FBFAF6}
+.road{stroke:var(--road);stroke-width:18;stroke-linecap:round;fill:none}
+.road-line{stroke:#DCD5C6;stroke-width:1.5;stroke-dasharray:12 10;fill:none}
+.ring{fill:none;stroke:var(--road);stroke-width:16}
+.ring-line{fill:none;stroke:#DCD5C6;stroke-width:1.2}
+.river{fill:none;stroke:var(--water);stroke-width:58;stroke-linecap:round}
+.river-core{fill:none;stroke:#B7D6C4;stroke-width:26;stroke-linecap:round;opacity:.55}
+.bridge{fill:#F2EEE4;stroke:#DCD5C6;stroke-width:1}
+.grid-dot{fill:#E7E2D6}
+.district-txt{fill:#B9B2A3;font-size:13px;letter-spacing:3px}
+.map-label{fill:#9AA79B;font-size:12px;letter-spacing:4px}
+.scale-txt{fill:#8A857A;font-size:11px}
+
+.parcel{cursor:pointer}
+.parcel .body{stroke:#CFC7B8;stroke-width:1.2;transition:stroke .18s,stroke-width .18s,opacity .18s}
+.parcel:hover .body{stroke:var(--primary-d);stroke-width:2.2}
+.parcel .p-id{font-size:12px;font-weight:600;fill:#5F594C;pointer-events:none}
+.parcel .p-use{font-size:10.5px;fill:#8B8578;pointer-events:none}
+.parcel .p-area{font-size:10px;fill:#A39C8E;pointer-events:none}
+.parcel.dim{opacity:.16}
+.parcel.selected .body{stroke:var(--primary-d);stroke-width:3.4}
+.parcel.heritage .body{fill:#EFD3C9;stroke:var(--accent);stroke-width:3}
+.parcel.heritage .p-id{fill:#8E4A34}
+.parcel.lit .body{animation:litPulse 1.15s ease-in-out 2;stroke:var(--primary);stroke-width:3}
+@keyframes litPulse{
+  0%{stroke-width:2}
+  45%{stroke-width:4.4;stroke:#7FAa80}
+  100%{stroke-width:2.6}
+}
+.badge-g{opacity:0;transition:opacity .3s}
+.badge-g.show{opacity:1}
+.badge-bg{fill:var(--primary)}
+.badge-tx{fill:#fff;font-size:10px;font-weight:600}
+.parcel.heritage .badge-bg{fill:var(--accent)}
+.heritage-line{fill:none;stroke:var(--accent);stroke-width:2.6;stroke-dasharray:11 7;stroke-linejoin:round}
+.heritage-buf{fill:none;stroke:var(--accent);stroke-width:34;opacity:.09;stroke-linecap:round}
+.hidden-layer{display:none}
+
+/* 图层开关 */
+.layers{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.sw{
+  display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--ink2);
+  padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;transition:.16s;
+}
+.sw:hover{border-color:#CFDCCF}
+.sw .knob{width:26px;height:15px;border-radius:999px;background:#DED8CB;position:relative;transition:.18s;flex:0 0 auto}
+.sw .knob::after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.sw.on{color:var(--primary-d);border-color:#CFDCCF;background:var(--primary-l)}
+.sw.on .knob{background:var(--primary)}
+.sw.on .knob::after{left:13px}
+.sw.on.red{color:#8E4A34;background:var(--accent-l);border-color:#EFD6CB}
+.sw.on.red .knob{background:var(--accent)}
+
+/* 统计条 */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.stat{background:#FBF9F5;border:1px solid var(--line2);border-radius:10px;padding:8px 11px}
+.stat b{display:block;font-size:19px;font-weight:650;color:var(--primary-d);line-height:1.25}
+.stat span{font-size:11.5px;color:var(--muted)}
+.stat.red b{color:var(--accent)}
+
+/* 图例 */
+.legend{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:10px;font-size:11.5px;color:var(--muted);align-items:center}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-2px;border:1px solid #CFC7B8}
+.legend .li{display:inline-flex;align-items:center}
+
+/* 地块详情条 */
+.detail-strip{
+  margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;
+  background:#FBF9F5;font-size:12.5px;color:var(--ink2);
+}
+.detail-strip.empty{color:var(--muted);text-align:center;padding:14px}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px 14px;margin-top:6px}
+.detail-grid div span{color:var(--muted);font-size:11.5px}
+
+/* ==========================================================================
+   5. Copilot 右栏
+   ========================================================================== */
+.copilot .card-bd{padding:12px}
+.cop-input{display:flex;gap:8px}
+.cop-input input{
+  flex:1;min-width:0;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#FDFCFA;
+  transition:.15s;
+}
+.cop-input input:focus{outline:none;border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px rgba(90,125,92,.12)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.chip{
+  font-size:11.5px;padding:4px 9px;border-radius:999px;background:#F4F2EC;color:var(--ink2);
+  border:1px solid var(--line);transition:.15s;
+}
+.chip:hover{background:var(--primary-l);color:var(--primary-d);border-color:#CFDCCF}
+.trace{
+  margin-top:10px;font-size:11.5px;color:var(--muted);background:#F7F5F0;border:1px solid var(--line2);
+  border-radius:9px;padding:8px 10px;line-height:1.7;
+}
+.trace b{color:var(--primary-d);font-weight:600}
+.trace .tool-link{color:var(--accent);border-bottom:1px dashed #D9B7A8;cursor:pointer}
+.trace .tool-link:hover{color:#8E4A34}
+
+.rank-hd{display:flex;align-items:center;gap:8px;margin:12px 0 6px}
+.rank-hd h3{font-size:13px}
+.rank-hd select{
+  margin-left:auto;font-size:11.5px;padding:3px 6px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink2);
+}
+.rank{max-height:330px;overflow:auto;padding-right:2px}
+.rank-item{
+  display:flex;gap:9px;padding:8px 8px;border-radius:9px;border:1px solid transparent;transition:.15s;cursor:pointer;
+}
+.rank-item:hover{background:#F7F9F6;border-color:#DCE6DC}
+.rank-item.on{background:var(--primary-l);border-color:#CFDCCF}
+.rk{
+  flex:0 0 22px;height:22px;border-radius:6px;background:#EFEBE2;color:var(--ink2);
+  font-size:11.5px;font-weight:600;display:flex;align-items:center;justify-content:center;
+}
+.rank-item:nth-child(1) .rk{background:var(--primary);color:#fff}
+.rank-item:nth-child(2) .rk{background:#7E9C80;color:#fff}
+.rank-item:nth-child(3) .rk{background:#A3B9A4;color:#fff}
+.rk-main{min-width:0;flex:1}
+.rk-top{display:flex;align-items:center;gap:7px;font-size:12.5px}
+.rk-top b{font-weight:600}
+.rk-top .sc{margin-left:auto;color:var(--accent);font-weight:700;font-size:12.5px}
+.rk-bar{height:5px;border-radius:4px;background:#EDEAE2;margin:5px 0 4px;overflow:hidden}
+.rk-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#7FA57F,var(--primary));width:0;transition:width .55s cubic-bezier(.2,.8,.3,1)}
+.rk-meta{font-size:11px;color:var(--muted)}
+.empty-tip{font-size:12.5px;color:var(--muted);text-align:center;padding:18px 6px}
+
+/* ==========================================================================
+   6. 知识库 / 报告 / 因子
+   ========================================================================== */
+.kb-hit{border:1px solid var(--line2);border-radius:10px;padding:9px 11px;margin-bottom:8px;background:#FDFCFA}
+.kb-hit .kb-top{display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--muted)}
+.kb-hit h4{font-size:12.8px;margin:3px 0 5px}
+.kb-hit .kb-text{font-size:12.2px;color:var(--ink2);background:#fff;border-left:3px solid var(--primary);padding:7px 9px;border-radius:0 8px 8px 0}
+.kb-hit .kb-src{font-size:11px;color:var(--muted);margin-top:6px}
+
+.rep-meta{display:flex;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-bottom:8px}
+.rep-sec{padding:9px 0;border-bottom:1px dashed var(--line2)}
+.rep-sec:last-child{border-bottom:none}
+.rep-sec h4{font-size:12.8px;display:flex;align-items:center;gap:7px}
+.rep-sec p{font-size:12.3px;color:var(--ink2);margin-top:5px}
+.src-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.src{
+  font-size:10.5px;padding:1px 7px;border-radius:999px;background:#EEF3EE;color:#436046;border:1px solid #D7E3D7;
+}
+.src::before{content:"来源 · ";color:#7E9C80}
+.rep-progress{display:flex;flex-direction:column;gap:7px;padding:6px 0}
+.rep-step{display:flex;align-items:center;gap:8px;font-size:12.3px;color:var(--muted)}
+.rep-step .dot{width:8px;height:8px;border-radius:50%;background:#DED8CB;flex:0 0 auto}
+.rep-step.run{color:var(--primary-d)}
+.rep-step.run .dot{background:var(--primary);animation:breathe 1s infinite}
+.rep-step.done{color:var(--ink2)}
+.rep-step.done .dot{background:#5FA36B}
+.rep-step .ms{margin-left:auto;font-size:11px;color:var(--muted)}
+
+.factor-item{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line2)}
+.factor-item:last-child{border-bottom:none}
+.factor-item .fi-ico{width:26px;height:26px;border-radius:8px;background:#F2EFE8;display:flex;align-items:center;justify-content:center;font-size:13px;flex:0 0 auto}
+.factor-item .fi-main{flex:1;min-width:0}
+.factor-item .fi-top{display:flex;align-items:baseline;gap:8px;font-size:12.5px}
+.factor-item .fi-top b{font-weight:600}
+.factor-item .fi-val{margin-left:auto;color:var(--accent);font-weight:650;font-size:12.5px;white-space:nowrap}
+.factor-item .fi-ins{font-size:11.3px;color:var(--muted)}
+.factor-off .factor-item{opacity:.45}
+
+/* ==========================================================================
+   7. 交付物 Tab
+   ========================================================================== */
+.tabs{display:flex;gap:4px;padding:8px 10px 0;background:#FDFCFA;border-bottom:1px solid var(--line2)}
+.tabs button{
+  padding:7px 15px;font-size:13px;color:var(--muted);border-radius:9px 9px 0 0;border:1px solid transparent;border-bottom:none;
+}
+.tabs button:hover{color:var(--primary-d);background:#F4F7F3}
+.tabs button.on{color:var(--primary-d);background:#fff;border-color:var(--line);font-weight:600}
+.tab-panel{display:none;padding:14px}
+.tab-panel.on{display:block}
+.set-item{display:flex;gap:12px;align-items:center;padding:9px;border:1px solid var(--line2);border-radius:10px;margin-bottom:9px;background:#FDFCFA}
+.set-item .thumb{width:104px;height:70px;flex:0 0 auto;border:1px solid var(--line);border-radius:7px;background:#fff;overflow:hidden}
+.set-item .set-main{flex:1;min-width:0}
+.set-item h4{font-size:13px}
+.set-item .set-meta{font-size:11.3px;color:var(--muted);margin-top:2px}
+table.tbl{width:100%;border-collapse:collapse;font-size:12.3px}
+table.tbl th,table.tbl td{padding:6px 8px;border-bottom:1px solid var(--line2);text-align:right;white-space:nowrap}
+table.tbl th:first-child,table.tbl td:first-child{text-align:left}
+table.tbl thead th{background:#F7F5F0;color:var(--ink2);font-weight:600;border-bottom:1px solid var(--line)}
+table.tbl tbody tr:hover{background:#FBFAF6}
+table.tbl tr.sum td{font-weight:650;color:var(--primary-d);background:#F4F8F4}
+.doc-sec{padding:9px 0;border-bottom:1px dashed var(--line2)}
+.doc-sec h4{font-size:13px;margin-bottom:4px}
+.doc-sec p{font-size:12.4px;color:var(--ink2)}
+
+/* ==========================================================================
+   8. 业务流 / Skill / 导入
+   ========================================================================== */
+.flow{border:1px solid var(--line2);border-radius:10px;padding:11px;margin-bottom:11px;background:#FDFCFA}
+.flow:last-child{margin-bottom:0}
+.flow-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.flow-top h3{font-size:13.2px}
+.flow-top .btn{margin-left:auto}
+.flow-io{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:4px}
+.flow-io b{color:var(--accent);font-weight:600}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.step{
+  font-size:11.3px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);
+  transition:.25s;
+}
+.step.done{background:var(--primary-l);color:var(--primary-d);border-color:#CFDCCF}
+.step.run{background:var(--primary);color:#fff;border-color:var(--primary);transform:translateY(-1px)}
+
+.skill-filter{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.skill-filter input,.skill-filter select{
+  padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:#FDFCFA;font-size:12.4px;
+}
+.skill-filter input{flex:1;min-width:120px}
+.skill-filter input:focus,.skill-filter select:focus{outline:none;border-color:var(--primary);background:#fff}
+.skill-list{max-height:392px;overflow:auto}
+.skill-item{
+  display:flex;gap:10px;align-items:center;padding:9px;border:1px solid var(--line2);border-radius:10px;margin-bottom:8px;
+  background:#FDFCFA;cursor:pointer;transition:.15s;
+}
+.skill-item:hover{border-color:#CFDCCF;background:#F7F9F6}
+.skill-item .dept{
+  flex:0 0 auto;font-size:11px;padding:3px 8px;border-radius:7px;background:#F1EEE7;color:var(--ink2);white-space:nowrap;
+}
+.skill-item h4{font-size:12.8px}
+.skill-item .sk-meta{font-size:11.2px;color:var(--muted)}
+.skill-item .sk-right{margin-left:auto;text-align:right;white-space:nowrap}
+.skill-item .sk-calls{font-size:11.5px;color:var(--accent);font-weight:600}
+.skill-detail{margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding:10px 11px;background:#FBF9F5;font-size:12.3px;display:none}
+.skill-detail.on{display:block}
+
+.drop{
+  border:1.5px dashed #CFD6CB;border-radius:11px;padding:16px;text-align:center;background:#FBFBF8;transition:.18s;
+}
+.drop.over{background:var(--primary-l);border-color:var(--primary)}
+.drop p{font-size:12.5px;color:var(--ink2)}
+.drop .sub2{font-size:11.5px;color:var(--muted);margin-top:3px}
+.import-log{margin-top:10px;max-height:200px;overflow:auto}
+.import-row{display:flex;gap:8px;align-items:center;font-size:12.2px;padding:6px 8px;border-bottom:1px dashed var(--line2)}
+.import-row .mono{font-family:ui-monospace,Consolas,monospace;color:var(--primary-d)}
+
+/* ==========================================================================
+   9. MCP 面板 / Toast
+   ========================================================================== */
+.mcp-fab{
+  position:fixed;right:22px;bottom:22px;z-index:60;
+  width:58px;height:58px;border-radius:50%;
+  background:linear-gradient(140deg,#5A7D5C,#3F5B42);color:#fff;font-weight:700;font-size:14px;letter-spacing:.5px;
+  box-shadow:0 10px 26px rgba(63,91,66,.4);transition:.18s;
+  display:flex;align-items:center;justify-content:center;
+}
+.mcp-fab:hover{transform:translateY(-2px) scale(1.04)}
+.mcp-fab .mdot{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:#F0C24B;box-shadow:0 0 0 3px rgba(240,194,75,.25)}
+
+.mcp-panel{
+  position:fixed;right:0;top:0;bottom:0;width:470px;max-width:96vw;z-index:70;
+  background:#fff;border-left:1px solid var(--line);box-shadow:-16px 0 44px rgba(46,44,40,.16);
+  transform:translateX(102%);transition:transform .28s cubic-bezier(.3,.8,.3,1);
+  display:flex;flex-direction:column;
+}
+.mcp-panel.open{transform:translateX(0)}
+.mcp-hd{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line2);background:#FBF9F5}
+.mcp-hd h2{font-size:14px}
+.mcp-hd .x{margin-left:auto;width:28px;height:28px;border-radius:8px;font-size:16px;color:var(--muted);border:1px solid var(--line);background:#fff}
+.mcp-hd .x:hover{color:var(--accent)}
+.mcp-body{flex:1;display:grid;grid-template-columns:158px minmax(0,1fr);min-height:0}
+.mcp-list{border-right:1px solid var(--line2);overflow:auto;background:#FDFCFA;padding:8px}
+.mcp-list li{
+  padding:7px 9px;border-radius:8px;font-size:12px;color:var(--ink2);cursor:pointer;margin-bottom:4px;
+  border:1px solid transparent;line-height:1.35;
+}
+.mcp-list li:hover{background:#F3F6F2}
+.mcp-list li.on{background:var(--primary-l);border-color:#CFDCCF;color:var(--primary-d);font-weight:600}
+.mcp-list li code{font-family:ui-monospace,Consolas,monospace;font-size:11.4px}
+.mcp-detail{padding:12px;overflow:auto;min-height:0}
+.mcp-detail h3{font-size:14px;font-family:ui-monospace,Consolas,monospace;color:var(--primary-d)}
+.mcp-detail .desc{font-size:12.4px;color:var(--ink2);margin-top:4px}
+.sec-t{font-size:11.5px;color:var(--muted);margin:12px 0 5px;letter-spacing:.4px}
+.sec-t::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--primary);margin-right:6px;vertical-align:1px}
+pre.code{
+  background:#F8F7F3;border:1px solid var(--line2);border-radius:9px;padding:10px;
+  font-size:11.4px;line-height:1.55;color:#3C463C;overflow:auto;max-height:230px;
+}
+pre.code.res{background:#F4F8F4;border-color:#DCE7DC;color:#33472F}
+.spinner{
+  width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;
+  display:inline-block;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:6px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.mcp-log{border-top:1px solid var(--line2);padding:8px 12px;max-height:118px;overflow:auto;background:#FDFCFA}
+.mcp-log h4{font-size:11.5px;color:var(--muted);margin-bottom:4px}
+.log-row{font-size:11.4px;color:var(--ink2);display:flex;gap:8px;padding:2px 0}
+.log-row .t{color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+
+.toast-root{position:fixed;right:24px;bottom:94px;z-index:90;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
+.toast{
+  min-width:200px;max-width:340px;background:#FFFFFF;border:1px solid var(--line);border-left:4px solid var(--primary);
+  border-radius:10px;padding:9px 12px;box-shadow:0 10px 26px rgba(46,44,40,.16);
+  font-size:12.5px;color:var(--ink2);animation:tin .25s ease-out;
+}
+.toast.warn{border-left-color:var(--warn)}
+.toast.err{border-left-color:var(--accent)}
+.toast b{display:block;font-size:12.8px;color:var(--ink);margin-bottom:1px}
+@keyframes tin{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.toast.out{opacity:0;transform:translateX(18px);transition:.28s}
+
+/* ==========================================================================
+   10. 页脚
+   ========================================================================== */
+.foot{
+  max-width:1560px;margin:0 auto;padding:14px 22px 26px;
+  font-size:11.8px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap;align-items:center;
+  border-top:1px solid var(--line);
+}
+.foot .sp{margin-left:auto}
+@media (max-width:1240px){
+  .layout{grid-template-columns:1fr}
+  .rank{max-height:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ======================= 顶部栏 ======================= -->
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">城</div>
+    <div>
+      <h1>城市规划研判平台 <span class="badge">CASE04 · 规划设计院</span></h1>
+      <p class="sub">UrbanPlan Copilot · 10 部门协同 · AI 围绕地图做选址分析、规则校核与一文一图一表交付</p>
+    </div>
+  </div>
+  <div class="hdr-meta">
+    <div class="meta-item">项目<b id="hdProject">—</b></div>
+    <div class="meta-item">会话<b id="hdSession">—</b></div>
+    <div class="meta-item">当前用户<b id="hdUser">—</b></div>
+    <div class="live"><i></i>GIS 服务在线 · MCP 已连接 7 个工具</div>
+  </div>
+</header>
+
+<!-- ======================= 主导航 ======================= -->
+<nav class="mainnav" aria-label="主导航">
+  <button class="on" data-target="sec-map">研判工作台</button>
+  <button data-target="sec-deliver">一文一图一表</button>
+  <button data-target="sec-flow">业务流</button>
+  <button data-target="sec-skill">部门 Skill</button>
+  <button data-target="sec-import">数据接入</button>
+</nav>
+
+<main class="wrap">
+  <div class="layout">
+
+    <!-- ==================== 左：地图与研判 ==================== -->
+    <div class="col-left">
+      <section class="card map-card" id="sec-map" aria-label="片区地图">
+        <header class="card-hd">
+          <h2>青溪片区 · 用地潜力研判底图 <span class="tag green">25 个地块</span></h2>
+          <span class="hint">点击地块查看详情</span>
+          <div class="layers">
+            <button class="sw on" id="swHeritage" aria-pressed="true"><span class="knob"></span>保护线图层</button>
+            <button class="sw on" id="swRiver"><span class="knob"></span>河流水系</button>
+            <button class="sw on" id="swRoad"><span class="knob"></span>道路网格</button>
+            <button class="sw on" id="swLabel"><span class="knob"></span>地块编号</button>
+          </div>
+        </header>
+
+        <div class="card-bd">
+          <div class="map-wrap">
+            <!-- 手绘内嵌 SVG 底图：网格 + 河流 + 道路 + 保护线，地块由 JS 生成 -->
+            <svg id="cityMap" viewBox="0 0 1040 860" role="img" aria-label="青溪片区规划底图">
+              <defs>
+                <pattern id="dotGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <circle class="grid-dot" cx="1" cy="1" r="1"></circle>
+                </pattern>
+                <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#8A857A" flood-opacity="0.18"></feDropShadow>
+                </filter>
+              </defs>
+
+              <rect class="map-bg" x="0" y="0" width="1040" height="860"></rect>
+              <rect x="0" y="0" width="1040" height="860" fill="url(#dotGrid)"></rect>
+
+              <!-- 水系图层 -->
+              <g id="layerWater">
+                <path class="river" d="M 452 -10 C 415 90, 400 160, 415 250 C 430 340, 448 400, 430 490 C 412 580, 400 650, 425 745 C 438 800, 445 830, 448 875"></path>
+                <path class="river-core" d="M 452 -10 C 415 90, 400 160, 415 250 C 430 340, 448 400, 430 490 C 412 580, 400 650, 425 745 C 438 800, 445 830, 448 875"></path>
+                <text class="map-label" x="392" y="300" transform="rotate(-90 392 300)">青 溪 河</text>
+              </g>
+
+              <!-- 道路图层 -->
+              <g id="layerRoad">
+                <rect class="ring" x="38" y="38" width="979" height="732" rx="14"></rect>
+                <rect class="ring-line" x="38" y="38" width="979" height="732" rx="14"></rect>
+                <line class="road" x1="20" y1="195" x2="1030" y2="195"></line>
+                <line class="road" x1="20" y1="335" x2="1030" y2="335"></line>
+                <line class="road" x1="20" y1="475" x2="1030" y2="475"></line>
+                <line class="road" x1="20" y1="615" x2="1030" y2="615"></line>
+                <line class="road" x1="232" y1="20" x2="232" y2="790"></line>
+                <line class="road" x1="640" y1="20" x2="640" y2="790"></line>
+                <line class="road" x1="820" y1="20" x2="820" y2="790"></line>
+                <line class="road-line" x1="20" y1="195" x2="1030" y2="195"></line>
+                <line class="road-line" x1="20" y1="335" x2="1030" y2="335"></line>
+                <line class="road-line" x1="20" y1="475" x2="1030" y2="475"></line>
+                <line class="road-line" x1="20" y1="615" x2="1030" y2="615"></line>
+                <line class="road-line" x1="232" y1="20" x2="232" y2="790"></line>
+                <line class="road-line" x1="640" y1="20" x2="640" y2="790"></line>
+                <line class="road-line" x1="820" y1="20" x2="820" y2="790"></line>
+                <!-- 跨越青溪河的桥梁 -->
+                <rect class="bridge" x="396" y="186" width="68" height="19" rx="4"></rect>
+                <rect class="bridge" x="396" y="326" width="68" height="19" rx="4"></rect>
+                <rect class="bridge" x="396" y="466" width="68" height="19" rx="4"></rect>
+                <rect class="bridge" x="396" y="606" width="68" height="19" rx="4"></rect>
+                <text class="scale-txt" x="470" y="200">青溪桥</text>
+              </g>
+
+              <!-- 地块图层（JS 生成） -->
+              <g id="layerParcels" filter="url(#softShadow)"></g>
+
+              <!-- 历史文化保护线图层 -->
+              <g id="layerHeritage">
+                <path class="heritage-buf" d="M 585 -10 C 570 60, 540 110, 500 150 C 460 190, 400 210, 385 265 C 365 320, 340 350, 332 405 C 325 455, 340 480, 350 545 C 358 600, 400 640, 460 690 C 490 715, 500 780, 505 875"></path>
+                <path class="heritage-line" d="M 585 -10 C 570 60, 540 110, 500 150 C 460 190, 400 210, 385 265 C 365 320, 340 350, 332 405 C 325 455, 340 480, 350 545 C 358 600, 400 640, 460 690 C 490 715, 500 780, 505 875"></path>
+                <text class="scale-txt" x="300" y="248" fill="#B5654A">历史文化保护线（紫线）</text>
+              </g>
+
+              <!-- 注记 -->
+              <g id="layerNotes">
+                <text class="district-txt" x="70" y="32">北站枢纽区</text>
+                <text class="district-txt" x="700" y="32">老工业转型区</text>
+                <text class="district-txt" x="70" y="812">老城居住区</text>
+                <text class="district-txt" x="700" y="812">生态廊道</text>
+                <!-- 指北针 -->
+                <g transform="translate(978,806)">
+                  <circle cx="0" cy="0" r="17" fill="#fff" stroke="#DCD5C6"></circle>
+                  <path d="M 0 -11 L 5 6 L 0 2 L -5 6 Z" fill="#5A7D5C"></path>
+                  <text class="scale-txt" x="-4" y="26">N</text>
+                </g>
+                <!-- 比例尺 -->
+                <g transform="translate(70,840)">
+                  <rect x="0" y="0" width="60" height="6" fill="#5A7D5C"></rect>
+                  <rect x="60" y="0" width="60" height="6" fill="#fff" stroke="#CFC7B8"></rect>
+                  <rect x="120" y="0" width="60" height="6" fill="#5A7D5C"></rect>
+                  <text class="scale-txt" x="0" y="-5">0</text>
+                  <text class="scale-txt" x="112" y="-5">200</text>
+                  <text class="scale-txt" x="228" y="-5">400 m</text>
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <!-- 统计条 -->
+          <div class="stats" id="statBar">
+            <div class="stat"><b id="stTotal">25</b><span>片区地块总数</span></div>
+            <div class="stat"><b id="stMatch">25</b><span>当前筛选命中</span></div>
+            <div class="stat red"><b id="stHeritage">4</b><span>触及保护线地块</span></div>
+            <div class="stat"><b id="stCand">—</b><span>Copilot 候选地块</span></div>
+          </div>
+
+          <!-- 筛选 -->
+          <div class="skill-filter" style="margin-top:10px">
+            <select id="fltUse" aria-label="按用途筛选">
+              <option value="全部">全部用途</option>
+              <option value="居住">居住用地</option>
+              <option value="商业">商业服务业</option>
+              <option value="工业">工业用地</option>
+              <option value="绿地">绿地与广场</option>
+              <option value="公共服务">公共服务</option>
+              <option value="待更新">待更新 / 仓储</option>
+            </select>
+            <input id="fltKey" type="search" placeholder="搜索地块编号或名称，如 P-13 / 站前">
+            <button class="btn ghost small" id="btnClearFlt">重置筛选</button>
+          </div>
+
+          <!-- 地块详情 -->
+          <div class="detail-strip empty" id="parcelDetail">尚未选中地块 · 请点击地图中的任一地块查看属性与规则校核结果</div>
+        </div>
+      </section>
+
+      <!-- 一文一图一表 -->
+      <section class="card" id="sec-deliver" style="margin-top:16px" aria-label="交付物">
+        <div class="tabs" role="tablist">
+          <button class="on" data-tab="tabFig" role="tab">一图 · 图件</button>
+          <button data-tab="tabDoc" role="tab">一文 · 报告</button>
+          <button data-tab="tabTbl" role="tab">一表 · 指标</button>
+          <button class="btn small" id="btnBundle" style="margin-left:auto;align-self:center">一键打包交付三件套</button>
+        </div>
+        <div class="tab-panel on" id="tabFig"></div>
+        <div class="tab-panel" id="tabDoc"></div>
+        <div class="tab-panel" id="tabTbl"></div>
+      </section>
+    </div>
+
+    <!-- ==================== 右：Copilot 栏 ==================== -->
+    <aside class="col-right" aria-label="AI Copilot">
+
+      <!-- Copilot -->
+      <section class="card copilot">
+        <header class="card-hd">
+          <h2>AI Copilot · 规划研判助手</h2>
+          <span class="tag blue">MCP 已挂载</span>
+        </header>
+        <div class="card-bd">
+          <div class="cop-input">
+            <input id="copInput" type="text" placeholder="例如：识别北片区潜力用地" aria-label="Copilot 指令输入">
+            <button class="btn" id="btnRun">研判</button>
+          </div>
+          <div class="chips" id="copChips"></div>
+          <div class="trace" id="copTrace">等待指令 · 可调用 <b>land_parcel_query</b> / <b>potential_site_analysis</b> / <b>rule_locate</b> 等 MCP 工具。</div>
+
+          <div class="rank-hd">
+            <h3>候选地块评分排序</h3>
+            <select id="sortBy" aria-label="排序方式">
+              <option value="score">按综合评分</option>
+              <option value="area">按用地面积</option>
+              <option value="far">按现状容积率</option>
+              <option value="metro">按距轨交距离</option>
+            </select>
+          </div>
+          <ul class="rank" id="rankList"><li class="empty-tip">尚未生成候选清单，输入指令后开始分析。</li></ul>
+        </div>
+      </section>
+
+      <!-- 知识库检索 -->
+      <section class="card" style="margin-top:16px">
+        <header class="card-hd">
+          <h2>知识库 · 规则条款定位</h2>
+          <span class="tag">8 条规则</span>
+        </header>
+        <div class="card-bd">
+          <div class="cop-input">
+            <input id="kbInput" type="text" placeholder="例如：写字楼为什么不能建在保护线附近" aria-label="知识库检索">
+            <button class="btn ghost" id="btnKb">检索</button>
+          </div>
+          <div class="chips" id="kbChips" style="margin-top:9px"></div>
+          <div id="kbResult" style="margin-top:10px">
+            <p class="empty-tip">输入自然语言问题，Copilot 定位到具体条款原文与出处。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 报告生成 -->
+      <section class="card" style="margin-top:16px">
+        <header class="card-hd">
+          <h2>规划报告生成</h2>
+          <span class="tag red">3–5 天 → 10–20 分钟</span>
+        </header>
+        <div class="card-bd">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <button class="btn" id="btnReport">生成规划报告</button>
+            <button class="btn ghost small" id="btnReportReset">清空</button>
+            <span class="hint" id="repTimer" style="margin-left:auto;color:var(--muted);font-size:11.5px">尚未生成</span>
+          </div>
+          <div id="repBody" style="margin-top:11px">
+            <p class="empty-tip">点击按钮，Copilot 将汇总地块、规则与指标，生成带数据来源标注的报告初稿。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 多因子提示 -->
+      <section class="card factor-off" id="factorCard" style="margin-top:16px">
+        <header class="card-hd">
+          <h2>多因子提示 · 非传统指标</h2>
+          <button class="sw" id="swFactor" style="margin-left:auto"><span class="knob"></span>启用参与评分</button>
+        </header>
+        <div class="card-bd" id="factorList"></div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- ==================== 下方三栏：业务流 / Skill / 数据接入 ==================== -->
+  <div class="grid3">
+
+    <!-- 业务流 -->
+    <section class="card" id="sec-flow" aria-label="业务流">
+      <header class="card-hd">
+        <h2>业务流编排</h2><span class="hint">2 条已沉淀流程</span>
+      </header>
+      <div class="card-bd" id="flowList"></div>
+    </section>
+
+    <!-- 部门 Skill -->
+    <section class="card" id="sec-skill" aria-label="部门Skill">
+      <header class="card-hd">
+        <h2>部门 Skill 列表</h2><span class="hint">10 个部门协同</span>
+      </header>
+      <div class="card-bd">
+        <div class="skill-filter">
+          <input id="skKey" type="search" placeholder="搜索 Skill 名称或工具" aria-label="搜索Skill">
+          <select id="skStatus" aria-label="按状态筛选">
+            <option value="全部">全部状态</option>
+            <option value="已上架">已上架</option>
+            <option value="内测">内测</option>
+            <option value="待评审">待评审</option>
+          </select>
+        </div>
+        <div class="skill-list" id="skillList"></div>
+        <div class="skill-detail" id="skillDetail"></div>
+      </div>
+    </section>
+
+    <!-- 数据接入 -->
+    <section class="card" id="sec-import" aria-label="数据接入">
+      <header class="card-hd">
+        <h2>数据接入 · 地块图层导入</h2><span class="tag">CSV / GeoJSON</span>
+      </header>
+      <div class="card-bd">
+        <div class="drop" id="dropZone">
+          <p>把 CSV / GeoJSON / TXT 拖到这里，或点击选择文件</p>
+          <p class="sub2">在线解析，上传服务器</p>
+          <input id="fileInput" type="file" accept=".csv,.json,.geojson,.txt" hidden>
+          <div style="margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+            <button class="btn ghost small" id="btnPick">选择文件</button>
+            <button class="btn small" id="btnSample">加载模拟样例</button>
+          </div>
+        </div>
+        <div class="import-log" id="importLog">
+          <p class="empty-tip">暂无导入记录 · 导入的数据将登记为外部图层并参与后续研判。</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ======================= 页脚 ======================= -->
+<footer class="foot">
+  <span>城市规划研判平台 · UrbanPlan Copilot</span>
+  <span>CASE04  · 数据均内部使用</span>
+  <span>MCP 工具接口 7 个 · 规则库 8 条 · 地块 25 个</span>
+  <span class="sp">在线运行中</span>
+</footer>
+
+<!-- ======================= MCP 悬浮按钮与抽屉 ======================= -->
+<button class="mcp-fab" id="mcpFab" aria-label="打开 MCP 工具面板">
+  MCP<span class="mdot" aria-hidden="true"></span>
+</button>
+
+<aside class="mcp-panel" id="mcpPanel" aria-hidden="true" aria-label="MCP 工具接口清单">
+  <header class="mcp-hd">
+    <h2>MCP 工具接口清单</h2>
+    <span class="tag green" id="mcpCount">7 tools</span>
+    <button class="x" id="mcpClose" aria-label="关闭面板">×</button>
+  </header>
+  <div class="mcp-body">
+    <ul class="mcp-list" id="mcpList"></ul>
+    <div class="mcp-detail">
+      <h3 id="mcpName">—</h3>
+      <p class="desc" id="mcpDesc">选择左侧任一工具查看接口定义。</p>
+      <div class="sec-t">parameters（JSON Schema）</div>
+      <pre class="code" id="mcpParams"></pre>
+      <div class="sec-t">returns（示例）</div>
+      <pre class="code" id="mcpReturns"></pre>
+      <div style="margin-top:12px"><button class="btn" id="mcpCall">模拟调用</button></div>
+      <div class="sec-t">调用结果</div>
+      <pre class="code res" id="mcpResult">// 尚未调用</pre>
+    </div>
+  </div>
+  <div class="mcp-log">
+    <h4>调用日志</h4>
+    <div id="mcpLogBox"><div class="log-row"><span class="t">--:--:--</span><span>MCP 会话已建立，等待工具调用…</span></div></div>
+  </div>
+</aside>
+
+<div class="toast-root" id="toastRoot" aria-live="polite"></div>
+
+<script>
+/* ==========================================================================
+   0. 通用工具函数
+   ========================================================================== */
+const $ = function (sel, root) { return (root || document).querySelector(sel); };
+const $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+/** 创建 SVG 元素 */
+function svgEl(tag, attrs) {
+  const n = document.createElementNS(SVGNS, tag);
+  if (attrs) { for (const k in attrs) { n.setAttribute(k, attrs[k]); } }
+  return n;
+}
+/** 创建 HTML 元素 */
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) { n.className = cls; }
+  if (text !== undefined && text !== null) { n.textContent = String(text); }
+  return n;
+}
+/** 自绘 toast（不使用 alert） */
+function toast(title, msg, type) {
+  const root = $('#toastRoot');
+  const box = el('div', 'toast' + (type ? ' ' + type : ''));
+  box.appendChild(el('b', null, title));
+  if (msg) { box.appendChild(el('span', null, msg)); }
+  root.appendChild(box);
+  setTimeout(function () {
+    box.classList.add('out');
+    setTimeout(function () { if (box.parentNode) { box.parentNode.removeChild(box); } }, 320);
+  }, 3000);
+}
+/** 安全高亮：命中关键词用 mark 包裹，全部走 textContent 避免注入 */
+function highlight(text, kw) {
+  const frag = document.createDocumentFragment();
+  if (!kw) { frag.appendChild(document.createTextNode(text)); return frag; }
+  const low = text.toLowerCase();
+  const k = String(kw).toLowerCase();
+  let i = 0;
+  while (true) {
+    const idx = low.indexOf(k, i);
+    if (idx === -1) { frag.appendChild(document.createTextNode(text.slice(i))); break; }
+    if (idx > i) { frag.appendChild(document.createTextNode(text.slice(i, idx))); }
+    const m = document.createElement('mark');
+    m.textContent = text.slice(idx, idx + k.length);
+    frag.appendChild(m);
+    i = idx + k.length;
+  }
+  return frag;
+}
+function nowStr() {
+  const d = new Date();
+  const p = function (n) { return (n < 10 ? '0' : '') + n; };
+  return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+}
+
+/* ==========================================================================
+   1. 模拟数据层（顶层 const 对象数组）
+   ========================================================================== */
+
+/** 项目基本信息 */
+const PROJECT = {
+  name: '青溪片区城市更新与用地潜力研判',
+  code: 'CASE04',
+  dept: '规划设计院 · 规划一所（主责）+ 9 个协同部门',
+  scope: '约 4.2 平方公里',
+  session: 'S-20240612-047',
+  user: '张工 · 规划一所',
+  deadline: '2024-06-20'
+};
+
+/** 地块网格坐标（用于 SVG 排布） */
+const GRID = { cols: [70, 245, 475, 655, 835], rows: [70, 210, 350, 490, 630], w: 150, h: 110 };
+
+/** 25 个地块模拟数据 */
+const PARCELS = [
+  { id: 'P-01', name: '北站南广场东地块', use: '商业', area: 28600, far: 1.8, heritage: false, metro: 180, owner: '市城投', status: '待更新', row: 0, col: 0 },
+  { id: 'P-02', name: '站前里居住组团', use: '居住', area: 41200, far: 1.6, heritage: false, metro: 260, owner: '街道办', status: '已建成', row: 0, col: 1 },
+  { id: 'P-03', name: '青溪老街商业地块', use: '商业', area: 19800, far: 2.1, heritage: true, metro: 320, owner: '私企联合体', status: '待更新', row: 0, col: 2 },
+  { id: 'P-04', name: '北站北工业仓储', use: '工业', area: 52400, far: 0.9, heritage: false, metro: 410, owner: '老国企', status: '低效用地', row: 0, col: 3 },
+  { id: 'P-05', name: '北站公园绿地', use: '绿地', area: 33600, far: 0.2, heritage: false, metro: 620, owner: '园林局', status: '已实施', row: 0, col: 4 },
+  { id: 'P-06', name: '青溪西里居住组团', use: '居住', area: 47800, far: 1.9, heritage: false, metro: 240, owner: '街道办', status: '已建成', row: 1, col: 0 },
+  { id: 'P-07', name: '青溪一小扩建用地', use: '公共服务', area: 15600, far: 1.2, heritage: true, metro: 300, owner: '区教育局', status: '拟扩建', row: 1, col: 1 },
+  { id: 'P-08', name: '青溪河西商业地块', use: '商业', area: 22400, far: 1.4, heritage: false, metro: 150, owner: '市城投', status: '待更新', row: 1, col: 2 },
+  { id: 'P-09', name: '纺织厂旧仓储', use: '待更新', area: 38900, far: 0.7, heritage: false, metro: 480, owner: '供销社', status: '低效用地', row: 1, col: 3 },
+  { id: 'P-10', name: '东苑新城居住区', use: '居住', area: 29300, far: 2.0, heritage: false, metro: 700, owner: '开发商A', status: '在建', row: 1, col: 4 },
+  { id: 'P-11', name: '机械厂西厂区', use: '工业', area: 61200, far: 0.8, heritage: false, metro: 520, owner: '老国企', status: '低效用地', row: 2, col: 0 },
+  { id: 'P-12', name: '青溪南里居住组团', use: '居住', area: 26400, far: 1.5, heritage: true, metro: 360, owner: '街道办', status: '已建成', row: 2, col: 1 },
+  { id: 'P-13', name: '青溪河湾商业地块', use: '商业', area: 33000, far: 2.3, heritage: false, metro: 120, owner: '市城投', status: '待更新', row: 2, col: 2 },
+  { id: 'P-14', name: '河湾东侧居住区', use: '居住', area: 44600, far: 1.7, heritage: false, metro: 300, owner: '开发商B', status: '已建成', row: 2, col: 3 },
+  { id: 'P-15', name: '机械厂东厂区', use: '工业', area: 50800, far: 1.1, heritage: false, metro: 560, owner: '私企联合体', status: '低效用地', row: 2, col: 4 },
+  { id: 'P-16', name: '老城西仓储地块', use: '待更新', area: 34200, far: 0.6, heritage: false, metro: 430, owner: '供销社', status: '低效用地', row: 3, col: 0 },
+  { id: 'P-17', name: '老城文化街区地块', use: '商业', area: 18700, far: 1.9, heritage: true, metro: 220, owner: '市城投', status: '待更新', row: 3, col: 1 },
+  { id: 'P-18', name: '南湖公园绿地', use: '绿地', area: 41200, far: 0.2, heritage: false, metro: 380, owner: '园林局', status: '规划新增', row: 3, col: 2 },
+  { id: 'P-19', name: '南湖东居住新城', use: '居住', area: 52400, far: 1.8, heritage: false, metro: 340, owner: '开发商A', status: '在建', row: 3, col: 3 },
+  { id: 'P-20', name: '区医院扩建用地', use: '公共服务', area: 21500, far: 1.3, heritage: false, metro: 610, owner: '区卫健局', status: '拟扩建', row: 3, col: 4 },
+  { id: 'P-21', name: '老城南里居住组团', use: '居住', area: 36800, far: 1.6, heritage: false, metro: 490, owner: '街道办', status: '已建成', row: 4, col: 0 },
+  { id: 'P-22', name: '化工厂南厂区', use: '工业', area: 58600, far: 0.9, heritage: false, metro: 580, owner: '老国企', status: '低效用地', row: 4, col: 1 },
+  { id: 'P-23', name: '南湖西商业地块', use: '商业', area: 24900, far: 2.0, heritage: false, metro: 260, owner: '市城投', status: '待更新', row: 4, col: 2 },
+  { id: 'P-24', name: '南湖东仓储地块', use: '待更新', area: 30500, far: 0.5, heritage: false, metro: 520, owner: '供销社', status: '低效用地', row: 4, col: 3 },
+  { id: 'P-25', name: '生态廊道南居住区', use: '居住', area: 43200, far: 1.7, heritage: false, metro: 660, owner: '开发商B', status: '已建成', row: 4, col: 4 }
+];
+
+/** 地块用途配色（低饱和色块） */
+const USE_COLOR = {
+  '居住': { fill: '#E5D9BF', cls: 'p-use-res' },
+  '商业': { fill: '#EEDCA9', cls: 'p-use-com' },
+  '工业': { fill: '#CBD3D9', cls: 'p-use-ind' },
+  '绿地': { fill: '#C3DBC0', cls: 'p-use-grn' },
+  '公共服务': { fill: '#D9D2E8', cls: 'p-use-pub' },
+  '待更新': { fill: '#E0CFC7', cls: 'p-use-old' }
+};
+
+/** 8 条规划规则 */
+const RULES = [
+  {
+    id: 'R-HER-01', cat: '历史文化保护', title: '历史文化保护线（紫线）管控要求',
+    text: '在城市紫线范围内，禁止新建、扩建与文物保护无关的建筑物、构筑物；确需建设的，其建筑高度不得超过 9 米，且建筑体量、色彩、材质应与传统风貌相协调，不得影响文物保护单位的环境风貌。',
+    source: '《青溪历史文化街区保护规划（2021—2035）》第 4.2.3 条',
+    keywords: ['保护线', '紫线', '写字楼', '高度', '历史', '限高', '风貌']
+  },
+  {
+    id: 'R-HER-02', cat: '历史文化保护', title: '建设控制地带管控要求',
+    text: '保护线外扩 50 米范围为建设控制地带，该范围内新建建筑高度不得超过 18 米，容积率不得超过 1.8，且须经文物主管部门与规划主管部门联合审查后方可核发建设工程规划许可。',
+    source: '《青溪历史文化街区保护规划（2021—2035）》第 4.2.5 条',
+    keywords: ['保护线', '建设控制地带', '写字楼', '容积率', '审查', '历史']
+  },
+  {
+    id: 'R-PLAN-03', cat: '规划指标', title: '容积率分区管控',
+    text: '二类居住用地容积率上限 2.2，商业服务业设施用地容积率上限 3.5，公共服务设施用地容积率上限 1.5；混合用地按主导用途对应的上限计容，超出部分须专项论证。',
+    source: '《青溪片区控制性详细规划》表 3-2 容积率分区表',
+    keywords: ['容积率', '指标', '商业', '居住', '上限']
+  },
+  {
+    id: 'R-PLAN-04', cat: '规划指标', title: '建筑退让道路红线要求',
+    text: '沿城市主干路两侧新建建筑退让道路红线不小于 15 米，沿次干路不小于 10 米，沿支路不小于 5 米；有轨道交通出入口的地块应结合出入口预留步行集散空间。',
+    source: '《青溪片区控制性详细规划》第 5.1.4 条',
+    keywords: ['退线', '道路红线', '退让', '主干路', '步行']
+  },
+  {
+    id: 'R-ENV-05', cat: '市政承载', title: '污水管网承载能力约束',
+    text: '青溪污水处理厂现状处理规模 8.0 万吨/日，实际进水 6.9 万吨/日，剩余承载能力 1.1 万吨/日。新增开发地块应按 0.9 万吨/(平方公里·日) 核算污水量，超出片区剩余承载能力的部分不得接入市政管网。',
+    source: '《青溪片区市政基础设施专项规划》第 6.3 节',
+    keywords: ['污水', '承载', '管网', '排水', '处理厂']
+  },
+  {
+    id: 'R-ENV-06', cat: '市政承载', title: '海绵城市建设指标',
+    text: '片区年径流总量控制率不低于 75%，新建项目下沉式绿地率不低于 30%，透水铺装率不低于 40%；绿地与广场用地应优先承接周边地块雨水径流。',
+    source: '《青溪片区海绵城市专项规划》第 4.1.2 条',
+    keywords: ['海绵', '径流', '绿地', '透水', '雨水']
+  },
+  {
+    id: 'R-TRA-07', cat: '交通影响', title: '交通影响评价触发条件',
+    text: '建筑面积超过 5 万平方米的建设项目，或新增机动车出行量超过 3000 标准车公里/日的项目，应在方案报审前完成交通影响评价，并对周边交叉口服务水平进行专项论证。',
+    source: '《青溪片区交通影响评价管理办法》第 3 条',
+    keywords: ['交通', '影响评价', '建筑面积', '交叉口', '出行']
+  },
+  {
+    id: 'R-IND-08', cat: '用地转型', title: '老旧工业用地转型前置条件',
+    text: '老旧工业用地转型为文化创意、商业、居住等用途的，应先行完成土壤环境调查与风险评估；属于污染地块的，须完成修复并通过效果评估后方可办理土地出让手续。',
+    source: '《青溪老工业区转型实施细则》第 2.7 条',
+    keywords: ['工业', '转型', '土壤', '污染', '修复', '出让']
+  }
+];
+
+/** 2 条业务流 */
+const WORKFLOWS = [
+  {
+    id: 'WF-01', name: '潜力用地分析', owner: '规划一所 × 数据中心',
+    traditional: '2—3 个工作日', ai: '8—15 分钟',
+    steps: [
+      { n: '数据汇集', trad: '4 小时', ai: '40 秒' },
+      { n: '现状评估', trad: '6 小时', ai: '50 秒' },
+      { n: '规则校核', trad: '1 天', ai: '35 秒' },
+      { n: '多因子叠加', trad: '5 小时', ai: '1 分 20 秒' },
+      { n: '候选排序', trad: '4 小时', ai: '25 秒' },
+      { n: '现场校核', trad: '1 天', ai: '人工确认' },
+      { n: '方案比选', trad: '1 天', ai: '3 分钟' },
+      { n: '结论输出', trad: '4 小时', ai: '1 分钟' }
+    ]
+  },
+  {
+    id: 'WF-02', name: '规划报告生成', owner: '规划一所 × 经营部',
+    traditional: '3—5 个工作日', ai: '10—20 分钟',
+    steps: [
+      { n: '任务解析', trad: '2 小时', ai: '15 秒' },
+      { n: '资料检索', trad: '1 天', ai: '2 分钟' },
+      { n: '指标核算', trad: '1 天', ai: '3 分钟' },
+      { n: '图件生成', trad: '1 天', ai: '4 分钟' },
+      { n: '报告撰写', trad: '1.5 天', ai: '6 分钟' },
+      { n: '内部校审', trad: '1 天', ai: '人工确认' },
+      { n: '交付归档', trad: '0.5 天', ai: '1 分钟' }
+    ]
+  }
+];
+
+/** 多因子（非传统指标） */
+const FACTORS = [
+  { ico: '闸', name: '停车场闸机进出频率', val: '3,240 车次/日 ↑18%', src: '市智慧停车平台', ins: '北站南广场商业活力强，夜间空置率偏高', affinity: ['商业'], boost: 7 },
+  { ico: '信', name: '手机信令夜间驻留人口', val: '1.8 万人 ↓6%', src: '运营商信令（脱敏）', ins: '老城居住区出现空心化趋势，宜居性待提升', affinity: ['居住', '公共服务'], boost: 5 },
+  { ico: '单', name: '外卖订单密度', val: '128 单/(公顷·月) ↑24%', src: '外卖平台开放数据', ins: '青溪河以东年轻租住人群快速聚集', affinity: ['商业', '居住'], boost: 6 },
+  { ico: '骑', name: '共享单车潮汐指数', val: '早高峰 0.82（高）', src: '共享单车平台', ins: '轨交站点最后一公里接驳存在缺口', affinity: ['公共服务'], boost: 4 },
+  { ico: '光', name: '夜间灯光遥感指数 NTL', val: '12.4（低）', src: '珞珈一号夜光遥感', ins: '工业转型区低效用地判断得到交叉印证', affinity: ['工业', '待更新'], boost: 8 },
+  { ico: '卡', name: '公交刷卡换乘量', val: '6,900 人次/日', src: '城市一卡通', ins: '东片换乘节点具备 TOD 开发潜力', affinity: ['商业', '待更新'], boost: 5 }
+];
+
+/** 10 个部门的 AI Skill */
+const SKILLS = [
+  { dept: '规划一所', name: '控规指标核算 Skill', desc: '自动读取控规分图则，核算容积率、密度、限高与退线，输出指标校核表。', calls: 1284, status: '已上架', tools: ['land_parcel_query', 'rule_locate'] },
+  { dept: '规划二所', name: '城市更新单元划定 Skill', desc: '结合权属、建筑质量与低效用地认定标准，自动生成更新单元边界建议。', calls: 732, status: '已上架', tools: ['land_parcel_query', 'gis_tool_call'] },
+  { dept: '市政所', name: '污水管网承载评估 Skill', desc: '按地块开发规模核算污水量，比对片区剩余承载能力并预警超载风险。', calls: 418, status: '已上架', tools: ['rule_locate', 'gis_tool_call'] },
+  { dept: '交通所', name: '交通影响评价初筛 Skill', desc: '判定项目是否触发交评门槛，生成初筛结论与交叉口核查清单。', calls: 366, status: '已上架', tools: ['rule_locate', 'report_generate'] },
+  { dept: '景观所', name: '绿地系统连通性分析 Skill', desc: '基于廊道与斑块指标，评估公园绿地 500 米服务覆盖率与连通度。', calls: 254, status: '内测', tools: ['gis_tool_call'] },
+  { dept: '建筑院', name: '日照模拟批量出图 Skill', desc: '批量调用日照分析引擎，输出各比选方案的日照等时线图与结论。', calls: 512, status: '已上架', tools: ['gis_tool_call', 'delivery_bundle'] },
+  { dept: '测绘院', name: '地形图要素提取 Skill', desc: '从测绘成果中提取道路、水系、建筑轮廓等要素，转换为标准 GIS 图层。', calls: 903, status: '已上架', tools: ['gis_tool_call'] },
+  { dept: '数据中心', name: '多源数据融合清洗 Skill', desc: '对齐坐标系与字段口径，融合人口、POI、信令等多源数据形成分析底图。', calls: 1466, status: '已上架', tools: ['land_parcel_query', 'gis_tool_call'] },
+  { dept: '遗产保护中心', name: '保护线规则检索 Skill', desc: '面向保护线、建控地带的自然语言问答，返回条款原文与出处。', calls: 288, status: '内测', tools: ['rule_locate'] },
+  { dept: '经营部', name: '投标文件摘要 Skill', desc: '抽取招标文件中的技术要求与评分点，生成响应要点与风险提示。', calls: 197, status: '待评审', tools: ['report_generate'] }
+];
+
+/** MCP 工具接口清单 */
+const MCP_TOOLS = [
+  {
+    name: 'land_parcel_query',
+    desc: '按空间范围、用途、面积等条件查询地块要素，返回地块属性与几何标识。',
+    parameters: {
+      type: 'object',
+      properties: {
+        region: { type: 'string', description: '片区或行政区名称，例如 北片区' },
+        use_type: { type: 'string', enum: ['居住', '商业', '工业', '绿地', '公共服务', '待更新'], description: '用地性质过滤' },
+        area_min: { type: 'number', description: '最小用地面积（平方米）' },
+        limit: { type: 'integer', description: '返回条数上限', default: 25 }
+      },
+      required: ['region']
+    },
+    returns: {
+      region: '北片区',
+      total: 25,
+      parcels: [
+        { parcel_id: 'P-01', name: '北站南广场东地块', use_type: '商业', area_sqm: 28600, far_current: 1.8, heritage_touch: false },
+        { parcel_id: 'P-03', name: '青溪老街商业地块', use_type: '商业', area_sqm: 19800, far_current: 2.1, heritage_touch: true }
+      ]
+    }
+  },
+  {
+    name: 'potential_site_analysis',
+    desc: '对候选地块做多因子综合评分与排序，输出评分明细、排序清单与推荐结论。',
+    parameters: {
+      type: 'object',
+      properties: {
+        parcel_ids: { type: 'array', items: { type: 'string' }, description: '待评估地块编号列表' },
+        weights: {
+          type: 'object',
+          description: '各因子权重，合计为 1',
+          properties: { efficiency: { type: 'number' }, accessibility: { type: 'number' }, ownership: { type: 'number' }, policy: { type: 'number' } }
+        },
+        use_alt_factors: { type: 'boolean', description: '是否启用非传统多因子（闸机频率、信令等）', default: false }
+      },
+      required: ['parcel_ids', 'weights']
+    },
+    returns: {
+      analyzed: 25,
+      use_alt_factors: false,
+      ranking: [
+        { rank: 1, parcel_id: 'P-11', name: '机械厂西厂区', score: 73.3, grade: 'A', hit_rules: ['R-IND-08', 'R-TRA-07'] },
+        { rank: 2, parcel_id: 'P-16', name: '老城西仓储地块', score: 73.2, grade: 'A', hit_rules: ['R-IND-08'] },
+        { rank: 3, parcel_id: 'P-04', name: '北站北工业仓储', score: 73.0, grade: 'A', hit_rules: ['R-IND-08', 'R-TRA-07'] }
+      ],
+      conclusion: '建议优先推进 P-11、P-16 两宗低效用地开展更新策划与土壤环境调查。'
+    }
+  },
+  {
+    name: 'rule_locate',
+    desc: '根据自然语言问题，在规划规则库中定位相关条款原文，返回出处与置信度。',
+    parameters: {
+      type: 'object',
+      properties: {
+        question: { type: 'string', description: '自然语言问题，例如 写字楼为什么不能建在保护线附近' },
+        top_k: { type: 'integer', description: '返回条款数量', default: 3 },
+        with_source: { type: 'boolean', description: '是否返回条款出处', default: true }
+      },
+      required: ['question']
+    },
+    returns: {
+      question: '写字楼为什么不能建在保护线附近',
+      hits: [
+        {
+          rule_id: 'R-HER-01',
+          title: '历史文化保护线（紫线）管控要求',
+          clause: '在城市紫线范围内，禁止新建、扩建与文物保护无关的建筑物、构筑物；确需建设的，其建筑高度不得超过 9 米……',
+          source: '《青溪历史文化街区保护规划（2021—2035）》第 4.2.3 条',
+          confidence: 0.93
+        }
+      ]
+    }
+  },
+  {
+    name: 'report_generate',
+    desc: '汇总地块、规则校核与指标核算结果，生成带数据来源标注的规划报告初稿。',
+    parameters: {
+      type: 'object',
+      properties: {
+        template: { type: 'string', enum: ['控规调整论证', '城市更新策划', '选址研判'], description: '报告模板' },
+        parcel_ids: { type: 'array', items: { type: 'string' } },
+        include_sources: { type: 'boolean', description: '是否标注数据来源', default: true },
+        format: { type: 'string', enum: ['markdown', 'docx', 'pdf'], default: 'docx' }
+      },
+      required: ['template', 'parcel_ids']
+    },
+    returns: {
+      report_id: 'RPT-20240612-0047',
+      title: '青溪片区城市更新规划研判报告',
+      sections: 6,
+      pages: 24,
+      elapsed_seconds: 728,
+      baseline_seconds: 259200,
+      sources: ['2024 年用地现状调查图层', '控规分图则 GIS 数据', '市政管网承载能力台账'],
+      status: 'draft_need_review'
+    }
+  },
+  {
+    name: 'gis_tool_call',
+    desc: '调度 GIS 分析工具，执行缓冲区、叠加求交、服务区、地形等空间分析。',
+    parameters: {
+      type: 'object',
+      properties: {
+        tool: { type: 'string', enum: ['buffer_analysis', 'overlay_intersect', 'network_service_area', 'slope_aspect', 'spatial_join', 'raster_clip'], description: 'GIS 工具名' },
+        input_layer: { type: 'string', description: '输入图层 ID' },
+        distance_m: { type: 'number', description: '缓冲距离（米），buffer_analysis 时必填' },
+        output: { type: 'string', description: '结果图层名称' }
+      },
+      required: ['tool', 'input_layer']
+    },
+    returns: {
+      tool: 'buffer_analysis',
+      status: 'success',
+      input_layer: 'heritage_line_2021',
+      distance_m: 50,
+      output_layer: 'heritage_buffer_50m',
+      features: 12,
+      elapsed_ms: 1840
+    }
+  },
+  {
+    name: 'skill_list',
+    desc: '列出各部门已沉淀的 AI 工作流 Skill，含调用量与依赖的 MCP 工具。',
+    parameters: {
+      type: 'object',
+      properties: {
+        dept: { type: 'string', description: '部门名称过滤，例如 市政所' },
+        status: { type: 'string', enum: ['已上架', '内测', '待评审'], description: '上架状态过滤' },
+        sort_by: { type: 'string', enum: ['calls', 'name'], default: 'calls' }
+      },
+      required: []
+    },
+    returns: {
+      total: 10,
+      depts: 10,
+      skills: [
+        { dept: '数据中心', name: '多源数据融合清洗 Skill', calls: 1466, status: '已上架', tools: ['land_parcel_query', 'gis_tool_call'] },
+        { dept: '规划一所', name: '控规指标核算 Skill', calls: 1284, status: '已上架', tools: ['land_parcel_query', 'rule_locate'] }
+      ]
+    }
+  },
+  {
+    name: 'delivery_bundle',
+    desc: '把一文一图一表三件套打包成交付物，生成文件清单与校验信息。',
+    parameters: {
+      type: 'object',
+      properties: {
+        project_id: { type: 'string', description: '项目编号' },
+        include: { type: 'array', items: { type: 'string', enum: ['doc', 'figure', 'table'] }, description: '打包内容' },
+        format: { type: 'string', enum: ['zip', 'folder'], default: 'zip' }
+      },
+      required: ['project_id', 'include']
+    },
+    returns: {
+      bundle_id: 'PKG-20240612-0047',
+      project_id: 'CASE04',
+      files: [
+        { type: 'doc', name: '青溪片区城市更新规划研判报告_v0.9.docx', size_kb: 3480 },
+        { type: 'figure', name: '潜力用地分析图_1-2000.pdf', size_kb: 12400 },
+        { type: 'table', name: '用地平衡表_指标核算.xlsx', size_kb: 420 }
+      ],
+      checksum_ok: true
+    }
+  }
+];
+
+/** 交付物：一图 / 一文 / 一表 */
+const DELIVERABLES = {
+  figures: [
+    { title: '现状用地图（1:2000）', fmt: 'SVG / DWG', upd: '2024-06-12 09:40', state: '已生成', by: '测绘院 · 地形图要素提取 Skill' },
+    { title: '潜力用地分析图（1:2000）', fmt: 'SVG / PDF', upd: '2024-06-12 10:05', state: '已生成', by: '规划一所 · 潜力用地分析业务流' },
+    { title: '历史文化保护线管控图（1:5000）', fmt: 'PDF', upd: '2024-06-12 10:12', state: '待校审', by: '遗产保护中心 · 保护线规则检索 Skill' },
+    { title: '道路交通与轨交接驳图（1:5000）', fmt: 'PDF', upd: '2024-06-12 10:18', state: '已生成', by: '交通所 · 交通影响评价初筛 Skill' }
+  ],
+  doc: [
+    { h: '一、项目概况', p: '本次研判范围为青溪片区，总面积约 4.2 平方公里，涉及 25 宗地块。片区北侧为北站综合枢纽，中部为青溪河与老城历史文化街区，南侧为南湖生态廊道。', src: ['项目任务书 T-2024-047', '用地现状图层 2024'] },
+    { h: '二、现状分析', p: '现状建设用地中，居住用地占比 32.6%，商业服务业用地占比 12.1%，工业用地占比 21.4%。其中工业用地现状平均容积率仅 0.86，低效用地特征明显。', src: ['2024 年用地现状调查图层', '控规分图则 GIS 数据'] },
+    { h: '三、规则符合性校核', p: '共有 4 宗地块触及历史文化保护线（P-03、P-07、P-12、P-17），依据紫线管控要求，范围内建筑高度不得超过 9 米，商业及办公类高强度开发不可行。', src: ['《青溪历史文化街区保护规划（2021—2035）》第 4.2.3 条', 'heritage_line_2021 图层'] },
+    { h: '四、候选地块评价', p: '综合用地效率、交通可达性、权属整合度与政策适配度四项因子加权评分，P-11、P-16、P-04 得分居前，均属现状容积率低于 1.0 的低效用地，建议优先开展更新策划与土壤环境调查。', src: ['potential_site_analysis 评分结果', '市智慧停车平台', '珞珈一号夜光遥感'] },
+    { h: '五、结论与建议', p: '建议将 P-11、P-16 纳入近期更新单元；P-17 受紫线限高约束，宜作为文化展示与低强度商业利用；片区新增开发须同步核算污水量，控制在剩余承载能力 1.1 万吨/日以内。', src: ['《青溪片区市政基础设施专项规划》第 6.3 节', 'AI 综合研判结论'] }
+  ],
+  table: {
+    rows: [
+      ['居住用地', 48.62, 32.6, 52.10, 33.8, 3.48],
+      ['商业服务业用地', 18.05, 12.1, 22.40, 14.5, 4.35],
+      ['工业用地', 31.92, 21.4, 18.60, 12.1, -13.32],
+      ['公共管理与公共服务', 10.44, 7.0, 13.20, 8.6, 2.76],
+      ['绿地与广场用地', 24.86, 16.7, 32.50, 21.1, 7.64],
+      ['道路与交通设施', 12.68, 8.5, 13.60, 8.8, 0.92],
+      ['待更新 / 仓储', 2.55, 1.7, 1.72, 1.1, -0.83]
+    ]
+  }
+};
+
+/** Copilot 快捷指令 */
+const COP_PROMPTS = [
+  '识别北片区潜力用地',
+  '识别南片区潜力用地',
+  '识别东片区潜力用地',
+  '识别西片区潜力用地',
+  '识别中部片区潜力用地'
+];
+
+/** 知识库快捷问题 */
+const KB_PROMPTS = [
+  '写字楼为什么不能建在保护线附近',
+  '容积率上限是多少',
+  '污水承载能力还够吗',
+  '什么情况需要做交通影响评价'
+];
+
+/** 全局状态 */
+const state = {
+  selectedId: null,
+  heritageOn: true,
+  factorsOn: false,
+  useFilter: '全部',
+  keyword: '',
+  scored: [],      // 已评分地块（含 score）
+  sortBy: 'score',
+  activeTool: MCP_TOOLS[0].name,
+  importing: false
+};
+
+/* ==========================================================================
+   2. 地图渲染与地块交互
+   ========================================================================== */
+const parcelNodes = {};   // id -> { g, rect, badgeG, badgeTx }
+
+/** 生成 25 个地块图形并挂到地图 */
+function buildMap() {
+  const layer = $('#layerParcels');
+  PARCELS.forEach(function (p) {
+    const x = GRID.cols[p.col];
+    const y = GRID.rows[p.row];
+    const color = USE_COLOR[p.use] || USE_COLOR['待更新'];
+
+    const g = svgEl('g', { 'class': 'parcel', 'data-id': p.id, tabindex: '0', role: 'button', 'aria-label': p.id + ' ' + p.name });
+
+    const rect = svgEl('rect', {
+      'class': 'body ' + color.cls,
+      x: x, y: y, width: GRID.w, height: GRID.h, rx: 7,
+      fill: color.fill,
+      stroke: '#CFC7B8'
+    });
+    g.appendChild(rect);
+
+    // 地块编号 + 用途 + 面积
+    g.appendChild(svgEl('text', { x: x + 10, y: y + 22, 'class': 'p-id' })).textContent = p.id;
+    g.appendChild(svgEl('text', { x: x + 52, y: y + 22, 'class': 'p-use' })).textContent = p.use;
+    const t3 = svgEl('text', { x: x + 10, y: y + GRID.h - 12, 'class': 'p-area' });
+    t3.textContent = (p.area / 10000).toFixed(2) + ' 公顷 · FAR ' + p.far.toFixed(1);
+    g.appendChild(t3);
+
+    // 评分徽标（默认隐藏，分析后显示）
+    const badgeG = svgEl('g', { 'class': 'badge-g' });
+    badgeG.appendChild(svgEl('rect', { 'class': 'badge-bg', x: x + GRID.w - 46, y: y + 7, width: 38, height: 17, rx: 8.5 }));
+    const bTx = svgEl('text', { 'class': 'badge-tx', x: x + GRID.w - 41, y: y + 19.5 });
+    badgeG.appendChild(bTx);
+    g.appendChild(badgeG);
+
+    layer.appendChild(g);
+    parcelNodes[p.id] = { g: g, rect: rect, badgeG: badgeG, badgeTx: bTx };
+
+    g.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      selectParcel(p.id);
+    });
+    g.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); selectParcel(p.id); }
+    });
+  });
+
+  // 点击空白处取消选中
+  $('#cityMap').addEventListener('click', function () { selectParcel(null); });
+
+  applyHeritageLayer();
+}
+
+/** 选中地块并展示详情 */
+function selectParcel(id) {
+  state.selectedId = id;
+  Object.keys(parcelNodes).forEach(function (k) {
+    parcelNodes[k].g.classList.toggle('selected', k === id);
+  });
+  renderParcelDetail();
+  renderRankHighlight();
+  if (id) {
+    const p = getParcel(id);
+    toast('已选中 ' + id, p.name + ' · ' + p.use + ' · ' + p.area.toLocaleString() + ' ㎡', 'info');
+  }
+}
+function getParcel(id) {
+  for (let i = 0; i < PARCELS.length; i++) { if (PARCELS[i].id === id) { return PARCELS[i]; } }
+  return null;
+}
+
+/** 地块详情渲染（含规则校核与评分） */
+function renderParcelDetail() {
+  const box = $('#parcelDetail');
+  box.textContent = '';
+  if (!state.selectedId) {
+    box.className = 'detail-strip empty';
+    box.textContent = '尚未选中地块 · 请点击地图中的任一地块查看属性与规则校核结果';
+    return;
+  }
+  box.className = 'detail-strip';
+  const p = getParcel(state.selectedId);
+  const scored = findScore(p.id);
+
+  const head = el('div');
+  const h = el('b', null, p.id + ' · ' + p.name);
+  h.style.fontSize = '13.5px';
+  head.appendChild(h);
+  head.appendChild(el('span', 'tag' + (p.heritage ? ' red' : ' green'), p.heritage ? '触及保护线' : '不涉及保护线'));
+  head.appendChild(el('span', 'tag', p.status));
+  if (scored) {
+    const sc = el('span', 'tag blue', '综合评分 ' + scored.score.toFixed(1) + '（' + scored.grade + ' 级）');
+    head.appendChild(sc);
+  }
+  box.appendChild(head);
+
+  const grid = el('div', 'detail-grid');
+  const items = [
+    ['用地性质', p.use], ['用地面积', p.area.toLocaleString() + ' ㎡'],
+    ['现状容积率', p.far.toFixed(1)], ['权属主体', p.owner],
+    ['距轨交站点', p.metro + ' m'], ['现状状态', p.status]
+  ];
+  items.forEach(function (it) {
+    const d = el('div');
+    d.appendChild(el('span', null, it[0] + '：'));
+    d.appendChild(document.createTextNode(it[1]));
+    grid.appendChild(d);
+  });
+  box.appendChild(grid);
+
+  // 规则命中提示
+  const hits = matchRulesForParcel(p);
+  const ruleRow = el('div', 'src-row');
+  ruleRow.style.marginTop = '7px';
+  ruleRow.appendChild(el('span', 'src', '规则校核'));
+  hits.forEach(function (r) { ruleRow.appendChild(el('span', 'src', r.id + ' ' + r.title)); });
+  box.appendChild(ruleRow);
+}
+
+/** 依据地块属性匹配命中的规则（用于详情与报告） */
+function matchRulesForParcel(p) {
+  const out = [];
+  RULES.forEach(function (r) { if (r.id === 'R-HER-01' && p.heritage) { out.push(r); } });
+  RULES.forEach(function (r) { if (r.id === 'R-HER-02' && p.heritage) { out.push(r); } });
+  RULES.forEach(function (r) { if (r.id === 'R-PLAN-03' && p.far >= 2.0) { out.push(r); } });
+  RULES.forEach(function (r) { if (r.id === 'R-IND-08' && (p.use === '工业' || p.use === '待更新')) { out.push(r); } });
+  if (p.area > 50000) { RULES.forEach(function (r) { if (r.id === 'R-TRA-07') { out.push(r); } }); }
+  return out.slice(0, 4);
+}
+
+/* ==========================================================================
+   3. 图层开关
+   ========================================================================== */
+function applyHeritageLayer() {
+  const on = state.heritageOn;
+  $('#layerHeritage').classList.toggle('hidden-layer', !on);
+  PARCELS.forEach(function (p) {
+    const node = parcelNodes[p.id];
+    if (node) { node.g.classList.toggle('heritage', on && p.heritage); }
+  });
+  $('#stHeritage').textContent = on ? String(PARCELS.filter(function (p) { return p.heritage; }).length) : '0';
+}
+function toggleSwitch(btn, on, red) {
+  btn.classList.toggle('on', on);
+  btn.classList.toggle('red', !!red && on);
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+
+function bindLayerSwitches() {
+  const swH = $('#swHeritage');
+  swH.addEventListener('click', function () {
+    state.heritageOn = !state.heritageOn;
+    toggleSwitch(swH, state.heritageOn, true);
+    applyHeritageLayer();
+    const n = PARCELS.filter(function (p) { return p.heritage; }).length;
+    toast('保护线图层已' + (state.heritageOn ? '开启' : '关闭'),
+      state.heritageOn ? (n + ' 宗地块处于保护线及建控地带范围内，已标红') : '保护线要素与标红提示已隐藏',
+      state.heritageOn ? 'warn' : 'info');
+  });
+  $('#swRiver').addEventListener('click', function () {
+    const g = $('#layerWater');
+    const on = g.classList.contains('hidden-layer');
+    g.classList.toggle('hidden-layer', !on);
+    toggleSwitch(this, on);
+    toast('河流水系图层已' + (on ? '开启' : '关闭'), '青溪河及沿岸蓝线要素', 'info');
+  });
+  $('#swRoad').addEventListener('click', function () {
+    const g = $('#layerRoad');
+    const on = g.classList.contains('hidden-layer');
+    g.classList.toggle('hidden-layer', !on);
+    toggleSwitch(this, on);
+    toast('道路网格图层已' + (on ? '开启' : '关闭'), '主干路 / 次干路 / 环状路网', 'info');
+  });
+  $('#swLabel').addEventListener('click', function () {
+    const on = !this.classList.contains('on');
+    toggleSwitch(this, on);
+    Object.keys(parcelNodes).forEach(function (k) {
+      $$('text', parcelNodes[k].g).forEach(function (t) { t.style.display = on ? '' : 'none'; });
+    });
+    toast('地块编号注记已' + (on ? '显示' : '隐藏'), null, 'info');
+  });
+}
+
+/* ==========================================================================
+   4. 筛选 / 搜索
+   ========================================================================== */
+function applyFilter() {
+  let n = 0;
+  PARCELS.forEach(function (p) {
+    const useOk = state.useFilter === '全部' || p.use === state.useFilter;
+    const keyOk = !state.keyword ||
+      p.id.toLowerCase().indexOf(state.keyword) >= 0 ||
+      p.name.toLowerCase().indexOf(state.keyword) >= 0;
+    const ok = useOk && keyOk;
+    if (ok) { n++; }
+    parcelNodes[p.id].g.classList.toggle('dim', !ok);
+  });
+  $('#stMatch').textContent = String(n);
+  return n;
+}
+function bindFilter() {
+  $('#fltUse').addEventListener('change', function () {
+    state.useFilter = this.value;
+    const n = applyFilter();
+    toast('已按用途筛选：' + this.value, '命中 ' + n + ' 宗地块', 'info');
+  });
+  let timer = null;
+  $('#fltKey').addEventListener('input', function () {
+    const v = this.value.trim().toLowerCase();
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      state.keyword = v;
+      const n = applyFilter();
+      if (v) { toast('搜索结果', '关键词「' + v + '」命中 ' + n + ' 宗地块', 'info'); }
+    }, 260);
+  });
+  $('#btnClearFlt').addEventListener('click', function () {
+    state.useFilter = '全部';
+    state.keyword = '';
+    $('#fltUse').value = '全部';
+    $('#fltKey').value = '';
+    applyFilter();
+    toast('筛选已重置', '显示全部 25 宗地块', 'info');
+  });
+}
+
+/* ==========================================================================
+   5. Copilot：潜力用地分析
+   ========================================================================== */
+/** 依据查询文本推断空间范围 */
+function resolveRegion(q) {
+  const map = [
+    { k: '北', label: '北片区', rows: [0, 1] },
+    { k: '南', label: '南片区', rows: [3, 4] },
+    { k: '中', label: '中部片区', rows: [2] },
+    { k: '老城', label: '老城片区', rows: [3] }
+  ];
+  for (let i = 0; i < map.length; i++) {
+    if (q.indexOf(map[i].k) >= 0) { return map[i]; }
+  }
+  const east = { k: '东', label: '东片区', cols: [3, 4] };
+  if (q.indexOf('东') >= 0) { return east; }
+  if (q.indexOf('西') >= 0) { return { k: '西', label: '西片区', cols: [0, 1] }; }
+  return { k: '', label: '全片区', rows: null, cols: null };
+}
+
+/** 综合评分模型：5 个子因子各自归一化到 0—100 后加权合成，避免个别地块触顶（确定性，便于演示复现） */
+const SCORE_W = { eff: 0.28, scale: 0.16, access: 0.22, policy: 0.22, own: 0.12 };  // 权重合计为 1
+const POLICY_SCORE = { '待更新': 92, '工业': 85, '商业': 62, '公共服务': 52, '居住': 36, '绿地': -60 };
+const OWNER_SCORE = {
+  '市城投': 92, '供销社': 88, '老国企': 86, '私企联合体': 64,
+  '开发商A': 58, '开发商B': 58, '街道办': 46, '区教育局': 44, '区卫健局': 44, '园林局': 40
+};
+
+function scoreParcel(p) {
+  const detail = [];
+  // 1) 用地效率：现状容积率越低，更新潜力越大
+  const eff = Math.max(0, Math.min(100, (2.2 - p.far) / 2.2 * 100));
+  detail.push(['用地效率（现状容积率 ' + p.far.toFixed(1) + '）', eff]);
+  // 2) 用地规模：6 公顷对应满分
+  const scale = Math.max(0, Math.min(100, p.area / 600));
+  detail.push(['用地规模（' + (p.area / 10000).toFixed(2) + ' 公顷）', scale]);
+  // 3) 交通可达性：距轨交站点 100 m 以内接近满分
+  const access = Math.max(0, Math.min(100, (900 - p.metro) / 800 * 100));
+  detail.push(['交通可达性（距轨交 ' + p.metro + ' m）', access]);
+  // 4) 政策适配度：低效用地与待更新地块优先
+  const policy = POLICY_SCORE[p.use] === undefined ? 40 : POLICY_SCORE[p.use];
+  detail.push(['政策适配（' + p.use + '）', policy]);
+  // 5) 权属整合度：单一主体更易实施
+  const own = OWNER_SCORE[p.owner] === undefined ? 50 : OWNER_SCORE[p.owner];
+  detail.push(['权属整合度（' + p.owner + '）', own]);
+
+  let s = eff * SCORE_W.eff + scale * SCORE_W.scale + access * SCORE_W.access +
+    policy * SCORE_W.policy + own * SCORE_W.own;
+
+  // 保护线约束：触及紫线的地块高强度开发不可行，直接扣减
+  if (p.heritage) { s -= 22; detail.push(['保护线约束扣减', -22]); }
+
+  // 非传统多因子（启用后参与评分）
+  if (state.factorsOn) {
+    let fb = 0;
+    const hits = [];
+    FACTORS.forEach(function (f) {
+      if (f.affinity.indexOf(p.use) >= 0) { fb += f.boost * 0.45; hits.push(f.name); }
+    });
+    fb = Math.min(12, fb);
+    if (fb > 0) { s += fb; detail.push(['非传统因子加分（' + hits.length + ' 项）', fb]); }
+  }
+  s = Math.max(0, Math.min(99, s));
+  const grade = s >= 72 ? 'A' : (s >= 62 ? 'B' : (s >= 48 ? 'C' : 'D'));
+  return { score: s, grade: grade, detail: detail };
+}
+function findScore(id) {
+  for (let i = 0; i < state.scored.length; i++) { if (state.scored[i].id === id) { return state.scored[i]; } }
+  return null;
+}
+
+/** 执行潜力分析：逐地块点亮 + 排序列表 */
+function runPotentialAnalysis(query) {
+  const region = resolveRegion(query);
+  const cands = PARCELS.filter(function (p) {
+    if (region.rows && region.rows.indexOf(p.row) < 0) { return false; }
+    if (region.cols && region.cols.indexOf(p.col) < 0) { return false; }
+    return true;
+  });
+
+  // 计算评分
+  const scored = cands.map(function (p) {
+    const r = scoreParcel(p);
+    return { id: p.id, name: p.name, use: p.use, area: p.area, far: p.far, metro: p.metro, heritage: p.heritage, score: r.score, grade: r.grade, detail: r.detail };
+  }).sort(function (a, b) { return b.score - a.score; });
+
+  state.scored = scored;
+
+  // 清空旧的点亮状态
+  Object.keys(parcelNodes).forEach(function (k) {
+    parcelNodes[k].g.classList.remove('lit');
+    parcelNodes[k].badgeG.classList.remove('show');
+  });
+
+  // 逐地块点亮动画
+  scored.slice(0, 10).forEach(function (item, i) {
+    setTimeout(function () {
+      const node = parcelNodes[item.id];
+      if (!node) { return; }
+      node.g.classList.add('lit');
+      node.badgeTx.textContent = item.score.toFixed(0);
+      node.badgeG.classList.add('show');
+    }, 170 * i);
+  });
+
+  renderRanking();
+  $('#stCand').textContent = String(scored.length);
+
+  // 输出推理轨迹
+  const trace = $('#copTrace');
+  trace.textContent = '';
+  trace.appendChild(document.createTextNode('意图解析：'));
+  trace.appendChild(el('b', null, '潜力用地识别'));
+  trace.appendChild(document.createTextNode(' · 空间范围：'));
+  trace.appendChild(el('b', null, region.label));
+  trace.appendChild(document.createTextNode(' · 命中 ' + cands.length + ' 宗地块。'));
+  trace.appendChild(document.createElement('br'));
+  trace.appendChild(document.createTextNode('调用链：'));
+  ['land_parcel_query', 'potential_site_analysis', 'rule_locate'].forEach(function (name, i) {
+    if (i > 0) { trace.appendChild(document.createTextNode(' → ')); }
+    const link = el('span', 'tool-link', name);
+    link.addEventListener('click', function () { openMcp(name); });
+    trace.appendChild(link);
+  });
+  trace.appendChild(document.createTextNode('（3 个工具 · 1.24 s）'));
+
+  toast('研判完成', region.label + ' 命中 ' + cands.length + ' 宗地块，已按综合评分排序', 'info');
+
+  // 自动选中排名第一的地块
+  if (scored.length > 0) { selectParcel(scored[0].id); }
+}
+
+/** 渲染候选清单 */
+function renderRanking() {
+  const list = $('#rankList');
+  list.textContent = '';
+  if (!state.scored.length) {
+    list.appendChild(el('li', 'empty-tip', '尚未生成候选清单，输入指令后开始分析。'));
+    return;
+  }
+  const by = state.sortBy;
+  const arr = state.scored.slice().sort(function (a, b) {
+    if (by === 'area') { return b.area - a.area; }
+    if (by === 'far') { return a.far - b.far; }
+    if (by === 'metro') { return a.metro - b.metro; }
+    return b.score - a.score;
+  });
+  arr.forEach(function (item, i) {
+    const li = el('li', 'rank-item');
+    li.setAttribute('data-id', item.id);
+    li.appendChild(el('span', 'rk', String(i + 1)));
+
+    const main = el('div', 'rk-main');
+    const top = el('div', 'rk-top');
+    top.appendChild(el('b', null, item.id + ' ' + item.name));
+    top.appendChild(el('span', 'tag' + (item.heritage ? ' red' : ''), item.use));
+    top.appendChild(el('span', 'sc', item.score.toFixed(1)));
+    main.appendChild(top);
+
+    const bar = el('div', 'rk-bar');
+    const fill = el('i');
+    fill.style.width = item.score.toFixed(1) + '%';
+    bar.appendChild(fill);
+    main.appendChild(bar);
+
+    const meta = el('div', 'rk-meta');
+    meta.textContent = item.area.toLocaleString() + ' ㎡ · 现状容积率 ' + item.far.toFixed(1) +
+      ' · 距轨交 ' + item.metro + ' m · ' + item.grade + ' 级' + (item.heritage ? ' · 触及保护线' : '');
+    main.appendChild(meta);
+
+    li.appendChild(main);
+    li.addEventListener('click', function () {
+      selectParcel(item.id);
+      const card = $('.map-card');
+      if (card && card.scrollIntoView) { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    });
+    list.appendChild(li);
+  });
+  renderRankHighlight();
+}
+function renderRankHighlight() {
+  $$('#rankList .rank-item').forEach(function (li) {
+    li.classList.toggle('on', li.getAttribute('data-id') === state.selectedId);
+  });
+}
+
+function bindCopilot() {
+  const chips = $('#copChips');
+  COP_PROMPTS.forEach(function (t) {
+    const c = el('button', 'chip', t);
+    c.addEventListener('click', function () { $('#copInput').value = t; runPotentialAnalysis(t); });
+    chips.appendChild(c);
+  });
+  $('#btnRun').addEventListener('click', function () {
+    const q = $('#copInput').value.trim();
+    if (!q) { toast('请输入研判指令', '例如：识别北片区潜力用地', 'warn'); $('#copInput').focus(); return; }
+    runPotentialAnalysis(q);
+  });
+  $('#copInput').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { $('#btnRun').click(); }
+  });
+  $('#sortBy').addEventListener('change', function () {
+    state.sortBy = this.value;
+    renderRanking();
+    toast('排序已切换', this.options[this.selectedIndex].textContent, 'info');
+  });
+}
+
+/* ==========================================================================
+   6. 知识库检索
+   ========================================================================== */
+function searchRules(q) {
+  const s = q.trim();
+  if (!s) { return []; }
+  const terms = [];
+  RULES.forEach(function (r) {
+    r.keywords.forEach(function (k) { if (s.indexOf(k) >= 0 && terms.indexOf(k) < 0) { terms.push(k); } });
+  });
+  const list = RULES.map(function (r) {
+    let sc = 0;
+    terms.forEach(function (t) {
+      if (r.keywords.indexOf(t) >= 0) { sc += 4; }
+      if (r.title.indexOf(t) >= 0) { sc += 3; }
+      if (r.text.indexOf(t) >= 0) { sc += 2; }
+      if (r.cat.indexOf(t) >= 0) { sc += 1; }
+    });
+    return { rule: r, sc: sc };
+  }).filter(function (x) { return x.sc > 0; }).sort(function (a, b) { return b.sc - a.sc; });
+  return { list: list, terms: terms };
+}
+
+function runKbSearch(q) {
+  const box = $('#kbResult');
+  box.textContent = '';
+  const res = searchRules(q);
+  if (!res || !res.list.length) {
+    box.appendChild(el('p', 'empty-tip', '未在规则库中匹配到相关条款，建议换一个关键词（如「容积率」「保护线」「污水」）。'));
+    toast('未匹配到条款', '规则库共 8 条，已按关键词检索', 'warn');
+    return;
+  }
+  const hits = res.list.slice(0, 3);
+  const head = el('div', 'rank-hd');
+  head.appendChild(el('h3', null, '定位到 ' + hits.length + ' 条相关条款'));
+  const tip = el('span', 'hint');
+  tip.style.cssText = 'font-size:11.5px;color:var(--muted)';
+  tip.textContent = '检索词：' + res.terms.join(' / ');
+  head.appendChild(tip);
+  box.appendChild(head);
+
+  hits.forEach(function (h, i) {
+    const card = el('article', 'kb-hit');
+    const top = el('div', 'kb-top');
+    top.appendChild(el('span', 'tag green', h.rule.id));
+    top.appendChild(el('span', null, h.rule.cat));
+    const conf = el('span', 'tag blue', '置信度 ' + (0.94 - i * 0.11).toFixed(2));
+    top.appendChild(conf);
+    card.appendChild(top);
+
+    const title = el('h4');
+    title.appendChild(highlight(h.rule.title, res.terms[0]));
+    card.appendChild(title);
+
+    const txt = el('div', 'kb-text');
+    txt.appendChild(highlight(h.rule.text, res.terms[0]));
+    card.appendChild(txt);
+    card.appendChild(el('div', 'kb-src', '出处：' + h.rule.source));
+
+    box.appendChild(card);
+  });
+
+  toast('规则定位完成', '已定位 ' + hits.length + ' 条条款原文，来源可追溯', 'info');
+}
+
+function bindKb() {
+  const chips = $('#kbChips');
+  KB_PROMPTS.forEach(function (t) {
+    const c = el('button', 'chip', t);
+    c.addEventListener('click', function () { $('#kbInput').value = t; runKbSearch(t); });
+    chips.appendChild(c);
+  });
+  $('#btnKb').addEventListener('click', function () {
+    const q = $('#kbInput').value.trim();
+    if (!q) { toast('请输入问题', '例如：写字楼为什么不能建在保护线附近', 'warn'); $('#kbInput').focus(); return; }
+    runKbSearch(q);
+  });
+  $('#kbInput').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { $('#btnKb').click(); } });
+}
+
+/* ==========================================================================
+   7. 规划报告生成
+   ========================================================================== */
+const REP_STEPS = ['资料检索（规则库 + 图层）', '地块指标核算', '规则符合性校核', '图件生成', '报告撰写与来源标注'];
+
+function generateReport() {
+  const btn = $('#btnReport');
+  const body = $('#repBody');
+  const timer = $('#repTimer');
+  btn.disabled = true;
+  body.textContent = '';
+  timer.textContent = '生成中…';
+
+  const wrap = el('div', 'rep-progress');
+  const rows = REP_STEPS.map(function (t) {
+    const row = el('div', 'rep-step');
+    row.appendChild(el('span', 'dot'));
+    row.appendChild(el('span', null, t));
+    const ms = el('span', 'ms', '等待');
+    row.appendChild(ms);
+    wrap.appendChild(row);
+    return { row: row, ms: ms };
+  });
+  body.appendChild(wrap);
+
+  let sec = 0;
+  const t0 = Date.now();
+  const clock = setInterval(function () {
+    sec = Math.floor((Date.now() - t0) / 100) / 10;
+    timer.textContent = '已用时 ' + sec.toFixed(1) + ' s（加速演示）';
+  }, 100);
+
+  REP_STEPS.forEach(function (t, i) {
+    setTimeout(function () {
+      rows.forEach(function (r, k) {
+        r.row.classList.toggle('run', k === i);
+        if (k < i) { r.row.classList.add('done'); r.ms.textContent = (0.4 + k * 0.6).toFixed(1) + ' s'; }
+      });
+    }, 480 * i);
+  });
+
+  setTimeout(function () {
+    clearInterval(clock);
+    rows.forEach(function (r, k) {
+      r.row.classList.remove('run');
+      r.row.classList.add('done');
+      r.ms.textContent = (0.4 + k * 0.6).toFixed(1) + ' s';
+    });
+    const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
+    timer.textContent = '生成耗时 ' + elapsed + ' s（人工约 3—5 个工作日）';
+    renderReport(elapsed);
+    btn.disabled = false;
+    toast('规划报告已生成', '含 ' + DELIVERABLES.doc.length + ' 个章节，全部段落带数据来源标注', 'info');
+  }, 480 * REP_STEPS.length + 720);
+}
+
+function renderReport(elapsed) {
+  const body = $('#repBody');
+  body.textContent = '';
+
+  const meta = el('div', 'rep-meta');
+  meta.appendChild(el('span', 'tag green', 'RPT-20240612-0047'));
+  meta.appendChild(el('span', 'tag', 'v0.9 · AI 初稿待校审'));
+  meta.appendChild(el('span', 'tag blue', '生成 ' + elapsed + ' s'));
+  if (state.scored.length) {
+    meta.appendChild(el('span', 'tag red', '候选地块 ' + state.scored.length + ' 宗'));
+  }
+  body.appendChild(meta);
+
+  DELIVERABLES.doc.forEach(function (s) {
+    const sec = el('section', 'rep-sec');
+    sec.appendChild(el('h4', null, s.h));
+    sec.appendChild(el('p', null, s.p));
+    const row = el('div', 'src-row');
+    s.src.forEach(function (x) { row.appendChild(el('span', 'src', x)); });
+    sec.appendChild(row);
+    body.appendChild(sec);
+  });
+
+  // 结论附加：引用当前分析结果
+  if (state.scored.length) {
+    const top = state.scored[0];
+    const sec = el('section', 'rep-sec');
+    sec.appendChild(el('h4', null, '附 · 本次研判结论（AI 实时生成）'));
+    const p = el('p');
+    p.textContent = '在本次分析的 ' + state.scored.length + ' 宗地块中，' + top.id + '「' + top.name +
+      '」综合评分最高（' + top.score.toFixed(1) + ' 分，' + top.grade + ' 级），建议优先纳入近期更新单元；' +
+      (state.factorsOn ? '本结论已叠加非传统多因子（闸机频率、信令、夜光遥感等）。' : '本结论基于传统规划因子，尚未叠加非传统多因子。');
+    sec.appendChild(p);
+    const row = el('div', 'src-row');
+    row.appendChild(el('span', 'src', 'potential_site_analysis 评分结果'));
+    row.appendChild(el('span', 'src', state.factorsOn ? '非传统多因子数据集' : '传统规划因子数据集'));
+    sec.appendChild(row);
+    body.appendChild(sec);
+  }
+}
+
+function bindReport() {
+  $('#btnReport').addEventListener('click', generateReport);
+  $('#btnReportReset').addEventListener('click', function () {
+    const body = $('#repBody');
+    body.textContent = '';
+    body.appendChild(el('p', 'empty-tip', '点击按钮，Copilot 将汇总地块、规则与指标，生成带数据来源标注的报告初稿。'));
+    $('#repTimer').textContent = '尚未生成';
+    toast('已清空报告面板', null, 'info');
+  });
+}
+
+/* ==========================================================================
+   8. 多因子面板
+   ========================================================================== */
+function renderFactors() {
+  const box = $('#factorList');
+  box.textContent = '';
+  FACTORS.forEach(function (f) {
+    const item = el('div', 'factor-item');
+    item.appendChild(el('div', 'fi-ico', f.ico));
+    const main = el('div', 'fi-main');
+    const top = el('div', 'fi-top');
+    top.appendChild(el('b', null, f.name));
+    top.appendChild(el('span', 'fi-val', f.val));
+    main.appendChild(top);
+    main.appendChild(el('div', 'fi-ins', f.ins + '　·　数据源：' + f.src));
+    item.appendChild(main);
+    box.appendChild(item);
+  });
+}
+function bindFactors() {
+  const sw = $('#swFactor');
+  sw.addEventListener('click', function () {
+    state.factorsOn = !state.factorsOn;
+    toggleSwitch(sw, state.factorsOn);
+    $('#factorCard').classList.toggle('factor-off', !state.factorsOn);
+    toast('非传统多因子已' + (state.factorsOn ? '启用' : '停用'),
+      state.factorsOn ? '6 项非传统指标参与评分，候选排序已重算' : '评分回退到传统规划因子', 'info');
+    if (state.scored.length) {
+      const q = $('#copInput').value.trim() || '识别全片区潜力用地';
+      runPotentialAnalysis(q);
+    }
+  });
+}
+
+/* ==========================================================================
+   9. 业务流编排
+   ========================================================================== */
+function renderFlows() {
+  const box = $('#flowList');
+  box.textContent = '';
+  WORKFLOWS.forEach(function (w, idx) {
+    const card = el('article', 'flow');
+    const top = el('div', 'flow-top');
+    top.appendChild(el('h3', null, w.id + ' · ' + w.name));
+    top.appendChild(el('span', 'tag', w.steps.length + ' 步'));
+    const btn = el('button', 'btn small', '运行流程');
+    top.appendChild(btn);
+    card.appendChild(top);
+
+    const io = el('div', 'flow-io');
+    const a = el('span'); a.appendChild(document.createTextNode('传统耗时 '));
+    a.appendChild(el('b', null, w.traditional));
+    const b = el('span'); b.appendChild(document.createTextNode('AI 耗时 '));
+    b.appendChild(el('b', null, w.ai));
+    io.appendChild(a); io.appendChild(b);
+    io.appendChild(el('span', null, '责任：' + w.owner));
+    card.appendChild(io);
+
+    const steps = el('div', 'steps');
+    const nodes = [];
+    w.steps.forEach(function (s) {
+      const n = el('span', 'step', s.n);
+      n.setAttribute('title', '传统 ' + s.trad + ' → AI ' + s.ai);
+      steps.appendChild(n);
+      nodes.push(n);
+    });
+    card.appendChild(steps);
+    box.appendChild(card);
+
+    btn.addEventListener('click', function () {
+      btn.disabled = true;
+      nodes.forEach(function (n) { n.className = 'step'; });
+      let i = 0;
+      const tick = setInterval(function () {
+        if (i > 0) { nodes[i - 1].className = 'step done'; }
+        if (i < nodes.length) {
+          nodes[i].className = 'step run';
+          i++;
+        } else {
+          clearInterval(tick);
+          btn.disabled = false;
+          toast('业务流「' + w.name + '」执行完成',
+            '共 ' + w.steps.length + ' 步，AI 用时 ' + w.ai + '（人工约 ' + w.traditional + '）', 'info');
+        }
+      }, 400);
+    });
+  });
+}
+
+/* ==========================================================================
+   10. 部门 Skill
+   ========================================================================== */
+function renderSkills() {
+  const kw = $('#skKey').value.trim().toLowerCase();
+  const st = $('#skStatus').value;
+  const box = $('#skillList');
+  box.textContent = '';
+  const list = SKILLS.filter(function (s) {
+    const okSt = st === '全部' || s.status === st;
+    const okKw = !kw || s.name.toLowerCase().indexOf(kw) >= 0 || s.dept.toLowerCase().indexOf(kw) >= 0 ||
+      s.tools.join(',').toLowerCase().indexOf(kw) >= 0 || s.desc.toLowerCase().indexOf(kw) >= 0;
+    return okSt && okKw;
+  }).sort(function (a, b) { return b.calls - a.calls; });
+
+  if (!list.length) {
+    box.appendChild(el('p', 'empty-tip', '没有匹配的 Skill，试试「污水」「控规」等关键词。'));
+    return;
+  }
+  list.forEach(function (s) {
+    const item = el('article', 'skill-item');
+    item.appendChild(el('span', 'dept', s.dept));
+    const main = el('div');
+    main.style.minWidth = '0';
+    main.appendChild(el('h4', null, s.name));
+    main.appendChild(el('div', 'sk-meta', s.tools.join(' · ')));
+    item.appendChild(main);
+    const right = el('div', 'sk-right');
+    right.appendChild(el('div', 'sk-calls', s.calls.toLocaleString() + ' 次'));
+    right.appendChild(el('div', 'sk-meta', s.status));
+    item.appendChild(right);
+    item.addEventListener('click', function () { showSkillDetail(s); });
+    box.appendChild(item);
+  });
+}
+function showSkillDetail(s) {
+  const box = $('#skillDetail');
+  box.textContent = '';
+  box.classList.add('on');
+  const h = el('div');
+  h.appendChild(el('b', null, s.dept + ' · ' + s.name));
+  h.appendChild(el('span', 'tag' + (s.status === '已上架' ? ' green' : (s.status === '内测' ? ' blue' : ' red')), s.status));
+  box.appendChild(h);
+  box.appendChild(el('p', null, s.desc));
+  const row = el('div', 'src-row');
+  row.appendChild(el('span', 'src', '累计调用 ' + s.calls.toLocaleString() + ' 次'));
+  s.tools.forEach(function (t) { row.appendChild(el('span', 'src', t)); });
+  box.appendChild(row);
+  toast('已选中 Skill', s.dept + ' · ' + s.name + '（点击 MCP 可查看依赖工具）', 'info');
+}
+function bindSkills() {
+  $('#skKey').addEventListener('input', renderSkills);
+  $('#skStatus').addEventListener('change', function () {
+    renderSkills();
+    toast('Skill 筛选', '状态：' + this.value, 'info');
+  });
+}
+
+/* ==========================================================================
+   11. 数据接入（FileReader 本地解析 + 模拟样例）
+   ========================================================================== */
+const SAMPLE_FEATURES = {
+  type: 'FeatureCollection',
+  name: 'external_parcels_sample',
+  features: [
+    { type: 'Feature', properties: { parcel_id: 'X-01', name: '青溪河东侧储备地块', use_type: '待更新', area_sqm: 24800 }, geometry: { type: 'Polygon', coordinates: [[[430, 210], [620, 210], [620, 320], [430, 320], [430, 210]]] } },
+    { type: 'Feature', properties: { parcel_id: 'X-02', name: '北站西侧公交场站', use_type: '商业', area_sqm: 12400 }, geometry: { type: 'Polygon', coordinates: [[[70, 70], [220, 70], [220, 180], [70, 180], [70, 70]]] } },
+    { type: 'Feature', properties: { parcel_id: 'X-03', name: '南湖东岸文创园', use_type: '商业', area_sqm: 31600 }, geometry: { type: 'Polygon', coordinates: [[[655, 490], [805, 490], [805, 600], [655, 600], [655, 490]]] } },
+    { type: 'Feature', properties: { parcel_id: 'X-04', name: '青溪河滩地生态修复区', use_type: '绿地', area_sqm: 18200 }, geometry: { type: 'Polygon', coordinates: [[[475, 350], [625, 350], [625, 460], [475, 460], [475, 350]]] } },
+    { type: 'Feature', properties: { parcel_id: 'X-05', name: '化工厂北污染地块', use_type: '工业', area_sqm: 41200 }, geometry: { type: 'Polygon', coordinates: [[[245, 630], [395, 630], [395, 740], [245, 740], [245, 630]]] } }
+  ]
+};
+const SAMPLE_CSV = [
+  '编号,名称,用途,面积(㎡)',
+  'X-11,青溪西储备地,待更新,21500',
+  'X-12,站前商务综合地块,商业,33800',
+  'X-13,青溪南保障房地块,居住,27600'
+].join('\n');
+
+/** 渲染导入记录 */
+const importRecords = [];
+function renderImportLog() {
+  const box = $('#importLog');
+  box.textContent = '';
+  if (!importRecords.length) {
+    box.appendChild(el('p', 'empty-tip', '暂无导入记录 · 导入的数据将登记为外部图层并参与后续研判。'));
+    return;
+  }
+  const head = el('p', 'empty-tip');
+  head.style.textAlign = 'left';
+  head.textContent = '已导入 ' + importRecords.length + ' 条记录（模拟解析）：';
+  box.appendChild(head);
+  importRecords.forEach(function (r) {
+    const row = el('div', 'import-row');
+    row.appendChild(el('span', 'mono', r.id));
+    row.appendChild(el('span', null, r.name));
+    row.appendChild(el('span', 'tag', r.use));
+    const area = el('span');
+    area.style.marginLeft = 'auto';
+    area.textContent = Number(r.area).toLocaleString() + ' ㎡';
+    row.appendChild(area);
+    box.appendChild(row);
+  });
+}
+function pushRecords(list, from) {
+  list.forEach(function (r) { importRecords.push(r); });
+  renderImportLog();
+  toast('解析完成', '来源：' + from + ' · 解析 ' + list.length + ' 条地块记录（模拟解析）', 'info');
+}
+function parseText(text, filename) {
+  const name = (filename || '').toLowerCase();
+  if (name.indexOf('.json') >= 0 || name.indexOf('.geojson') >= 0 || text.trim().charAt(0) === '{') {
+    let data = null;
+    try { data = JSON.parse(text); } catch (e) { data = null; }
+    if (data && data.features && data.features.length) {
+      return data.features.map(function (f, i) {
+        const pr = f.properties || {};
+        return {
+          id: pr.parcel_id || ('F-' + (i + 1)),
+          name: pr.name || '未命名要素',
+          use: pr.use_type || pr.use || '待更新',
+          area: pr.area_sqm || pr.area || 0
+        };
+      });
+    }
+    return null;
+  }
+  // CSV / TXT 按行解析
+  const lines = text.split(/\r?\n/).filter(function (l) { return l.trim().length > 0; });
+  if (lines.length < 2) { return null; }
+  const out = [];
+  for (let i = 1; i < lines.length; i++) {
+    const cells = lines[i].split(',').map(function (s) { return s.trim(); });
+    if (cells.length < 3) { continue; }
+    out.push({ id: cells[0], name: cells[1], use: cells[2], area: Number(cells[3]) || 0 });
+  }
+  return out.length ? out : null;
+}
+function bindImport() {
+  const drop = $('#dropZone');
+  const input = $('#fileInput');
+  $('#btnPick').addEventListener('click', function (ev) { ev.stopPropagation(); input.click(); });
+  drop.addEventListener('click', function () { input.click(); });
+
+  input.addEventListener('change', function () {
+    const f = input.files && input.files[0];
+    if (!f) { return; }
+    readFile(f);
+    input.value = '';
+  });
+  ['dragenter', 'dragover'].forEach(function (t) {
+    drop.addEventListener(t, function (ev) { ev.preventDefault(); drop.classList.add('over'); });
+  });
+  ['dragleave', 'drop'].forEach(function (t) {
+    drop.addEventListener(t, function (ev) { ev.preventDefault(); drop.classList.remove('over'); });
+  });
+  drop.addEventListener('drop', function (ev) {
+    const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+    if (f) { readFile(f); }
+  });
+
+  $('#btnSample').addEventListener('click', function (ev) {
+    ev.stopPropagation();
+    const list = parseText(JSON.stringify(SAMPLE_FEATURES), 'sample.geojson');
+    pushRecords(list, '模拟样例 GeoJSON（5 个要素）');
+  });
+}
+function readFile(f) {
+  const reader = new FileReader();
+  reader.onload = function () {
+    const text = String(reader.result || '');
+    const list = parseText(text, f.name);
+    if (!list) {
+      toast('解析失败', '文件 ' + f.name + ' 未识别到有效地块记录', 'err');
+      return;
+    }
+    pushRecords(list, f.name + '（' + (f.size / 1024).toFixed(1) + ' KB）');
+  };
+  reader.onerror = function () { toast('读取失败', '无法读取本地文件', 'err'); };
+  reader.readAsText(f, 'utf-8');
+}
+
+/* ==========================================================================
+   12. 交付物 Tab
+   ========================================================================== */
+function figureThumb(kind) {
+  const svg = svgEl('svg', { viewBox: '0 0 104 70', width: '100%', height: '100%' });
+  svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 104, height: 70, fill: '#FBFAF6' }));
+  svg.appendChild(svgEl('path', { d: 'M 62 -4 C 55 18, 60 34, 56 52 C 53 64, 56 70, 58 74', fill: 'none', stroke: '#CFE3D6', 'stroke-width': 12 }));
+  for (let i = 0; i < 4; i++) {
+    svg.appendChild(svgEl('line', { x1: 6, y1: 12 + i * 16, x2: 98, y2: 12 + i * 16, stroke: '#EDE8DD', 'stroke-width': 4 }));
+  }
+  const fills = kind === 0 ? ['#E5D9BF', '#EEDCA9', '#CBD3D9', '#C3DBC0']
+    : (kind === 1 ? ['#C3DBC0', '#EEDCA9', '#E5D9BF', '#EEDCA9']
+      : (kind === 2 ? ['#EFD3C9', '#E5D9BF', '#EFD3C9', '#D9D2E8'] : ['#CBD3D9', '#E5D9BF', '#EEDCA9', '#C3DBC0']));
+  const pos = [[8, 6], [58, 6], [8, 38], [58, 38]];
+  pos.forEach(function (p, i) {
+    svg.appendChild(svgEl('rect', { x: p[0], y: p[1], width: 38, height: 24, rx: 3, fill: fills[i], stroke: '#CFC7B8', 'stroke-width': .8 }));
+  });
+  if (kind === 2) {
+    svg.appendChild(svgEl('path', { d: 'M 40 -4 C 34 20, 40 40, 36 74', fill: 'none', stroke: '#B5654A', 'stroke-width': 1.6, 'stroke-dasharray': '5 4' }));
+  }
+  return svg;
+}
+function renderDeliverables() {
+  // 一图
+  const figBox = $('#tabFig');
+  figBox.textContent = '';
+  DELIVERABLES.figures.forEach(function (f, i) {
+    const item = el('article', 'set-item');
+    const thumb = el('div', 'thumb');
+    thumb.appendChild(figureThumb(i));
+    item.appendChild(thumb);
+    const main = el('div', 'set-main');
+    main.appendChild(el('h4', null, f.title));
+    main.appendChild(el('div', 'set-meta', f.fmt + ' · 更新 ' + f.upd));
+    main.appendChild(el('div', 'set-meta', '生成方：' + f.by));
+    item.appendChild(main);
+    item.appendChild(el('span', 'tag' + (f.state === '已生成' ? ' green' : ' red'), f.state));
+    figBox.appendChild(item);
+  });
+
+  // 一文
+  const docBox = $('#tabDoc');
+  docBox.textContent = '';
+  DELIVERABLES.doc.forEach(function (s) {
+    const sec = el('article', 'doc-sec');
+    sec.appendChild(el('h4', null, s.h));
+    sec.appendChild(el('p', null, s.p));
+    const row = el('div', 'src-row');
+    s.src.forEach(function (x) { row.appendChild(el('span', 'src', x)); });
+    sec.appendChild(row);
+    docBox.appendChild(sec);
+  });
+
+  // 一表
+  const tblBox = $('#tabTbl');
+  tblBox.textContent = '';
+  const table = el('table', 'tbl');
+  const thead = el('thead');
+  const hr = el('tr');
+  ['用地类别', '现状面积(ha)', '现状占比(%)', '规划面积(ha)', '规划占比(%)', '增减(ha)'].forEach(function (t) { hr.appendChild(el('th', null, t)); });
+  thead.appendChild(hr);
+  table.appendChild(thead);
+  const tbody = el('tbody');
+  let s1 = 0, s2 = 0;
+  DELIVERABLES.table.rows.forEach(function (r) {
+    const tr = el('tr');
+    s1 += r[1]; s2 += r[3];
+    r.forEach(function (c, i) {
+      const td = el('td', null, i === 0 ? String(c) : (i === 5 && c > 0 ? '+' + c.toFixed(2) : (typeof c === 'number' ? c.toFixed(2) : c)));
+      if (i === 5) { td.style.color = c > 0 ? '#5A7D5C' : '#B5654A'; }
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  const tfoot = el('tr', 'sum');
+  [['合计', 0], ['', 1], ['', 2], ['', 3], ['', 4], ['', 5]].forEach(function (x, i) {
+    let v = '';
+    if (i === 0) { v = '合计'; }
+    else if (i === 1) { v = s1.toFixed(2); }
+    else if (i === 3) { v = s2.toFixed(2); }
+    else if (i === 2) { v = '100.00'; }
+    else if (i === 4) { v = '100.00'; }
+    else { v = (s2 - s1).toFixed(2); }
+    tfoot.appendChild(el('td', null, v));
+  });
+  const tf = el('tfoot');
+  tf.appendChild(tfoot);
+  table.appendChild(tf);
+  tblBox.appendChild(table);
+  tblBox.appendChild(el('p', 'set-meta', '数据来源：2024 年用地现状调查图层、控规分图则 GIS 数据 · 由「控规指标核算 Skill」自动生成'));
+}
+function bindTabs() {
+  $$('.tabs button[data-tab]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      $$('.tabs button[data-tab]').forEach(function (b) { b.classList.remove('on'); });
+      btn.classList.add('on');
+      const id = btn.getAttribute('data-tab');
+      $$('.tab-panel').forEach(function (p) { p.classList.toggle('on', p.id === id); });
+      toast('已切换交付物视图', btn.textContent.trim(), 'info');
+    });
+  });
+  $('#btnBundle').addEventListener('click', function () {
+    const btn = this;
+    const old = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '打包中…';
+    setTimeout(function () {
+      btn.disabled = false;
+      btn.textContent = old;
+      toast('三件套已打包', 'PKG-20240612-0047 · 报告 3.4MB / 图件 12.4MB / 指标表 420KB（校验通过）', 'info');
+      logMcp('delivery_bundle', 'ok', 'bundle PKG-20240612-0047 已生成（3 个文件）');
+    }, 900);
+  });
+}
+
+/* ==========================================================================
+   13. MCP 工具面板
+   ========================================================================== */
+function openMcp(toolName) {
+  $('#mcpPanel').classList.add('open');
+  $('#mcpPanel').setAttribute('aria-hidden', 'false');
+  if (toolName) { selectTool(toolName); }
+}
+function closeMcp() {
+  $('#mcpPanel').classList.remove('open');
+  $('#mcpPanel').setAttribute('aria-hidden', 'true');
+}
+function findTool(name) {
+  for (let i = 0; i < MCP_TOOLS.length; i++) { if (MCP_TOOLS[i].name === name) { return MCP_TOOLS[i]; } }
+  return null;
+}
+function selectTool(name) {
+  const t = findTool(name);
+  if (!t) { return; }
+  state.activeTool = name;
+  $$('#mcpList li').forEach(function (li) { li.classList.toggle('on', li.getAttribute('data-tool') === name); });
+  $('#mcpName').textContent = t.name;
+  $('#mcpDesc').textContent = t.desc;
+  $('#mcpParams').textContent = JSON.stringify(t.parameters, null, 2);
+  $('#mcpReturns').textContent = JSON.stringify(t.returns, null, 2);
+  $('#mcpResult').textContent = '// 尚未调用';
+}
+function logMcp(tool, status, msg) {
+  const box = $('#mcpLogBox');
+  const row = el('div', 'log-row');
+  row.appendChild(el('span', 't', nowStr()));
+  const txt = el('span');
+  txt.appendChild(el('b', null, tool));
+  txt.appendChild(document.createTextNode(' · ' + (status === 'ok' ? '成功' : '失败') + ' · ' + msg));
+  row.appendChild(txt);
+  box.insertBefore(row, box.firstChild);
+}
+function callTool() {
+  const t = findTool(state.activeTool);
+  if (!t) { return; }
+  const btn = $('#mcpCall');
+  const res = $('#mcpResult');
+  if (btn.disabled) { return; }
+  btn.disabled = true;
+  btn.textContent = '';
+  btn.appendChild(el('span', 'spinner'));
+  btn.appendChild(document.createTextNode('调用中…'));
+  res.textContent = '// 正在调用 ' + t.name + ' …';
+  const t0 = Date.now();
+  setTimeout(function () {
+    const ms = 620 + Math.round(Math.random() * 700);
+    const payload = JSON.parse(JSON.stringify(t.returns));
+    if (t.name === 'potential_site_analysis' && state.scored.length) {
+      payload.analyzed = PARCELS.length;
+      payload.ranking = state.scored.slice(0, 5).map(function (s, i) {
+        return { rank: i + 1, parcel_id: s.id, name: s.name, score: Number(s.score.toFixed(1)), grade: s.grade, hit_rules: matchRulesForParcel(getParcel(s.id)).map(function (r) { return r.id; }) };
+      });
+      payload.use_alt_factors = state.factorsOn;
+      payload.conclusion = '建议优先推进 ' + state.scored[0].id + '、' + state.scored[1].id +
+        ' 两宗地块的更新策划' + (state.factorsOn ? '（已叠加非传统多因子）' : '') + '。';
+    }
+    if (t.name === 'skill_list') {
+      payload.total = SKILLS.length;
+      payload.skills = SKILLS.slice().sort(function (a, b) { return b.calls - a.calls; }).slice(0, 4).map(function (s) {
+        return { dept: s.dept, name: s.name, calls: s.calls, status: s.status, tools: s.tools };
+      });
+    }
+    if (t.name === 'land_parcel_query') {
+      payload.total = PARCELS.length;
+      payload.parcels = PARCELS.filter(function (p) { return p.row <= 1; }).slice(0, 4).map(function (p) {
+        return { parcel_id: p.id, name: p.name, use_type: p.use, area_sqm: p.area, far_current: p.far, heritage_touch: p.heritage };
+      });
+    }
+    if (t.name === 'rule_locate') {
+      payload.hits = (function () {
+        const r = searchRules('写字楼为什么不能建在保护线附近');
+        const list = (r && r.list && r.list.length ? r.list : [{ rule: RULES[0] }]).slice(0, 2);
+        return list.map(function (x, i) {
+          return {
+            rule_id: x.rule.id,
+            title: x.rule.title,
+            clause: x.rule.text.slice(0, 60) + '……',
+            source: x.rule.source,
+            confidence: Number((0.93 - i * 0.09).toFixed(2))
+          };
+        });
+      })();
+    }
+    res.textContent = JSON.stringify(payload, null, 2);
+    btn.disabled = false;
+    btn.textContent = '调用';
+    logMcp(t.name, 'ok', '耗时 ' + ms + ' ms · ' + (Date.now() - t0) + ' ms 客户端往返');
+    toast('MCP 工具调用成功', t.name + ' · 返回结果已渲染到面板（' + ms + ' ms）', 'info');
+  }, 1100);
+}
+function bindMcp() {
+  const list = $('#mcpList');
+  MCP_TOOLS.forEach(function (t) {
+    const li = el('li');
+    li.setAttribute('data-tool', t.name);
+    li.appendChild(el('code', null, t.name));
+    li.appendChild(el('div', null, t.desc.length > 26 ? t.desc.slice(0, 26) + '…' : t.desc));
+    li.addEventListener('click', function () { selectTool(t.name); });
+    list.appendChild(li);
+  });
+  $('#mcpCount').textContent = MCP_TOOLS.length + ' tools';
+  $('#mcpFab').addEventListener('click', function () {
+    if ($('#mcpPanel').classList.contains('open')) { closeMcp(); } else { openMcp(); }
+  });
+  $('#mcpClose').addEventListener('click', closeMcp);
+  $('#mcpCall').addEventListener('click', callTool);
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { closeMcp(); } });
+  selectTool(MCP_TOOLS[0].name);
+}
+
+/* ==========================================================================
+   14. 顶部导航滚动
+   ========================================================================== */
+function bindNav() {
+  $$('.mainnav button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      $$('.mainnav button').forEach(function (b) { b.classList.remove('on'); });
+      btn.classList.add('on');
+      const target = document.getElementById(btn.getAttribute('data-target'));
+      if (target && target.scrollIntoView) { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+  });
+}
+
+/* ==========================================================================
+   15. 初始化
+   ========================================================================== */
+function initHeader() {
+  $('#hdProject').textContent = PROJECT.name;
+  $('#hdSession').textContent = PROJECT.session;
+  $('#hdUser').textContent = PROJECT.user;
+}
+function init() {
+  initHeader();
+  buildMap();
+  bindLayerSwitches();
+  bindFilter();
+  bindCopilot();
+  bindKb();
+  bindReport();
+  renderFactors();
+  bindFactors();
+  renderFlows();
+  renderSkills();
+  bindSkills();
+  bindImport();
+  renderDeliverables();
+  bindTabs();
+  bindMcp();
+  bindNav();
+  renderImportLog();
+  applyFilter();
+
+  // 初始提示
+  toast('研判底图已加载', '青溪片区 25 宗地块 · 4 宗触及历史文化保护线', 'info');
+  setTimeout(function () {
+    toast('试试这样用', '输入「识别北片区潜力用地」，地图会逐地块点亮并给出评分排序', 'info');
+  }, 1200);
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

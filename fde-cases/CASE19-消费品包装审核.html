@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CASE19 · 消费品包装智能审核AGENT</title>
+<style>
+/* ============================================================
+   CASE19 消费品清新审核风：白底 + 薄荷绿 + 奶油黄
+   ============================================================ */
+:root{
+  --bg:#F7FBF9;
+  --card:#FFFFFF;
+  --mint:#34B37E;
+  --mint-d:#238A5E;
+  --mint-l:#E6F7EF;
+  --cream:#F6C445;
+  --cream-l:#FEF6DF;
+  --ink:#1F2A26;
+  --ink-2:#4E6157;
+  --ink-3:#8496 8C;
+  --ink-3:#84968C;
+  --line:#E4EDE7;
+  --red:#E0574F;
+  --red-l:#FDEDEC;
+  --blue:#4A9DE0;
+  --purple:#A97BE0;
+  --orange:#F08A5D;
+  --r:14px;
+  --sh:0 3px 14px rgba(31,60,46,.07);
+  --sans:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.55;min-height:100vh}
+h1,h2,h3,h4,h5{margin:0;font-weight:700}
+button{font-family:inherit}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#D2E4DA;border-radius:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px}
+.card>h3{font-size:14.5px;display:flex;align-items:center;gap:9px;justify-content:space-between;margin-bottom:12px}
+.card>h3 .lhs{display:flex;align-items:center;gap:9px}
+.dotm{width:9px;height:9px;border-radius:3px;background:var(--mint)}
+.flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.sub{font-size:12px;color:var(--ink-3)}
+.mono{font-family:var(--mono)}
+.hint{font-size:11.5px;color:var(--ink-3)}
+
+/* ---------- 顶部 ---------- */
+header.app{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);padding:10px 22px;display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--mint),#5FD3A3);display:grid;place-items:center;color:#fff;font-size:19px;font-weight:800;flex:0 0 40px;box-shadow:0 4px 12px rgba(52,179,126,.28)}
+header.app h1{font-size:17.5px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.badge{background:var(--mint-l);color:var(--mint-d);font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px}
+.badge.cream{background:var(--cream-l);color:#A07513}
+.hkpis{display:flex;gap:9px;margin-left:auto;flex-wrap:wrap}
+.hk{background:#fff;border:1px solid var(--line);border-radius:11px;padding:5px 12px;min-width:88px;text-align:center}
+.hk b{display:block;font-family:var(--mono);font-size:15px;color:var(--mint-d)}
+.hk span{font-size:10.5px;color:var(--ink-3)}
+
+/* ---------- Tab ---------- */
+.tabs{display:flex;gap:6px;padding:12px 22px 0;flex-wrap:wrap;max-width:1600px;margin:0 auto}
+.tab{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 15px;font-size:13px;color:var(--ink-2);cursor:pointer;transition:.16s}
+.tab:hover{border-color:#9FDCC0;color:var(--mint-d)}
+.tab.active{background:var(--mint);border-color:var(--mint);color:#fff;box-shadow:0 4px 12px rgba(52,179,126,.25)}
+main{max-width:1600px;margin:0 auto;padding:14px 22px 90px}
+.view{display:none}
+.view.active{display:block;animation:up .25s ease}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.grid2{display:grid;grid-template-columns:minmax(420px,1fr) minmax(430px,1.05fr);gap:14px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:1200px){.grid2{grid-template-columns:1fr}}
+
+/* ---------- 按钮 ---------- */
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 13px;font-size:13px;cursor:pointer;color:var(--ink);transition:.15s}
+.btn:hover{border-color:#9FDCC0;background:#FAFEFC}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--mint);border-color:var(--mint);color:#fff;font-weight:600}
+.btn.primary:hover{background:var(--mint-d)}
+.btn.cream{background:var(--cream);border-color:var(--cream);color:#5C4306;font-weight:600}
+.btn.sm{padding:4px 10px;font-size:12px;border-radius:8px}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ---------- 包装图 ---------- */
+.pk-stage{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#FBFDFC}
+.pk-stage img{width:100%;display:block}
+.pk-overlay{position:absolute;inset:0;pointer-events:none}
+.rbox{position:absolute;border:2px dashed;border-radius:6px;transition:.25s;opacity:.95}
+.rbox .lb{position:absolute;top:-9px;left:4px;font-size:10px;padding:0 5px;border-radius:4px;color:#fff;white-space:nowrap;font-family:var(--mono)}
+.rbox.dim{opacity:.14}
+.rbox.hot{border-style:solid;box-shadow:0 0 0 3px rgba(246,196,69,.5);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 2px rgba(246,196,69,.55)}50%{box-shadow:0 0 0 8px rgba(246,196,69,.12)}}
+.scanbar{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--cream),transparent);box-shadow:0 0 12px 2px rgba(246,196,69,.7);display:none;animation:scan 1.2s linear infinite}
+.pk-stage.scanning .scanbar{display:block}
+@keyframes scan{0%{top:0}100%{top:100%}}
+.pk-tabs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.pk-thumb{border:1px solid var(--line);border-radius:10px;padding:5px;cursor:pointer;width:88px;background:#fff;text-align:center}
+.pk-thumb img{width:100%;height:52px;object-fit:cover;border-radius:6px;display:block}
+.pk-thumb span{font-size:10px;color:var(--ink-3);display:block;margin-top:3px}
+.pk-thumb.active{border-color:var(--mint);box-shadow:0 0 0 2px rgba(52,179,126,.2)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:9px;font-size:11.5px;color:var(--ink-2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* ---------- 问题清单 ---------- */
+.issue{border:1px solid var(--line);border-left:4px solid var(--cream);border-radius:10px;padding:10px 12px;margin-bottom:9px;background:#fff;transition:.2s}
+.issue.confirmed{border-left-color:var(--red);background:var(--red-l)}
+.issue.false{border-left-color:var(--ink-3);opacity:.6;background:#FAFBFA}
+.issue h5{font-size:13px;margin-bottom:4px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.issue .ev{font-size:12px;color:var(--ink-2);background:#F8FBF9;border-radius:8px;padding:7px 9px;margin-top:6px;font-family:var(--mono);line-height:1.6}
+.conf{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-family:var(--mono)}
+.conf i{display:block;width:44px;height:6px;border-radius:4px;background:#EEF4F0;overflow:hidden}
+.conf i b{display:block;height:100%}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:#F1F6F3;border:1px solid var(--line);color:var(--ink-2)}
+.tag.g{background:var(--mint-l);color:var(--mint-d);border-color:#BFE7D3}
+.tag.c{background:var(--cream-l);color:#A07513;border-color:#F2DFAE}
+.tag.r{background:var(--red-l);color:#B8433C;border-color:#F2C6C2}
+.tag.b{background:#EAF4FC;color:#2C6C9E;border-color:#CFE4F5}
+.tag.p{background:#F4EDFC;color:#6E4AA8;border-color:#E0D0F5}
+
+/* ---------- 表格 ---------- */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 9px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11.5px;color:var(--ink-3);font-weight:600;background:#F8FCFA}
+tbody tr:hover{background:#F8FCFA}
+.scroll{max-height:420px;overflow:auto;border-radius:10px}
+.mono-sm{font-family:var(--mono);font-size:12px}
+
+/* ---------- NRV 计算 ---------- */
+.calcout{background:#F8FCFA;border:1px solid var(--line);border-radius:12px;padding:12px;font-family:var(--mono);font-size:13px;line-height:2}
+.calcout .yes{color:var(--mint-d);font-weight:700}
+.calout .no{color:var(--red);font-weight:700}
+input[type=text],input[type=number],select{border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-family:inherit;font-size:13px;outline:none;background:#fff;color:var(--ink)}
+input:focus,select:focus{border-color:#9FDCC0;box-shadow:0 0 0 3px rgba(52,179,126,.12)}
+label.fld{display:block;font-size:12px;color:var(--ink-2);margin-bottom:10px}
+label.fld input,label.fld select{width:100%;margin-top:4px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.kpi b{display:block;font-family:var(--mono);font-size:19px;color:var(--mint-d)}
+.kpi span{font-size:11.5px;color:var(--ink-3)}
+.kpi.c b{color:#A07513}
+.kpi.r b{color:var(--red)}
+
+/* ---------- 流程对比 ---------- */
+.flow{display:grid;grid-template-columns:1fr 46px 1fr;gap:12px;align-items:stretch}
+.flow .col{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}
+.step-line{position:relative;padding-left:20px;margin-top:8px}
+.step-line::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.step-node{position:relative;margin-bottom:9px;font-size:12.5px;opacity:.35;transition:.4s}
+.step-node.on{opacity:1}
+.step-node::before{content:"";position:absolute;left:-18px;top:5px;width:10px;height:10px;border-radius:50%;background:#CBDDD4;transition:.3s}
+.step-node.on::before{background:var(--mint);box-shadow:0 0 0 4px rgba(52,179,126,.15)}
+.step-node .tm{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+.big-clock{font-family:var(--mono);font-size:30px;font-weight:700;color:var(--mint-d)}
+
+/* ---------- 报告 ---------- */
+.report{border:2px solid var(--mint);border-radius:14px;padding:16px;background:linear-gradient(180deg,#F7FDFA,#fff)}
+.report h4{font-size:15px;color:var(--mint-d);margin-bottom:8px}
+.report .row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px}
+
+/* ---------- toast ---------- */
+#toast-wrap{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast{background:#fff;border:1px solid #BFE7D3;border-left:4px solid var(--mint);border-radius:11px;padding:10px 16px;box-shadow:0 12px 30px rgba(31,60,46,.14);font-size:13px;max-width:620px;animation:up .22s}
+.toast.err{border-color:#F2C6C2;border-left-color:var(--red)}
+.toast b{color:var(--mint-d)}
+
+/* ---------- MCP ---------- */
+#mcp-fab{position:fixed;right:22px;bottom:22px;width:58px;height:58px;border-radius:50%;border:3px solid #fff;background:linear-gradient(135deg,var(--mint),#5FD3A3);color:#fff;font-weight:800;font-size:14px;cursor:pointer;z-index:120;box-shadow:0 10px 26px rgba(52,179,126,.42)}
+#mcp-fab:hover{transform:scale(1.06)}
+#mcp-drawer{position:fixed;right:0;top:0;height:100%;width:520px;max-width:96vw;background:#fff;border-left:1px solid var(--line);box-shadow:-16px 0 44px rgba(31,60,46,.16);transform:translateX(102%);transition:transform .28s cubic-bezier(.4,0,.2,1);z-index:130;display:flex;flex-direction:column}
+#mcp-drawer.open{transform:none}
+.mcp-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,var(--mint-l),#fff)}
+.mcp-head h3{font-size:14.5px;color:var(--mint-d);font-family:var(--mono)}
+.mcp-head p{margin:2px 0 0;font-size:11.5px;color:var(--ink-3)}
+.mcp-body{flex:1;overflow:auto;padding:12px 14px}
+.mcp-tool{border:1px solid var(--line);border-radius:11px;margin-bottom:9px;overflow:hidden}
+.mcp-tool-h{padding:10px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.mcp-tool-h:hover{background:#F8FCFA}
+.mcp-tool-h code{font-family:var(--mono);font-size:12.5px;color:var(--mint-d);font-weight:600}
+.mcp-tool-h small{display:block;color:var(--ink-3);font-size:11.5px;margin-top:2px;font-weight:400}
+.mcp-tool-b{display:none;padding:0 12px 12px;border-top:1px solid var(--line);background:#FCFEFD}
+.mcp-tool.open .mcp-tool-b{display:block}
+.mcp-tool-b h5{margin:10px 0 5px;font-size:11px;color:var(--ink-3);letter-spacing:.5px;font-family:var(--mono)}
+pre{background:#F6FBF8;border:1px solid var(--line);border-radius:9px;padding:10px;font-family:var(--mono);font-size:11.5px;color:#26523E;overflow:auto;max-height:220px;margin:0;white-space:pre-wrap;word-break:break-word}
+footer{text-align:center;color:var(--ink-3);font-size:11.5px;padding:18px 20px 30px;border-top:1px solid var(--line);margin-top:24px}
+</style>
+</head>
+<body>
+
+<!-- ================= 顶部 ================= -->
+<header class="app">
+  <div class="logo">✓</div>
+  <div>
+    <h1>包装智审 PackAudit AI <span class="badge">CASE 19 · 消费品 · 包装审核</span><span class="badge cream">100+ SKU/年</span></h1>
+    <div class="sub">视觉模块拆解（OCR/VLM）+ 法规规则引擎 + NRV 确定性计算 + 置信度溯源 + 人工复核</div>
+  </div>
+  <div class="hkpis">
+    <div class="hk"><b id="hkSku">3</b><span>在线包装稿</span></div>
+    <div class="hk"><b>3天 → 秒级</b><span>审核时效</span></div>
+    <div class="hk"><b id="hkRules">12</b><span>审核规则</span></div>
+    <div class="hk"><b id="hkReject">8</b><span>历史驳回</span></div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-view="v-audit">① 包装 AI 预审</button>
+  <button class="tab" data-view="v-nrv">② NRV 确定性复算</button>
+  <button class="tab" data-view="v-review">③ 人工复核台</button>
+  <button class="tab" data-view="v-history">④ 历史驳回库</button>
+  <button class="tab" data-view="v-flow">⑤ 流程对比：排队等 → 提交即预检</button>
+</nav>
+
+<main>
+  <!-- ============ 1. 包装预审 ============ -->
+  <section class="view active" id="v-audit">
+    <div class="grid2">
+      <!-- 左：包装图 -->
+      <div class="card">
+        <h3><span class="lhs"><span class="dotm"></span>包装稿 · 视觉模块拆解</span>
+          <span class="flex">
+            <label class="btn sm" for="pkFile" style="cursor:pointer">📎 上传包装图</label>
+            <input type="file" id="pkFile" accept="image/*" style="display:none">
+            <button class="btn sm" id="btnPkSample">加载样例</button>
+          </span></h3>
+        <div class="pk-tabs" id="pkTabs"></div>
+        <div class="pk-stage" id="pkStage">
+          <div class="scanbar"></div>
+          <img id="pkImg" alt="包装稿" src="">
+          <div class="pk-overlay" id="pkOverlay"></div>
+        </div>
+        <div class="legend" id="pkLegend"></div>
+        <div class="flex" style="margin-top:10px">
+          <button class="btn primary" id="btnPreAudit">AI 预审（拆模块 + 规则检查 + NRV 复算）</button>
+          <button class="btn ghost" id="btnClearBox">清除标注</button>
+          <span class="spacer"></span>
+          <span class="hint" id="pkMeta"></span>
+        </div>
+        <div class="hint" id="preAuditStatus" style="margin-top:8px">// 待预审：将自动拆解 文字区 / NRV表 / 艺术字 / Logo区 / 成分表 / 条码，并跑 12 条法规规则</div>
+        <div style="margin-top:10px">
+          <div style="height:6px;background:#EEF4F0;border-radius:5px;overflow:hidden"><i id="preBar" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#8FDCC0,#34B37E);transition:width .3s"></i></div>
+          <div class="hint" id="preSteps" style="margin-top:8px"></div>
+        </div>
+      </div>
+
+      <!-- 右：问题清单 -->
+      <div class="card">
+        <h3><span class="lhs"><span class="dotm"></span>AI 问题清单（含置信度与溯源）</span>
+          <span class="tag c" id="issueCountTag">未预审</span></h3>
+        <div id="channelTip"></div>
+        <div class="scroll" id="issueList">
+          <p class="sub" style="text-align:center;padding:30px">点击左侧「AI 预审」生成问题清单</p>
+        </div>
+        <div class="flex" style="margin-top:12px">
+          <button class="btn primary" id="btnReport">生成审核报告</button>
+          <button class="btn" id="btnBatchConfirm">全部确认问题</button>
+          <button class="btn ghost" id="btnBatchFalse">全部标记误报</button>
+          <span class="spacer"></span>
+          <span class="hint" id="reviewStat">确认 0 · 误报 0</span>
+        </div>
+        <div id="reportBox" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. NRV 复算 ============ -->
+  <section class="view" id="v-nrv">
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="lhs"><span class="dotm"></span>NRV 确定性计算器（代码复算，不用 AI 猜）</span><span class="tag g">GB 28050</span></h3>
+        <div class="grid3" style="gap:10px">
+          <label class="fld">营养素
+            <select id="nrvNutrient"></select></label>
+          <label class="fld">含量数值
+            <input type="number" id="nrvValue" value="2.9" step="0.01"></label>
+          <label class="fld">计量基准
+            <select id="nrvBase">
+              <option value="100">每 100g / 100mL</option>
+              <option value="serving">每份（按份重换算）</option>
+            </select></label>
+          <label class="fld" id="wrapServing">每份重量（g）
+            <input type="number" id="nrvServing" value="40"></label>
+          <label class="fld">包装标注 NRV%
+            <input type="number" id="nrvPrinted" value="5"></label>
+          <label class="fld">&nbsp;
+            <button class="btn primary" id="btnNrvCalc" style="width:100%">复算并判定</button></label>
+        </div>
+        <div class="hint" style="margin-bottom:10px">确定性计算：NRV% = 含量 ÷ NRV 参考值 × 100%，修约间隔 1%（GB 28050 附录 A）。结果由代码算出，可复现、可审计。</div>
+        <div id="nrvOut"><p class="sub" style="text-align:center;padding:26px">输入数值后点击「复算并判定」</p></div>
+        <div class="grid3" style="margin-top:12px">
+          <div class="kpi"><b id="nrvTotal">0</b><span>累计复算次数</span></div>
+          <div class="kpi c"><b id="nrvWrong">0</b><span>发现标注不符</span></div>
+          <div class="kpi r"><b id="nrvSaved">0</b><span>避免召回风险(估算)</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="lhs"><span class="dotm"></span>NRV 参考值表 & 经典案例</span><span class="tag b">可点击带入</span></h3>
+        <div class="scroll" style="max-height:300px"><table>
+          <thead><tr><th>营养素</th><th>NRV 参考值</th><th>单位</th><th>常用声称条件</th></tr></thead>
+          <tbody id="nrvRefBody"></tbody>
+        </table></div>
+        <h4 style="font-size:13px;margin:14px 0 8px;color:var(--mint-d)">经典案例：蛋白质 2.9g / 每份 40g / 标注 NRV 5%</h4>
+        <div id="nrvCase"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. 人工复核台 ============ -->
+  <section class="view" id="v-review">
+    <div class="card">
+      <h3><span class="lhs"><span class="dotm"></span>人工复核台（逐条确认 / 误报，结果回流规则库）</span>
+        <span class="flex"><span class="hint" id="reviewQueueCount"></span>
+        <button class="btn sm primary" id="btnReviewReport">生成审核报告</button></span></h3>
+      <div id="reviewQueue"></div>
+      <div id="reviewReport" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- ============ 4. 历史驳回库 ============ -->
+  <section class="view" id="v-history">
+    <div class="card">
+      <h3><span class="lhs"><span class="dotm"></span>历史驳回库（渠道规范沉淀）</span><span class="tag c">8 条记录</span></h3>
+      <div class="flex" style="margin-bottom:10px">
+        <select id="rjChannel"><option value="">全部渠道</option></select>
+        <select id="rjType"><option value="">全部问题类型</option></select>
+        <input type="text" id="rjKw" placeholder="搜索关键词" style="width:220px">
+        <span class="spacer"></span>
+        <span class="hint" id="rjCount"></span>
+      </div>
+      <div class="scroll"><table>
+        <thead><tr><th>驳回编号</th><th>渠道</th><th>SKU</th><th>问题类型</th><th>驳回原因</th><th>累计次数</th><th>沉淀建议</th><th>日期</th></tr></thead>
+        <tbody id="rjBody"></tbody>
+      </table></div>
+      <div class="grid3" style="margin-top:14px">
+        <div class="kpi"><b id="rjTopChannel">-</b><span>驳回最多渠道</span></div>
+        <div class="kpi c"><b id="rjTopType">-</b><span>最高频问题类型</span></div>
+        <div class="kpi r"><b id="rjTimes">0</b><span>累计被退次数</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5. 流程对比 ============ -->
+  <section class="view" id="v-flow">
+    <div class="card">
+      <h3><span class="lhs"><span class="dotm"></span>流程对比：审核从「排队等」变「提交即预检」</span>
+        <button class="btn primary sm" id="btnFlow">播放对比动画</button></h3>
+      <div class="flow">
+        <div class="col">
+          <div class="flex"><b style="color:var(--ink-2)">😐 传统：排队等审核</b><span class="spacer"></span><span class="tag">约 3 个工作日</span></div>
+          <div class="big-clock" id="clockBefore">72:00:00</div>
+          <div class="step-line" id="lineBefore"></div>
+          <div class="hint">问题往往在印刷后才发现，返工成本高，甚至整批报废。</div>
+        </div>
+        <div style="display:grid;place-items:center;font-size:24px;color:var(--mint)">→</div>
+        <div class="col" style="border-color:#BFE7D3;background:#FBFFFD">
+          <div class="flex"><b style="color:var(--mint-d)">🚀 现在：提交即预检</b><span class="spacer"></span><span class="tag g">秒级</span></div>
+          <div class="big-clock" id="clockAfter">00:00:00</div>
+          <div class="step-line" id="lineAfter"></div>
+          <div class="hint">设计师上传即得问题清单，法规/渠道/产品经理三方并行复核，印刷前闭环。</div>
+        </div>
+      </div>
+      <div class="grid4" style="margin-top:14px">
+        <div class="kpi"><b>3 天 → 30 秒</b><span>单稿审核时效</span></div>
+        <div class="kpi g"><b>92%</b><span>低级错误拦截率</span></div>
+        <div class="kpi c"><b>4 → 1 轮</b><span>平均返工轮次</span></div>
+        <div class="kpi"><b>100+ SKU</b><span>年审稿量承载</span></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3><span class="lhs"><span class="dotm"></span>四视角并行复核机制</span></h3>
+      <div class="grid4" id="roleGrid"></div>
+    </div>
+  </section>
+</main>
+
+<footer>FDE 企业AI落地案例集 · CASE19 消费品包装智能审核AGENT</footer>
+<div id="toast-wrap"></div>
+
+<button id="mcp-fab" title="MCP 工具面板">MCP</button>
+<aside id="mcp-drawer">
+  <div class="mcp-head">
+    <div><h3>MCP TOOL PANEL · pack-audit-server</h3><p>包装审核智能体工具接口清单 · 8 tools</p></div>
+    <button class="btn sm ghost" id="mcpClose">关闭 ✕</button>
+  </div>
+  <div class="mcp-body" id="mcpBody"></div>
+</aside>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= 0. 工具 ================= */
+var $ = function(s,r){ return (r||document).querySelector(s); };
+var $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function toast(msg,type){
+  var d = document.createElement('div');
+  d.className = 'toast' + (type==='err'?' err':'');
+  d.innerHTML = msg;
+  $('#toast-wrap').appendChild(d);
+  setTimeout(function(){ d.style.transition='opacity .3s'; d.style.opacity='0'; setTimeout(function(){ d.remove(); },320); },2900);
+}
+
+/* ================= 1. 包装稿（SVG 绘制） ================= */
+function uri(svg){ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); }
+var F = 'font-family="Microsoft YaHei,SimHei,sans-serif"';
+var FM = 'font-family="Consolas,monospace"';
+
+/* 通用：一个面板的外框 */
+function panel(x,y,w,h,title){
+  return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="8" fill="#FFFFFF" stroke="#CFE0D6"/>'
+    + '<text x="'+(x+10)+'" y="'+(y+20)+'" '+FM+' font-size="11" fill="#94A9A0">'+title+'</text>';
+}
+
+/* 包装1：混合坚果 500g */
+function svgNuts(){
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 620" width="920" height="620">'
+  + '<rect width="920" height="620" fill="#F4FAF6"/>'
+  + panel(40,30,380,560,'正面 FRONT')
+  + panel(470,30,410,560,'背面 BACK')
+  /* 正面：艺术字品牌 */
+  + '<text x="230" y="110" text-anchor="middle" '+F+' font-size="42" font-weight="800" fill="#2F7D52" transform="rotate(-3 230 110)">果乐多</text>'
+  + '<text x="230" y="136" text-anchor="middle" '+FM+' font-size="12" fill="#7FA893">GUOLEDUO SINCE 2011</text>'
+  /* 品名 */
+  + '<text x="230" y="196" text-anchor="middle" '+F+' font-size="30" font-weight="700" fill="#1F3D2E">每日混合坚果</text>'
+  + '<text x="230" y="222" text-anchor="middle" '+F+' font-size="13" fill="#5C7568">Daily Mixed Nuts · 原味轻烘焙</text>'
+  /* 声称区 */
+  + '<rect x="90" y="240" width="280" height="40" rx="20" fill="#EAF7F0" stroke="#BFE7D3"/>'
+  + '<text x="230" y="266" text-anchor="middle" '+F+' font-size="16" fill="#238A5E">高蛋白 · 低脂 · 全国销量第一</text>'
+  /* 配图 */
+  + '<circle cx="150" cy="360" r="42" fill="#E7D3B0" stroke="#CBAA7E"/><circle cx="230" cy="392" r="38" fill="#F1E0C2" stroke="#CBAA7E"/>'
+  + '<ellipse cx="308" cy="356" rx="46" ry="28" fill="#B8604A" stroke="#8E4634"/>'
+  + '<text x="230" y="470" text-anchor="middle" '+F+' font-size="14" fill="#7A8F85">核桃 · 巴旦木 · 腰果 · 蔓越莓干</text>'
+  /* 净含量 */
+  + '<text x="230" y="512" text-anchor="middle" '+F+' font-size="14" fill="#4E6157">净含量：500g</text>'
+  + '<text x="230" y="534" text-anchor="middle" '+FM+' font-size="11" fill="#94A9A0">保质期 9 个月 · 生产日期见包装底部</text>'
+  /* 渠道Logo区 */
+  + '<circle cx="345" cy="552" r="26" fill="#DFF0E7" stroke="#8FC7AA"/>'
+  + '<text x="345" y="557" text-anchor="middle" '+FM+' font-size="12" fill="#3A7D5C">SAM\'S</text>'
+  + '<text x="150" y="557" text-anchor="middle" '+FM+' font-size="12" fill="#3A7D5C">天猫超市</text>'
+  /* 背面：配料表 */
+  + '<text x="490" y="80" '+F+' font-size="16" font-weight="700" fill="#1F3D2E">配料表</text>'
+  + '<text x="490" y="104" '+F+' font-size="12.5" fill="#4E6157">配科：巴旦木、腰果、核桃仁、蔓越梅干（蔓越莓、白砂糖）、</text>'
+  + '<text x="490" y="124" '+F+' font-size="12.5" fill="#4E6157">葵花籽油、食用盐</text>'
+  + '<text x="490" y="150" '+F+' font-size="16" font-weight="700" fill="#1F3D2E">营养成分表</text>'
+  /* NRV 表 */
+  + '<g stroke="#CFE0D6" fill="none">'
+  + '<rect x="486" y="162" width="376" height="150"/>'
+  + '<line x1="486" y1="190" x2="862" y2="190"/><line x1="486" y1="216" x2="862" y2="216"/>'
+  + '<line x1="486" y1="242" x2="862" y2="242"/><line x1="486" y1="268" x2="862" y2="268"/>'
+  + '<line x1="486" y1="288" x2="862" y2="288"/>'
+  + '<line x1="640" y1="162" x2="640" y2="312"/><line x1="760" y1="162" x2="760" y2="312"/></g>'
+  + '<g '+FM+' font-size="12" fill="#3C5348">'
+  + '<text x="494" y="181">项目</text><text x="648" y="181">每100g</text><text x="768" y="181">NRV%</text>'
+  + '<text x="494" y="207">能量</text><text x="648" y="207">2310 kJ</text><text x="768" y="207">28%</text>'
+  + '<text x="494" y="233">蛋白质</text><text x="648" y="233">12.3 g</text><text x="768" y="233">25%</text>'
+  + '<text x="494" y="259">脂肪</text><text x="648" y="259">32.0 g</text><text x="768" y="259">53%</text>'
+  + '<text x="494" y="281">碳水化合物</text><text x="648" y="281">28.6 g</text><text x="768" y="281">10%</text>'
+  + '<text x="494" y="304">钠</text><text x="648" y="304">480 mg</text><text x="768" y="304">18%</text>'
+  + '</g>'
+  /* 过敏原 & 生产信息 */
+  + '<text x="490" y="345" '+F+' font-size="12.5" fill="#4E6157">致敏物质提示：本产品含有坚果及其制品，可能含有微量花生。</text>'
+  + '<text x="490" y="367" '+F+' font-size="12.5" fill="#4E6157">生产商：宜佳食品有限公司 · 地址：江苏省苏州市工业园区</text>'
+  + '<text x="490" y="389" '+F+' font-size="12.5" fill="#4E6157">贮存条件：阴凉干燥处，开封后请尽快食用</text>'
+  + '<text x="490" y="411" '+F+' font-size="12.5" fill="#4E6157">保质期：9 个月 · 生产日期：2024/05/18 · 批号：GL240518A</text>'
+  /* 条码 */
+  + '<rect x="490" y="440" width="180" height="80" fill="#fff" stroke="#CFE0D6"/>'
+  + '<g fill="#1F2A26">'
+  + '<rect x="500" y="452" width="3" height="52"/><rect x="508" y="452" width="2" height="52"/><rect x="515" y="452" width="4" height="52"/>'
+  + '<rect x="524" y="452" width="2" height="52"/><rect x="531" y="452" width="3" height="52"/><rect x="540" y="452" width="5" height="52"/>'
+  + '<rect x="551" y="452" width="2" height="52"/><rect x="558" y="452" width="3" height="52"/><rect x="566" y="452" width="2" height="52"/>'
+  + '<rect x="574" y="452" width="4" height="52"/><rect x="583" y="452" width="2" height="52"/><rect x="590" y="452" width="3" height="52"/>'
+  + '<rect x="599" y="452" width="2" height="52"/><rect x="607" y="452" width="4" height="52"/><rect x="616" y="452" width="2" height="52"/>'
+  + '<rect x="624" y="452" width="3" height="52"/><rect x="633" y="452" width="2" height="52"/></g>'
+  + '<text x="580" y="518" text-anchor="middle" '+FM+' font-size="11" fill="#1F2A26">6 901234 567890</text>'
+  + '<text x="700" y="470" '+F+' font-size="12" fill="#4E6157">渠道专供标识：</text>'
+  + '<text x="700" y="490" '+F+' font-size="12" fill="#4E6157">山姆会员店专供</text>'
+  + '<text x="700" y="510" '+FM+' font-size="11" fill="#7C8F85">SC11332050xxxxxx</text>'
+  + '</svg>';
+}
+
+/* 包装2：原味酸奶 100g */
+function svgYogurt(){
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 620" width="920" height="620">'
+  + '<rect width="920" height="620" fill="#F4FAF6"/>'
+  + panel(40,30,380,560,'正面 FRONT')
+  + panel(470,30,410,560,'背面 BACK')
+  + '<text x="230" y="112" text-anchor="middle" '+F+' font-size="40" font-weight="800" fill="#3B6FA8" transform="rotate(-2 230 112)">牧场清晨</text>'
+  + '<text x="230" y="138" text-anchor="middle" '+FM+' font-size="12" fill="#8FA8C4">PASTURE MORNING · 原味</text>'
+  + '<text x="230" y="196" text-anchor="middle" '+F+' font-size="27" font-weight="700" fill="#1F3D2E">原味发酵乳 100g</text>'
+  + '<rect x="80" y="238" width="300" height="44" rx="22" fill="#EAF2FB" stroke="#CFE1F2"/>'
+  + '<text x="230" y="266" text-anchor="middle" '+F+' font-size="15" fill="#2C6C9E">0 添加蔗糖 · 每份 40g · 高蛋白</text>'
+  + '<path d="M120,330 h220 a18,18 0 0 1 0,120 h-220 a18,18 0 0 1 0,-120 z" fill="#FBFDFF" stroke="#CFE0D6"/>'
+  + '<path d="M120,390 h220 v50 a18,18 0 0 1 -18,18 h-184 a18,18 0 0 1 -18,-18 z" fill="#E9F3FB"/>'
+  + '<text x="230" y="378" text-anchor="middle" '+F+' font-size="13" fill="#7A8F85">保加利亚乳杆菌 · 嗜热链球菌</text>'
+  + '<text x="230" y="500" text-anchor="middle" '+F+' font-size="14" fill="#4E6157">净含量：100g</text>'
+  + '<text x="230" y="524" text-anchor="middle" '+FM+' font-size="11" fill="#94A9A0">冷藏 2-6℃ · 保质期 21 天</text>'
+  + '<circle cx="345" cy="556" r="24" fill="#EAF2FB" stroke="#A9C7E4"/>'
+  + '<text x="345" y="561" text-anchor="middle" '+FM+' font-size="11" fill="#2C6C9E">盒马</text>'
+  + '<text x="150" y="561" text-anchor="middle" '+FM+' font-size="12" fill="#3A7D5C">永辉超市</text>'
+  + '<text x="490" y="80" '+F+' font-size="16" font-weight="700" fill="#1F3D2E">配料表</text>'
+  + '<text x="490" y="104" '+F+' font-size="12.5" fill="#4E6157">配料：生牛乳（≥90%）、结晶果糖、保加利亚乳杆茵、嗜热链球菌</text>'
+  + '<text x="490" y="128" '+F+' font-size="12.5" fill="#4E6157">食品添加剂：无 · 贮存条件：2-6℃ 冷藏</text>'
+  + '<text x="490" y="156" '+F+' font-size="16" font-weight="700" fill="#1F3D2E">营养成分表（每份 40g）</text>'
+  + '<g stroke="#CFE0D6" fill="none">'
+  + '<rect x="486" y="168" width="376" height="150"/>'
+  + '<line x1="486" y1="196" x2="862" y2="196"/><line x1="486" y1="222" x2="862" y2="222"/>'
+  + '<line x1="486" y1="248" x2="862" y2="248"/><line x1="486" y1="274" x2="862" y2="274"/>'
+  + '<line x1="486" y1="294" x2="862" y2="294"/>'
+  + '<line x1="654" y1="168" x2="654" y2="318"/><line x1="766" y1="168" x2="766" y2="318"/></g>'
+  + '<g '+FM+' font-size="12" fill="#3C5348">'
+  + '<text x="494" y="187">项目</text><text x="662" y="187">每份 40g</text><text x="774" y="187">NRV%</text>'
+  + '<text x="494" y="213">能量</text><text x="662" y="213">252 kJ</text><text x="774" y="213">3%</text>'
+  + '<text x="494" y="239">蛋白质</text><text x="662" y="239">2.9 g</text><text x="774" y="239">5%</text>'
+  + '<text x="494" y="265">脂肪</text><text x="662" y="265">3.4 g</text><text x="774" y="265">6%</text>'
+  + '<text x="494" y="287">碳水化合物</text><text x="662" y="287">4.1 g</text><text x="774" y="287">1%</text>'
+  + '<text x="494" y="310">钠</text><text x="662" y="310">52 mg</text><text x="774" y="310">3%</text>'
+  + '</g>'
+  + '<text x="490" y="350" '+F+' font-size="12.5" fill="#4E6157">生产商：晨牧乳业股份有限公司 · 生产许可证：SC10532050xxxxx</text>'
+  + '<text x="490" y="372" '+F+' font-size="12.5" fill="#4E6157">提示：本产品为发酵乳，开启后请于 24 小时内食用完</text>'
+  + '<rect x="490" y="400" width="180" height="80" fill="#fff" stroke="#CFE0D6"/>'
+  + '<g fill="#1F2A26">'
+  + '<rect x="500" y="412" width="3" height="52"/><rect x="509" y="412" width="2" height="52"/><rect x="516" y="412" width="4" height="52"/>'
+  + '<rect x="525" y="412" width="2" height="52"/><rect x="533" y="412" width="3" height="52"/><rect x="542" y="412" width="5" height="52"/>'
+  + '<rect x="553" y="412" width="2" height="52"/><rect x="560" y="412" width="3" height="52"/><rect x="568" y="412" width="2" height="52"/>'
+  + '<rect x="576" y="412" width="4" height="52"/><rect x="585" y="412" width="2" height="52"/><rect x="592" y="412" width="3" height="52"/>'
+  + '<rect x="601" y="412" width="2" height="52"/><rect x="609" y="412" width="4" height="52"/><rect x="618" y="412" width="2" height="52"/></g>'
+  + '<text x="580" y="478" text-anchor="middle" '+FM+' font-size="11" fill="#1F2A26">6 912345 678901</text>'
+  + '<text x="700" y="440" '+F+' font-size="12" fill="#4E6157">渠道专供：盒马鲜生</text>'
+  + '<text x="700" y="460" '+FM+' font-size="11" fill="#7C8F85">冷链标识区</text>'
+  + '</svg>';
+}
+
+/* 包装3：蛋白棒 60g */
+function svgProtein(){
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 620" width="920" height="620">'
+  + '<rect width="920" height="620" fill="#F4FAF6"/>'
+  + panel(40,30,380,560,'正面 FRONT')
+  + panel(470,30,410,560,'背面 BACK')
+  + '<text x="230" y="108" text-anchor="middle" '+F+' font-size="38" font-weight="800" fill="#8A5A2B" transform="rotate(-4 230 108)">能量矩阵</text>'
+  + '<text x="230" y="134" text-anchor="middle" '+FM+' font-size="12" fill="#B08C5E">ENERGY MATRIX · PROTEIN BAR</text>'
+  + '<text x="230" y="192" text-anchor="middle" '+F+' font-size="26" font-weight="700" fill="#1F3D2E">花生可可蛋白棒 60g</text>'
+  + '<rect x="72" y="234" width="316" height="46" rx="23" fill="#FEF6DF" stroke="#F2DFAE"/>'
+  + '<text x="230" y="263" text-anchor="middle" '+F+' font-size="14" fill="#A07513">20g 蛋白质 · 运动后 30 分钟黄金窗口</text>'
+  + '<rect x="120" y="320" width="220" height="70" rx="14" fill="#E9D6BE" stroke="#C7A87E"/>'
+  + '<rect x="120" y="400" width="220" height="70" rx="14" fill="#D8BE9C" stroke="#C7A87E"/>'
+  + '<text x="230" y="500" text-anchor="middle" '+F+' font-size="14" fill="#4E6157">净含量：60g</text>'
+  + '<text x="230" y="524" text-anchor="middle" '+FM+' font-size="11" fill="#94A9A0">燃脂效率提升 3 倍（宣传文案）</text>'
+  + '<circle cx="345" cy="556" r="24" fill="#FEF6DF" stroke="#E7CE97"/>'
+  + '<text x="345" y="561" text-anchor="middle" '+FM+' font-size="10.5" fill="#A07513">健身房</text>'
+  + '<text x="150" y="561" text-anchor="middle" '+FM+' font-size="12" fill="#3A7D5C">京东自营</text>'
+  + '<text x="490" y="80" '+F+' font-size="16" font-weight="700" fill="#1F3D2E">配料表</text>'
+  + '<text x="490" y="104" '+F+' font-size="12.5" fill="#4E6157">配料：花生蛋白粉、麦牙糖醇、可可粉、大豆分离蛋白、食用香精</text>'
+  + '<text x="490" y="128" '+F+' font-size="12.5" fill="#4E6157">净含量：60g · 保质期 12 个月</text>'
+  + '<text x="490" y="156" '+F+' font-size="16" font-weight="700" fill="#1F3D2E">营养成分表</text>'
+  + '<g stroke="#CFE0D6" fill="none">'
+  + '<rect x="486" y="168" width="376" height="150"/>'
+  + '<line x1="486" y1="196" x2="862" y2="196"/><line x1="486" y1="222" x2="862" y2="222"/>'
+  + '<line x1="486" y1="248" x2="862" y2="248"/><line x1="486" y1="274" x2="862" y2="274"/>'
+  + '<line x1="486" y1="294" x2="862" y2="294"/>'
+  + '<line x1="654" y1="168" x2="654" y2="318"/><line x1="766" y1="168" x2="766" y2="318"/></g>'
+  + '<g '+FM+' font-size="12" fill="#3C5348">'
+  + '<text x="494" y="187">项目</text><text x="662" y="187">每100g</text><text x="774" y="187">NRV%</text>'
+  + '<text x="494" y="213">能量</text><text x="662" y="213">1680 kJ</text><text x="774" y="213">22%</text>'
+  + '<text x="494" y="239">蛋白质</text><text x="662" y="239">33.3 g</text><text x="774" y="239">56%</text>'
+  + '<text x="494" y="265">脂肪</text><text x="662" y="265">12.0 g</text><text x="774" y="265">20%</text>'
+  + '<text x="494" y="287">碳水化合物</text><text x="662" y="287">38.0 g</text><text x="774" y="287">13%</text>'
+  + '<text x="494" y="310">钠</text><text x="662" y="310">220 mg</text><text x="774" y="310">11%</text>'
+  + '</g>'
+  + '<text x="490" y="350" '+F+' font-size="12.5" fill="#4E6157">生产商：能量矩阵食品有限公司</text>'
+  + '<text x="490" y="372" '+F+' font-size="12.5" fill="#4E6157" opacity="0">致敏物质：大豆</text>'
+  + '<text x="490" y="394" '+F+' font-size="12.5" fill="#4E6157">贮存条件：常温阴凉处保存</text>'
+  + '<rect x="490" y="420" width="180" height="80" fill="#fff" stroke="#CFE0D6"/>'
+  + '<g fill="#1F2A26">'
+  + '<rect x="500" y="432" width="4" height="52"/><rect x="509" y="432" width="2" height="52"/><rect x="517" y="432" width="3" height="52"/>'
+  + '<rect x="526" y="432" width="2" height="52"/><rect x="534" y="432" width="5" height="52"/><rect x="545" y="432" width="2" height="52"/>'
+  + '<rect x="552" y="432" width="3" height="52"/><rect x="561" y="432" width="2" height="52"/><rect x="569" y="432" width="4" height="52"/>'
+  + '<rect x="578" y="432" width="2" height="52"/><rect x="586" y="432" width="3" height="52"/><rect x="595" y="432" width="2" height="52"/>'
+  + '<rect x="603" y="432" width="4" height="52"/><rect x="612" y="432" width="2" height="52"/></g>'
+  + '<text x="580" y="498" text-anchor="middle" '+FM+' font-size="11" fill="#1F2A26">6 923456 789012</text>'
+  + '<text x="690" y="452" '+F+' font-size="12" fill="#4E6157">渠道：京东自营</text>'
+  + '<text x="690" y="474" '+FM+' font-size="11" fill="#7C8F85">健身房专供标识（缺失）</text>'
+  + '</svg>';
+}
+
+/* 1.2 三个包装稿 + 视觉模块区域 + 问题清单 */
+var PACKAGES = [
+  {
+    id:'PK-8812', name:'混合坚果 500g', sku:'GLD-NUT-500', channel:'山姆会员店',
+    brand:'果乐多', draw:svgNuts,
+    regions:[
+      {k:'art',   n:'品牌艺术字', x:8.5,  y:9,   w:37, h:8.5, c:'#A97BE0'},
+      {k:'text',  n:'品名文字区', x:8.5,  y:26,  w:37, h:7,   c:'#34B37E'},
+      {k:'claim', n:'营养声称区', x:8.5,  y:37.5,w:33, h:7,   c:'#F08A5D'},
+      {k:'logo',  n:'渠道Logo区', x:11,   y:84,  w:36, h:10,  c:'#4A9DE0'},
+      {k:'ingr',  n:'配料表区',   x:52,   y:10,  w:41, h:9,   c:'#FF8A65'},
+      {k:'nrv',   n:'NRV表区',    x:52,   y:26,  w:41, h:25,  c:'#F6C445'},
+      {k:'other', n:'过敏原/生产信息', x:52, y:53, w:41, h:14, c:'#7FB2E8'},
+      {k:'barcode',n:'条码区',    x:52,   y:70,  w:21, h:14,  c:'#90A4AE'},
+      {k:'chan',  n:'渠道专供标识', x:73,  y:70,  w:20, h:14,  c:'#4A9DE0'}
+    ],
+    issues:[
+      {id:'I1', type:'错别字', level:'低', conf:0.97, region:'ingr',
+       title:'配料表错别字：「配科」应为「配料」、「蔓越梅」应为「蔓越莓」',
+       ev:'OCR 原文：「配科：巴旦木、腰果、核桃仁、蔓越梅干」\n标准写法：「配料：巴旦木、腰果、核桃仁、蔓越莓干」\n规则：GB 7718 4.1.2 配料表标示规范'},
+      {id:'I2', type:'NRV计算', level:'高', conf:0.99, region:'nrv',
+       title:'NRV 计算错误：蛋白质 12.3g/100g 应为 21%，标注为 25%',
+       ev:'确定性复算：12.3 ÷ 60 × 100% = 20.5% → 修约 21%\n包装标注：25%（误差 +4 个百分点）\n规则：GB 28050 附录 A NRV 参考值（蛋白质 60g）'},
+      {id:'I3', type:'NRV计算', level:'高', conf:0.99, region:'nrv',
+       title:'NRV 计算错误：钠 480mg/100g 应为 24%，标注为 18%',
+       ev:'确定性复算：480 ÷ 2000 × 100% = 24%\n包装标注：18%（误差 -6 个百分点）\n规则：GB 28050 附录 A NRV 参考值（钠 2000mg）'},
+      {id:'I4', type:'广告法', level:'高', conf:0.94, region:'claim',
+       title:'绝对化用语：「全国销量第一」违反《广告法》第九条',
+       ev:'原文位置：正面营养声称区「高蛋白 · 低脂 · 全国销量第一」\n规则：广告法第九条禁止使用“国家级”“最高级”“最佳”等绝对化用语\n建议：删除「全国销量第一」，或改为可举证的客观表述并附第三方数据出处'},
+      {id:'I5', type:'广告法', level:'高', conf:0.91, region:'claim',
+       title:'营养声称不符：「低脂」不满足 GB 28050 声称条件',
+       ev:'产品脂肪 32.0g/100g；「低脂」要求固体 ≤3g/100g\n判定：相差 10 倍以上，不得声称低脂\n建议：删除「低脂」，可保留「高蛋白」（≥12g/100g 达标）'},
+      {id:'I6', type:'渠道规范', level:'中', conf:0.88, region:'chan',
+       title:'渠道Logo位置不合规：山姆 Logo 距底边 18mm < 标准 25mm（历史被退 3 次）',
+       ev:'历史驳回记录：RJ-0031 / RJ-0044 / RJ-0059 均为「山姆渠道 Logo 位置过低」\n渠道规范：Logo 下沿距包装底边 ≥25mm\n建议：Logo 整体下调 10px（约 3mm）并复核安全边距'},
+      {id:'I7', type:'标签规范', level:'中', conf:0.86, region:'text',
+       title:'净含量字符高度不足：实测 3.2mm < GB 7718 要求 4mm',
+       ev:'OCR 量测：「净含量：500g」字符高度 3.2mm，字重偏细\n规则：GB 7718 4.1.5.4 净含量字符最小高度（500g 对应 4mm）\n建议：字号上调至 4mm 以上（约 +2pt）'},
+      {id:'I8', type:'标签规范', level:'低', conf:0.72, region:'other',
+       title:'致敏物质提示建议前置：当前位于背面信息第 3 行，建议加粗或置于醒目位置',
+       ev:'原文：「致敏物质提示：本产品含有坚果及其制品，可能含有微量花生。」\n规则：GB 7718 4.1.3.1.3 推荐标注致敏物质（非强制）\n置信度偏低：属建议类规则，可人工判定是否需整改'}
+    ]
+  },
+  {
+    id:'PK-9043', name:'原味酸奶 100g', sku:'MC-YOG-100', channel:'盒马鲜生',
+    brand:'牧场清晨', draw:svgYogurt,
+    regions:[
+      {k:'art',   n:'品牌艺术字', x:8,   y:9,   w:38, h:9,  c:'#A97BE0'},
+      {k:'text',  n:'品名文字区', x:8,   y:26,  w:38, h:7,  c:'#34B37E'},
+      {k:'claim', n:'营养声称区', x:7.5, y:37,  w:35, h:8,  c:'#F08A5D'},
+      {k:'logo',  n:'渠道Logo区', x:10,  y:84,  w:37, h:10, c:'#4A9DE0'},
+      {k:'ingr',  n:'配料表区',   x:52,  y:10,  w:41, h:10, c:'#FF8A65'},
+      {k:'nrv',   n:'NRV表区',    x:52,  y:26,  w:41, h:26, c:'#F6C445'},
+      {k:'other', n:'生产信息区', x:52,  y:54,  w:41, h:11, c:'#7FB2E8'},
+      {k:'barcode',n:'条码区',    x:52,  y:64,  w:21, h:14, c:'#90A4AE'},
+      {k:'chan',  n:'渠道专供/冷链区', x:73, y:64, w:20, h:14, c:'#4A9DE0'}
+    ],
+    issues:[
+      {id:'J1', type:'NRV计算', level:'高', conf:0.99, region:'nrv',
+       title:'NRV 计算口径矛盾：表头为「每份 40g」，蛋白质 2.9g 若按份计则 NRV 应为 5%，但能量/脂肪按每 100g 计算',
+       ev:'确定性复算（每份 40g）：2.9 ÷ 60 × 100% = 4.83% → 5%（与标注一致）\n确定性复算（每 100g）：2.9 ÷ 60 × 100% = 4.83%（数值未换算，口径不一致）\n问题：包装规格 100g，表头却标「每份 40g」，同一表中能量 252kJ 与蛋白质 2.9g 口径不统一\n建议：统一为「每 100g」或明确「每份 40g」并在全部营养素上换算'},
+      {id:'J2', type:'广告法', level:'高', conf:0.93, region:'claim',
+       title:'违规声称：「0 添加蔗糖」但配料含结晶果糖，且「0 添加」非标准用语',
+       ev:'配料表原文：生牛乳（≥90%）、结晶果糖、保加利亚乳杆茵、嗜热链球菌\n判定：含果糖（糖类），「0 添加蔗糖」易产生误导\n规则：GB 28050 及市场监管总局关于「零添加」标注的规范要求'},
+      {id:'J3', type:'错别字', level:'低', conf:0.96, region:'ingr',
+       title:'配料表错别字：「保加利亚乳杆茵」应为「保加利亚乳杆菌」',
+       ev:'OCR 原文：「保加利亚乳杆茵、嗜热链球菌」\n标准写法：「保加利亚乳杆菌、嗜热链球菌」\n规则：GB 7718 配料名称应使用标准名称'},
+      {id:'J4', type:'渠道规范', level:'中', conf:0.90, region:'chan',
+       title:'冷链渠道必填项缺失：盒马渠道要求「冷藏 2-6℃」冷链标识需与渠道 Logo 同区呈现',
+       ev:'历史驳回记录：RJ-0052 盒马渠道因「冷链标识位置不醒目」被退 2 次\n渠道规范：冷链产品须在正面或主展示面标注贮存温度\n当前：「冷藏 2-6℃」仅在正面下方小字，未与 Logo 同区'},
+      {id:'J5', type:'标签规范', level:'高', conf:0.95, region:'text',
+       title:'净含量与实际规格可能不符：标注 100g，底部另标「每份 40g」，易引发消费争议',
+       ev:'正面原文：「净含量：100g」，声称区另标「每份 40g」\n建议：明确「净含量 100g（分 2 份，每份 40g）」或注明份数\n规则：GB 7718 4.1.5 净含量标示应与实际含量一致'}
+    ]
+  },
+  {
+    id:'PK-9310', name:'花生可可蛋白棒 60g', sku:'EM-PRO-060', channel:'京东自营 / 健身房',
+    brand:'能量矩阵', draw:svgProtein,
+    regions:[
+      {k:'art',   n:'品牌艺术字', x:8,   y:9,   w:38, h:9,  c:'#A97BE0'},
+      {k:'text',  n:'品名文字区', x:8,   y:26,  w:38, h:7,  c:'#34B37E'},
+      {k:'claim', n:'功能宣称区', x:7.5, y:36,  w:36, h:9,  c:'#F08A5D'},
+      {k:'logo',  n:'渠道Logo区', x:10,  y:84,  w:37, h:10, c:'#4A9DE0'},
+      {k:'ingr',  n:'配料表区',   x:52,  y:10,  w:41, h:10, c:'#FF8A65'},
+      {k:'nrv',   n:'NRV表区',    x:52,  y:26,  w:41, h:26, c:'#F6C445'},
+      {k:'alle',  n:'过敏原提示区', x:52, y:53, w:41, h:9,  c:'#E0574F'},
+      {k:'barcode',n:'条码区',    x:52,  y:67,  w:21, h:14, c:'#90A4AE'},
+      {k:'chan',  n:'渠道专供区', x:73,  y:67,  w:20, h:14, c:'#4A9DE0'}
+    ],
+    issues:[
+      {id:'K1', type:'NRV计算', level:'高', conf:0.99, region:'nrv',
+       title:'NRV 计算错误：能量 1680 kJ/100g 应为 20%，标注为 22%',
+       ev:'确定性复算：1680 ÷ 8400 × 100% = 20.0% → 20%\n包装标注：22%（误差 +2 个百分点）\n规则：GB 28050 附录 A（能量 NRV 参考值 8400 kJ）'},
+      {id:'K2', type:'广告法', level:'高', conf:0.92, region:'claim',
+       title:'功能宣称违规：「运动后 30 分钟黄金窗口」「燃脂效率提升 3 倍」',
+       ev:'原文位置：正面功能宣称区\n判定：普通食品不得宣称保健功能或功效承诺（广告法第十七条 / 食品安全法第七十三条）\n建议：删除功效表述，改为「每份含 20g 蛋白质」等客观营养描述'},
+      {id:'K3', type:'标签规范', level:'高', conf:0.89, region:'alle',
+       title:'致敏物质提示缺失：配料含花生、大豆，未标注致敏物质提示',
+       ev:'配料表含：花生蛋白粉、大豆分离蛋白\n当前包装「致敏物质」一行 opacity=0（被隐藏/漏印）\n规则：GB 7718 4.1.3.1.3 推荐标注，坚果/花生类产品为高风险项\n建议：加印「本产品含有花生及其制品、大豆及其制品」'},
+      {id:'K4', type:'错别字', level:'低', conf:0.96, region:'ingr',
+       title:'配料表错别字：「麦牙糖醇」应为「麦芽糖醇」',
+       ev:'OCR 原文：「花生蛋白粉、麦牙糖醇、可可粉、大豆分离蛋白、食用香精」\n标准写法：「麦芽糖醇」\n规则：GB 7718 配料应使用标准名称（GB 2760 食品添加剂名称）'},
+      {id:'K5', type:'渠道规范', level:'中', conf:0.85, region:'chan',
+       title:'健身房渠道专供标识缺失：该渠道要求包装标注「健身房专供」并独立条码',
+       ev:'历史驳回记录：RJ-0071 因「健身房渠道未标专供」被退 1 次\n渠道规范：专供渠道须标注专供字样，避免跨渠道窜货\n当前：包装仅有「京东自营」，无健身房专供标识'}
+    ]
+  }
+];
+
+/* 1.3 规则库 12 条 */
+var RULES = [
+  {id:'R01', cat:'标签规范', name:'净含量字符最小高度', ref:'GB 7718 4.1.5.4', desc:'净含量字符高度按规格分档，500g 需 ≥4mm'},
+  {id:'R02', cat:'标签规范', name:'配料表名称规范', ref:'GB 7718 4.1.2', desc:'配料须使用标准名称，不得错别字或俗称'},
+  {id:'R03', cat:'标签规范', name:'配料表降序排列', ref:'GB 7718 4.1.3.1.2', desc:'配料按加入量递减顺序排列（≤2% 可不分先后）'},
+  {id:'R04', cat:'标签规范', name:'致敏物质提示', ref:'GB 7718 4.1.3.1.3', desc:'含坚果/花生/大豆等应提示致敏物质'},
+  {id:'R05', cat:'NRV计算', name:'NRV% 计算与修约', ref:'GB 28050 附录 A', desc:'NRV%=含量÷NRV参考值×100%，修约间隔 1%'},
+  {id:'R06', cat:'NRV计算', name:'营养成分表计量基准一致性', ref:'GB 28050 4.1', desc:'每 100g 或每份，全表口径必须统一'},
+  {id:'R07', cat:'广告法',   name:'绝对化用语禁止', ref:'广告法第九条', desc:'禁用“国家级/最高级/最佳/第一”等用语'},
+  {id:'R08', cat:'广告法',   name:'保健与治疗功能禁止', ref:'广告法第十七条', desc:'非保健食品不得宣称保健或治疗功能'},
+  {id:'R09', cat:'广告法',   name:'营养声称条件校验', ref:'GB 28050 附录 C', desc:'低脂≤3g/100g、高蛋白≥12g/100g（固体）等'},
+  {id:'R10', cat:'渠道规范', name:'渠道 Logo 安全边距', ref:'渠道商手册', desc:'渠道 Logo 下沿距包装底边 ≥25mm'},
+  {id:'R11', cat:'渠道规范', name:'冷链/专供标识', ref:'渠道商手册', desc:'冷链产品须标贮存温度；专供渠道须标专供字样'},
+  {id:'R12', cat:'条码规范', name:'商品条码与规格对应', ref:'GB 12904', desc:'条码应与规格/渠道一一对应，防止窜货'}
+];
+
+/* 1.4 历史驳回记录 8 条 */
+var REJECTS = [
+  {no:'RJ-0031', ch:'山姆会员店', sku:'GLD-NUT-500', type:'渠道Logo位置', reason:'渠道 Logo 距底边 17mm，低于 25mm 标准', times:1, adv:'Logo 下移，安全边距 ≥25mm', d:'2023-11-08'},
+  {no:'RJ-0044', ch:'山姆会员店', sku:'GLD-NUT-250', type:'渠道Logo位置', reason:'渠道 Logo 被配图遮挡 1/3', times:2, adv:'Logo 区独立留白，不与配图重叠', d:'2024-01-19'},
+  {no:'RJ-0059', ch:'山姆会员店', sku:'GLD-MIX-500', type:'渠道Logo位置', reason:'渠道 Logo 尺寸小于规范下限', times:3, adv:'Logo 直径 ≥20mm 且距底边下调 10px', d:'2024-03-27'},
+  {no:'RJ-0052', ch:'盒马鲜生',  sku:'MC-YOG-100', type:'冷链标识', reason:'冷藏温度标识未在主展示面体现', times:2, adv:'「冷藏 2-6℃」与渠道 Logo 同区呈现', d:'2024-02-14'},
+  {no:'RJ-0066', ch:'盒马鲜生',  sku:'MC-YOG-200', type:'净含量标示', reason:'净含量 200g 与「每份 80g」表述引起歧义', times:1, adv:'统一「每 100g」口径或注明份数', d:'2024-04-02'},
+  {no:'RJ-0071', ch:'健身房渠道', sku:'EM-PRO-060', type:'专供标识缺失', reason:'未标注「健身房专供」字样', times:1, adv:'加印专供标识与独立条码', d:'2024-04-21'},
+  {no:'RJ-0078', ch:'京东自营',  sku:'EM-PRO-060', type:'广告法违规', reason:'「燃脂效率提升3倍」属功效宣称', times:2, adv:'删除功效表述，改客观营养描述', d:'2024-05-09'},
+  {no:'RJ-0083', ch:'天猫超市',  sku:'GLD-NUT-500', type:'营养声称不符', reason:'「低脂」但脂肪 32g/100g', times:1, adv:'删除「低脂」，保留达标的「高蛋白」', d:'2024-05-26'}
+];
+
+/* 1.5 NRV 参考值（GB 28050 附录 A） */
+var NRV_REF = [
+  {k:'energy', n:'能量',   v:8400, u:'kJ', claim:'—'},
+  {k:'protein',n:'蛋白质', v:60,   u:'g',  claim:'高蛋白：≥12g/100g（固体）'},
+  {k:'fat',    n:'脂肪',   v:60,   u:'g',  claim:'低脂：≤3g/100g（固体）'},
+  {k:'satfat', n:'饱和脂肪',v:20,  u:'g',  claim:'低饱和脂肪：≤1.5g/100g'},
+  {k:'carb',   n:'碳水化合物',v:300,u:'g', claim:'—'},
+  {k:'fiber',  n:'膳食纤维',v:25,  u:'g',  claim:'高膳食纤维：≥6g/100g'},
+  {k:'sodium', n:'钠',     v:2000, u:'mg', claim:'低钠：≤120mg/100g'},
+  {k:'sugar',  n:'糖',     v:'—',  u:'g',  claim:'低糖：≤5g/100g（无 NRV 参考值）'},
+  {k:'calcium',n:'钙',     v:800,  u:'mg', claim:'高钙：≥240mg/100g'},
+  {k:'iron',   n:'铁',     v:15,   u:'mg', claim:'高铁：≥4.5mg/100g'}
+];
+
+/* 1.6 四视角 + 流程节点 */
+var ROLES = [
+  {n:'设计师', i:'🎨', d:'看视觉与工艺可实现性：色差、套印、出血、条码留白、字体可读性', c:'#A97BE0'},
+  {n:'法规',   i:'⚖️', d:'看广告法与标签法规：绝对化用语、功能宣称、NRV 计算、配料与致敏物', c:'#34B37E'},
+  {n:'渠道',   i:'🏬', d:'看渠道规范：Logo 位置与尺寸、专供标识、冷链标识、条码唯一性', c:'#4A9DE0'},
+  {n:'产品经理',i:'📦',d:'看卖点与信息完整性：净含量、口味描述、卖点宣称与消费者沟通一致性', c:'#F08A5D'}
+];
+var FLOW_BEFORE = [
+  {t:'设计师完成稿', tm:'D0 09:00'},
+  {t:'提交市场部排队', tm:'D0 10:30'},
+  {t:'等法规审（排队 1.5 天）', tm:'D1 18:00'},
+  {t:'等渠道审（排队 1 天）', tm:'D2 20:00'},
+  {t:'反馈问题、设计师修改', tm:'D3 10:00'},
+  {t:'再次排队复核', tm:'D3 18:00'}
+];
+var FLOW_AFTER = [
+  {t:'设计师上传包装稿', tm:'T+0s'},
+  {t:'AI 拆视觉模块（6 区）', tm:'T+4s'},
+  {t:'规则引擎 + NRV 复算', tm:'T+12s'},
+  {t:'问题清单 + 溯源生成', tm:'T+22s'},
+  {t:'设计师即时整改', tm:'T+30s'},
+  {t:'三方并行复核（仅看问题）', tm:'当天闭环'}
+];
+
+/* ================= 2. 状态 ================= */
+var state = {
+  pkgIdx:0,
+  audited:false,
+  issues:[],       /* 预审结果副本，带 review 字段 */
+  reports:0,
+  nrvCount:0,
+  nrvWrong:0
+};
+
+/* ================= 3. 渲染包装 ================= */
+function renderPkTabs(){
+  $('#pkTabs').innerHTML = PACKAGES.map(function(p,i){
+    return '<div class="pk-thumb'+(i===state.pkgIdx?' active':'')+'" data-i="'+i+'">'
+      + '<img alt="'+p.name+'" src="'+uri(p.draw())+'"><span>'+p.sku+'</span></div>';
+  }).join('');
+  $$('#pkTabs .pk-thumb').forEach(function(el){
+    el.addEventListener('click', function(){ selectPkg(parseInt(el.getAttribute('data-i'),10)); });
+  });
+}
+function selectPkg(i){
+  state.pkgIdx = i; state.audited = false; state.issues = [];
+  var p = PACKAGES[i];
+  $('#pkImg').src = uri(p.draw());
+  $('#pkMeta').textContent = p.id + ' · ' + p.name + ' · ' + p.channel;
+  $('#pkOverlay').innerHTML = '';
+  $('#pkLegend').innerHTML = '';
+  $('#issueList').innerHTML = '<p class="sub" style="text-align:center;padding:30px">点击左侧「AI 预审」生成问题清单</p>';
+  $('#issueCountTag').textContent = '未预审';
+  $('#issueCountTag').className = 'tag c';
+  $('#reportBox').innerHTML = '';
+  $('#channelTip').innerHTML = '';
+  $('#preBar').style.width = '0';
+  $('#reviewStat').textContent = '确认 0 · 误报 0';
+  renderPkTabs();
+  toast('已切换到包装稿 <b>'+p.sku+'</b>（'+p.name+' · '+p.channel+'）');
+}
+/* 画所有视觉模块区域框 */
+function drawRegions(hotKey){
+  var p = PACKAGES[state.pkgIdx];
+  $('#pkOverlay').innerHTML = p.regions.map(function(r){
+    var cls = 'rbox' + (hotKey ? (r.k===hotKey ? ' hot' : ' dim') : '');
+    return '<div class="'+cls+'" style="left:'+r.x+'%;top:'+r.y+'%;width:'+r.w+'%;height:'+r.h+'%;border-color:'+r.c+'">'
+      + '<span class="lb" style="background:'+r.c+'">'+r.n+'</span></div>';
+  }).join('');
+  $('#pkLegend').innerHTML = '<span style="font-weight:600">视觉模块：</span>' + p.regions.map(function(r){
+    return '<span><i style="background:'+r.c+'"></i>'+r.n+'</span>';
+  }).join('');
+}
+function clearRegions(){
+  $('#pkOverlay').innerHTML = '';
+  $('#pkLegend').innerHTML = '';
+  toast('已清除视觉模块标注');
+}
+
+/* ================= 4. AI 预审 ================= */
+var PRE_STEPS = ['图像预处理与畸变校正','视觉模块拆解（文字/艺术字/NRV表/Logo/条码）','OCR 全文提取与版式还原','法规规则引擎匹配（12 条规则）','NRV 确定性复算与数值比对','生成问题清单与置信度'];
+function runPreAudit(){
+  var p = PACKAGES[state.pkgIdx];
+  var stage = $('#pkStage');
+  stage.classList.add('scanning');
+  var steps = $('#preSteps');
+  steps.innerHTML = PRE_STEPS.map(function(s,i){ return '<div data-i="'+i+'" style="opacity:.4">'+(i+1)+'. '+s+'</div>'; }).join('');
+  $$('#preSteps > div').forEach(function(el,i){
+    setTimeout(function(){ el.style.opacity='1'; el.style.color='var(--mint-d)'; }, i*330);
+  });
+  var t0 = Date.now(), total = PRE_STEPS.length*330 + 200;
+  var timer = setInterval(function(){
+    var pr = Math.min(100,(Date.now()-t0)/total*100);
+    $('#preBar').style.width = pr+'%';
+    if(pr>=100){
+      clearInterval(timer);
+      stage.classList.remove('scanning');
+      state.audited = true;
+      state.issues = p.issues.map(function(x){ var o = JSON.parse(JSON.stringify(x)); o.review=''; return o; });
+      drawRegions(null);
+      renderIssues();
+      renderChannelTip();
+      $('#issueCountTag').textContent = '发现 '+state.issues.length+' 项问题';
+      $('#issueCountTag').className = 'tag r';
+      $('#preAuditStatus').innerHTML = '// 预审完成：拆解 '+p.regions.length+' 个视觉模块，命中规则 '
+        + RULES.length + ' 条，发现问题 <b>'+state.issues.length+'</b> 项（高 '+highCount()+' / 中 '+midCount()+' / 低 '+lowCount()+'）';
+      toast('AI 预审完成：<b>'+state.issues.length+'</b> 项问题，其中高优先级 <b>'+highCount()+'</b> 项','');
+    }
+  },50);
+}
+function highCount(){ return state.issues.filter(function(i){ return i.level==='高'; }).length; }
+function midCount(){ return state.issues.filter(function(i){ return i.level==='中'; }).length; }
+function lowCount(){ return state.issues.filter(function(i){ return i.level==='低'; }).length; }
+
+function levelTag(l){ return l==='高' ? 'r' : (l==='中' ? 'c' : 'b'); }
+function renderIssues(){
+  var box = $('#issueList');
+  if(!state.issues.length){
+    box.innerHTML = '<p class="sub" style="text-align:center;padding:30px">点击左侧「AI 预审」生成问题清单</p>';
+    return;
+  }
+  box.innerHTML = state.issues.map(function(it,i){
+    var cls = it.review==='confirm' ? ' confirmed' : (it.review==='false' ? ' false' : '');
+    var col = it.conf>=0.9 ? '#34B37E' : (it.conf>=0.8 ? '#F6C445' : '#F08A5D');
+    return '<div class="issue'+cls+'" data-i="'+i+'">'
+      + '<h5><span class="tag '+levelTag(it.level)+'">'+it.level+'风险</span>'
+      + '<span class="tag">'+it.type+'</span>'
+      + '<span class="conf">置信度 <i><b style="width:'+(it.conf*100).toFixed(0)+'%;background:'+col+'"></b></i> <span class="mono">'+(it.conf*100).toFixed(0)+'%</span></span>'
+      + (it.review==='confirm'?'<span class="tag r">已确认</span>':'')
+      + (it.review==='false'?'<span class="tag">误报</span>':'')
+      + '</h5>'
+      + '<div style="font-size:12.5px;color:var(--ink-2)">'+it.title+'</div>'
+      + '<div class="flex" style="margin-top:8px">'
+      + '<button class="btn sm" data-act="trace" data-i="'+i+'">🔍 溯源</button>'
+      + '<button class="btn sm" data-act="confirm" data-i="'+i+'">✓ 确认问题</button>'
+      + '<button class="btn sm ghost" data-act="false" data-i="'+i+'">✕ 误报</button>'
+      + '</div></div>';
+  }).join('');
+  bindIssueActions();
+  updateReviewStat();
+}
+function bindIssueActions(){
+  $$('#issueList [data-act]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var i = parseInt(b.getAttribute('data-i'),10);
+      var act = b.getAttribute('data-act');
+      var it = state.issues[i];
+      if(act==='trace'){
+        drawRegions(it.region);
+        var p = PACKAGES[state.pkgIdx];
+        var rn = (p.regions.filter(function(r){ return r.k===it.region; })[0]||{}).n || '未知区域';
+        toast('<b>溯源依据</b>（'+rn+'）<br>'+it.ev.replace(/\n/g,'<br>'));
+        setTimeout(function(){ drawRegions(null); }, 3600);
+      } else if(act==='confirm'){
+        it.review = it.review==='confirm' ? '' : 'confirm';
+        renderIssues();
+        toast(it.review ? '已确认问题：<b>'+it.type+'</b> · 将写入整改清单' : '已取消确认');
+      } else {
+        it.review = it.review==='false' ? '' : 'false';
+        renderIssues();
+        toast(it.review ? '已标记误报：该条将回流规则库用于调优' : '已取消误报标记');
+      }
+    });
+  });
+}
+function updateReviewStat(){
+  var c = state.issues.filter(function(i){ return i.review==='confirm'; }).length;
+  var f = state.issues.filter(function(i){ return i.review==='false'; }).length;
+  $('#reviewStat').textContent = '确认 '+c+' · 误报 '+f;
+  var qc = $('#reviewQueueCount');
+  if(qc) qc.textContent = '待复核 '+(state.issues.length-c-f)+' / '+state.issues.length+' 条';
+  renderReviewQueue();
+}
+/* 渠道预审提示 */
+function renderChannelTip(){
+  var p = PACKAGES[state.pkgIdx];
+  var rj = REJECTS.filter(function(r){ return r.ch.indexOf(p.channel.split(' ')[0])>=0; });
+  if(!rj.length){ $('#channelTip').innerHTML=''; return; }
+  var maxT = Math.max.apply(null, rj.map(function(r){ return r.times; }));
+  var hit = rj.filter(function(r){ return r.times===maxT; })[0];
+  $('#channelTip').innerHTML = '<div style="border:1px solid #F2DFAE;background:var(--cream-l);border-radius:11px;padding:10px 12px;margin-bottom:10px">'
+    + '<div class="flex"><b style="font-size:12.5px;color:#A07513">📌 渠道预审提示（'+p.channel+'）</b><span class="spacer"></span>'
+    + '<span class="tag c">历史被退 '+maxT+' 次</span></div>'
+    + '<div class="hint" style="margin-top:5px">'+hit.reason+' → 建议：<b>'+hit.adv+'</b></div></div>';
+}
+
+/* ================= 5. 审核报告 ================= */
+function genReport(){
+  if(!state.audited || !state.issues.length){ toast('请先执行 AI 预审','err'); return; }
+  var p = PACKAGES[state.pkgIdx];
+  var c = state.issues.filter(function(i){ return i.review==='confirm'; }).length;
+  var f = state.issues.filter(function(i){ return i.review==='false'; }).length;
+  var pend = state.issues.length-c-f;
+  if(c+f === 0){ toast('请先在问题清单中逐条「确认问题」或「误报」','err'); return; }
+  state.reports++;
+  var no = 'AR-2024-' + (1200 + state.reports);
+  var pass = c===0;
+  var html = '<div class="report">'
+    + '<h4>包装审核报告 · '+no+'</h4>'
+    + '<div class="row"><span>SKU / 品名</span><b class="mono">'+p.sku+' · '+p.name+'</b></div>'
+    + '<div class="row"><span>目标渠道</span><b>'+p.channel+'</b></div>'
+    + '<div class="row"><span>AI 检出问题</span><b>'+state.issues.length+' 项（高 '+highCount()+' / 中 '+midCount()+' / 低 '+lowCount()+'）</b></div>'
+    + '<div class="row"><span>人工确认</span><b style="color:var(--red)">'+c+' 项需整改</b></div>'
+    + '<div class="row"><span>人工判定误报</span><b style="color:var(--ink-3)">'+f+' 项（回流规则库）</b></div>'
+    + '<div class="row"><span>待复核</span><b>'+pend+' 项</b></div>'
+    + '<div class="row"><span>结论</span><b style="color:'+(pass?'var(--mint-d)':'var(--red)')+'">'
+    + (pass ? '✅ 可发布（建议保持抽检）' : '⛔ 需整改后重新提交预审') + '</b></div>'
+    + '<div class="row" style="border:none"><span>审核耗时</span><b class="mono">AI 预审 22 秒 + 人工复核 4 分钟（传统流程约 3 天）</b></div>'
+    + '<div class="flex" style="margin-top:10px">'
+    + '<button class="btn primary sm" id="btnExport">导出报告（PDF）</button>'
+    + '<button class="btn sm" id="btnPushSys">推送至包装管理系统</button>'
+    + '<span class="hint">上线样本将沉淀进规则库，下一次同类问题自动命中</span></div></div>';
+  $('#reportBox').innerHTML = html;
+  $('#reviewReport').innerHTML = html;
+  var ex = $('#btnExport');
+  if(ex) ex.addEventListener('click', function(){ toast('已生成审核报告 <b>'+no+'</b>（模拟导出）'); });
+  var ps = $('#btnPushSys');
+  if(ps) ps.addEventListener('click', function(){ toast('已推送至包装管理系统，SKU <b>'+p.sku+'</b> 状态更新为「待整改」'); });
+  toast('审核报告已生成：确认 <b>'+c+'</b> 项 · 误报 <b>'+f+'</b> 项 · 结论 <b>'+(pass?'可发布':'需整改')+'</b>','');
+}
+
+/* ================= 6. NRV 复算 ================= */
+function renderNrvRef(){
+  $('#nrvNutrient').innerHTML = NRV_REF.map(function(r){
+    return '<option value="'+r.k+'">'+r.n+'（NRV '+(typeof r.v==='number'? r.v+' '+r.u : '—')+'）</option>';
+  }).join('');
+  $('#nrvRefBody').innerHTML = NRV_REF.map(function(r,i){
+    return '<tr data-i="'+i+'" style="cursor:pointer"><td><b>'+r.n+'</b></td>'
+      + '<td class="mono">'+(typeof r.v==='number'? r.v : '无参考值')+'</td><td class="mono">'+r.u+'</td><td class="hint">'+r.claim+'</td></tr>';
+  }).join('');
+  $$('#nrvRefBody tr').forEach(function(tr){
+    tr.addEventListener('click', function(){
+      var r = NRV_REF[parseInt(tr.getAttribute('data-i'),10)];
+      $('#nrvNutrient').value = r.k;
+      if(r.k==='protein'){ $('#nrvValue').value='2.9'; $('#nrvBase').value='serving'; $('#nrvServing').value='40'; $('#nrvPrinted').value='5'; }
+      toast('已带入参考值：<b>'+r.n+'</b>（NRV '+(typeof r.v==='number'?r.v+' '+r.u:'—')+'）');
+    });
+  });
+  /* 经典案例卡 */
+  var v=2.9, ref=60, serving=40;
+  var perServing = v/ref*100;
+  var per100 = (v/(serving/100))/ref*100;
+  $('#nrvCase').innerHTML =
+    '<div class="calcout">'
+    + '① 若 2.9g 为 <b>每份 40g</b> 含量：<br>&nbsp;&nbsp;NRV% = 2.9 ÷ 60 × 100% = '+perServing.toFixed(2)+'% → 修约 <span class="yes">5%</span>（包装标注一致）<br>'
+    + '② 若换算为 <b>每 100g</b>：<br>&nbsp;&nbsp;含量 = 2.9 × (100 ÷ 40) = '+(v*100/serving).toFixed(2)+' g<br>'
+    + '&nbsp;&nbsp;NRV% = '+(v*100/serving).toFixed(2)+' ÷ 60 × 100% = '+per100.toFixed(2)+'% → 修约 <span class="yes">12%</span><br>'
+    + '<hr style="border:none;border-top:1px dashed var(--line);margin:8px 0">'
+    + '<b>结论：</b>单看「蛋白质 2.9g / NRV 5%」在「每份 40g」口径下是<span class="yes">正确</span>的；<br>'
+    + '但该包装规格为 100g，营养表中能量等其他项目按每 100g 计，<b>口径不统一</b>才是真正问题 → 判定为<span class="no">需整改</span>。</div>';
+}
+function calcNrv(){
+  var k = $('#nrvNutrient').value;
+  var ref = NRV_REF.filter(function(r){ return r.k===k; })[0];
+  var val = parseFloat($('#nrvValue').value);
+  var base = $('#nrvBase').value;
+  var serving = parseFloat($('#nrvServing').value)||100;
+  var printed = parseFloat($('#nrvPrinted').value);
+  if(isNaN(val) || val<0){ toast('请输入有效的含量数值','err'); return; }
+  if(typeof ref.v !== 'number'){ toast('该营养素在 GB 28050 中无 NRV 参考值，无法计算 NRV%','err'); return; }
+  /* 确定性计算：统一换算到每 100g/100mL 口径 */
+  var per100 = (base==='serving') ? val * (100/serving) : val;
+  var nrvRaw = per100 / ref.v * 100;
+  var nrvRounded = Math.round(nrvRaw);  /* 修约间隔 1% */
+  var diff = isNaN(printed) ? null : (printed - nrvRounded);
+  var ok = diff !== null && diff === 0;
+  state.nrvCount++;
+  if(diff !== null && !ok) state.nrvWrong++;
+  $('#nrvTotal').textContent = state.nrvCount;
+  $('#nrvWrong').textContent = state.nrvWrong;
+  $('#nrvSaved').textContent = state.nrvWrong ? state.nrvWrong * 1 : 0;
+
+  $('#nrvOut').innerHTML =
+    '<div class="calcout">'
+    + '营养素：<b>'+ref.n+'</b> ｜ NRV 参考值：<b>'+ref.v+' '+ref.u+'</b> ｜ 计量基准：<b>'+(base==='serving'?'每份 '+serving+'g':'每 100g/100mL')+'</b><br>'
+    + '① 原始含量 = '+val+' '+ref.u+(base==='serving'?'（每份 '+serving+'g）':'')+'<br>'
+    + (base==='serving' ? '② 换算至每 100g/100mL = '+val+' × (100 ÷ '+serving+') = <b>'+per100.toFixed(2)+' '+ref.u+'</b><br>' : '② 无需换算<br>')
+    + '③ NRV% = '+per100.toFixed(2)+' ÷ '+ref.v+' × 100% = <b>'+nrvRaw.toFixed(2)+'%</b><br>'
+    + '④ 修约（间隔 1%）= <b>'+nrvRounded+'%</b><br>'
+    + (diff===null ? '⑤ 未填写包装标注值，仅输出计算值。'
+       : '⑤ 包装标注 = <b>'+printed+'%</b> ｜ 偏差 = '+(diff>0?'+':'')+diff+' 个百分点 → <span class="'+(ok?'yes':'no')+'">'+(ok?'标注正确':'标注错误，需整改')+'</span>')
+    + '</div>';
+  toast(ok ? 'NRV 复算结果：标注<b>正确</b>（'+nrvRounded+'%）' : 'NRV 复算结果：发现标注<b>不符</b>（应为 '+nrvRounded+'%，标注 '+printed+'%）', ok?'':'err');
+}
+
+/* ================= 7. 复核台 ================= */
+function renderReviewQueue(){
+  var box = $('#reviewQueue');
+  if(!box) return;
+  if(!state.issues.length){
+    box.innerHTML = '<p class="sub" style="text-align:center;padding:26px">请先在「包装 AI 预审」中执行预审</p>';
+    updateReviewStatInner();
+    return;
+  }
+  box.innerHTML = '<div class="scroll" style="max-height:460px">' + state.issues.map(function(it,i){
+    var cls = it.review==='confirm' ? ' confirmed' : (it.review==='false' ? ' false' : '');
+    var p = PACKAGES[state.pkgIdx];
+    var rn = (p.regions.filter(function(r){ return r.k===it.region; })[0]||{}).n||'';
+    return '<div class="issue'+cls+'">'
+      + '<h5><span class="tag '+levelTag(it.level)+'">'+it.level+'</span><span class="tag">'+it.type+'</span>'
+      + '<span class="tag b">位置：'+rn+'</span>'
+      + '<span class="conf">置信度 <i><b style="width:'+(it.conf*100).toFixed(0)+'%;background:'+(it.conf>=0.9?'#34B37E':'#F6C445')+'"></b></i><span class="mono">'+(it.conf*100).toFixed(0)+'%</span></span></h5>'
+      + '<div style="font-size:12.5px;color:var(--ink-2)">'+it.title+'</div>'
+      + '<div class="flex" style="margin-top:8px">'
+      + '<button class="btn sm'+(it.review==='confirm'?' primary':'')+'" data-r="confirm" data-i="'+i+'">✓ 确认问题</button>'
+      + '<button class="btn sm'+(it.review==='false'?' cream':'')+'" data-r="false" data-i="'+i+'">✕ 误报</button>'
+      + '<button class="btn sm ghost" data-r="trace" data-i="'+i+'">🔍 依据</button>'
+      + '<span class="spacer"></span><span class="hint">'+(it.review==='confirm'?'已确认':(it.review==='false'?'已标记误报':'待复核'))+'</span></div></div>';
+  }).join('') + '</div>';
+  $$('#reviewQueue [data-r]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var i = parseInt(b.getAttribute('data-i'),10);
+      var act = b.getAttribute('data-r');
+      var it = state.issues[i];
+      if(act==='trace'){ toast('<b>判断依据</b><br>'+it.ev.replace(/\n/g,'<br>')); return; }
+      it.review = it.review===act ? '' : act;
+      renderIssues(); renderReviewQueue();
+      toast(it.review==='confirm' ? '已确认：<b>'+it.type+'</b>' : (it.review==='false' ? '已标为误报，回流规则库调优' : '已取消标记'));
+    });
+  });
+  updateReviewStatInner();
+}
+function updateReviewStatInner(){
+  var el = $('#reviewQueueCount');
+  if(!el) return;
+  var c = state.issues.filter(function(i){ return i.review==='confirm'; }).length;
+  var f = state.issues.filter(function(i){ return i.review==='false'; }).length;
+  el.textContent = '共 '+state.issues.length+' 条 · 已确认 '+c+' · 误报 '+f+' · 待复核 '+(state.issues.length-c-f);
+}
+
+/* ================= 8. 历史驳回库 ================= */
+function renderHistory(){
+  var ch = $('#rjChannel').value, ty = $('#rjType').value, kw = ($('#rjKw').value||'').trim().toLowerCase();
+  var rows = REJECTS.filter(function(r){
+    if(ch && r.ch!==ch) return false;
+    if(ty && r.type!==ty) return false;
+    if(kw && (r.no+r.ch+r.sku+r.reason+r.adv).toLowerCase().indexOf(kw)<0) return false;
+    return true;
+  });
+  $('#rjBody').innerHTML = rows.map(function(r){
+    var t = r.times>=3 ? 'r' : (r.times===2 ? 'c' : '');
+    return '<tr><td class="mono">'+r.no+'</td><td><span class="tag b">'+r.ch+'</span></td><td class="mono">'+r.sku+'</td>'
+      + '<td><span class="tag">'+r.type+'</span></td><td style="font-size:12.5px">'+r.reason+'</td>'
+      + '<td><span class="tag '+t+'">'+r.times+' 次</span></td>'
+      + '<td style="font-size:12.5px;color:var(--mint-d)">'+r.adv+'</td><td class="mono">'+r.d+'</td></tr>';
+  }).join('') || '<tr><td colspan="8" class="sub" style="text-align:center;padding:24px">无匹配记录</td></tr>';
+  $('#rjCount').textContent = '匹配 '+rows.length+' / '+REJECTS.length+' 条';
+  /* 统计 */
+  var chCount = {}, tyCount = {};
+  REJECTS.forEach(function(r){ chCount[r.ch]=(chCount[r.ch]||0)+r.times; tyCount[r.type]=(tyCount[r.type]||0)+r.times; });
+  function top(o){ var k='-',m=0; for(var x in o){ if(o[x]>m){ m=o[x]; k=x; } } return k+'（'+m+' 次）'; }
+  $('#rjTopChannel').textContent = top(chCount);
+  $('#rjTopType').textContent = top(tyCount);
+  $('#rjTimes').textContent = REJECTS.reduce(function(s,r){ return s+r.times; },0);
+}
+
+/* ================= 9. 流程对比 ================= */
+function renderFlow(){
+  $('#lineBefore').innerHTML = FLOW_BEFORE.map(function(s,i){
+    return '<div class="step-node" data-i="'+i+'"><div>'+s.t+'</div><div class="tm">'+s.tm+'</div></div>';
+  }).join('');
+  $('#lineAfter').innerHTML = FLOW_AFTER.map(function(s,i){
+    return '<div class="step-node" data-i="'+i+'"><div>'+s.t+'</div><div class="tm">'+s.tm+'</div></div>';
+  }).join('');
+  $('#roleGrid').innerHTML = ROLES.map(function(r){
+    return '<div class="kpi" style="border-left:4px solid '+r.c+'"><b style="font-size:14px;color:'+r.c+'">'+r.i+' '+r.n+'</b>'
+      + '<span style="display:block;margin-top:5px;font-size:12px;line-height:1.6;color:var(--ink-2)">'+r.d+'</span></div>';
+  }).join('');
+}
+function playFlow(){
+  renderFlow();
+  var bs = $$('#lineBefore .step-node'), as = $$('#lineAfter .step-node');
+  var t = 0;
+  bs.forEach(function(el,i){ setTimeout(function(){ el.classList.add('on'); }, t+i*420); });
+  as.forEach(function(el,i){ setTimeout(function(){ el.classList.add('on'); }, t+i*120); });
+  /* 时钟动画 */
+  var secB = 72*3600;
+  var st = setInterval(function(){
+    secB -= 3600;
+    if(secB < 0) secB = 0;
+    var h = Math.floor(secB/3600), m = Math.floor(secB%3600/60), s = secB%60;
+    function p(n){ return n<10?'0'+n:''+n; }
+    $('#clockBefore').textContent = p(h)+':'+p(m)+':'+p(s);
+    if(secB===0){ clearInterval(st); }
+  }, 90);
+  var secA = 0;
+  var st2 = setInterval(function(){
+    secA += 35;
+    if(secA > 3599) secA = 3599;
+    var m = Math.floor(secA/60), s = secA%60;
+    function p(n){ return n<10?'0'+n:''+n; }
+    $('#clockAfter').textContent = '00:'+p(m)+':'+p(s);
+    if(secA>=30){ clearInterval(st2); $('#clockAfter').textContent = '00:00:30'; }
+  }, 60);
+  toast('流程对比动画：传统 <b>约 3 天</b> → 提交即预检 <b>30 秒</b>');
+}
+
+/* ================= 10. MCP ================= */
+var MCP_TOOLS = [
+  {
+    name:'visual_decompose',
+    desc:'视觉模块拆解：识别包装稿中的文字区、NRV表、艺术字、Logo区、成分表、条码，返回坐标框与类型。',
+    params:{type:'object',properties:{
+      image_id:{type:'string',description:'包装稿文件ID或dataURI'},
+      modules:{type:'array',items:{type:'string',enum:['text','nrv_table','art_font','logo','ingredient','barcode']}},
+      return_bbox:{type:'boolean',default:true,description:'是否返回坐标框（相对百分比）'}
+    },required:['image_id']},
+    sample:function(){ return {code:0,msg:'ok',data:{
+      image_id:'PK-8812', size:{w:920,h:620},
+      modules:[
+        {type:'art_font',label:'品牌艺术字',bbox:{x:8.5,y:9,w:37,h:8.5}},
+        {type:'text',label:'品名文字区',bbox:{x:8.5,y:26,w:37,h:7}},
+        {type:'nrv_table',label:'NRV表区',bbox:{x:52,y:26,w:41,h:25}},
+        {type:'logo',label:'渠道Logo区',bbox:{x:11,y:84,w:36,h:10}},
+        {type:'barcode',label:'条码区',bbox:{x:52,y:70,w:21,h:14}}
+      ], ocr_chars:1863, elapsed_ms:4210
+    }}; }
+  },
+  {
+    name:'rule_check',
+    desc:'法规规则引擎：按 GB 7718 / GB 28050 / 广告法 / 渠道规范逐条检查，返回命中规则与依据原文。',
+    params:{type:'object',properties:{
+      image_id:{type:'string'},
+      ocr_text:{type:'string',description:'OCR 全文'},
+      rule_set:{type:'array',items:{type:'string'},description:'规则ID列表，如 [R01,R07,R10]'},
+      channel:{type:'string',description:'目标渠道，用于加载渠道规范'}
+    },required:['image_id','ocr_text']},
+    sample:function(){ return {code:0,msg:'ok',data:{
+      hits:[
+        {rule:'R07',cat:'广告法',level:'high',confidence:0.94,found:'全国销量第一',advice:'删除绝对化用语'},
+        {rule:'R09',cat:'广告法',level:'high',confidence:0.91,found:'低脂（脂肪32g/100g）',advice:'删除低脂声称'},
+        {rule:'R10',cat:'渠道规范',level:'medium',confidence:0.88,found:'山姆Logo距底边18mm',advice:'下调10px'}
+      ], total_rules:12, hit_count:3, elapsed_ms:980
+    }}; }
+  },
+  {
+    name:'nrv_calc',
+    desc:'NRV 确定性复算：按 GB 28050 参考值计算 NRV%，与包装标注比对，返回公式与判定（代码计算，非模型推断）。',
+    params:{type:'object',properties:{
+      nutrient:{type:'string',enum:['energy','protein','fat','carb','sodium','calcium','iron']},
+      value:{type:'number'},
+      basis:{type:'string',enum:['per_100g','per_serving'],default:'per_100g'},
+      serving_size_g:{type:'number'},
+      printed_nrv:{type:'number',description:'包装标注的 NRV%'}
+    },required:['nutrient','value']},
+    sample:function(){ return {code:0,msg:'ok',data:{
+      nutrient:'protein', nrv_reference:60, unit:'g',
+      value:12.3, per_100g:12.3, formula:'12.3 ÷ 60 × 100% = 20.5%',
+      nrv_rounded:21, printed_nrv:25, deviation:4, pass:false,
+      deterministic:true, rule:'GB 28050 附录A 修约间隔1%'
+    }}; }
+  },
+  {
+    name:'error_scan',
+    desc:'低级错误筛查：错别字、数字矛盾、单位错误、日期格式、条码校验位等。',
+    params:{type:'object',properties:{
+      ocr_text:{type:'string'},
+      check_types:{type:'array',items:{type:'string'},description:'如 [typo,number_conflict,unit,date,barcode]'},
+      dict:{type:'string',default:'food_label',description:'使用的词库'}
+    },required:['ocr_text']},
+    sample:function(){ return {code:0,msg:'ok',data:{
+      errors:[
+        {type:'typo',found:'配科',suggest:'配料',confidence:0.97,pos:'背面配料表第1行'},
+        {type:'typo',found:'蔓越梅',suggest:'蔓越莓',confidence:0.96,pos:'背面配料表第1行'},
+        {type:'number_conflict',found:'净含量500g / 每份标注缺省',suggest:'统一计量口径',confidence:0.82,pos:'正面净含量区'}
+      ], scanned_chars:1863, error_count:3
+    }}; }
+  },
+  {
+    name:'channel_precheck',
+    desc:'渠道规范预审：结合历史驳回记录，预测该渠道最可能被退的风险点与整改建议。',
+    params:{type:'object',properties:{
+      channel:{type:'string'},
+      sku:{type:'string'},
+      use_history:{type:'boolean',default:true,description:'是否使用历史驳回库'}
+    },required:['channel','sku']},
+    sample:function(){ return {code:0,msg:'ok',data:{
+      channel:'山姆会员店', sku:'GLD-NUT-500', history_rejects:3,
+      top_risk:{type:'渠道Logo位置',times:3,reason:'渠道Logo距底边17-18mm，低于25mm标准',
+                advice:'Logo整体下调10px，安全边距≥25mm', confidence:0.88},
+      other_risks:[{type:'营养声称不符',times:1,advice:'删除低脂声称'}],
+      pass_probability:0.42
+    }}; }
+  },
+  {
+    name:'audit_report',
+    desc:'生成审核报告：汇总 AI 检出问题、人工确认/误报、结论与整改清单，可推送包装管理系统。',
+    params:{type:'object',properties:{
+      sku:{type:'string'},
+      issues:{type:'array',description:'问题清单（含人工判定结果）'},
+      reviewer:{type:'string'},
+      push_to_pms:{type:'boolean',default:false,description:'是否推送至包装管理系统'}
+    },required:['sku','issues']},
+    sample:function(){ return {code:0,msg:'ok',data:{
+      report_no:'AR-2024-1201', sku:'GLD-NUT-500',
+      found:8, confirmed:6, false_positive:2, pending:0,
+      conclusion:'need_fix', conclusion_text:'需整改后重新提交预审',
+      fix_list:['修改3处错别字','修正蛋白质/钠 NRV%','删除绝对化用语与低脂声称','渠道Logo下调10px','净含量字号上调+2pt'],
+      pushed_to_pms:true, audit_seconds:22, manual_minutes:4
+    }}; }
+  },
+  {
+    name:'nrv_table_extract',
+    desc:'NRV 表结构化提取：把包装营养成分表识别为结构化数组，便于批量复算与比对。',
+    params:{type:'object',properties:{
+      image_id:{type:'string'},
+      table_bbox:{type:'object',description:'NRV 表区域坐标'}
+    },required:['image_id']},
+    sample:function(){ return {code:0,msg:'ok',data:{
+      basis:'每100g',
+      rows:[
+        {name:'能量',value:2310,unit:'kJ',printed_nrv:28},
+        {name:'蛋白质',value:12.3,unit:'g',printed_nrv:25},
+        {name:'脂肪',value:32.0,unit:'g',printed_nrv:53},
+        {name:'碳水化合物',value:28.6,unit:'g',printed_nrv:10},
+        {name:'钠',value:480,unit:'mg',printed_nrv:18}
+      ], cell_confidence:0.96, merge_cells:0
+    }}; }
+  },
+  {
+    name:'review_learn',
+    desc:'人工复核回流：把人工确认/误报结果写成样本对，用于规则阈值调优与模型微调。',
+    params:{type:'object',properties:{
+      issue_id:{type:'string'},
+      decision:{type:'string',enum:['confirm','false_positive']},
+      reviewer:{type:'string'},
+      comment:{type:'string'}
+    },required:['issue_id','decision']},
+    sample:function(){ return {code:0,msg:'ok',data:{
+      issue_id:'I8', decision:'false_positive', reviewer:'法规-王工',
+      rule_adjusted:{rule:'R04', old_threshold:0.70, new_threshold:0.78},
+      kb:{collection:'pack_audit_kb', new_samples:1, total:214},
+      effect:'同类建议类问题将不再默认提示，减少人工噪音'
+    }}; }
+  }
+];
+function renderMcp(){
+  $('#mcpBody').innerHTML = MCP_TOOLS.map(function(t,i){
+    return '<div class="mcp-tool" data-i="'+i+'">'
+      + '<div class="mcp-tool-h"><div><code>'+t.name+'</code><small>'+t.desc+'</small></div><span class="tag">schema</span></div>'
+      + '<div class="mcp-tool-b">'
+      + '<h5>PARAMETERS · JSON SCHEMA</h5><pre>'+esc(JSON.stringify(t.params,null,2))+'</pre>'
+      + '<h5>返回示例</h5><pre>'+esc(JSON.stringify(t.sample(),null,2))+'</pre>'
+      + '<div class="flex" style="margin-top:9px"><button class="btn sm primary mcp-call" data-i="'+i+'">模拟调用</button>'
+      + '<span class="hint">点击按 mock 数据返回结果</span></div>'
+      + '<h5>本次调用结果</h5><pre class="mcp-result">// 尚未调用</pre>'
+      + '</div></div>';
+  }).join('');
+  $$('#mcpBody .mcp-tool-h').forEach(function(h){
+    h.addEventListener('click', function(){ h.parentNode.classList.toggle('open'); });
+  });
+  $$('#mcpBody .mcp-call').forEach(function(b){
+    b.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      var t = MCP_TOOLS[parseInt(b.getAttribute('data-i'),10)];
+      var pre = b.closest('.mcp-tool-b').querySelector('.mcp-result');
+      pre.textContent = '// calling MCP tool: '+t.name+' ...';
+      setTimeout(function(){
+        pre.textContent = JSON.stringify({jsonrpc:'2.0', id:'call-'+Date.now().toString().slice(-6), tool:t.name, server:'pack-audit-server', result:t.sample()}, null, 2);
+        toast('MCP 调用成功：<b>'+t.name+'</b> · code=0');
+      }, 420);
+    });
+  });
+}
+$('#mcp-fab').addEventListener('click', function(){ $('#mcp-drawer').classList.toggle('open'); });
+$('#mcpClose').addEventListener('click', function(){ $('#mcp-drawer').classList.remove('open'); });
+
+/* ================= 11. 交互绑定 ================= */
+function switchView(id){
+  $$('.tab').forEach(function(t){ t.classList.toggle('active', t.getAttribute('data-view')===id); });
+  $$('.view').forEach(function(v){ v.classList.toggle('active', v.id===id); });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$$('.tab').forEach(function(t){ t.addEventListener('click', function(){ switchView(t.getAttribute('data-view')); }); });
+
+$('#btnPreAudit').addEventListener('click', runPreAudit);
+$('#btnPkSample').addEventListener('click', function(){
+  selectPkg((state.pkgIdx+1) % PACKAGES.length);
+  toast('已加载样例包装稿');
+});
+$('#btnClearBox').addEventListener('click', clearRegions);
+$('#btnReport').addEventListener('click', genReport);
+$('#btnReviewReport').addEventListener('click', genReport);
+$('#btnBatchConfirm').addEventListener('click', function(){
+  if(!state.issues.length){ toast('请先执行 AI 预审','err'); return; }
+  state.issues.forEach(function(i){ if(i.conf>=0.9) i.review='confirm'; });
+  renderIssues();
+  toast('已将置信度 ≥90% 的问题批量确认（共 '+state.issues.filter(function(i){ return i.review==='confirm'; }).length+' 条）');
+});
+$('#btnBatchFalse').addEventListener('click', function(){
+  if(!state.issues.length){ toast('请先执行 AI 预审','err'); return; }
+  state.issues.forEach(function(i){ if(i.conf<0.8) i.review='false'; });
+  renderIssues();
+  toast('已将置信度 <80% 的问题标记为误报（回流规则库调优）');
+});
+$('#pkFile').addEventListener('change', function(e){
+  var f = e.target.files[0];
+  if(!f) return;
+  var reader = new FileReader();
+  reader.onload = function(ev){
+    $('#pkImg').src = ev.target.result;
+    $('#pkOverlay').innerHTML = '';
+    $('#pkLegend').innerHTML = '';
+    $('#pkImg').alt = '本地上传';
+    $('#pkMeta').textContent = '本地上传 · ' + f.name + ' · ' + (f.size/1024).toFixed(1) + ' KB';
+    state.audited = false; state.issues = [];
+    $('#issueList').innerHTML = '<p class="sub" style="text-align:center;padding:30px">已载入本地包装图，点击「AI 预审」开始分析</p>';
+    $('#issueCountTag').textContent = '未预审'; $('#issueCountTag').className='tag c';
+    toast('已读取本地包装稿 <b>'+f.name+'</b>，系统按当前选择的面板区域模板进行预审');
+  };
+  reader.readAsDataURL(f);
+});
+$('#btnNrvCalc').addEventListener('click', calcNrv);
+$('#nrvBase').addEventListener('change', function(){
+  $('#wrapServing').style.opacity = this.value==='serving' ? '1' : '.45';
+});
+$('#rjChannel').addEventListener('change', renderHistory);
+$('#rjType').addEventListener('change', renderHistory);
+$('#rjKw').addEventListener('input', renderHistory);
+$('#btnFlow').addEventListener('click', playFlow);
+document.addEventListener('keydown', function(e){ if(e.key==='Escape') $('#mcp-drawer').classList.remove('open'); });
+
+/* ================= 12. 初始化 ================= */
+function init(){
+  renderPkTabs();
+  selectPkg(0);
+  renderNrvRef();
+  renderHistory();
+  renderFlow();
+  renderMcp();
+  $('#hkRules').textContent = RULES.length;
+  $('#hkReject').textContent = REJECTS.length;
+  $('#hkSku').textContent = PACKAGES.length;
+  /* 渠道/类型下拉 */
+  var chs = {}, tys = {};
+  REJECTS.forEach(function(r){ chs[r.ch]=1; tys[r.type]=1; });
+  $('#rjChannel').innerHTML = '<option value="">全部渠道</option>' + Object.keys(chs).map(function(c){ return '<option>'+c+'</option>'; }).join('');
+  $('#rjType').innerHTML = '<option value="">全部问题类型</option>' + Object.keys(tys).map(function(c){ return '<option>'+c+'</option>'; }).join('');
+  calcNrv();
+}
+init();
+/* 首屏自动预审一次，保证页面打开即有审核内容 */
+setTimeout(function(){ runPreAudit(); }, 400);
+
+})();
+</script>
+</body>
+</html>

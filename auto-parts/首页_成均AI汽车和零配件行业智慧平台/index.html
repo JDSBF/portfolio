@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成均AI 汽车和零配件行业智慧平台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23d9a441'/%3E%3Cpath d='M12 4l2 5.1L19 11l-5 1.9L12 18l-2-5.1L5 11l5-1.9z' fill='%230a1220'/%3E%3C/svg%3E">
+<style>
+/* ============ 成均AI 汽车和零配件行业智慧平台 · 平台门户 ============ */
+:root{
+  --bg:#070d16; --bg2:#0a1320; --panel:#0d1726; --panel2:#101c2e; --panel3:#14233a;
+  --line:#1c2c44; --line2:#24385a;
+  --text:#e8eef7; --text2:#9db0c8; --text3:#5f7390;
+  --gold:#d9a441; --gold2:#f0cd7f; --cyan:#38bdf8; --violet:#a78bfa; --green:#34d399; --red:#f87171;
+  --amber:#fbbf24;
+  --shadow:0 18px 40px -18px rgba(0,0,0,.65);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:"Microsoft YaHei","PingFang SC","Segoe UI",system-ui,sans-serif;
+  background:
+    radial-gradient(1000px 480px at 78% -10%, rgba(217,164,65,.10), transparent 60%),
+    radial-gradient(900px 520px at 8% 0%, rgba(56,189,248,.07), transparent 55%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+  color:var(--text); font-size:14px; min-width:1120px;
+  -webkit-font-smoothing:antialiased;
+}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#1d2f4b;border-radius:5px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- 顶部导航 ---------- */
+#topbar{
+  position:sticky;top:0;z-index:50;height:60px;display:flex;align-items:center;gap:18px;
+  padding:0 24px;background:rgba(8,13,22,.86);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:11px}
+.brand .mark{
+  width:36px;height:36px;border-radius:9px;flex:none;
+  background:linear-gradient(135deg,#f4d78c 0%, #d9a441 55%, #a9741f 100%);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 16px -6px rgba(217,164,65,.55), inset 0 1px 0 rgba(255,255,255,.4);
+}
+.brand .t{font-size:16.5px;font-weight:700;letter-spacing:.5px;line-height:1.15}
+.brand .t b{color:var(--gold2)}
+.brand .sub{font-size:10px;color:var(--text3);letter-spacing:2.2px;margin-top:2px}
+.brand .ver{margin-left:10px;font-size:10px;color:var(--gold);border:1px solid rgba(217,164,65,.35);
+  background:rgba(217,164,65,.08);padding:2px 7px;border-radius:20px;letter-spacing:1px}
+
+.top-search{position:relative;margin-left:auto;width:330px}
+.top-search .ic{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text3);display:flex}
+.top-search input{
+  width:100%;height:34px;background:var(--panel);border:1px solid var(--line);border-radius:8px;
+  color:var(--text);padding:0 64px 0 34px;font-size:12.5px;outline:none;
+  transition:border-color .15s, box-shadow .15s;
+}
+.top-search input:focus{border-color:rgba(217,164,65,.55);box-shadow:0 0 0 3px rgba(217,164,65,.12)}
+.top-search kbd{
+  position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--text3);
+  border:1px solid var(--line2);border-radius:4px;padding:1px 6px;font-family:inherit;background:var(--panel2);
+}
+#search-drop{
+  position:absolute;top:40px;left:0;right:0;background:var(--panel2);border:1px solid var(--line2);
+  border-radius:10px;box-shadow:var(--shadow);display:none;overflow:hidden;z-index:60;
+}
+#search-drop .it{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--line)}
+#search-drop .it:last-child{border-bottom:none}
+#search-drop .it:hover{background:var(--panel3)}
+#search-drop .it .k{font-size:12px;font-weight:600}
+#search-drop .it .g{font-size:10px;color:var(--gold);border:1px solid rgba(217,164,65,.4);border-radius:4px;padding:0 5px}
+#search-drop .it .d{font-size:11px;color:var(--text3)}
+#search-drop .empty{padding:16px;text-align:center;color:var(--text3);font-size:12px}
+
+.status-chip{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--text2);
+  border:1px solid var(--line);background:var(--panel);padding:5px 11px;border-radius:18px}
+.status-chip .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(52,211,153,.15);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(52,211,153,.16)}50%{box-shadow:0 0 0 6px rgba(52,211,153,.05)}}
+
+.icon-btn{
+  position:relative;width:34px;height:34px;border-radius:8px;border:1px solid var(--line);
+  background:var(--panel);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:border-color .15s,color .15s;
+}
+.icon-btn:hover{border-color:var(--line2);color:var(--text)}
+.icon-btn .dot{position:absolute;top:6px;right:7px;width:6px;height:6px;border-radius:50%;background:var(--red)}
+#notice-drop{
+  position:absolute;top:44px;right:0;width:340px;background:var(--panel2);border:1px solid var(--line2);
+  border-radius:12px;box-shadow:var(--shadow);display:none;z-index:60;overflow:hidden;
+}
+#notice-drop .hd{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);font-size:12.5px;font-weight:600}
+#notice-drop .hd span{font-size:11px;color:var(--gold);cursor:pointer;font-weight:400}
+#notice-drop .n{padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+#notice-drop .n:last-child{border-bottom:none}
+#notice-drop .n:hover{background:var(--panel3)}
+#notice-drop .n .t{font-size:12px;line-height:1.5}
+#notice-drop .n .m{font-size:10.5px;color:var(--text3);margin-top:3px;display:flex;align-items:center;gap:6px}
+.tag-mini{font-size:9.5px;padding:1px 6px;border-radius:3px;border:1px solid var(--line2);color:var(--text2)}
+
+.user-chip{position:relative;display:flex;align-items:center;gap:9px;cursor:pointer;padding:5px 9px;border-radius:9px}
+.user-chip:hover{background:var(--panel)}
+.user-chip .avatar{
+  width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#27406b,#152b4d);
+  border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;color:var(--gold2);
+}
+.user-chip .nm{font-size:12.5px;font-weight:600;line-height:1.2}
+.user-chip .rl{font-size:10.5px;color:var(--text3)}
+#user-menu{
+  position:absolute;top:44px;right:0;width:190px;background:var(--panel2);border:1px solid var(--line2);
+  border-radius:10px;box-shadow:var(--shadow);display:none;z-index:60;overflow:hidden;
+}
+.sd-item{padding:10px 14px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.sd-item:hover{background:var(--panel3)}
+.sd-sub{font-size:10px;color:var(--text3)}
+.sd-sep{height:1px;background:var(--line);margin:4px 0}
+
+/* ---------- 主体 ---------- */
+main{max-width:1460px;margin:0 auto;padding:26px 32px 40px}
+
+/* 主视觉 */
+.hero{
+  position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  background:
+    linear-gradient(120deg, rgba(13,23,38,.96) 0%, rgba(16,28,46,.92) 55%, rgba(20,35,58,.9) 100%);
+  padding:30px 34px 26px;margin-bottom:22px;
+}
+.hero::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(560px 260px at 92% 0%, rgba(217,164,65,.14), transparent 65%),
+    radial-gradient(420px 240px at 70% 110%, rgba(56,189,248,.10), transparent 60%);
+}
+.hero::after{
+  content:"";position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg, transparent, rgba(217,164,65,.85), rgba(56,189,248,.5), transparent);
+}
+.hero .row1{display:flex;align-items:flex-start;justify-content:space-between;position:relative;z-index:2}
+.hero h1{font-size:23px;font-weight:700;letter-spacing:.5px}
+.hero h1 .g{background:linear-gradient(92deg,#f4d78c,#d9a441);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{margin-top:9px;font-size:12.5px;color:var(--text2);line-height:1.8;max-width:760px}
+.hero .right{display:flex;gap:10px;align-items:center}
+.hero .btn{
+  height:34px;padding:0 16px;border-radius:8px;font-size:12px;cursor:pointer;display:inline-flex;
+  align-items:center;gap:7px;border:1px solid var(--line2);background:var(--panel);color:var(--text2);
+  transition:all .15s;
+}
+.hero .btn:hover{border-color:var(--gold);color:var(--gold2)}
+.hero .btn.primary{
+  background:linear-gradient(135deg,#e9c877,#c9963b);color:#0a1220;font-weight:700;border:none;
+  box-shadow:0 8px 20px -8px rgba(217,164,65,.55);
+}
+.hero .btn.primary:hover{filter:brightness(1.07)}
+.kpis{display:flex;gap:14px;margin-top:24px;position:relative;z-index:2}
+.kpi{
+  flex:1;background:rgba(10,19,32,.55);border:1px solid var(--line);border-radius:12px;
+  padding:14px 18px;display:flex;align-items:center;gap:13px;
+}
+.kpi .ic{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;
+  border:1px solid var(--line2);background:var(--panel2)}
+.kpi .v{font-size:21px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:11px;color:var(--text3);font-weight:400;margin-left:3px}
+.kpi .l{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* 最近访问 */
+.recent{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.recent .lb{font-size:12px;color:var(--text3);display:flex;align-items:center;gap:7px}
+.recent .chip{
+  display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--text2);
+  border:1px solid var(--line);background:var(--panel);padding:6px 12px;border-radius:20px;cursor:pointer;
+  transition:all .15s;
+}
+.recent .chip:hover{border-color:rgba(217,164,65,.5);color:var(--gold2)}
+.recent .chip .x{
+  width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:var(--text3);font-size:10px;
+}
+.recent .chip .x:hover{color:var(--red)}
+.recent .none{font-size:11.5px;color:var(--text3)}
+
+/* 工具栏 */
+.toolbar{display:flex;align-items:center;gap:12px;margin:4px 0 18px}
+.tabs{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px}
+.tab{
+  padding:7px 18px;border-radius:7px;font-size:12.5px;color:var(--text2);cursor:pointer;border:none;background:transparent;
+  font-family:inherit;transition:all .15s;display:flex;align-items:center;gap:8px;
+}
+.tab:hover{color:var(--text)}
+.tab.active{background:linear-gradient(135deg,rgba(233,200,119,.16),rgba(201,150,59,.12));color:var(--gold2);font-weight:600;box-shadow:inset 0 0 0 1px rgba(217,164,65,.3)}
+.tab .n{font-size:10px;color:var(--text3);border:1px solid var(--line2);border-radius:10px;padding:0 6px;line-height:15px}
+.tab.active .n{color:var(--gold);border-color:rgba(217,164,65,.4)}
+.toolbar .count{margin-left:auto;font-size:11.5px;color:var(--text3)}
+
+/* 分组 */
+.group{margin-bottom:30px}
+.group .gh{display:flex;align-items:center;gap:11px;margin-bottom:13px}
+.group .gh .badge{
+  width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:800;color:#0a1220;
+}
+.badge.a{background:linear-gradient(135deg,#fbbf24,#d97706)}
+.badge.b{background:linear-gradient(135deg,#38bdf8,#0369a1)}
+.badge.c{background:linear-gradient(135deg,#a78bfa,#6d28d9)}
+.group .gh h2{font-size:14.5px;font-weight:700;letter-spacing:.5px}
+.group .gh .sub{font-size:11px;color:var(--text3)}
+.group .gh .line{flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
+
+/* 卡片网格 */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{
+  position:relative;background:linear-gradient(180deg,var(--panel) 0%,var(--panel2) 100%);
+  border:1px solid var(--line);border-radius:13px;padding:17px 17px 14px;cursor:pointer;overflow:hidden;
+  transition:transform .16s, border-color .16s, box-shadow .16s;
+}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(217,164,65,.6),transparent);opacity:0;transition:opacity .16s}
+.card:hover{transform:translateY(-3px);border-color:var(--line2);box-shadow:var(--shadow)}
+.card:hover::before{opacity:1}
+.card .top{display:flex;align-items:flex-start;justify-content:space-between}
+.card .ic{
+  width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--line2);background:var(--panel3);
+}
+.card .code{font-size:10px;color:var(--text3);letter-spacing:1.2px;border:1px solid var(--line);border-radius:4px;padding:1px 6px;background:var(--bg2)}
+.card .t{font-size:13.5px;font-weight:700;margin-top:12px;display:flex;align-items:center;gap:7px}
+.card .t .on{width:6px;height:6px;border-radius:50%;background:var(--green);flex:none;box-shadow:0 0 0 3px rgba(52,211,153,.12)}
+.card .d{font-size:11.5px;color:var(--text2);line-height:1.65;margin-top:7px;min-height:38px}
+.card .foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
+.card .tags{display:flex;gap:6px}
+.card .tag{font-size:10px;color:var(--text2);border:1px solid var(--line2);border-radius:4px;padding:2px 7px;background:var(--panel2)}
+.card .go{font-size:11px;color:var(--text3);display:flex;align-items:center;gap:4px;transition:color .15s}
+.card:hover .go{color:var(--gold2)}
+.card .go svg{transition:transform .15s}
+.card:hover .go svg{transform:translateX(3px)}
+
+/* 底部 */
+footer{
+  margin-top:34px;padding:18px 0 6px;border-top:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  font-size:11px;color:var(--text3);
+}
+footer .links{display:flex;gap:18px}
+footer .links span{cursor:pointer}
+footer .links span:hover{color:var(--gold2)}
+
+/* 抽屉 */
+.drawer-mask{position:fixed;inset:0;background:rgba(4,8,14,.62);backdrop-filter:blur(2px);z-index:80;display:none}
+.drawer{
+  position:fixed;top:0;right:-460px;width:440px;height:100%;z-index:90;background:var(--panel2);
+  border-left:1px solid var(--line2);box-shadow:-24px 0 60px rgba(0,0,0,.5);
+  transition:right .22s ease;display:flex;flex-direction:column;
+}
+.drawer.open{right:0}
+.drawer .dh{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.drawer .dh h3{font-size:14px}
+.drawer .dh .x{width:28px;height:28px;border-radius:7px;border:1px solid var(--line2);background:var(--panel3);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.drawer .db{flex:1;overflow:auto;padding:16px 20px}
+.log-row{display:flex;gap:11px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.log-row:last-child{border:none}
+.log-row .t{width:62px;flex:none;font-size:10.5px;color:var(--text3);font-variant-numeric:tabular-nums;padding-top:2px}
+.log-row .c{flex:1}
+.log-row .c .m{font-size:12px;line-height:1.6}
+.log-row .c .i{font-size:10.5px;color:var(--text3);margin-top:3px}
+#toast-root{position:fixed;top:74px;right:24px;z-index:100;display:flex;flex-direction:column;gap:9px}
+.toast{
+  min-width:240px;max-width:340px;background:var(--panel2);border:1px solid var(--line2);border-left:3px solid var(--gold);
+  border-radius:9px;padding:11px 14px;font-size:12px;box-shadow:var(--shadow);
+  animation:tin .18s ease;
+}
+.toast.err{border-left-color:var(--red)}
+.toast.ok{border-left-color:var(--green)}
+@keyframes tin{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header id="topbar">
+  <div class="brand">
+    <div class="mark">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0a1220" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3l2 5.1L19 10l-5 1.9L12 17l-2-5.1L5 10l5-1.9z"/>
+      </svg>
+    </div>
+    <div>
+      <div class="t"><b>成均AI</b> 汽车和零配件行业智慧平台</div>
+      <div class="sub">CHENGJUN AI · AUTOMOTIVE &amp; PARTS INTELLIGENCE PLATFORM</div>
+    </div>
+    <span class="ver">PORTAL v1.0.0</span>
+  </div>
+
+  <div class="top-search" id="search-area">
+    <span class="ic">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.4"/><path d="M15.6 15.6L21 21"/></svg>
+    </span>
+    <input id="global-search" placeholder="检索业务系统：名称 / 编号 / 场景标签…">
+    <kbd>Ctrl K</kbd>
+    <div id="search-drop"></div>
+  </div>
+
+  <div class="status-chip"><span class="dot"></span><span id="status-text">23 个业务系统 · 全部在线</span></div>
+
+  <button class="icon-btn" id="btn-bell" title="平台消息">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.5 1.6 5.5 1.6 5.5H4.4S6 14 6 9.5z"/><path d="M10 18.5a2.1 2.1 0 0 0 4 0"/></svg>
+    <span class="dot"></span>
+    <div id="notice-drop"></div>
+  </button>
+
+  <div class="user-chip" id="user-chip">
+    <div class="avatar">成</div>
+    <div>
+      <div class="nm">王成均</div>
+      <div class="rl">平台管理员</div>
+    </div>
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--text3)"><path d="M7 10l5 5 5-5"/></svg>
+    <div id="user-menu">
+      <div class="sd-item" style="cursor:default">
+        <div><div style="font-size:12.5px;font-weight:600">王成均</div><div class="sd-sub">CJ-E0827 · 平台管理员</div></div>
+      </div>
+      <div class="sd-sep"></div>
+      <div class="sd-item" id="mi-account">账号与权限</div>
+      <div class="sd-item" id="mi-audit">操作审计日志</div>
+      <div class="sd-item" id="mi-refresh" style="color:var(--gold2)">刷新系统状态</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- 主视觉 -->
+  <section class="hero">
+    <div class="row1">
+      <div>
+        <h1>成均AI <span class="g">汽车和零配件行业</span> 智慧平台</h1>
+        <div class="lead">
+          覆盖 <b>制造质量域 · AI 智能体域 · 后市场与数据域</b> 三大业务域，
+          汇聚 23 套生产级业务系统：从研发阶段的质量前置（FDE）、工厂数据治理、垂域大模型与智能体编排，
+          到 OE-SKU 四码合一与售后市场数据资产运营，构成汽车和零配件行业全价值链的 AI 数字底座。
+        </div>
+      </div>
+      <div class="right">
+        <button class="btn" id="btn-map">行业方案矩阵</button>
+        <button class="btn primary" id="btn-start">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          开始使用
+        </button>
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi">
+        <div class="ic" style="color:var(--gold2)">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
+        </div>
+        <div><div class="v">23<small>套</small></div><div class="l">生产级业务系统</div></div>
+      </div>
+      <div class="kpi">
+        <div class="ic" style="color:var(--amber)">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg>
+        </div>
+        <div><div class="v">3<small>大</small></div><div class="l">业务域覆盖</div></div>
+      </div>
+      <div class="kpi">
+        <div class="ic" style="color:var(--cyan)">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9"/></svg>
+        </div>
+        <div><div class="v">24×7</div><div class="l">运行监控值守</div></div>
+      </div>
+      <div class="kpi">
+        <div class="ic" style="color:var(--violet)">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6"/><path d="M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg>
+        </div>
+        <div><div class="v">12.6<small>万条</small></div><div class="l">数据资产沉淀</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 最近访问 -->
+  <div class="recent" id="recent-row">
+    <span class="lb">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+      最近访问
+    </span>
+    <span id="recent-box"></span>
+  </div>
+
+  <!-- 工具栏 -->
+  <div class="toolbar">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-group="all">全部<span class="n" id="n-all">23</span></button>
+      <button class="tab" data-group="A">A · 制造质量域<span class="n">9</span></button>
+      <button class="tab" data-group="B">B · AI 智能体域<span class="n">8</span></button>
+      <button class="tab" data-group="C">C · 后市场与数据域<span class="n">6</span></button>
+    </div>
+    <div class="count" id="result-count">共 23 套系统</div>
+  </div>
+
+  <div id="groups"></div>
+
+  <footer>
+    <div>成均AI 汽车和零配件行业智慧平台 · 平台统一认证 · PORTAL v1.0.0</div>
+    <div class="links">
+      <span id="f-about">平台简介</span>
+      <span id="f-matrix">方案矩阵</span>
+      <span id="f-sec">数据安全声明</span>
+      <span id="f-support">支持与反馈</span>
+    </div>
+  </footer>
+</main>
+
+<div class="drawer-mask" id="drawer-mask"></div>
+<div class="drawer" id="drawer">
+  <div class="dh">
+    <h3 id="drawer-title">操作审计日志</h3>
+    <div class="x" id="drawer-close">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </div>
+  </div>
+  <div class="db" id="drawer-body"></div>
+</div>
+
+<div id="toast-root"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= 系统目录（23 套） ================= */
+  var GROUPS = {
+    A: { label: 'A · 制造质量域', sub: '研发质量前置 · 工厂数据与经营看板 · 人才与产线服务', badge: 'A' },
+    B: { label: 'B · AI 智能体域', sub: '智能体编排 · 大模型底座 · 对话与带教能力', badge: 'B' },
+    C: { label: 'C · 后市场与数据域', sub: '数据资产 · 交易协同 · 客户运营与目录发布', badge: 'C' }
+  };
+
+  var SYS = [
+    { id: '01', dir: '系统01_FDE质量前置平台', group: 'A', code: 'SYS-01', title: 'FDE 质量前置平台',
+      desc: '质量风险在设计端前置拦截，故障检测与消除全流程闭环管理。',
+      tags: ['FDE', '研发质量'], color: '#fbbf24',
+      icon: '<path d="M12 3l7 3v5c0 4.6-3 8.6-7 10-4-1.4-7-5.4-7-10V6z"/><path d="M9.2 12l2 2 3.6-4"/>' },
+    { id: '02', dir: '系统02_NPI质量同步导入平台', group: 'A', code: 'SYS-02', title: 'NPI 质量同步导入平台',
+      desc: '新产品导入期质量策划与量产移行同步，阶段门与文控一体化。',
+      tags: ['NPI', '同步工程'], color: '#fbbf24',
+      icon: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/><path d="M12 8v4l3 2"/>' },
+    { id: '03', dir: '系统03_质量体系全景平台', group: 'A', code: 'SYS-03', title: '质量体系全景平台',
+      desc: '体系条款符合性、内审过程审核与改善项全景穿透。',
+      tags: ['体系', '审核'], color: '#fbbf24',
+      icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 13h3M8 16.5h6"/>' },
+    { id: '04', dir: '系统04_灯塔工厂数据中台', group: 'A', code: 'SYS-04', title: '灯塔工厂数据中台',
+      desc: '工厂级数据资产汇聚，设备、能耗、质量指标实时治理。',
+      tags: ['数据中台', 'OEE'], color: '#fbbf24',
+      icon: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/><circle cx="4" cy="8" r="1.6"/><circle cx="16" cy="10" r="1.6"/>' },
+    { id: '05', dir: '系统05_质量人才认证平台', group: 'A', code: 'SYS-05', title: '质量人才认证平台',
+      desc: '质量岗位能力建模、认证考核与人才梯队全景管理。',
+      tags: ['人才', '认证'], color: '#fbbf24',
+      icon: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.4 3.6-5.2 7-5.2s6.2 1.8 7 5.2"/><path d="M12 2v2.4"/>' },
+    { id: '07', dir: '系统07_星枢智能体平台', group: 'B', code: 'SYS-07', title: '星枢智能体平台',
+      desc: '企业级智能体编排中枢，多角色 Agent 注册、调度与运行监控。',
+      tags: ['智能体', '编排'], color: '#38bdf8',
+      icon: '<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="9.5" ry="4"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(120 12 12)"/>' },
+    { id: '08', dir: '系统08_产线工业助手', group: 'A', code: 'SYS-08', title: '产线工业助手',
+      desc: '产线作业问答与 SOP 实时辅助，异常处置知识随行。',
+      tags: ['产线', 'SOP'], color: '#fbbf24',
+      icon: '<rect x="7" y="3" width="10" height="13" rx="2"/><path d="M12 19v2M8 21h8"/><path d="M11 7h2M11 10h2"/>' },
+    { id: '10', dir: '系统10_对话式配件查询', group: 'B', code: 'SYS-10', title: '对话式配件查询',
+      desc: '自然语言找件，OE 码与型号模糊查询秒级应答并挂数据溯源。',
+      tags: ['对话', '找件'], color: '#38bdf8',
+      icon: '<path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L3 21l1.6-5.5A8.5 8.5 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>' },
+    { id: '11', dir: '系统11_数字件档案平台', group: 'C', code: 'SYS-11', title: '数字件档案平台',
+      desc: '一物一档数字件档案，几何、材料与变更全生命周期追溯。',
+      tags: ['数字档案', '追溯'], color: '#a78bfa',
+      icon: '<path d="M12 3l8 3.5v6c0 4-3 7-8 8.5-5-1.5-8-4.5-8-8.5v-6z"/><path d="M8.5 12h7M12 8.5v7"/>' },
+    { id: '12', dir: '系统12_垂域大模型工作台', group: 'B', code: 'SYS-12', title: '垂域大模型工作台',
+      desc: '垂直领域语料治理、微调训练与评测集管理一体化工作台。',
+      tags: ['垂域模型', '评测'], color: '#38bdf8',
+      icon: '<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M9 4v16M15 4v16M4 9h5M4 15h5M15 9h5M15 15h5"/>' },
+    { id: '13', dir: '系统13_大模型底座接入中心', group: 'B', code: 'SYS-13', title: '大模型底座接入中心',
+      desc: '多模型统一接入、智能路由、配额与成本治理底座。',
+      tags: ['模型接入', '路由'], color: '#38bdf8',
+      icon: '<path d="M12 2l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 17l9 5 9-5"/>' },
+    { id: '14', dir: '系统14_AI工厂成熟度评估', group: 'B', code: 'SYS-14', title: 'AI 工厂成熟度评估',
+      desc: 'AI 工厂成熟度建模、评估诊断与改进路线规划。',
+      tags: ['成熟度', '评估'], color: '#38bdf8',
+      icon: '<circle cx="12" cy="13" r="7.5"/><path d="M12 13l4.5-4.5"/><circle cx="12" cy="13" r="1.4"/><path d="M4 21l3.5-3.5"/>' },
+    { id: '15', dir: '系统15_后市场AI交易助手', group: 'C', code: 'SYS-15', title: '后市场 AI 交易助手',
+      desc: '询价报价、缺货替换与连带销售的 AI 交易协同助手。',
+      tags: ['交易', '报价'], color: '#a78bfa',
+      icon: '<path d="M4 9h16l-1.5 11h-13z"/><path d="M8 9l2.5-5h3L16 9"/><path d="M9.5 13.5h.01M14.5 13.5h.01"/>' },
+    { id: '16', dir: '系统16_匹配关系数据中心', group: 'C', code: 'SYS-16', title: '匹配关系数据中心',
+      desc: 'OE 与车型匹配关系数据资产化运营，覆盖率与质量监控。',
+      tags: ['匹配数据', '运营'], color: '#a78bfa',
+      icon: '<ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.65 3.36 3 7.5 3s7.5-1.35 7.5-3v-6"/><path d="M4.5 11.5v6c0 1.65 3.36 3 7.5 3s7.5-1.35 7.5-3v-6"/>' },
+    { id: '17', dir: '系统17_零配件找件方案', group: 'C', code: 'SYS-17', title: '零配件找件方案',
+      desc: '疑难件找件方案生成，渠道匹配与到货时效智能预估。',
+      tags: ['找件', '渠道'], color: '#a78bfa',
+      icon: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6M10.5 7.5v6"/>' },
+    { id: '18', dir: '系统18_汽配智链平台', group: 'C', code: 'SYS-18', title: '汽配智链平台',
+      desc: '四码合一权威数据源，OE-SKU 关系图谱与售后目录自动发布。',
+      tags: ['四码合一', '目录发布'], color: '#a78bfa',
+      icon: '<path d="M9 5h6l2.5 2.5L21 11l-3.5 3.5L15 17H9l-2.5-2.5L3 11l3.5-3.5z"/><circle cx="12" cy="11" r="2"/><path d="M2.5 7l3-3M21.5 7l-3-3"/>' },
+    { id: '19', dir: '系统19_制造业AI带教平台', group: 'B', code: 'SYS-19', title: '制造业 AI 带教平台',
+      desc: '工艺疑难知识库与师傅带教问答，异常案例沉淀与新人成长一体化。',
+      tags: ['带教', '知识库'], color: '#38bdf8',
+      icon: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v15.5H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v15.5h4.5a2.5 2.5 0 0 1 2.5 2.5z"/><path d="M9.5 7.5h5M9.5 11h5"/>' },
+    { id: '20', dir: '系统20_工业物料语义检索平台', group: 'A', code: 'SYS-20', title: '工业物料语义检索平台',
+      desc: '物料主数据语义查重与治理，检索即得标准物料与属性。',
+      tags: ['物料主数据', '语义检索'], color: '#fbbf24',
+      icon: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M8 10.5h5M10.5 8v5"/>' },
+    { id: '21', dir: '系统21_制造经营透明看板', group: 'A', code: 'SYS-21', title: '制造经营透明看板',
+      desc: '产销存、资金与交付全链路经营透明看板，异常自动穿透。',
+      tags: ['经营看板', '供应链'], color: '#fbbf24',
+      icon: '<path d="M4 20V11M10 20V5M16 20v-8M22 20H2"/><path d="M17 3l4 4-4 4"/><path d="M21 7h-3"/>' },
+    { id: '22', dir: '系统22_精密制造智能协同平台', group: 'B', code: 'SYS-22', title: '精密制造智能协同平台',
+      desc: '三智能体协同中枢：需求、排产与执行全流程联动调度。',
+      tags: ['多智能体', '排产协同'], color: '#38bdf8',
+      icon: '<circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.6 10.4L16 7.2M8.6 13.6L16 16.8"/>' },
+    { id: '23', dir: '系统23_全域视觉感知平台', group: 'A', code: 'SYS-23', title: '全域视觉感知平台',
+      desc: '全域视觉感知与安全行为识别，产线事件闭环处置。',
+      tags: ['视觉感知', '安全'], color: '#fbbf24',
+      icon: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>' },
+    { id: '24', dir: '系统24_客户回访智能外呼系统', group: 'C', code: 'SYS-24', title: '客户回访智能外呼系统',
+      desc: '客户回访智能外呼，通话流程与质检评分全链路管理。',
+      tags: ['外呼', '客户运营'], color: '#a78bfa',
+      icon: '<path d="M6.5 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M9.5 7h5M9.5 14.5c1.5 1 3.5 1 5 0"/>' },
+    { id: '25', dir: '', group: 'B', code: 'SYS-25', title: '销冠智能体', external: true, url: 'https://sales.chengjunai.com/',
+      desc: '面向销售团队的 AI 销售智能体，客户洞察与话术辅助全流程赋能。',
+      tags: ['销售智能体', '客户洞察'], color: '#38bdf8',
+      icon: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14h3v5H6a2 2 0 0 1-2-2z"/><path d="M20 14h-3v5h1a2 2 0 0 0 2-2z"/><path d="M17 19a3 3 0 0 1-3 2h-2"/>' }
+  ];
+
+  var GROUP_ORDER = ['A', 'B', 'C'];
+  var LS_KEY = 'cjai-portal-recent-v1';
+
+  /* ================= 工具 ================= */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function toast(msg, type) {
+    var el = document.createElement('div');
+    el.className = 'toast' + (type ? ' ' + type : '');
+    el.textContent = msg;
+    $('toast-root').appendChild(el);
+    setTimeout(function () {
+      el.style.transition = 'opacity .25s';
+      el.style.opacity = '0';
+      setTimeout(function () { el.remove(); }, 260);
+    }, 2600);
+  }
+  function getRecent() {
+    try {
+      var v = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+      return Array.isArray(v) ? v : [];
+    } catch (e) { return []; }
+  }
+  function setRecent(list) {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(list.slice(0, 6))); } catch (e) {}
+  }
+  function pushRecent(id) {
+    var list = getRecent().filter(function (x) { return x.id !== id; });
+    list.unshift({ id: id, t: Date.now() });
+    setRecent(list);
+    renderRecent();
+  }
+
+  /* ================= 卡片渲染 ================= */
+  function cardHTML(s) {
+    return '' +
+      '<div class="card" data-id="' + s.id + '" data-dir="' + esc(s.dir) + '" data-group="' + s.group + '">' +
+        '<div class="top">' +
+          '<div class="ic" style="color:' + s.color + '">' +
+            '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + s.icon + '</svg>' +
+          '</div>' +
+          '<span class="code">' + s.code + '</span>' +
+        '</div>' +
+        '<div class="t"><span class="on"></span>' + esc(s.title) + '</div>' +
+        '<div class="d">' + esc(s.desc) + '</div>' +
+        '<div class="foot">' +
+          '<div class="tags">' + s.tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div>' +
+          '<span class="go">进入系统' +
+            '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>' +
+          '</span>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderGroups(filter, groupFilter) {
+    var box = $('groups');
+    var html = '';
+    var total = 0;
+    GROUP_ORDER.forEach(function (g) {
+      if (groupFilter !== 'all' && groupFilter !== g) return;
+      var list = SYS.filter(function (s) { return s.group === g; });
+      if (filter) {
+        var q = filter.toLowerCase();
+        list = list.filter(function (s) {
+          return (s.title + s.code + s.tags.join(' ') + s.desc + GROUPS[g].label).toLowerCase().indexOf(q) >= 0;
+        });
+      }
+      if (!list.length) return;
+      total += list.length;
+      html += '<section class="group">' +
+        '<div class="gh">' +
+          '<div class="badge ' + g.toLowerCase() + '">' + g + '</div>' +
+          '<div><h2>' + GROUPS[g].label + '</h2><div class="sub">' + GROUPS[g].sub + '</div></div>' +
+          '<div class="line"></div>' +
+        '</div>' +
+        '<div class="grid">' + list.map(cardHTML).join('') + '</div>' +
+      '</section>';
+    });
+    box.innerHTML = html || '<div style="text-align:center;color:var(--text3);padding:60px 0;font-size:13px">未找到匹配的业务系统，请调整检索条件</div>';
+    $('result-count').textContent = '共 ' + total + ' 套系统';
+    return total;
+  }
+
+  function renderRecent() {
+    var box = $('recent-box');
+    var recent = getRecent().filter(function (x) {
+      return SYS.some(function (s) { return s.id === x.id; });
+    });
+    if (!recent.length) {
+      box.innerHTML = '<span class="none">暂无访问记录，点击下方卡片即可进入系统</span>';
+      return;
+    }
+    box.innerHTML = recent.map(function (x) {
+      var s = SYS.find(function (y) { return y.id === x.id; });
+      return '<span class="chip" data-id="' + s.id + '" data-dir="' + esc(s.dir) + '">' +
+        '<span style="width:6px;height:6px;border-radius:50%;background:' + s.color + '"></span>' +
+        esc(s.title) +
+        '<span class="x" data-clear="' + s.id + '" title="移除">×</span>' +
+      '</span>';
+    }).join('');
+  }
+
+  /* ================= 通知 ================= */
+  var NOTICES = [
+    { t: '系统18 汽配智链平台已纳入平台统一认证', m: '运维', tag: '平台' },
+    { t: '数据治理专项：OE-SKU 映射覆盖率周报已生成', m: '8 分钟前', tag: '数据' },
+    { t: '星枢智能体平台编排引擎升级至 v1.8', m: '1 小时前', tag: '升级' },
+    { t: '工厂数据中台 04 号产线 OEE 指标回溯任务完成', m: '3 小时前', tag: '任务' }
+  ];
+  function renderNotices() {
+    $('notice-drop').innerHTML =
+      '<div class="hd">平台消息 <span id="notice-all">全部标记已读</span></div>' +
+      NOTICES.map(function (n) {
+        return '<div class="n"><div class="t">' + esc(n.t) + '</div>' +
+          '<div class="m"><span class="tag-mini">' + esc(n.tag) + '</span>' + esc(n.m) + '</div></div>';
+      }).join('');
+  }
+
+  /* ================= 审计抽屉 ================= */
+  var AUDIT = [
+    { t: '09:42', m: '王成均 通过平台门户进入 系统18 汽配智链平台', i: 'SYS-18 · 门户跳转' },
+    { t: '09:38', m: '陈曦 提交数据治理异常单 QC-2607 处理意见', i: 'SYS-18 · 数据治理' },
+    { t: '09:31', m: '李建平 审核通过目录发布批次 PB-2026-1204-A', i: 'SYS-18 · 目录发布' },
+    { t: '09:24', m: '星枢编排引擎完成 42 个 Agent 的例行健康巡检', i: 'SYS-07 · 自动任务' },
+    { t: '09:02', m: '工厂数据中台接入 04 号产线 16 台设备实时数据流', i: 'SYS-04 · 数据接入' },
+    { t: '08:55', m: '赵海 完成 FDE-2026-119 事件措施的阶段复核', i: 'SYS-01 · FDE 闭环' },
+    { t: '08:41', m: 'NPI 同步任务完成 3 个项目质量策划包的导入校验', i: 'SYS-02 · 同步工程' }
+  ];
+  function openDrawer(title, rows) {
+    $('drawer-title').textContent = title;
+    $('drawer-body').innerHTML = rows.map(function (r) {
+      return '<div class="log-row"><div class="t">' + esc(r.t) + '</div>' +
+        '<div class="c"><div class="m">' + esc(r.m) + '</div><div class="i">' + esc(r.i) + '</div></div></div>';
+    }).join('');
+    $('drawer-mask').style.display = 'block';
+    $('drawer').classList.add('open');
+  }
+  function closeDrawer() {
+    $('drawer-mask').style.display = 'none';
+    $('drawer').classList.remove('open');
+  }
+
+  /* ================= 事件 ================= */
+  function goSys(id, dir) {
+    var s = SYS.find(function (x) { return x.id === id; });
+    pushRecent(id);
+    if (!s) { return; }
+    if (s.external) {
+      toast('正在打开 ' + s.title + ' …', 'ok');
+      window.open(s.url, '_blank', 'noopener');
+      return;
+    }
+    toast('正在进入 ' + s.title + ' …', 'ok');
+    setTimeout(function () { location.href = '../' + s.dir + '/index.html'; }, 320);
+  }
+
+  function bindDelegates() {
+    $('groups').addEventListener('click', function (e) {
+      var card = e.target.closest('.card');
+      if (card) { goSys(card.getAttribute('data-id'), card.getAttribute('data-dir')); }
+    });
+    $('recent-box').addEventListener('click', function (e) {
+      var clr = e.target.closest('[data-clear]');
+      if (clr) {
+        e.stopPropagation();
+        var id = clr.getAttribute('data-clear');
+        setRecent(getRecent().filter(function (x) { return x.id !== id; }));
+        renderRecent();
+        return;
+      }
+      var chip = e.target.closest('.chip');
+      if (chip) { goSys(chip.getAttribute('data-id'), chip.getAttribute('data-dir')); }
+    });
+    $('tabs').addEventListener('click', function (e) {
+      var tab = e.target.closest('.tab');
+      if (!tab) return;
+      Array.prototype.forEach.call($('tabs').querySelectorAll('.tab'), function (t) { t.classList.remove('active'); });
+      tab.classList.add('active');
+      renderGroups($('global-search').value.trim(), tab.getAttribute('data-group'));
+    });
+    $('global-search').addEventListener('input', function () {
+      var q = this.value.trim();
+      var active = $('tabs').querySelector('.tab.active');
+      renderGroups(q, active ? active.getAttribute('data-group') : 'all');
+      renderSearchDrop(q);
+    });
+    document.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault();
+        $('global-search').focus();
+      }
+      if (e.key === 'Escape') { $('search-drop').style.display = 'none'; closeDrawer(); }
+    });
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('#search-area')) $('search-drop').style.display = 'none';
+      if (!e.target.closest('#btn-bell')) $('notice-drop').style.display = 'none';
+      if (!e.target.closest('#user-chip')) $('user-menu').style.display = 'none';
+    });
+    $('btn-bell').addEventListener('click', function (e) {
+      e.stopPropagation();
+      var d = $('notice-drop');
+      d.style.display = d.style.display === 'block' ? 'none' : 'block';
+    });
+    $('user-chip').addEventListener('click', function (e) {
+      e.stopPropagation();
+      var m = $('user-menu');
+      m.style.display = m.style.display === 'block' ? 'none' : 'block';
+    });
+    $('drawer-close').addEventListener('click', closeDrawer);
+    $('drawer-mask').addEventListener('click', closeDrawer);
+    $('mi-audit').addEventListener('click', function () {
+      $('user-menu').style.display = 'none';
+      openDrawer('操作审计日志', AUDIT);
+    });
+    $('mi-account').addEventListener('click', function () {
+      $('user-menu').style.display = 'none';
+      openDrawer('账号与权限', [
+        { t: '当前', m: '王成均 · CJ-E0827 · 平台管理员', i: '账号状态：正常 · 平台统一认证' },
+        { t: '角色', m: '制造质量域 / AI 智能体域 / 后市场与数据域 · 全部可访问', i: '权限范围：23 套系统' },
+        { t: '安全', m: '最近一次认证：今日 08:30 · 来源：企业办公网', i: '无异常行为记录' }
+      ]);
+    });
+    $('mi-refresh').addEventListener('click', function () {
+      $('user-menu').style.display = 'none';
+      $('status-text').textContent = '状态刷新中 …';
+      setTimeout(function () {
+        $('status-text').textContent = '23 个业务系统 · 全部在线';
+        toast('系统状态巡检完成：23 套系统运行正常', 'ok');
+      }, 700);
+    });
+    $('notice-all').addEventListener('click', function (e) {
+      e.stopPropagation();
+      toast('全部消息已标记为已读', 'ok');
+    });
+    $('btn-start').addEventListener('click', function () {
+      var f = $('groups').querySelector('.card');
+      if (f) { goSys(f.getAttribute('data-id'), f.getAttribute('data-dir')); }
+    });
+    $('btn-map').addEventListener('click', function () {
+      openDrawer('行业方案矩阵', [
+        { t: 'A', m: '制造质量域 · 9 套系统', i: 'FDE 质量前置 / NPI 同步导入 / 质量体系 / 灯塔工厂数据中台 / 人才认证 / 产线助手 / 工业物料语义检索 / 制造经营透明看板 / 全域视觉感知' },
+        { t: 'B', m: 'AI 智能体域 · 8 套系统', i: '星枢智能体平台 / 对话式配件查询 / 垂域大模型工作台 / 大模型底座接入中心 / AI 工厂成熟度评估 / 制造业 AI 带教平台 / 精密制造智能协同平台 / 销冠智能体' },
+        { t: 'C', m: '后市场与数据域 · 6 套系统', i: '数字件档案平台 / 后市场 AI 交易助手 / 匹配关系数据中心 / 零配件找件方案 / 汽配智链平台 / 客户回访智能外呼系统' }
+      ]);
+    });
+    $('f-about').addEventListener('click', function () {
+      openDrawer('平台简介', [
+        { t: '定位', m: '成均AI 汽车和零配件行业智慧平台', i: '覆盖研发质量、AI 智能体、后市场数据三大业务域的行业数字底座' },
+        { t: '组成', m: '23 套生产级业务系统 · 平台统一认证', i: '按业务域分组：A 制造质量域 / B AI 智能体域 / C 后市场与数据域' },
+        { t: '版本', m: 'PORTAL v1.0.0', i: '全部系统免安装，浏览器直接打开即可使用' }
+      ]);
+    });
+    $('f-matrix').addEventListener('click', function () { $('btn-map').click(); });
+    $('f-sec').addEventListener('click', function () {
+      openDrawer('数据安全声明', [
+        { t: '数据', m: '全部业务数据均在本地运行，不经过任何外部服务', i: '纯前端架构 · 零上行' },
+        { t: '账号', m: '平台统一认证体系，角色权限分级管控', i: '操作留痕 · 审计可查' },
+        { t: '合规', m: '界面与数据均按行业合规要求脱敏处理', i: '不展示任何企业真实敏感信息' }
+      ]);
+    });
+    $('f-support').addEventListener('click', function () {
+      openDrawer('支持与反馈', [
+        { t: '运维', m: '平台运行监控 24×7 值守', i: '值班组：林晓芸 / 周凯 / 吴敏' },
+        { t: '反馈', m: '系统问题与需求建议提交至平台工单通道', i: '反馈单将在 1 个工作日内响应' },
+        { t: '文档', m: '各系统配套产品讲解手册与使用指引', i: '存放于对应系统目录内' }
+      ]);
+    });
+  }
+
+  function renderSearchDrop(q) {
+    var drop = $('search-drop');
+    if (!q) { drop.style.display = 'none'; return; }
+    var kw = q.toLowerCase();
+    var list = SYS.filter(function (s) {
+      return (s.title + s.code + s.tags.join(' ') + s.desc).toLowerCase().indexOf(kw) >= 0;
+    }).slice(0, 6);
+    drop.innerHTML = list.length ? list.map(function (s) {
+      return '<div class="it" data-id="' + s.id + '" data-dir="' + esc(s.dir) + '">' +
+        '<span class="k">' + esc(s.title) + '</span><span class="g">' + s.group + '</span>' +
+        '<span class="d">' + esc(s.desc.slice(0, 26)) + '…</span></div>';
+    }).join('') : '<div class="empty">未找到匹配系统</div>';
+    drop.style.display = 'block';
+    drop.querySelectorAll('.it').forEach(function (it) {
+      it.addEventListener('click', function () {
+        drop.style.display = 'none';
+        $('global-search').value = '';
+        goSys(it.getAttribute('data-id'), it.getAttribute('data-dir'));
+      });
+    });
+  }
+
+  /* ================= 启动 ================= */
+  function init() {
+    renderNotices();
+    renderRecent();
+    renderGroups('', 'all');
+    bindDelegates();
+    var hour = new Date().getHours();
+    var hello = hour < 6 ? '凌晨好' : hour < 12 ? '上午好' : hour < 14 ? '中午好' : hour < 18 ? '下午好' : '晚上好';
+    toast(hello + '，王成均。23 套业务系统运行正常', 'ok');
+  }
+  init();
+})();
+</script>
+</body>
+</html>

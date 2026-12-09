@@ -1,0 +1,3004 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CASE12 · 鞋服电商 AI 素材工厂</title>
+<style>
+/* =====================================================================
+   全局变量 · 电商时尚杂志粉
+   粉白底 / 玫粉主色 / 大圆角 / 大图陈列 / 细字重 + 大字距
+   ===================================================================== */
+:root{
+  --bg:#FDF5F7;                 /* 粉白底 */
+  --panel:#FFFFFF;
+  --rose:#E75480;               /* 玫粉主色 */
+  --rose-deep:#C13A64;
+  --rose-soft:#FDE9F0;
+  --rose-line:#F5D6E1;
+  --blush:#FBEEF2;
+  --ink:#2B1F24;
+  --ink-2:#7C6A72;
+  --ink-3:#AF9CA4;
+  --line:#F3E3E9;
+  --ok:#3E9E7A;
+  --warn:#D6992C;
+  --danger:#D63B54;
+  --r-lg:24px;
+  --r-md:18px;
+  --r-sm:12px;
+  --shadow:0 12px 32px rgba(196,110,140,.10);
+  --shadow-sm:0 4px 14px rgba(196,110,140,.08);
+  --font:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--font);
+  background:
+    radial-gradient(900px 420px at 8% -6%,#FCE3EC 0%,rgba(252,227,236,0) 62%),
+    radial-gradient(760px 380px at 96% 4%,#FDEDE6 0%,rgba(253,237,230,0) 60%),
+    var(--bg);
+  color:var(--ink);
+  font-size:14px;
+  line-height:1.58;
+  -webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;overflow:hidden;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;font-size:inherit;color:inherit}
+input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+img{display:block;max-width:100%}
+img[hidden]{display:none}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#EFCDDA;border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:#E4B6C8}
+::-webkit-scrollbar-track{background:transparent}
+
+/* 杂志感小标签：细字重 + 大字距 */
+.kicker{
+  font-size:10px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;
+  color:var(--rose);display:block;
+}
+
+/* ===================== 顶部栏 ===================== */
+.topbar{
+  height:66px;flex:none;display:flex;align-items:center;gap:14px;
+  padding:0 26px;background:rgba(255,255,255,.82);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+  position:relative;z-index:60;
+}
+.mark{
+  width:38px;height:38px;border-radius:14px;flex:none;
+  background:linear-gradient(140deg,#F792B4,#E75480 55%,#C13A64);
+  display:grid;place-items:center;color:#fff;font-size:16px;font-weight:700;
+  box-shadow:0 6px 16px rgba(231,84,128,.32);
+}
+.product{
+  font-size:16.5px;font-weight:600;letter-spacing:.06em;line-height:1.2;
+}
+.product-sub{
+  font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-3);
+  font-weight:500;margin-top:1px;
+}
+.badge{
+  font-size:10.5px;font-weight:600;letter-spacing:.12em;
+  padding:4px 11px;border-radius:20px;
+  background:var(--rose-soft);color:var(--rose-deep);border:1px solid var(--rose-line);
+  white-space:nowrap;
+}
+.badge.plain{background:#FBF3F6;color:var(--ink-2);border-color:var(--line)}
+.badge.gold{background:#FDF6E7;color:#9A7A1C;border-color:#F3E4BF}
+.topbar .spacer{flex:1}
+.top-stats{display:flex;gap:22px;align-items:center}
+.top-stat{text-align:right;line-height:1.15}
+.top-stat b{font-size:17px;font-weight:600;color:var(--rose-deep);letter-spacing:.02em}
+.top-stat span{display:block;font-size:10px;color:var(--ink-3);letter-spacing:.1em}
+.env{
+  font-size:11px;color:var(--ink-2);background:#FBF3F6;border-radius:20px;
+  padding:4px 11px;display:flex;align-items:center;gap:7px;white-space:nowrap;
+}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(62,158,122,.16)}
+
+/* ===================== 主导航 Tab ===================== */
+.tabs{
+  flex:none;display:flex;gap:4px;padding:0 26px;height:50px;align-items:center;
+  background:rgba(255,255,255,.6);border-bottom:1px solid var(--line);overflow-x:auto;
+}
+.tab{
+  font-size:12.5px;font-weight:500;letter-spacing:.08em;color:var(--ink-2);
+  padding:7px 15px;border-radius:20px;white-space:nowrap;transition:.18s;position:relative;
+}
+.tab:hover{background:var(--blush);color:var(--rose-deep)}
+.tab.on{background:var(--rose);color:#fff;box-shadow:0 6px 16px rgba(231,84,128,.28)}
+.tab .n{
+  font-size:9.5px;background:var(--rose-soft);color:var(--rose-deep);
+  border-radius:20px;padding:0 6px;margin-left:6px;font-weight:700;
+}
+.tab.on .n{background:rgba(255,255,255,.26);color:#fff}
+
+/* ===================== 舞台 ===================== */
+.stage{flex:1;min-height:0;padding:16px 26px 0;overflow:hidden}
+.view{display:none;height:100%}
+.view.on{display:block}
+.view.scroll{overflow-y:auto;padding-bottom:20px}
+
+/* ===================== 通用面板 ===================== */
+.panel{
+  background:var(--panel);border-radius:var(--r-lg);
+  box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;
+  border:1px solid rgba(245,214,225,.7);
+}
+.panel-hd{
+  padding:14px 18px 12px;flex:none;display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid var(--line);
+}
+.panel-hd h3{
+  font-size:13px;font-weight:600;letter-spacing:.14em;
+}
+.panel-hd .r{margin-left:auto;font-size:11px;color:var(--ink-3);letter-spacing:.06em;font-weight:400}
+.panel-bd{flex:1;overflow-y:auto;min-height:0;padding:14px 16px}
+
+/* ===================== 创作工作台三栏 ===================== */
+.studio{display:grid;grid-template-columns:236px minmax(0,1fr) 336px;gap:18px;height:100%}
+
+/* ---- 左：商品池 ---- */
+.goods-rail{display:flex;flex-direction:column;gap:9px}
+.good{
+  display:flex;gap:11px;align-items:center;padding:9px;border-radius:var(--r-md);
+  border:1px solid var(--line);background:#fff;cursor:pointer;transition:.18s;text-align:left;width:100%;
+}
+.good:hover{border-color:var(--rose-line);background:#FFFBFD;transform:translateX(2px)}
+.good.on{border-color:var(--rose);background:linear-gradient(180deg,#FFF6FA,#FDE9F0);box-shadow:0 8px 20px rgba(231,84,128,.14)}
+.good-thumb{
+  width:52px;height:52px;border-radius:14px;flex:none;overflow:hidden;
+  display:grid;place-items:center;
+}
+.good-thumb svg{width:100%;height:100%;display:block}
+.good-main{flex:1;min-width:0}
+.good-name{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.good-sku{font-family:var(--mono);font-size:10px;color:var(--rose-deep);letter-spacing:.04em}
+.good-meta{font-size:10px;color:var(--ink-3);margin-top:2px}
+.swatches{display:flex;gap:3px;margin-top:4px}
+.sw{width:10px;height:10px;border-radius:3px;border:1px solid rgba(0,0,0,.06)}
+
+/* ---- 中：画布 ---- */
+.subtabs{display:flex;gap:5px;margin-left:auto}
+.subtab{
+  font-size:11.5px;padding:5px 13px;border-radius:20px;color:var(--ink-2);
+  background:#FBF3F6;border:1px solid var(--line);transition:.16s;font-weight:500;
+}
+.subtab:hover{color:var(--rose-deep)}
+.subtab.on{background:var(--rose);color:#fff;border-color:var(--rose)}
+
+.canvas-hero{
+  border-radius:var(--r-md);padding:16px 18px;margin-bottom:16px;
+  background:linear-gradient(120deg,#FFF3F8,#FDECF1 55%,#FFF6F1);
+  border:1px solid var(--rose-line);
+  display:flex;align-items:center;gap:16px;
+}
+.canvas-hero .big{
+  font-size:27px;font-weight:300;letter-spacing:.06em;line-height:1.1;
+}
+.canvas-hero .big b{font-weight:600;color:var(--rose-deep)}
+.canvas-hero .desc{font-size:11.5px;color:var(--ink-2);margin-top:5px;letter-spacing:.02em}
+.canvas-hero .stat{text-align:right;flex:none}
+.canvas-hero .stat b{font-size:22px;font-weight:600;color:var(--rose)}
+.canvas-hero .stat span{display:block;font-size:10px;color:var(--ink-3);letter-spacing:.12em}
+
+/* 进度条 */
+.genbar{margin-bottom:14px;display:none}
+.genbar.on{display:block}
+.genbar-hd{
+  display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--ink-2);margin-bottom:7px;
+}
+.genbar-hd .pct{margin-left:auto;font-family:var(--mono);color:var(--rose-deep);font-weight:600}
+.track{height:8px;border-radius:8px;background:#F7E6ED;overflow:hidden}
+.track > i{
+  display:block;height:100%;width:0;border-radius:8px;
+  background:linear-gradient(90deg,#F9A8C4,#E75480 60%,#C13A64);
+  transition:width .28s ease;
+}
+
+/* 骨架屏 */
+.skel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:14px}
+.skel{
+  border-radius:var(--r-md);overflow:hidden;border:1px solid var(--line);background:#fff;
+}
+.skel .sk-img{
+  aspect-ratio:1/1;background:linear-gradient(100deg,#F7EBF0 30%,#FDF3F6 50%,#F7EBF0 70%);
+  background-size:220% 100%;animation:shimmer 1.15s linear infinite;
+}
+.skel .sk-line{height:9px;border-radius:6px;margin:10px 12px;background:#F7EBF0}
+.skel .sk-line.s{width:52%}
+@keyframes shimmer{from{background-position:120% 0}to{background-position:-120% 0}}
+
+/* 出图卡片 */
+.shot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:14px}
+.shot{
+  border-radius:var(--r-md);overflow:hidden;border:1px solid var(--line);background:#fff;
+  box-shadow:var(--shadow-sm);opacity:0;transform:translateY(10px) scale(.98);
+  animation:popIn .42s cubic-bezier(.2,.9,.3,1.05) forwards;transition:.2s;
+}
+.shot:hover{box-shadow:0 16px 34px rgba(196,110,140,.20);transform:translateY(-3px)}
+@keyframes popIn{to{opacity:1;transform:none}}
+.shot-img{
+  position:relative;aspect-ratio:1/1;display:grid;place-items:center;overflow:hidden;
+}
+.shot-img svg.art{width:66%;height:66%;display:block}
+.shot-img .tagx{
+  position:absolute;left:10px;top:10px;font-size:9.5px;font-weight:600;letter-spacing:.14em;
+  background:rgba(255,255,255,.88);color:var(--rose-deep);padding:2px 8px;border-radius:20px;
+  text-transform:uppercase;
+}
+.shot-img .scorex{
+  position:absolute;right:10px;top:10px;font-family:var(--mono);font-size:10px;
+  background:rgba(43,31,36,.72);color:#fff;padding:2px 7px;border-radius:20px;
+}
+.shot-cap{padding:10px 12px 12px}
+.shot-cap b{font-size:12px;font-weight:600;letter-spacing:.06em}
+.shot-cap .meta{font-size:10px;color:var(--ink-3);font-family:var(--mono);margin-top:2px;display:block}
+.shot-cap .pmt{
+  font-size:10.5px;color:var(--ink-2);margin-top:7px;line-height:1.5;
+  border-top:1px dashed var(--line);padding-top:7px;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.shot.dev{border-color:#EFB6C2;box-shadow:0 0 0 2px rgba(214,59,84,.12),var(--shadow-sm)}
+.dev-flag{
+  margin:0 12px 12px;font-size:10.5px;line-height:1.5;color:#A62338;background:#FDF0F2;
+  border:1px solid #F6CFD6;border-radius:var(--r-sm);padding:7px 9px;
+}
+.dev-flag b{display:block;font-size:11px;margin-bottom:2px}
+.dev-chip{
+  display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;
+  background:#fff;border:1px solid #F6CFD6;border-radius:20px;padding:1px 7px;margin-top:4px;
+}
+.dev-chip i{width:9px;height:9px;border-radius:3px;display:inline-block}
+
+/* 场景底色（CSS 渐变替代实景图） */
+.sc-white{background:linear-gradient(170deg,#FFFFFF 0%,#F7EEF2 100%)}
+.sc-street{background:linear-gradient(170deg,#F2E8DC 0%,#D8C3AE 100%)}
+.sc-outdoor{background:linear-gradient(170deg,#DFEDE8 0%,#A6C6BC 100%)}
+.sc-studio{background:linear-gradient(170deg,#F4ECF7 0%,#D6C6DE 100%)}
+.sc-home{background:linear-gradient(170deg,#FCEEF1 0%,#EDD3DA 100%)}
+.sc-resort{background:linear-gradient(170deg,#FDEBDA 0%,#F6C9A9 100%)}
+
+/* CSS 渐变人形剪影（模特图） */
+.silhouette{position:absolute;inset:0;overflow:hidden}
+.silhouette::before{
+  content:"";position:absolute;left:50%;top:13%;width:21%;padding-top:21%;transform:translateX(-50%);
+  border-radius:50%;
+  background:radial-gradient(circle at 40% 34%,#F8A8C2,#E75480 62%,#B8355C);
+  box-shadow:0 6px 18px rgba(184,53,92,.22);
+}
+.silhouette::after{
+  content:"";position:absolute;left:50%;top:35%;width:44%;height:56%;transform:translateX(-50%);
+  border-radius:44% 44% 20% 20% / 24% 24% 8% 8%;
+  background:linear-gradient(180deg,#F394B5 0%,#E75480 46%,#C13A64 100%);
+  box-shadow:0 10px 26px rgba(184,53,92,.20);
+}
+.model-art{
+  position:absolute;left:50%;top:44%;width:30%;transform:translateX(-50%);
+  filter:drop-shadow(0 4px 10px rgba(120,30,60,.22));
+}
+.model-art svg{width:100%;height:auto;display:block}
+
+/* ---- 右：生成控制台 ---- */
+.ctrl-sec{margin-bottom:16px}
+.ctrl-sec > .lbl{
+  font-size:10px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;
+  color:var(--ink-3);margin-bottom:8px;display:flex;align-items:center;gap:7px;
+}
+.ctrl-sec > .lbl::after{content:"";flex:1;height:1px;background:var(--line)}
+.field{
+  width:100%;border:1px solid var(--line);border-radius:var(--r-sm);padding:9px 11px;
+  background:#FFFBFD;outline:none;font-size:12.5px;transition:.16s;
+}
+.field:focus{border-color:var(--rose);background:#fff;box-shadow:0 0 0 3px rgba(231,84,128,.10)}
+select.field{cursor:pointer;appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,#C79AAC 50%),linear-gradient(135deg,#C79AAC 50%,transparent 50%);
+  background-position:calc(100% - 17px) 17px,calc(100% - 12px) 17px;
+  background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:32px;
+}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{
+  font-size:11.5px;padding:5px 12px;border-radius:20px;background:#FBF3F6;color:var(--ink-2);
+  border:1px solid var(--line);transition:.16s;font-weight:500;
+}
+.chip:hover{background:var(--rose-soft);color:var(--rose-deep);border-color:var(--rose-line)}
+.chip.on{background:var(--rose);color:#fff;border-color:var(--rose);box-shadow:0 4px 12px rgba(231,84,128,.24)}
+
+.btn{
+  background:linear-gradient(135deg,#EE6E96,#E75480 55%,#C13A64);color:#fff;border-radius:var(--r-sm);
+  padding:10px 16px;font-weight:600;font-size:12.5px;letter-spacing:.08em;transition:.18s;
+  white-space:nowrap;box-shadow:0 8px 18px rgba(231,84,128,.26);
+}
+.btn:hover{transform:translateY(-1px);box-shadow:0 12px 24px rgba(231,84,128,.32)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.ghost{background:#FBF3F6;color:var(--ink-2);box-shadow:none;border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--blush);color:var(--rose-deep)}
+.btn.ok{background:linear-gradient(135deg,#5CB894,#3E9E7A);box-shadow:0 8px 18px rgba(62,158,122,.24)}
+.btn.danger{background:#fff;color:var(--danger);border:1px solid #F3C3CB;box-shadow:none}
+.btn.danger:hover{background:#FDF1F3}
+.btn.sm{padding:6px 13px;font-size:11.5px;border-radius:10px}
+.btn.block{width:100%;text-align:center;margin-top:8px}
+
+.upload-zone{
+  border:1.5px dashed var(--rose-line);border-radius:var(--r-md);padding:16px 12px;text-align:center;
+  background:linear-gradient(180deg,#FFF9FB,#FDF1F5);cursor:pointer;transition:.18s;
+}
+.upload-zone:hover{border-color:var(--rose);background:#FFF4F8}
+.upload-zone .ic{
+  width:34px;height:34px;margin:0 auto 7px;border-radius:12px;
+  background:linear-gradient(135deg,#F9A8C4,#E75480);display:grid;place-items:center;color:#fff;font-size:16px;
+}
+.upload-zone b{font-size:12px;display:block;font-weight:600}
+.upload-zone .hint{font-size:10.5px;color:var(--ink-3);margin-top:3px}
+#upPreview{
+  width:100%;border-radius:var(--r-md);border:1px solid var(--line);margin-bottom:9px;max-height:150px;object-fit:cover;
+}
+
+/* ===================== 通用卡片 / 区块 ===================== */
+.card{
+  background:#fff;border-radius:var(--r-lg);box-shadow:var(--shadow);
+  border:1px solid rgba(245,214,225,.7);padding:18px;
+}
+.card > h3{
+  font-size:13px;font-weight:600;letter-spacing:.14em;margin-bottom:14px;
+  display:flex;align-items:center;gap:9px;
+}
+.card > h3::before{content:"";width:3px;height:14px;border-radius:2px;background:var(--rose)}
+.card > h3 .r{margin-left:auto;font-size:11px;font-weight:400;color:var(--ink-3);letter-spacing:.04em}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid-2-1{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+.mb18{margin-bottom:18px}
+
+/* 指标磁贴 */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.kpi{
+  border-radius:var(--r-md);padding:13px 14px;background:linear-gradient(160deg,#FFF7FA,#FDEBF1);
+  border:1px solid var(--rose-line);
+}
+.kpi .v{font-size:24px;font-weight:600;color:var(--rose-deep);letter-spacing:.01em;line-height:1.15}
+.kpi .v small{font-size:12px;font-weight:400;color:var(--ink-2);margin-left:2px}
+.kpi .k{font-size:10.5px;color:var(--ink-2);letter-spacing:.1em;margin-top:3px}
+.kpi.plain{background:#FBF7F9;border-color:var(--line)}
+.kpi.plain .v{color:var(--ink)}
+
+/* 评分条 */
+.bar{height:7px;border-radius:8px;background:#F7E6ED;overflow:hidden;margin-top:7px}
+.bar > i{display:block;height:100%;width:0;border-radius:8px;background:var(--rose);transition:width .85s cubic-bezier(.22,.9,.3,1)}
+.bar > i.ok{background:linear-gradient(90deg,#6FC7A6,#3E9E7A)}
+.bar > i.warn{background:linear-gradient(90deg,#EFC069,#D6992C)}
+.bar > i.danger{background:linear-gradient(90deg,#EE8298,#D63B54)}
+
+/* ===================== 一致性验收 ===================== */
+.ring-wrap{display:flex;gap:20px;align-items:center}
+.ring-wrap svg{width:150px;height:150px;flex:none}
+.ring-track{fill:none;stroke:#F7E6ED;stroke-width:9}
+.ring-val{fill:none;stroke-width:9;stroke-linecap:round;transform:rotate(-90deg);transform-origin:70px 70px;
+  transition:stroke-dasharray .95s cubic-bezier(.22,.9,.3,1)}
+.layer-list{flex:1;min-width:0}
+.layer{margin-bottom:11px}
+.layer .lh{display:flex;align-items:baseline;gap:8px;font-size:12px}
+.layer .lh b{font-weight:600;letter-spacing:.06em}
+.layer .lh .sc{margin-left:auto;font-family:var(--mono);font-weight:700}
+.layer .note{font-size:10.5px;color:var(--ink-3);margin-top:3px}
+.layer.bad .lh b{color:var(--danger)}
+.layer.bad .sc{color:var(--danger)}
+
+.cmp-table{width:100%;border-collapse:collapse;font-size:12px}
+.cmp-table th{
+  text-align:left;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);
+  font-weight:600;padding:0 10px 9px;border-bottom:1px solid var(--line);
+}
+.cmp-table td{padding:10px;border-bottom:1px solid #FBF1F5;vertical-align:middle}
+.cmp-table tr:last-child td{border-bottom:none}
+.cmp-table tr.hit td{background:#FDF2F4}
+.pill{
+  display:inline-block;font-size:10px;font-weight:600;padding:2px 9px;border-radius:20px;letter-spacing:.08em;
+}
+.pill.ok{background:#EAF7F1;color:#2C7A5C}
+.pill.warn{background:#FDF4E4;color:#9A6C12}
+.pill.bad{background:#FDF0F2;color:#A62338}
+.pill.info{background:var(--rose-soft);color:var(--rose-deep)}
+.pill.gray{background:#F6F3F5;color:var(--ink-2)}
+
+/* ===================== 素材资产库 ===================== */
+.filter-bar{
+  display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  padding:14px 16px;background:#fff;border-radius:var(--r-lg);
+  box-shadow:var(--shadow);border:1px solid rgba(245,214,225,.7);margin-bottom:18px;
+}
+.filter-bar .field{width:auto;min-width:132px}
+.filter-bar .search{flex:1;min-width:180px}
+.asset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:16px}
+.asset{
+  background:#fff;border-radius:var(--r-md);overflow:hidden;border:1px solid var(--line);
+  box-shadow:var(--shadow-sm);transition:.2s;position:relative;
+}
+.asset:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(196,110,140,.18)}
+.asset.sunk{border-color:var(--rose);box-shadow:0 0 0 2px rgba(231,84,128,.12),var(--shadow-sm)}
+.asset.sunk::after{
+  content:"公司资产";position:absolute;right:0;top:0;font-size:9.5px;font-weight:700;letter-spacing:.14em;
+  background:linear-gradient(135deg,#EE6E96,#C13A64);color:#fff;padding:4px 11px;border-bottom-left-radius:12px;
+}
+.asset-img{aspect-ratio:1/1;position:relative;display:grid;place-items:center}
+.asset-img svg.art{width:64%;height:64%}
+.asset-bd{padding:11px 12px 13px}
+.asset-bd .nm{font-size:12.5px;font-weight:600;letter-spacing:.03em}
+.asset-bd .mt{font-size:10.5px;color:var(--ink-3);font-family:var(--mono);margin-top:3px}
+.asset-bd .row{display:flex;align-items:center;gap:7px;margin-top:9px}
+.tagx-s{font-size:9.5px;padding:2px 8px;border-radius:20px;background:#FBF3F6;color:var(--ink-2);letter-spacing:.08em}
+
+/* ===================== 审核队列 ===================== */
+.audit-progress{
+  display:flex;align-items:center;gap:14px;padding:16px 18px;background:#fff;
+  border-radius:var(--r-lg);box-shadow:var(--shadow);border:1px solid rgba(245,214,225,.7);margin-bottom:18px;
+}
+.audit-progress .num{font-size:28px;font-weight:300;letter-spacing:.02em;color:var(--rose-deep);flex:none}
+.audit-progress .num b{font-weight:600}
+.audit-progress .mid{flex:1;min-width:0}
+.audit-progress .mid .t{font-size:12px;color:var(--ink-2);margin-bottom:8px;letter-spacing:.04em}
+.audit-list{display:flex;flex-direction:column;gap:14px}
+.audit{
+  display:flex;gap:16px;padding:16px;background:#fff;border-radius:var(--r-lg);
+  border:1px solid var(--line);box-shadow:var(--shadow-sm);transition:.2s;align-items:flex-start;
+}
+.audit:hover{border-color:var(--rose-line)}
+.audit.done{opacity:.62;background:#FCFAFB}
+.audit .thumb{
+  width:96px;height:96px;border-radius:var(--r-md);flex:none;overflow:hidden;
+  display:grid;place-items:center;position:relative;
+}
+.audit .thumb svg.art{width:62%;height:62%}
+.audit .body{flex:1;min-width:0}
+.audit .top{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.audit .top b{font-size:13px;font-weight:600;letter-spacing:.03em}
+.audit .ai{
+  margin-top:9px;font-size:11.5px;line-height:1.6;color:var(--ink-2);
+  background:#FBF7F9;border:1px solid var(--line);border-radius:var(--r-sm);padding:9px 11px;
+}
+.audit .ai .hd{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--rose);margin-bottom:4px}
+.audit .ops{display:flex;gap:9px;margin-top:11px;align-items:center;flex-wrap:wrap}
+.audit .verdict{margin-left:auto;font-size:11.5px;font-weight:600}
+
+/* ===================== 提示词实验室 ===================== */
+.prompt-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.parea{
+  width:100%;min-height:186px;border:1px solid var(--line);border-radius:var(--r-md);
+  padding:13px 14px;background:#FFFBFD;outline:none;resize:vertical;font-size:12.5px;line-height:1.7;
+  font-family:var(--font);
+}
+.parea:focus{border-color:var(--rose);background:#fff;box-shadow:0 0 0 3px rgba(231,84,128,.10)}
+.out-box{
+  border:1px solid var(--rose-line);border-radius:var(--r-md);padding:13px 14px;
+  background:linear-gradient(160deg,#FFF8FB,#FDEEF3);min-height:186px;font-size:12.5px;line-height:1.75;
+}
+.out-box .neg{
+  margin-top:11px;padding-top:11px;border-top:1px dashed var(--rose-line);font-size:11.5px;color:#A62338;
+}
+.diff-stat{display:flex;gap:10px;margin-top:13px;flex-wrap:wrap}
+.diff-stat span{
+  font-family:var(--mono);font-size:11px;background:#FBF3F6;border:1px solid var(--line);
+  border-radius:20px;padding:4px 11px;color:var(--ink-2);
+}
+.diff-stat span b{color:var(--rose-deep)}
+
+/* ===================== POC 反馈 ===================== */
+.fb-form{display:grid;grid-template-columns:190px 148px 1fr;gap:11px;align-items:start;margin-bottom:14px}
+.fb-list{display:flex;flex-direction:column;gap:11px;max-height:430px;overflow-y:auto;padding-right:4px}
+.fb{
+  display:flex;gap:12px;padding:12px 14px;border-radius:var(--r-md);background:#fff;
+  border:1px solid var(--line);animation:popIn .35s ease forwards;opacity:0;
+}
+.fb .ava{
+  width:38px;height:38px;border-radius:13px;flex:none;display:grid;place-items:center;
+  color:#fff;font-size:14px;font-weight:600;letter-spacing:.02em;
+}
+.fb .body{flex:1;min-width:0}
+.fb .who{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600}
+.fb .who .role{font-size:10px;font-weight:500;color:var(--ink-3);letter-spacing:.08em}
+.fb .who .tm{margin-left:auto;font-size:10px;color:var(--ink-3);font-family:var(--mono);font-weight:400}
+.fb .txt{font-size:12px;color:var(--ink-2);margin-top:5px;line-height:1.62}
+.stars{color:#E75480;font-size:11px;letter-spacing:.14em;margin-top:5px}
+.fb .tagline{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+
+/* ===================== 产能看板 ===================== */
+.cmp-row{display:flex;align-items:center;gap:13px;margin-bottom:16px;font-size:12px}
+.cmp-row .lbl{width:112px;flex:none;color:var(--ink-2);letter-spacing:.04em}
+.cmp-bar{flex:1;height:30px;border-radius:10px;background:#F9EFF3;position:relative;overflow:hidden}
+.cmp-bar > i{
+  display:block;height:100%;border-radius:10px;width:0;
+  transition:width 1s cubic-bezier(.22,.9,.3,1);
+  display:flex;align-items:center;justify-content:flex-end;padding-right:11px;
+  color:#fff;font-size:12px;font-weight:600;letter-spacing:.04em;
+}
+.cmp-bar > i.human{background:linear-gradient(90deg,#E4CBB6,#CDAE93)}
+.cmp-bar > i.ai{background:linear-gradient(90deg,#F9A8C4,#E75480 55%,#C13A64)}
+.week-bars{display:flex;gap:9px;align-items:flex-end;height:132px;margin-top:6px}
+.week-bars .wb{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.week-bars .wb i{
+  display:block;width:100%;border-radius:8px 8px 4px 4px;
+  background:linear-gradient(180deg,#F9A8C4,#E75480);transition:height .8s cubic-bezier(.22,.9,.3,1);height:0;
+}
+.week-bars .wb span{font-size:9.5px;color:var(--ink-3);font-family:var(--mono)}
+
+/* ===================== 视频分镜 ===================== */
+.story-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.story{
+  border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--line);background:#fff;
+  box-shadow:var(--shadow-sm);transition:.2s;
+}
+.story:hover{transform:translateY(-3px);box-shadow:0 18px 34px rgba(196,110,140,.18)}
+.story-img{aspect-ratio:9/14;position:relative;display:grid;place-items:center;overflow:hidden}
+.story-img svg.art{width:56%;height:56%;position:relative;z-index:2}
+.story-img .no{
+  position:absolute;left:12px;top:12px;z-index:3;font-size:10px;font-weight:700;letter-spacing:.18em;
+  background:rgba(255,255,255,.9);color:var(--rose-deep);padding:3px 10px;border-radius:20px;
+}
+.story-img .dur{
+  position:absolute;right:12px;bottom:12px;z-index:3;font-family:var(--mono);font-size:10.5px;
+  background:rgba(43,31,36,.72);color:#fff;padding:3px 9px;border-radius:20px;
+}
+.story-img .sub{
+  position:absolute;left:0;right:0;bottom:44px;z-index:3;text-align:center;font-size:11.5px;
+  color:#4A2A38;font-weight:600;letter-spacing:.04em;text-shadow:0 1px 3px rgba(255,255,255,.9);
+}
+.story-bd{padding:13px 15px 15px}
+.story-bd b{font-size:12.5px;font-weight:600;letter-spacing:.06em}
+.story-bd p{font-size:11.5px;color:var(--ink-2);margin-top:6px;line-height:1.62}
+
+/* ===================== MCP 抽屉 ===================== */
+.mcp-fab{
+  position:fixed;right:24px;bottom:24px;z-index:200;
+  width:62px;height:62px;border-radius:50%;
+  background:linear-gradient(140deg,#F792B4,#E75480 52%,#C13A64);color:#fff;
+  font-weight:700;font-size:12.5px;letter-spacing:.14em;
+  box-shadow:0 12px 30px rgba(231,84,128,.46);transition:.22s;
+  display:grid;place-items:center;
+}
+.mcp-fab:hover{transform:scale(1.07) rotate(-4deg)}
+.mcp-fab.on{background:linear-gradient(140deg,#8C7A82,#4A3A41)}
+.mcp-fab .cnt{
+  position:absolute;top:-4px;right:-4px;background:#2B1F24;color:#fff;font-size:10px;
+  min-width:20px;height:20px;border-radius:20px;display:grid;place-items:center;
+  border:2px solid #fff;padding:0 4px;letter-spacing:0;
+}
+.mcp-drawer{
+  position:fixed;right:0;top:0;bottom:0;width:560px;max-width:94vw;background:#fff;
+  box-shadow:-16px 0 44px rgba(90,40,60,.20);z-index:210;
+  transform:translateX(102%);transition:transform .32s cubic-bezier(.3,.9,.3,1);
+  display:flex;flex-direction:column;
+}
+.mcp-drawer.on{transform:none}
+.mcp-hd{
+  padding:16px 18px;display:flex;align-items:center;gap:11px;
+  background:linear-gradient(135deg,#3A2630,#7C3552 60%,#C13A64);color:#fff;
+}
+.mcp-hd .kicker{color:#F9C6D8}
+.mcp-hd b{font-size:14.5px;font-weight:600;letter-spacing:.06em}
+.mcp-hd .sub{font-size:10.5px;opacity:.68;font-family:var(--mono);margin-top:2px}
+.mcp-hd .x{margin-left:auto;font-size:20px;opacity:.85;line-height:1;padding:5px 9px;border-radius:10px}
+.mcp-hd .x:hover{background:rgba(255,255,255,.16)}
+.mcp-bd{flex:1;overflow-y:auto;padding:14px;background:linear-gradient(180deg,#FDF7F9,#FBF3F6)}
+.mcp-intro{
+  font-size:11.5px;color:var(--ink-2);background:#fff;border:1px solid var(--line);
+  border-radius:var(--r-md);padding:12px 13px;margin-bottom:12px;line-height:1.7;
+}
+.mcp-intro code{font-family:var(--mono);background:#FBF3F6;padding:1px 5px;border-radius:5px;font-size:10.5px;color:var(--rose-deep)}
+.tool{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);margin-bottom:10px;overflow:hidden}
+.tool-hd{padding:12px 13px;cursor:pointer;display:flex;align-items:center;gap:9px}
+.tool-hd:hover{background:#FFFBFD}
+.tool-hd .nm{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--rose-deep)}
+.tool-hd .bd{
+  font-size:9.5px;font-weight:600;letter-spacing:.12em;padding:2px 7px;border-radius:20px;
+  background:#FBF3F6;color:var(--ink-3);
+}
+.tool-hd .arrow{margin-left:auto;color:var(--ink-3);font-size:10px;transition:.22s}
+.tool.open .tool-hd .arrow{transform:rotate(90deg)}
+.tool-desc{font-size:11.5px;color:var(--ink-2);padding:0 13px 11px;line-height:1.6}
+.tool-bd{display:none;padding:0 13px 14px;border-top:1px dashed var(--line)}
+.tool.open .tool-bd{display:block}
+.tool-lbl{
+  font-size:9.5px;font-weight:700;color:var(--ink-3);margin:12px 0 6px;letter-spacing:.22em;text-transform:uppercase;
+}
+pre.json{
+  font-family:var(--mono);font-size:10.5px;line-height:1.62;background:#2B1F24;color:#F3C6D6;
+  padding:12px;border-radius:var(--r-sm);overflow:auto;white-space:pre;max-height:250px;
+}
+pre.json .k{color:#F9A8C4}
+pre.json .s{color:#FFD9A8}
+pre.json .n{color:#9FD8FF}
+pre.json .b{color:#C9A8FF}
+.tool-actions{display:flex;gap:8px;margin-top:12px;align-items:center}
+.call-out{font-size:10.5px;color:var(--ink-3);margin-left:auto;font-family:var(--mono)}
+.res-box{margin-top:11px;display:none}
+.res-box.on{display:block}
+.res-hd{font-size:10.5px;font-weight:700;color:#2C7A5C;display:flex;align-items:center;gap:7px;margin-bottom:6px;letter-spacing:.1em}
+.res-hd .t{margin-left:auto;font-weight:400;color:var(--ink-3);font-family:var(--mono);letter-spacing:0}
+
+/* ===================== Toast ===================== */
+#toasts{
+  position:fixed;left:50%;bottom:36px;transform:translateX(-50%);z-index:400;
+  display:flex;flex-direction:column;gap:9px;align-items:center;pointer-events:none;
+}
+.toast{
+  background:rgba(43,31,36,.94);color:#fff;font-size:12.5px;padding:10px 18px;border-radius:20px;
+  box-shadow:0 12px 28px rgba(60,20,35,.26);animation:tIn .26s;display:flex;align-items:center;gap:9px;
+  max-width:74vw;letter-spacing:.02em;
+}
+.toast.ok{background:rgba(50,140,108,.95)}
+.toast.warn{background:rgba(190,132,30,.95)}
+.toast.err{background:rgba(190,48,70,.95)}
+.toast.out{animation:tOut .3s forwards}
+@keyframes tIn{from{opacity:0;transform:translateY(12px)}}
+@keyframes tOut{to{opacity:0;transform:translateY(9px)}}
+
+/* ===================== 底部脚注 ===================== */
+footer{
+  flex:none;text-align:center;font-size:11px;color:var(--ink-3);padding:12px 26px 14px;
+  letter-spacing:.06em;
+}
+footer b{color:var(--rose-deep);font-weight:600}
+
+/* ===================== 响应式 ===================== */
+@media (max-width:1280px){
+  .studio{grid-template-columns:206px minmax(0,1fr) 306px;gap:14px}
+  .grid-2,.grid-3,.grid-2-1,.prompt-cols,.story-grid{grid-template-columns:1fr}
+  .top-stats{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== 顶部栏 ===================== -->
+<header class="topbar">
+  <div class="mark">素</div>
+  <div>
+    <div class="product">AI 素材工厂 · 鞋服内容生产中台</div>
+    <div class="product-sub">Apparel Content Factory</div>
+  </div>
+  <span class="badge">CASE 12 · 头部鞋服帽电商</span>
+  <span class="badge plain">年流水 10 亿 · 淘宝 / 天猫</span>
+  <span class="badge gold">素材不出域 · 私有化部署</span>
+  <div class="spacer"></div>
+  <div class="top-stats">
+    <div class="top-stat"><b id="topGen">0</b><span>今日出图 / 张</span></div>
+    <div class="top-stat"><b>10×</b><span>人均日产能</span></div>
+    <div class="top-stat"><b>91.2%</b><span>一致性通过率</span></div>
+  </div>
+  <span class="env"><i class="dot"></i>内网可用 · 无需外网</span>
+</header>
+
+<!-- ===================== 主导航 ===================== -->
+<nav class="tabs" id="mainTabs" aria-label="功能导航">
+  <button class="tab on" data-v="studio">创作工作台</button>
+  <button class="tab" data-v="assets">素材资产库<span class="n" id="tabNAsset">0</span></button>
+  <button class="tab" data-v="check">一致性验收</button>
+  <button class="tab" data-v="audit">人工审核队列<span class="n" id="tabNAudit">6</span></button>
+  <button class="tab" data-v="prompt">提示词优化</button>
+  <button class="tab" data-v="poc">POC 反馈</button>
+  <button class="tab" data-v="capacity">产能看板</button>
+</nav>
+
+<main class="stage">
+
+  <!-- ============ 视图一：创作工作台 ============ -->
+  <section class="view on" id="v-studio" aria-label="创作工作台">
+    <div class="studio">
+
+      <!-- 左：商品池 -->
+      <aside class="panel">
+        <div class="panel-hd">
+          <h3>商品池</h3>
+          <span class="r" id="goodsCount">8 款</span>
+        </div>
+        <div class="panel-bd" style="padding:12px">
+          <div class="goods-rail" id="goodsRail"></div>
+        </div>
+      </aside>
+
+      <!-- 中：画布 -->
+      <section class="panel">
+        <div class="panel-hd">
+          <h3 id="canvasTitle">创作画布</h3>
+          <div class="subtabs" id="subTabs">
+            <button class="subtab on" data-s="hero">商品图生成</button>
+            <button class="subtab" data-s="scene">场景图适配</button>
+            <button class="subtab" data-s="video">挂车视频素材</button>
+          </div>
+        </div>
+        <div class="panel-bd" id="canvasBody"></div>
+      </section>
+
+      <!-- 右：生成控制台 -->
+      <aside class="panel">
+        <div class="panel-hd">
+          <h3>生成控制台</h3>
+          <span class="r" id="ctrlHint">hero</span>
+        </div>
+        <div class="panel-bd" id="ctrlBody"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ 视图二：素材资产库 ============ -->
+  <section class="view scroll" id="v-assets" aria-label="素材资产库">
+    <div class="kpi-row mb18" id="assetKpi"></div>
+
+    <div class="filter-bar">
+      <select class="field" id="fSku"><option value="all">全部商品</option></select>
+      <select class="field" id="fScene">
+        <option value="all">全部场景</option>
+        <option value="电商白底">电商白底</option>
+        <option value="街拍">街拍</option>
+        <option value="户外">户外</option>
+        <option value="棚拍">棚拍</option>
+        <option value="居家">居家</option>
+        <option value="度假">度假</option>
+      </select>
+      <select class="field" id="fDate">
+        <option value="all">全部日期</option>
+        <option value="7">近 7 天</option>
+        <option value="30">近 30 天</option>
+      </select>
+      <select class="field" id="fSunk">
+        <option value="all">全部状态</option>
+        <option value="sunk">已沉淀公司资产</option>
+        <option value="raw">未沉淀</option>
+      </select>
+      <input class="field search" id="fKw" type="search" placeholder="搜索货号 / 素材名 / 提示词关键词…">
+      <button class="btn sm" id="btnAssetReset">重置筛选</button>
+      <button class="btn sm ghost" id="btnAssetSinkAll">批量沉淀当前结果</button>
+    </div>
+
+    <div class="asset-grid" id="assetGrid"></div>
+    <p style="text-align:center;font-size:11.5px;color:var(--ink-3);margin:18px 0 6px" id="assetEmpty"></p>
+  </section>
+
+  <!-- ============ 视图三：一致性验收 ============ -->
+  <section class="view scroll" id="v-check" aria-label="一致性验收">
+    <div class="grid-2-1 mb18">
+      <div class="card">
+        <h3>三层一致性验收 <span class="r" id="ckSku">—</span></h3>
+        <div class="ring-wrap">
+          <svg viewBox="0 0 140 140" aria-label="三层一致性环形图">
+            <circle class="ring-track" cx="70" cy="70" r="54"></circle>
+            <circle class="ring-track" cx="70" cy="70" r="40"></circle>
+            <circle class="ring-track" cx="70" cy="70" r="26"></circle>
+            <circle class="ring-val" id="ringPerson" cx="70" cy="70" r="54" stroke="#E75480" stroke-dasharray="0 400" data-r="54"></circle>
+            <circle class="ring-val" id="ringGarment" cx="70" cy="70" r="40" stroke="#C13A64" stroke-dasharray="0 400" data-r="40"></circle>
+            <circle class="ring-val" id="ringScene" cx="70" cy="70" r="26" stroke="#F3AABF" stroke-dasharray="0 400" data-r="26"></circle>
+            <text x="70" y="66" text-anchor="middle" font-size="19" font-weight="600" fill="#C13A64" id="ringTotal">0</text>
+            <text x="70" y="82" text-anchor="middle" font-size="8" letter-spacing="1.6" fill="#AF9CA4">综合一致性</text>
+          </svg>
+          <div class="layer-list" id="layerList"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>验收规则</h3>
+        <div class="kpi-row" style="grid-template-columns:1fr 1fr">
+          <div class="kpi"><div class="v">0.85</div><div class="k">三层加权阈值</div></div>
+          <div class="kpi plain"><div class="v">ΔE 6</div><div class="k">服饰主色容差</div></div>
+        </div>
+        <p style="font-size:11.5px;color:var(--ink-2);line-height:1.75;margin-top:12px">
+          对每张出图做三层比对：<b style="color:var(--rose-deep)">人物层</b>校验模特五官 / 体型 / 发型与授权模特库的相似度；
+          <b style="color:var(--rose-deep)">服饰层</b>校验款式结构、面料纹理与<b>主色 ΔE 色差</b>；
+          <b style="color:var(--rose-deep)">场景层</b>校验透视、光照、投影与道具一致性。
+          任一层低于阈值即回到「待修图」并给出偏差说明，不进入审核队列。
+        </p>
+        <div class="diff-stat">
+          <span>本轮抽检 <b id="ckSample">0</b> 张</span>
+          <span>标红偏差 <b id="ckBad">0</b> 张</span>
+          <span>自动放行 <b id="ckPass">0</b> 张</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb18">
+      <h3>逐图检测明细 <span class="r">点击「重新检测」可复位动画</span>
+        <button class="btn sm" id="btnRecheck" style="margin-left:12px">重新检测</button>
+      </h3>
+      <div id="ckTableWrap"></div>
+    </div>
+
+    <div class="card">
+      <h3>偏差归因与修图建议 <span class="r">供修图师 / 提示词工程师使用</span></h3>
+      <div id="ckAdvice"></div>
+    </div>
+  </section>
+
+  <!-- ============ 视图四：人工审核队列 ============ -->
+  <section class="view scroll" id="v-audit" aria-label="人工审核队列">
+    <div class="audit-progress">
+      <div class="num"><b id="auditDone">0</b><span style="font-size:14px;color:var(--ink-3)"> / 6</span></div>
+      <div class="mid">
+        <div class="t" id="auditTip">AI 初检已完成，等待内容组人工确认。审核结果实时回写素材库资产状态。</div>
+        <div class="bar" style="height:9px"><i id="auditBar"></i></div>
+      </div>
+      <button class="btn sm ghost" id="btnAuditReset">重置队列</button>
+    </div>
+    <div class="audit-list" id="auditList"></div>
+  </section>
+
+  <!-- ============ 视图五：提示词实验室 ============ -->
+  <section class="view scroll" id="v-prompt" aria-label="提示词优化">
+    <div class="card mb18">
+      <h3>提示词优化小工具 <span class="r">长提示词 → 结构化精简版 + 负面提示</span></h3>
+      <div class="prompt-cols">
+        <div>
+          <div class="lbl" style="font-size:10px;font-weight:700;letter-spacing:.22em;color:var(--ink-3);margin-bottom:8px">原始提示词（运营手写）</div>
+          <textarea class="parea" id="pmtIn"></textarea>
+          <div style="display:flex;gap:8px;margin-top:11px;flex-wrap:wrap">
+            <button class="btn" id="btnOptimize">一键优化</button>
+            <button class="btn ghost" id="btnPmtSample">载入样例</button>
+            <button class="btn ghost" id="btnPmtClear">清空</button>
+          </div>
+        </div>
+        <div>
+          <div class="lbl" style="font-size:10px;font-weight:700;letter-spacing:.22em;color:var(--ink-3);margin-bottom:8px">优化结果（可直接投喂出图）</div>
+          <div class="out-box" id="pmtOut">
+            <span style="color:var(--ink-3);font-size:12px">点击「一键优化」，系统会按「主体 → 材质 → 镜头 → 光照 → 输出规格」重排提示词，并自动补齐负面提示与去水印要求。</span>
+          </div>
+          <div class="diff-stat" id="pmtStat"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>常用提示词模板库 <span class="r">点击可填入左侧</span></h3>
+        <div id="pmtTemplates"></div>
+      </div>
+      <div class="card">
+        <h3>出图质检检查表 <span class="r">AI 初检 + 人工抽检</span></h3>
+        <div id="pmtChecklist"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 视图六：POC 反馈 ============ -->
+  <section class="view scroll" id="v-poc" aria-label="POC 试用反馈">
+    <div class="grid-2-1">
+      <div class="card">
+        <h3>POC 试用反馈流 <span class="r" id="fbCount">0 条</span></h3>
+        <div class="fb-form">
+          <input class="field" id="fbName" placeholder="姓名（如：林晓）">
+          <select class="field" id="fbRole">
+            <option>视觉设计师</option>
+            <option>修图师</option>
+            <option>内容运营</option>
+            <option>商品企划</option>
+            <option>摄影棚主管</option>
+          </select>
+          <input class="field" id="fbText" placeholder="写下你在试用中的真实感受、卡点或建议…">
+        </div>
+        <div style="display:flex;gap:9px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
+          <span style="font-size:11px;color:var(--ink-3);letter-spacing:.1em">评分</span>
+          <div class="chips" id="fbStars">
+            <button class="chip" data-s="5">★★★★★</button>
+            <button class="chip on" data-s="4">★★★★</button>
+            <button class="chip" data-s="3">★★★</button>
+            <button class="chip" data-s="2">★★</button>
+          </div>
+          <button class="btn sm" id="btnFbSubmit" style="margin-left:auto">提交反馈</button>
+        </div>
+        <div class="fb-list" id="fbList"></div>
+      </div>
+
+      <div class="card">
+        <h3>POC 验证机制 <span class="r">4 周灰度验证</span></h3>
+        <div class="kpi-row" style="grid-template-columns:1fr 1fr;margin-bottom:14px">
+          <div class="kpi"><div class="v">4<small>周</small></div><div class="k">POC 验证周期</div></div>
+          <div class="kpi plain"><div class="v">18<small>人</small></div><div class="k">首批试用范围</div></div>
+          <div class="kpi plain"><div class="v">4.6<small>分</small></div><div class="k">平均满意度</div></div>
+          <div class="kpi"><div class="v">92%</div><div class="k">愿意持续使用</div></div>
+        </div>
+        <div id="pocMilestones"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 视图七：产能看板 ============ -->
+  <section class="view scroll" id="v-capacity" aria-label="产能看板">
+    <div class="kpi-row mb18" id="capKpi"></div>
+
+    <div class="grid-2-1 mb18">
+      <div class="card">
+        <h3>人均日产对比 <span class="r">传统修图 vs AI 素材工厂</span></h3>
+        <div id="capCmp"></div>
+        <p style="font-size:11.5px;color:var(--ink-2);line-height:1.7;margin-top:6px" id="capNote"></p>
+      </div>
+      <div class="card">
+        <h3>项目汇总 <span class="r">上线 12 周</span></h3>
+        <div id="capSummary"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>周度出图量趋势 <span class="r">单位：张 / 周</span></h3>
+      <div class="week-bars" id="weekBars"></div>
+      <p style="font-size:11.5px;color:var(--ink-3);margin-top:12px">
+        第 5 周起接入「一致性验收 + 人工审核」闭环，出图量未下降但返工率从 21% 降至 6.4%，
+        说明产能提升没有以牺牲质量为代价。
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <b>AI 素材工厂</b> ·  FDE 企业 AI 落地案例集 CASE 12
+</footer>
+
+<!-- ===================== MCP 工具面板 ===================== -->
+<button class="mcp-fab" id="mcpFab" aria-label="打开 MCP 工具面板">MCP<span class="cnt" id="mcpCnt">8</span></button>
+
+<aside class="mcp-drawer" id="mcpDrawer" aria-label="MCP 工具接口清单">
+  <div class="mcp-hd">
+    <div>
+      <span class="kicker">Model Context Protocol</span>
+      <b>素材工厂工具接口清单</b>
+      <div class="sub">apparel-asset-mcp-server · v2.1.0 · 私有化内网</div>
+    </div>
+    <button class="x" id="mcpClose" aria-label="关闭">×</button>
+  </div>
+  <div class="mcp-bd">
+    <div class="mcp-intro">
+      本系统以 MCP 向内容 Agent 暴露以下工具。Agent 的标准编排链路为
+      <code>prompt_optimize</code> → <code>image_generate</code> / <code>scene_adapt</code> →
+      <code>consistency_check</code> → <code>audit_flow</code> → <code>asset_index</code>，
+      视频素材再调用 <code>video_storyboard</code>。点击任一工具可展开参数 Schema 与返回示例，
+      「调用」会按<b>当前选中商品 + 最近一次出图</b>返回真实结构的 JSON。
+    </div>
+    <div id="toolList"></div>
+  </div>
+</aside>
+
+<div id="toasts"></div>
+
+<!-- 本地文件读取控件（不上传任何服务器） -->
+<input type="file" id="fileInput" accept="image/*" hidden>
+<img id="upPreview" alt="上传的参考图" hidden>
+
+<script>
+/* =====================================================================
+   CASE 12 · 鞋服电商 AI 素材工厂 —— 演示脚本
+   全部数据与图形均为前端模拟：商品图为内联 SVG + CSS 渐变，
+   不引用任何外部图片 / 字体 / 脚本 / 样式，完全离线可用。
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   0. 基础工具函数
+   --------------------------------------------------------------------- */
+const $  = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const money = (n) => '¥' + Number(n).toLocaleString('zh-CN');
+const pct = (n, d) => (n * 100).toFixed(d === undefined ? 0 : d) + '%';
+
+/* HTML 转义，避免 mock 文本破坏结构 */
+function esc(s) {
+  return String(s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/* 业务提示 toast */
+function toast(msg, type) {
+  const box = $('#toasts');
+  const el = document.createElement('div');
+  el.className = 'toast ' + (type || '');
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, 2700);
+}
+
+/* 数字滚动动画 */
+function countUp(el, from, to, ms, fmt) {
+  if (!el) return;
+  const t0 = performance.now();
+  (function tick(now) {
+    const p = Math.min(1, (now - t0) / (ms || 600));
+    const v = from + (to - from) * (1 - Math.pow(1 - p, 3));
+    el.textContent = fmt ? fmt(v) : Math.round(v);
+    if (p < 1) requestAnimationFrame(tick);
+  })(t0);
+}
+
+/* 生成器：8 款商品的内联 SVG 占位商品图
+   每件商品用 4 个色板颜色绘制轮廓，纯内联、无外链。 */
+const ART = {
+  /* 连帽卫衣 */
+  hoodie: C => `
+    <path d="M40 34 L31 24 Q60 12 89 24 L80 34 Z" fill="${C[2]}"/>
+    <path d="M42 36 Q60 27 78 36 Q60 44 42 36 Z" fill="${C[0]}" opacity=".5"/>
+    <path d="M40 41 L26 48 L18 90 L32 95 L40 66 Z" fill="${C[0]}"/>
+    <path d="M80 41 L94 48 L102 90 L88 95 L80 66 Z" fill="${C[0]}"/>
+    <path d="M40 40 Q60 32 80 40 L87 104 Q60 111 33 104 Z" fill="${C[1]}"/>
+    <path d="M48 68 Q60 64 72 68 L70 86 Q60 90 50 86 Z" fill="${C[0]}" opacity=".58"/>
+    <path d="M34 104 Q60 111 86 104 L86 96 Q60 103 34 96 Z" fill="${C[2]}" opacity=".5"/>
+    <path d="M55 40 L56 58" stroke="${C[3]}" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    <path d="M65 40 L64 58" stroke="${C[3]}" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    <circle cx="56" cy="59" r="2.2" fill="${C[3]}"/><circle cx="64" cy="59" r="2.2" fill="${C[3]}"/>`,
+  /* 复古老爹鞋 */
+  sneaker: C => `
+    <path d="M14 78 Q16 60 34 56 L56 50 Q64 40 76 42 L84 46 Q96 54 104 64 Q108 70 106 78 Z" fill="${C[0]}"/>
+    <path d="M46 61 Q56 54 64 54 Q74 55 80 62 Q66 69 52 69 Z" fill="${C[1]}"/>
+    <path d="M18 52 L29 52 M22 45 L34 45" stroke="${C[2]}" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <path d="M56 50 L68 58 M61 46 L73 54" stroke="${C[3]}" stroke-width="2" stroke-linecap="round" fill="none"/>
+    <path d="M12 78 L108 78 Q110 92 100 94 L22 94 Q10 92 12 78 Z" fill="${C[2]}"/>
+    <path d="M12 85 L108 85" stroke="${C[3]}" stroke-width="2" opacity=".72" fill="none"/>
+    <path d="M84 46 Q94 52 100 60" stroke="${C[3]}" stroke-width="2.2" fill="none" opacity=".8"/>`,
+  /* 刺绣棒球帽 */
+  cap: C => `
+    <path d="M26 70 Q26 34 60 34 Q94 34 94 70 Z" fill="${C[0]}"/>
+    <path d="M60 34 Q60 50 60 70" stroke="${C[2]}" stroke-width="1.6" opacity=".55" fill="none"/>
+    <path d="M43 37 Q41 52 41 70" stroke="${C[2]}" stroke-width="1.6" opacity=".4" fill="none"/>
+    <path d="M77 37 Q79 52 79 70" stroke="${C[2]}" stroke-width="1.6" opacity=".4" fill="none"/>
+    <path d="M94 70 Q108 72 112 80 Q112 87 100 87 L60 87 Q40 87 26 82 L26 70 Z" fill="${C[1]}"/>
+    <circle cx="60" cy="33" r="4.6" fill="${C[1]}"/>
+    <path d="M40 56 Q50 50 60 56" stroke="${C[3]}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M26 70 Q60 64 94 70" stroke="${C[2]}" stroke-width="1.4" opacity=".38" fill="none"/>`,
+  /* 法式碎花连衣裙 */
+  dress: C => `
+    <path d="M48 22 L44 34 M72 22 L76 34" stroke="${C[1]}" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+    <path d="M44 32 Q60 26 76 32 L82 52 Q60 58 38 52 Z" fill="${C[1]}"/>
+    <path d="M38 52 Q60 58 82 52 L98 104 Q60 114 22 104 Z" fill="${C[0]}"/>
+    <path d="M22 104 Q60 114 98 104" stroke="${C[2]}" stroke-width="1.6" opacity=".5" fill="none"/>
+    <circle cx="50" cy="72" r="3" fill="${C[2]}" opacity=".75"/>
+    <circle cx="70" cy="66" r="2.4" fill="${C[2]}" opacity=".6"/>
+    <circle cx="60" cy="89" r="3.4" fill="${C[2]}" opacity=".7"/>
+    <circle cx="84" cy="86" r="2.6" fill="${C[2]}" opacity=".55"/>
+    <circle cx="38" cy="92" r="2.6" fill="${C[2]}" opacity=".55"/>
+    <circle cx="67" cy="79" r="2" fill="${C[3]}" opacity=".85"/>
+    <path d="M44 32 Q60 45 76 32" stroke="${C[2]}" stroke-width="1.4" opacity=".32" fill="none"/>`,
+  /* 三防冲锋衣 */
+  jacket: C => `
+    <path d="M42 34 L34 24 Q60 14 86 24 L78 34 Z" fill="${C[1]}"/>
+    <path d="M42 40 L26 48 L20 92 L32 96 L40 68 Z" fill="${C[0]}"/>
+    <path d="M78 40 L94 48 L100 92 L88 96 L80 68 Z" fill="${C[0]}"/>
+    <path d="M42 39 Q60 33 78 39 L84 104 Q60 110 36 104 Z" fill="${C[0]}"/>
+    <path d="M60 39 L60 106" stroke="${C[2]}" stroke-width="2.2" fill="none"/>
+    <path d="M46 63 L74 63" stroke="${C[2]}" stroke-width="1.5" opacity=".45" fill="none"/>
+    <path d="M46 63 L46 71 L56 71 L56 63 Z" fill="${C[2]}" opacity=".33"/>
+    <path d="M64 63 L64 71 L74 71 L74 63 Z" fill="${C[2]}" opacity=".33"/>
+    <path d="M36 88 Q60 94 84 88" stroke="${C[3]}" stroke-width="2.6" opacity=".85" fill="none"/>
+    <path d="M42 39 Q60 31 78 39 L76 47 Q60 40 44 47 Z" fill="${C[1]}" opacity=".85"/>`,
+  /* 厚底帆布鞋 */
+  canvas: C => `
+    <path d="M20 76 Q22 58 40 54 L60 50 Q70 44 80 48 Q94 54 100 64 Q104 70 102 76 Z" fill="${C[0]}"/>
+    <path d="M40 54 Q56 61 62 76 L40 76 Z" fill="${C[1]}" opacity=".55"/>
+    <path d="M62 52 L74 60 M66 47 L78 55" stroke="${C[2]}" stroke-width="2" stroke-linecap="round" fill="none"/>
+    <path d="M16 76 L104 76 L104 85 Q104 91 96 91 L24 91 Q16 91 16 85 Z" fill="${C[1]}"/>
+    <path d="M16 81 L104 81" stroke="${C[2]}" stroke-width="2" opacity=".78" fill="none"/>
+    <path d="M88 54 Q96 60 100 66" stroke="${C[2]}" stroke-width="2" fill="none" opacity=".6"/>`,
+  /* 防晒渔夫帽 */
+  bucket: C => `
+    <path d="M40 30 L80 30 L88 60 L32 60 Z" fill="${C[0]}"/>
+    <path d="M32 60 Q24 66 20 74 Q16 82 26 86 L94 86 Q104 82 100 74 Q96 66 88 60 Z" fill="${C[1]}"/>
+    <path d="M40 30 L80 30 L82 38 L38 38 Z" fill="${C[2]}" opacity=".62"/>
+    <path d="M36 58 Q60 64 84 58" stroke="${C[2]}" stroke-width="1.6" opacity=".48" fill="none"/>
+    <path d="M20 78 Q60 86 100 78" stroke="${C[2]}" stroke-width="1.6" opacity=".32" fill="none"/>
+    <circle cx="60" cy="30" r="3" fill="${C[2]}" opacity=".8"/>`,
+  /* 马海毛针织衫 */
+  knit: C => `
+    <path d="M46 36 Q60 28 74 36" stroke="${C[1]}" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M42 42 L28 50 L22 88 L34 92 L40 68 Z" fill="${C[0]}"/>
+    <path d="M78 42 L92 50 L98 88 L86 92 L80 68 Z" fill="${C[0]}"/>
+    <path d="M42 41 Q60 35 78 41 L84 102 Q60 108 36 102 Z" fill="${C[0]}"/>
+    <path d="M42 41 Q60 51 78 41 L78 47 Q60 57 42 47 Z" fill="${C[1]}" opacity=".85"/>
+    <path d="M46 56 L46 100 M54 57 L54 102 M62 57 L62 102 M70 57 L70 102 M78 56 L78 100"
+          stroke="${C[1]}" stroke-width="1.5" opacity=".46" fill="none"/>
+    <path d="M36 102 Q60 108 84 102 L84 96 Q60 102 36 96 Z" fill="${C[1]}" opacity=".6"/>`
+};
+
+/* 生成一件商品的内联 SVG 图 */
+function artSVG(key, colors) {
+  const fn = ART[key] || ART.hoodie;
+  return '<svg class="art" viewBox="0 0 120 120" aria-hidden="true">' + fn(colors) + '</svg>';
+}
+
+/* 由色板生成 CSS 渐变底 */
+function gradOf(colors) {
+  return 'linear-gradient(160deg,' + colors[3] + ' 0%,' + colors[1] + ' 100%)';
+}
+
+/* ---------------------------------------------------------------------
+   1. 模拟数据：8 款商品
+   每款含：名称 / 货号 / 类目 / 色板 / 成本售价 / 已生成图数 / 一致性基准分
+   --------------------------------------------------------------------- */
+const PRODUCTS = [
+  {
+    sku: 'HD-2301', name: '落肩连帽卫衣 · 燕麦粉', cat: '上装 / 卫衣', art: 'hoodie',
+    colors: ['#E75480', '#F3D3DE', '#3A3A3A', '#FFFFFF'],
+    cost: 62, price: 199, gen: 186,
+    consist: { person: 0.96, garment: 0.94, scene: 0.92,
+      devIdx: 1, devDelta: 12.4, devFrom: '#E75480', devTo: '#D9628F',
+      devNote: '街拍场景中暖色路灯把玫粉主色拉向暖调，ΔE 12.4 超出容差 6，袖口罗纹处出现色带。' }
+  },
+  {
+    sku: 'SN-2412', name: '复古厚底老爹鞋 · 米杏', cat: '鞋履 / 运动鞋', art: 'sneaker',
+    colors: ['#F0E6D8', '#D9C3A5', '#8A8F98', '#FFFFFF'],
+    cost: 118, price: 429, gen: 142,
+    consist: { person: 0.94, garment: 0.91, scene: 0.95,
+      devIdx: 2, devDelta: 8.7, devFrom: '#D9C3A5', devTo: '#C9B7A1',
+      devNote: '户外场景逆光下鞋面网布层次丢失，中底米色被压暗，纹理细节模糊需重绘。' }
+  },
+  {
+    sku: 'CP-1807', name: '刺绣字母棒球帽 · 玫粉', cat: '帽饰 / 棒球帽', art: 'cap',
+    colors: ['#E75480', '#1F1F1F', '#F2EDE4', '#FFFFFF'],
+    cost: 24, price: 89, gen: 97,
+    consist: { person: 0.93, garment: 0.96, scene: 0.90,
+      devIdx: 3, devDelta: 5.2, devFrom: '#1F1F1F', devTo: '#262626',
+      devNote: '棚拍灰幕反光轻微抬高帽檐暗部，ΔE 5.2 在容差内，仅记录不拦截。' }
+  },
+  {
+    sku: 'DR-3320', name: '法式碎花连衣裙 · 粉白', cat: '连衣裙 / 长裙', art: 'dress',
+    colors: ['#F3C7D6', '#E75480', '#7BAE7F', '#FFF8F2'],
+    cost: 96, price: 359, gen: 214,
+    consist: { person: 0.97, garment: 0.89, scene: 0.93,
+      devIdx: 1, devDelta: 14.1, devFrom: '#E75480', devTo: '#CF5F86',
+      devNote: '街拍样张碎花密度被模型平均化，腰线以上花色变密、以下变疏，与实物版型不符。' }
+  },
+  {
+    sku: 'JK-2205', name: '三防冲锋衣 · 松针绿', cat: '外套 / 冲锋衣', art: 'jacket',
+    colors: ['#2F6F5E', '#E8E3DA', '#E75480', '#FFFFFF'],
+    cost: 168, price: 599, gen: 158,
+    consist: { person: 0.92, garment: 0.93, scene: 0.96,
+      devIdx: 2, devDelta: 4.1, devFrom: '#2F6F5E', devTo: '#32715F',
+      devNote: '户外实景光比过大，压胶条反光与面料质感偶有冲突，整体可控。' }
+  },
+  {
+    sku: 'CS-1109', name: '厚底帆布鞋 · 经典白', cat: '鞋履 / 帆布鞋', art: 'canvas',
+    colors: ['#FFFFFF', '#E75480', '#2B2B2B', '#F5EDE6'],
+    cost: 45, price: 159, gen: 121,
+    consist: { person: 0.95, garment: 0.90, scene: 0.91,
+      devIdx: 1, devDelta: 9.8, devFrom: '#E75480', devTo: '#DE6A93',
+      devNote: '街拍样张鞋侧饰条偏紫，与主推色不一致，需按实物色卡回归校正。' }
+  },
+  {
+    sku: 'FH-0912', name: '防晒渔夫帽 · 燕麦', cat: '帽饰 / 渔夫帽', art: 'bucket',
+    colors: ['#EFE3CE', '#C9A57B', '#E75480', '#FFFFFF'],
+    cost: 19, price: 79, gen: 88,
+    consist: { person: 0.94, garment: 0.95, scene: 0.94,
+      devIdx: 3, devDelta: 3.4, devFrom: '#C9A57B', devTo: '#CCA87E',
+      devNote: '帽檐投影方向与场景光位一致，仅包边处有 3.4 ΔE 轻微偏移。' }
+  },
+  {
+    sku: 'KN-4406', name: '马海毛针织衫 · 蜜桃', cat: '上装 / 针织', art: 'knit',
+    colors: ['#F6D8C8', '#D8B39A', '#E75480', '#FFF6F0'],
+    cost: 78, price: 269, gen: 176,
+    consist: { person: 0.96, garment: 0.88, scene: 0.92,
+      devIdx: 2, devDelta: 11.3, devFrom: '#F6D8C8', devTo: '#EBCBB9',
+      devNote: '户外样张马海毛绒感被过度平滑，毛羽结构丢失，色泽整体偏冷 11.3 ΔE。' }
+  }
+];
+
+/* ---------------------------------------------------------------------
+   2. 模拟数据：场景定义 + 每个商品的生成历史
+   --------------------------------------------------------------------- */
+const SCENES = [
+  { key: '电商白底', cls: 'sc-white',  cost: '0.14 元', sec: 6.2, use: '淘宝 / 天猫 主图首图' },
+  { key: '街拍',     cls: 'sc-street', cost: '0.22 元', sec: 9.4, use: '详情页场景段 / 小红书' },
+  { key: '户外',     cls: 'sc-outdoor',cost: '0.22 元', sec: 10.1, use: '功能卖点图 / 类目活动' },
+  { key: '棚拍',     cls: 'sc-studio', cost: '0.18 元', sec: 7.6, use: '天猫旗舰店视觉统一' },
+  { key: '居家',     cls: 'sc-home',   cost: '0.20 元', sec: 8.8, use: '内容种草 / 直播贴片' },
+  { key: '度假',     cls: 'sc-resort', cost: '0.24 元', sec: 11.2, use: '度假系列专题页' }
+];
+
+/* 人工编写的生成历史（每款 3-4 条），体现"个人能力 → 公司产能"的沉淀过程 */
+const GEN_HISTORY = {
+  'HD-2301': [
+    { scene: '电商白底', time: '2024-06-12 09:14', model: 'Flux-Fashion v2 + 卫衣 LoRA', by: 'AI 工厂',
+      pmt: '落肩连帽卫衣，正面平铺，纯白背景，柔和顶光，高细节抓绒面料纹理，无模特，无文字，800x800' },
+    { scene: '街拍',     time: '2024-06-12 09:31', model: 'Flux-Fashion v2 + 场景 LoRA', by: 'AI 工厂',
+      pmt: '亚洲女性模特穿着燕麦粉连帽卫衣，城市街拍，黄昏暖光，浅景深，胶片质感，35mm 定焦' },
+    { scene: '棚拍',     time: '2024-06-11 17:02', model: 'SDXL-Apparel', by: '设计师 手改',
+      pmt: '卫衣平铺 + 侧挂双姿态，浅灰无缝背景，柔光箱 45 度，保留抽绳与帽型结构' },
+    { scene: '度假',     time: '2024-06-10 15:40', model: 'Flux-Fashion v2', by: 'AI 工厂',
+      pmt: '海边栈道场景，模特侧身回头，海风微动衣摆，自然光，暖色调，画面留白右侧放卖点文案' }
+  ],
+  'SN-2412': [
+    { scene: '电商白底', time: '2024-06-12 10:02', model: 'Flux-Shoe v3 + 鞋型 LoRA', by: 'AI 工厂',
+      pmt: '老爹鞋 45 度侧视，纯白背景，底部阴影收敛，鞋面网布与皮革层次清晰，无模特' },
+    { scene: '街头',     time: '2024-06-11 20:18', model: 'Flux-Shoe v3', by: '修图师 手改',
+      pmt: '水泥地特写，鞋头朝向镜头左下，低角度，硬光勾边，突出厚底体积感' },
+    { scene: '棚拍',     time: '2024-06-10 11:26', model: 'SDXL-Apparel', by: 'AI 工厂',
+      pmt: '三色并排展示，浅杏背景，顶部柔光，鞋带走势一致，供详情页色卡使用' }
+  ],
+  'CP-1807': [
+    { scene: '电商白底', time: '2024-06-12 08:48', model: 'Flux-Fashion v2', by: 'AI 工厂',
+      pmt: '棒球帽正侧 45 度，白底，帽型饱满无塌陷，刺绣字母清晰可读，无模特' },
+    { scene: '街拍',     time: '2024-06-11 16:05', model: 'Flux-Fashion v2 + 人物 LoRA', by: 'AI 工厂',
+      pmt: '年轻男模街拍佩戴玫粉棒球帽，逆光剪影感，画面下三分之一留白' },
+    { scene: '居家',     time: '2024-06-09 14:33', model: 'SDXL-Apparel', by: '内容运营 手改',
+      pmt: '窗边自然光，帽子搭在木质桌面上，旁边一本杂志，生活方式感' }
+  ],
+  'DR-3320': [
+    { scene: '电商白底', time: '2024-06-12 09:55', model: 'Flux-Fashion v2 + 裙装 LoRA', by: 'AI 工厂',
+      pmt: '碎花连衣裙正面平铺，纯白背景，裙摆自然下垂，碎花密度与实物一致，800x800' },
+    { scene: '街拍',     time: '2024-06-12 10:12', model: 'Flux-Fashion v2 + 场景 LoRA', by: 'AI 工厂',
+      pmt: '法式街头咖啡馆外，模特自然行走抓拍，粉白碎花裙，午后斜光，浅景深' },
+    { scene: '度假',     time: '2024-06-11 18:20', model: 'Flux-Fashion v2', by: 'AI 工厂',
+      pmt: '海边日落，模特提裙摆转身，逆光轮廓光，暖粉色调，高动态范围' },
+    { scene: '棚拍',     time: '2024-06-10 09:05', model: 'SDXL-Apparel', by: '设计师 手改',
+      pmt: '白棚全身站姿，双柔光箱，裙裾展开，用于天猫详情页版型说明' }
+  ],
+  'JK-2205': [
+    { scene: '户外',     time: '2024-06-12 07:39', model: 'Flux-Outdoor v1', by: 'AI 工厂',
+      pmt: '松针绿冲锋衣，山脊线路徒步场景，冷调晨雾，模特回头，凸显防水面料反光' },
+    { scene: '电商白底', time: '2024-06-11 13:47', model: 'Flux-Fashion v2', by: 'AI 工厂',
+      pmt: '冲锋衣正面挂拍，纯白背景，拉链与压胶条细节清晰，无模特' },
+    { scene: '棚拍',     time: '2024-06-09 10:52', model: 'SDXL-Apparel', by: '商品企划 手改',
+      pmt: '三合一内胆拆分展示，浅灰背景，四宫格排版，用于卖点图' }
+  ],
+  'CS-1109': [
+    { scene: '电商白底', time: '2024-06-12 11:08', model: 'Flux-Shoe v3', by: 'AI 工厂',
+      pmt: '白色帆布鞋 45 度侧视，纯白背景，鞋侧玫粉饰条清晰，无模特' },
+    { scene: '街拍',     time: '2024-06-11 19:31', model: 'Flux-Shoe v3 + 场景 LoRA', by: 'AI 工厂',
+      pmt: '滑板场地面，低角度，鞋头占画面下三分之二，午后强光，颗粒感' },
+    { scene: '居家',     time: '2024-06-10 16:14', model: 'SDXL-Apparel', by: '修图师 手改',
+      pmt: '木地板家居场景，鞋旁放置帆布包，暖光，生活方式感' }
+  ],
+  'FH-0912': [
+    { scene: '电商白底', time: '2024-06-12 08:12', model: 'Flux-Fashion v2', by: 'AI 工厂',
+      pmt: '渔夫帽正侧 30 度，白底，帽檐弧度自然，包边走线清晰，无模特' },
+    { scene: '度假',     time: '2024-06-11 15:26', model: 'Flux-Fashion v2 + 场景 LoRA', by: 'AI 工厂',
+      pmt: '海岛沙滩，模特戴燕麦色渔夫帽遮阳，蓝绿色海面虚化，高饱和夏日感' },
+    { scene: '户外',     time: '2024-06-08 09:44', model: 'Flux-Outdoor v1', by: 'AI 工厂',
+      pmt: '草坡野餐场景，帽子放在野餐布上，草叶前景虚化，暖午后光' }
+  ],
+  'KN-4406': [
+    { scene: '电商白底', time: '2024-06-12 10:41', model: 'Flux-Fashion v2 + 针织 LoRA', by: 'AI 工厂',
+      pmt: '蜜桃色马海毛针织衫平铺，纯白背景，绒毛质感清晰，织纹走向一致，800x800' },
+    { scene: '居家',     time: '2024-06-12 11:03', model: 'Flux-Fashion v2', by: 'AI 工厂',
+      pmt: '居家沙发场景，模特抱膝坐姿，晨间窗光，暖调，突出针织柔软垂坠感' },
+    { scene: '棚拍',     time: '2024-06-10 14:29', model: 'SDXL-Apparel', by: '设计师 手改',
+      pmt: '白棚半身，模特双手插兜，柔光箱正面，用于详情页面料段' },
+    { scene: '户外',     time: '2024-06-09 17:11', model: 'Flux-Outdoor v1', by: 'AI 工厂',
+      pmt: '秋日落叶林间小道，模特侧身行走，逆光绒毛发亮，暖橙色调' }
+  ]
+};
+
+/* ---------------------------------------------------------------------
+   3. 模拟数据：素材资产库（个人产出 vs 已沉淀公司资产）
+   --------------------------------------------------------------------- */
+const ASSETS = [
+  { id: 'AS-10241', sku: 'HD-2301', name: '卫衣 · 电商白底主图', scene: '电商白底', date: '2024-06-12', day: 0,
+    origin: 'AI 工厂', sunk: true,  used: 14, by: 'system', w: 800, h: 800, score: 0.94 },
+  { id: 'AS-10238', sku: 'HD-2301', name: '卫衣 · 街拍模特图', scene: '街拍', date: '2024-06-12', day: 0,
+    origin: 'AI 工厂', sunk: true,  used: 9,  by: 'system', w: 750, h: 1000, score: 0.78 },
+  { id: 'AS-10230', sku: 'DR-3320', name: '连衣裙 · 度假场景图', scene: '度假', date: '2024-06-11', day: 1,
+    origin: 'AI 工厂', sunk: true,  used: 22, by: 'system', w: 1080, h: 1440, score: 0.93 },
+  { id: 'AS-10228', sku: 'DR-3320', name: '连衣裙 · 街拍样张', scene: '街拍', date: '2024-06-12', day: 0,
+    origin: 'AI 工厂', sunk: false, used: 3,  by: 'system', w: 750, h: 1000, score: 0.71 },
+  { id: 'AS-10221', sku: 'SN-2412', name: '老爹鞋 · 三色色卡图', scene: '棚拍', date: '2024-06-10', day: 2,
+    origin: 'AI 工厂', sunk: true,  used: 11, by: 'system', w: 1000, h: 1000, score: 0.91 },
+  { id: 'AS-10216', sku: 'SN-2412', name: '老爹鞋 · 户外逆光', scene: '户外', date: '2024-06-12', day: 0,
+    origin: 'AI 工厂', sunk: false, used: 1,  by: 'system', w: 800, h: 800, score: 0.69 },
+  { id: 'AS-10209', sku: 'CP-1807', name: '棒球帽 · 白底静物', scene: '电商白底', date: '2024-06-12', day: 0,
+    origin: 'AI 工厂', sunk: true,  used: 18, by: 'system', w: 800, h: 800, score: 0.96 },
+  { id: 'AS-10204', sku: 'CP-1807', name: '棒球帽 · 居家生活感', scene: '居家', date: '2024-06-09', day: 3,
+    origin: '个人上传', sunk: false, used: 2, by: '林晓（设计师）', w: 900, h: 1200, score: 0.83 },
+  { id: 'AS-10198', sku: 'JK-2205', name: '冲锋衣 · 山脊徒步', scene: '户外', date: '2024-06-12', day: 0,
+    origin: 'AI 工厂', sunk: true,  used: 16, by: 'system', w: 1080, h: 1440, score: 0.95 },
+  { id: 'AS-10191', sku: 'JK-2205', name: '冲锋衣 · 三合一拆解', scene: '棚拍', date: '2024-06-09', day: 3,
+    origin: '个人上传', sunk: true,  used: 7,  by: '周工（企划）', w: 1200, h: 1200, score: 0.9 },
+  { id: 'AS-10186', sku: 'CS-1109', name: '帆布鞋 · 滑板场抓拍', scene: '街拍', date: '2024-06-11', day: 1,
+    origin: 'AI 工厂', sunk: false, used: 4,  by: 'system', w: 800, h: 800, score: 0.72 },
+  { id: 'AS-10180', sku: 'CS-1109', name: '帆布鞋 · 白底主图', scene: '电商白底', date: '2024-06-12', day: 0,
+    origin: 'AI 工厂', sunk: true,  used: 20, by: 'system', w: 800, h: 800, score: 0.93 },
+  { id: 'AS-10173', sku: 'FH-0912', name: '渔夫帽 · 海岛度假', scene: '度假', date: '2024-06-11', day: 1,
+    origin: 'AI 工厂', sunk: true,  used: 12, by: 'system', w: 1080, h: 1440, score: 0.94 },
+  { id: 'AS-10166', sku: 'FH-0912', name: '渔夫帽 · 草坡野餐', scene: '户外', date: '2024-06-08', day: 4,
+    origin: '个人上传', sunk: false, used: 1,  by: '陈豆（运营）', w: 800, h: 800, score: 0.8 },
+  { id: 'AS-10159', sku: 'KN-4406', name: '针织衫 · 居家晨光', scene: '居家', date: '2024-06-12', day: 0,
+    origin: 'AI 工厂', sunk: true,  used: 13, by: 'system', w: 750, h: 1000, score: 0.92 },
+  { id: 'AS-10152', sku: 'KN-4406', name: '针织衫 · 白底面料图', scene: '电商白底', date: '2024-06-12', day: 0,
+    origin: 'AI 工厂', sunk: false, used: 5,  by: 'system', w: 800, h: 800, score: 0.87 },
+  { id: 'AS-10144', sku: 'HD-2301', name: '卫衣 · 设计师手改棚拍', scene: '棚拍', date: '2024-06-07', day: 5,
+    origin: '个人上传', sunk: false, used: 3,  by: '苏念（设计师）', w: 900, h: 1200, score: 0.85 },
+  { id: 'AS-10137', sku: 'DR-3320', name: '连衣裙 · 白底版型图', scene: '电商白底', date: '2024-06-12', day: 0,
+    origin: 'AI 工厂', sunk: true,  used: 17, by: 'system', w: 800, h: 800, score: 0.95 }
+];
+
+/* 素材库总量统计：个人散落 vs 已沉淀公司资产 */
+const ASSET_STATS = { total: 12480, personal: 3120, sunk: 9360, reuse: 4.8, saving: 268000 };
+
+/* ---------------------------------------------------------------------
+   4. 模拟数据：人工审核队列 6 条
+   --------------------------------------------------------------------- */
+const AUDIT_QUEUE = [
+  { id: 'AU-240612-01', sku: 'HD-2301', scene: '街拍', name: '卫衣 · 街拍模特图 v3',
+    level: 'warn', state: 'pending',
+    ai: '主色一致性 ΔE 12.4（阈值 6）：玫粉 #E75480 被暖光拉向 #D9628F，袖口罗纹出现色带。人物五官与授权模特库相似度 0.96 通过；场景透视通过。建议人工确认是否放行或退回重绘。' },
+  { id: 'AU-240612-02', sku: 'DR-3320', scene: '街拍', name: '连衣裙 · 街拍样张 v2',
+    level: 'bad', state: 'pending',
+    ai: '碎花密度分布与实物版型不一致：腰线以上密度偏高 38%，影响"显瘦"卖点表达；另检测到裙摆边缘有 2 处结构错位。服饰层评分 0.71 低于阈值，建议驳回重绘。' },
+  { id: 'AU-240612-03', sku: 'CP-1807', scene: '电商白底', name: '棒球帽 · 白底静物 v5',
+    level: 'ok', state: 'pending',
+    ai: '三层评分 0.95 / 0.96 / 0.94，全部高于阈值；无文字水印、无侵权元素；帽型饱满、刺绣字母清晰可读。AI 建议直接通过并沉淀为公司资产。' },
+  { id: 'AU-240612-04', sku: 'KN-4406', scene: '户外', name: '针织衫 · 户外逆光 v1',
+    level: 'warn', state: 'pending',
+    ai: '马海毛绒感被过度平滑，毛羽结构丢失，色泽整体偏冷 ΔE 11.3。人物与场景层正常。建议退回并追加负面提示 "smooth, plastic texture, flat shading"。' },
+  { id: 'AU-240612-05', sku: 'CS-1109', scene: '街拍', name: '帆布鞋 · 滑板场抓拍 v2',
+    level: 'ok', state: 'pending',
+    ai: '三层评分 0.95 / 0.90 / 0.91；鞋侧饰条色相偏移 ΔE 9.8 属轻微，不影响主图使用。建议通过并标注"仅限详情页使用，不进首图"。' },
+  { id: 'AU-240612-06', sku: 'JK-2205', scene: '棚拍', name: '冲锋衣 · 三合一拆解图',
+    level: 'bad', state: 'pending',
+    ai: '检测到画面右下角残留疑似品牌水印笔画（置信度 0.82），且拉链齿结构在多处被模型合并。合规风险：水印不可用于天猫主图。建议驳回并要求去水印重出。' }
+];
+
+/* ---------------------------------------------------------------------
+   5. 模拟数据：提示词模板库 + 出图质检检查表
+   --------------------------------------------------------------------- */
+const PMT_TEMPLATES = [
+  { t: '白底主图（服饰）', p: '落肩连帽卫衣，正面平铺，纯白背景，柔和顶光，高细节抓绒面料纹理，无模特，无文字，800x800' },
+  { t: '街拍模特图', p: '亚洲女性模特穿着燕麦粉连帽卫衣，城市街拍，黄昏暖光，浅景深，胶片质感，35mm 定焦' },
+  { t: '户外功能图', p: '松针绿三防冲锋衣，山脊线路徒步场景，冷调晨雾，模特回头，凸显防水面料反光' },
+  { t: '棚拍统一视觉', p: '白棚全身站姿，双柔光箱 45 度，浅灰无缝背景，裙裾自然展开，用于详情页版型说明' },
+  { t: '鞋子 45 度侧视', p: '老爹鞋 45 度侧视，纯白背景，底部阴影收敛，鞋面网布与皮革层次清晰，无模特' },
+  { t: '帽子静物', p: '棒球帽正侧 45 度，白底，帽型饱满无塌陷，刺绣字母清晰可读，无模特' }
+];
+
+const PMT_CHECKLIST = [
+  { k: '无文字水印', d: '主图区域不得出现任何文字、角标、品牌水印', s: 'ok' },
+  { k: '主色 ΔE ≤ 6', d: '服饰主色与实物色卡的 CIEDE2000 色差', s: 'warn' },
+  { k: '结构完整', d: '拉链 / 抽绳 / 罗纹 / 缝线等结构元素不缺失、不粘连', s: 'ok' },
+  { k: '人物授权', d: '模特五官需与授权模特库匹配，不得生成真人明星脸', s: 'ok' },
+  { k: '场景透视', d: '地面投影方向与光位一致，无悬浮、无穿模', s: 'ok' },
+  { k: '分辨率合规', d: '主图 ≥ 800×800，详情页 ≥ 750×1000，比例符合平台要求', s: 'ok' },
+  { k: '平台合规', d: '不含极限词、不含竞品元素、不含未授权 IP', s: 'warn' }
+];
+
+/* ---------------------------------------------------------------------
+   6. 模拟数据：POC 试用反馈
+   --------------------------------------------------------------------- */
+const POC_FEEDBACK = [
+  { name: '苏念', role: '视觉设计师', star: 5, time: '今天 09:42', color: '#E75480',
+    txt: '最大的变化是不用再为一张主图约棚、约模特、约修图了。早上提需求，午饭前 12 张场景图就躺在素材库里，而且色调统一。',
+    tags: ['效率', '待推广'] },
+  { name: '陈豆', role: '内容运营', star: 4, time: '今天 09:15', color: '#D99A3C',
+    txt: '小红书种草图出得很快，但街拍场景的肤色偶尔偏黄，希望人物层一致性再严一点，不然要手工返修。',
+    tags: ['人物一致性', '待优化'] },
+  { name: '周工', role: '商品企划', star: 5, time: '昨天 18:03', color: '#3E9E7A',
+    txt: '素材资产库终于解决"图在谁电脑里"的老问题。以前每个设计师一套图，现在全公司一套色卡、一套场景，视觉终于统一了。',
+    tags: ['资产沉淀', '已验证'] },
+  { name: '林晓', role: '修图师', star: 4, time: '昨天 15:20', color: '#7B61FF',
+    txt: '我原来一天修 3 张精修图，现在主要做"审核 + 局部返修"。返修量比预想少，但服饰主色偏差的兜底提示希望标得更醒目。',
+    tags: ['角色转型', '待优化'] },
+  { name: '老赵', role: '摄影棚主管', star: 3, time: '前天 11:08', color: '#C13A64',
+    txt: '棚拍档期确实空出来了，但 AI 出的户外场景光位偶尔和真实产品图对不上，做详情页拼接时会有割裂感。',
+    tags: ['场景一致性', '待优化'] }
+];
+
+/* POC 验证机制的四个周节点 */
+const POC_MILESTONES = [
+  { w: '第 1 周', t: '范围锁定', d: '选 8 款主推商品、3 类场景，18 名内容岗参与', s: 'done' },
+  { w: '第 2 周', t: '人机对照', d: '同一需求 AI 出图与人工修图并行，盲评打分', s: 'done' },
+  { w: '第 3 周', t: '资产沉淀', d: '验收通过素材入库，建立公司级色卡与场景模板', s: 'done' },
+  { w: '第 4 周', t: '验收复盘', d: '产能 / 质量 / 满意度三维复盘，输出推广方案', s: 'doing' }
+];
+
+/* ---------------------------------------------------------------------
+   7. 模拟数据：产能看板
+   --------------------------------------------------------------------- */
+const CAPACITY = {
+  kpi: [
+    { v: 3,   u: ' 张', k: '传统人均日产（精修）' },
+    { v: 30,  u: ' 张', k: 'AI 工厂人均日产' },
+    { v: 12480, u: ' 张', k: '累计出图' },
+    { v: '91.2', u: '%', k: '一致性一次通过率' }
+  ],
+  compare: [
+    { lbl: '传统 · 修图师', v: 3,  max: 30, cls: 'human', note: '约棚 + 约模特 + 精修，单人单日极限 3 张，且强依赖个人能力' },
+    { lbl: '传统 · 摄影棚', v: 12, max: 30, cls: 'human', note: '棚拍一天产出约 12 张可用图，含布光、换装、后期，成本 380 元/张' },
+    { lbl: 'AI · 素材工厂', v: 30, max: 30, cls: 'ai',    note: '一人一天 30 张三场景图，出图成本 0.2 元/张，公司级色卡统一视觉' }
+  ],
+  summary: [
+    ['出图成本', '¥380 / 张', '¥0.20 / 张'],
+    ['单张平均耗时', '45 分钟', '38 秒'],
+    ['一致性通过率', '依赖个人', '91.2%'],
+    ['素材可复用率', '31%', '78%'],
+    ['返工率', '21.4%', '6.4%']
+  ],
+  weeks: [
+    { w: 'W1', v: 120, t: 620 }, { w: 'W2', v: 260, t: 1180 }, { w: 'W3', v: 410, t: 1640 },
+    { w: 'W4', v: 620, t: 2100 }, { w: 'W5', v: 880, t: 2480 }, { w: 'W6', v: 1120, t: 2760 },
+    { w: 'W7', v: 1380, t: 2910 }, { w: 'W8', v: 1620, t: 2980 }
+  ]
+};
+
+/* 挂车视频分镜：按商品动态生成三段分镜脚本 */
+function videoPlan(p) {
+  return [
+    { no: '分镜 01', dur: '0 - 3s', cls: 'sc-street', shot: '近景 · 缓推',
+      desc: '模特街头迎面走来，画面中心为' + p.name + '，背景车流虚化。字幕打出品类卖点关键词。',
+      vo: '口播：这件' + p.cat.split(' / ')[0] + '我穿了整整一周，今天必须安利给你们。',
+      sub: '开箱必看 · ' + p.name },
+    { no: '分镜 02', dur: '3 - 8s', cls: 'sc-studio', shot: '特写 · 环绕',
+      desc: '产品 360° 环绕特写，重点展示面料纹理、缝线与五金细节，叠加参数浮层。',
+      vo: '口播：面料、走线、五金，我全给你怼近了看清楚。',
+      sub: '细节实拍 · 不磨皮不滤镜' },
+    { no: '分镜 03', dur: '8 - 15s', cls: 'sc-outdoor', shot: '全景 · 拉远',
+      desc: '户外场景拉远，模特转身回望镜头，右下角挂车组件露出商品卡与优惠券。',
+      vo: '口播：想要同款点下方小黄车，今天下单立减 30。',
+      sub: '小黄车已挂 · 限时立减 30' }
+  ];
+}
+
+/* ---------------------------------------------------------------------
+   8. 运行状态
+   --------------------------------------------------------------------- */
+const state = {
+  curIdx: 0,          // 当前选中商品下标
+  subTab: 'hero',     // 画布子页：hero / scene / video
+  mainTab: 'studio',
+  platform: 'taobao',
+  model: 'flux-fashion',
+  size: '800x800',
+  count: 4,
+  scenes: ['电商白底', '街拍', '户外', '棚拍'],
+  generating: false,
+  lastShots: [],      // 最近一次生成的图（供 MCP 返回示例使用）
+  checked: false,     // 是否已完成一致性检测
+  todayGen: 0,        // 今日出图累计
+  sunk: {},           // 素材沉淀状态覆盖表
+  audit: {},          // 审核结果覆盖表
+  fbStar: 4,
+  mcpOpen: false,
+  filter: { sku: 'all', scene: 'all', date: 'all', sunk: 'all', kw: '' }
+};
+
+const cur = () => PRODUCTS[state.curIdx];
+
+/* 素材沉淀状态（可被用户切换） */
+function isSunk(a) {
+  return Object.prototype.hasOwnProperty.call(state.sunk, a.id) ? state.sunk[a.id] : a.sunk;
+}
+/* 审核状态（可被用户切换） */
+function auditState(a) {
+  return state.audit[a.id] || a.state;
+}
+
+/* 场景样式映射 */
+function sceneCls(key) {
+  const s = SCENES.filter(x => x.key === key)[0];
+  return s ? s.cls : 'sc-white';
+}
+
+/* =====================================================================
+   九、渲染：商品池
+   ===================================================================== */
+function renderGoods() {
+  $('#goodsRail').innerHTML = PRODUCTS.map((p, i) => `
+    <button class="good ${i === state.curIdx ? 'on' : ''}" data-gi="${i}">
+      <span class="good-thumb" style="background:${gradOf(p.colors)}">${artSVG(p.art, p.colors)}</span>
+      <span class="good-main">
+        <span class="good-name">${esc(p.name)}</span>
+        <span class="good-sku">${esc(p.sku)}</span>
+        <span class="good-meta">${esc(p.cat)} · 已出 ${p.gen} 图</span>
+        <span class="swatches">${p.colors.map(c => '<i class="sw" style="background:' + c + '"></i>').join('')}</span>
+      </span>
+    </button>`).join('');
+  $('#goodsCount').textContent = PRODUCTS.length + ' 款';
+
+  $$('.good').forEach(el => {
+    el.addEventListener('click', () => {
+      if (state.generating) { toast('正在出图中，请稍候…', 'warn'); return; }
+      selectProduct(Number(el.dataset.gi));
+    });
+  });
+}
+
+function selectProduct(i) {
+  state.curIdx = i;
+  state.checked = false;
+  state.lastShots = [];
+  $$('.good').forEach((el, k) => el.classList.toggle('on', k === i));
+  renderCanvas();
+  renderCtrl();
+  renderToolReturns();
+  const p = cur();
+  $('#ckSku').textContent = p.sku + ' · ' + p.name;
+  toast('已切换商品：' + p.sku + ' ' + p.name, 'ok');
+}
+
+/* =====================================================================
+   十、渲染：画布（商品图 / 场景图 / 视频分镜）
+   ===================================================================== */
+function renderCanvas() {
+  const p = cur();
+  if (state.subTab === 'video') { renderVideo(); return; }
+
+  const sceneCount = state.scenes.length;
+  const plan = state.subTab === 'hero'
+    ? '白底主图 + 模特上身图'
+    : sceneCount + ' 个场景批量出图';
+
+  $('#canvasTitle').textContent = '创作画布 · ' + p.sku;
+
+  $('#canvasBody').innerHTML = `
+    <div class="canvas-hero">
+      <div class="good-thumb" style="width:78px;height:78px;border-radius:20px;background:${gradOf(p.colors)}">
+        ${artSVG(p.art, p.colors)}
+      </div>
+      <div style="flex:1;min-width:0">
+        <span class="kicker">Current Product</span>
+        <div class="big">${esc(p.name.split(' · ')[0])} <b>${esc(p.sku)}</b></div>
+        <div class="desc">${esc(p.cat)} · 成本 ${money(p.cost)} / 售价 ${money(p.price)} · 毛利率 ${pct((p.price - p.cost) / p.price)}
+          · 计划：<b style="color:var(--rose-deep)">${esc(plan)}</b></div>
+      </div>
+      <div class="stat"><b>${p.gen}</b><span>历史出图</span></div>
+    </div>
+
+    <div class="genbar" id="genBar">
+      <div class="genbar-hd"><span id="genLabel">准备中…</span><span class="pct" id="genPct">0%</span></div>
+      <div class="track"><i id="genFill"></i></div>
+    </div>
+
+    <div id="shotArea"></div>`;
+
+  /* 已有生成结果则直接复现，否则显示空状态 */
+  if (state.lastShots.length) {
+    drawShots(state.lastShots, false);
+  } else {
+    $('#shotArea').innerHTML = emptyShotHint();
+  }
+}
+
+function emptyShotHint() {
+  return `
+    <div style="border:1.5px dashed var(--rose-line);border-radius:18px;padding:34px 24px;text-align:center;
+                background:linear-gradient(180deg,#FFFBFD,#FDF3F7)">
+      <div class="kicker" style="margin-bottom:8px">Ready to generate</div>
+      <div style="font-size:15px;font-weight:400;letter-spacing:.08em;color:var(--ink)">画布还是空的</div>
+      <p style="font-size:12px;color:var(--ink-2);margin-top:8px;max-width:460px;margin-left:auto;margin-right:auto;line-height:1.7">
+        在右侧「生成控制台」选择目标平台与出图模型，点击
+        <b style="color:var(--rose-deep)">生成商品图</b> 或
+        <b style="color:var(--rose-deep)">批量生成场景图</b>，
+        也可以先上传一张实拍参考图让 AI 对齐版型。
+      </p>
+    </div>`;
+}
+
+/* 绘制出图结果卡片 */
+function drawShots(shots, animate) {
+  $('#shotArea').innerHTML = '<div class="shot-grid">' + shots.map((s, i) => shotCard(s, i, animate)).join('') + '</div>';
+}
+
+function shotCard(s, i, animate) {
+  const p = cur();
+  const dev = s.deviant;
+  const bg = s.kind === 'model' ? 'linear-gradient(170deg,#FCEDF2,#F4D5E1)' : (s.cls || 'sc-white');
+  const inner = s.kind === 'model'
+    ? '<div class="silhouette"></div><div class="model-art">' + artSVG(p.art, p.colors) + '</div>'
+    : artSVG(p.art, p.colors);
+  return `
+    <figure class="shot ${dev ? 'dev' : ''}" style="${animate ? 'animation-delay:' + (i * 40) + 'ms' : ''}">
+      <div class="shot-img ${s.cls || ''}" style="background:${bg}">
+        <span class="tagx">${esc(s.tag)}</span>
+        <span class="scorex">${s.score.toFixed(2)}</span>
+        ${inner}
+      </div>
+      <figcaption class="shot-cap">
+        <b>${esc(s.title)}</b>
+        <span class="meta">${esc(s.size)} · ${esc(s.latency)} · ${esc(s.model)}</span>
+        <div class="pmt">${esc(s.pmt)}</div>
+      </figcaption>
+      ${dev ? `
+      <div class="dev-flag">
+        <b>⚠ 一致性偏差 · ${esc(dev.layer)}层 ${dev.score.toFixed(2)}（阈值 0.85）</b>
+        ${esc(dev.note)}
+        <span class="dev-chip"><i style="background:${esc(dev.from)}"></i>${esc(dev.from)}</span>
+        <span class="dev-chip"><i style="background:${esc(dev.to)}"></i>${esc(dev.to)}</span>
+        <span class="dev-chip">ΔE ${dev.delta}</span>
+      </div>` : ''}
+    </figure>`;
+}
+
+/* 渲染：挂车视频分镜 */
+function renderVideo() {
+  const p = cur();
+  $('#canvasTitle').textContent = '挂车视频素材 · ' + p.sku;
+  const plan = videoPlan(p);
+
+  $('#canvasBody').innerHTML = `
+    <div class="canvas-hero">
+      <div class="good-thumb" style="width:78px;height:78px;border-radius:20px;background:${gradOf(p.colors)}">
+        ${artSVG(p.art, p.colors)}
+      </div>
+      <div style="flex:1;min-width:0">
+        <span class="kicker">Short Video Storyboard</span>
+        <div class="big">挂车短视频 <b>15s</b> · 三段式分镜</div>
+        <div class="desc">9:16 竖版 · 1080×1920 · 生成 3 段分镜画面 + 口播文案 + 字幕，可直接进剪辑软件合成</div>
+      </div>
+      <div class="stat"><b>15s</b><span>视频时长</span></div>
+    </div>
+
+    <div class="story-grid">
+      ${plan.map(s => `
+        <article class="story">
+          <div class="story-img ${s.cls}">
+            <span class="no">${esc(s.no)}</span>
+            <div class="silhouette" style="opacity:.9"></div>
+            ${artSVG(p.art, p.colors)}
+            <div class="sub">${esc(s.sub)}</div>
+            <span class="dur">${esc(s.dur)}</span>
+          </div>
+          <div class="story-bd">
+            <b>${esc(s.shot)}</b>
+            <p>${esc(s.desc)}</p>
+            <p style="color:var(--rose-deep);margin-top:7px">${esc(s.vo)}</p>
+            <div style="display:flex;gap:8px;margin-top:11px;flex-wrap:wrap">
+              <button class="btn sm ghost" data-regen="${esc(s.no)}">重出此镜</button>
+              <button class="btn sm" data-addstory="${esc(s.no)}">加入素材库</button>
+            </div>
+          </div>
+        </article>`).join('')}
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h3>挂车组件配置 <span class="r">平台：淘宝 / 天猫 · 短视频挂车</span></h3>
+      <div class="kpi-row">
+        <div class="kpi"><div class="v">${esc(p.sku)}</div><div class="k">挂车商品</div></div>
+        <div class="kpi plain"><div class="v">${money(p.price)}</div><div class="k">挂车价</div></div>
+        <div class="kpi plain"><div class="v">立减 30</div><div class="k">优惠券</div></div>
+        <div class="kpi"><div class="v">8 - 15s</div><div class="k">挂车露出时段</div></div>
+      </div>
+    </div>`;
+
+  /* 分镜按钮交互 */
+  $$('[data-regen]').forEach(b => b.addEventListener('click', () => {
+    toast('已提交重出请求：' + b.dataset.regen + '（' + p.sku + '），预计 12 秒完成', 'ok');
+  }));
+  $$('[data-addstory]').forEach(b => b.addEventListener('click', () => {
+    toast('分镜 ' + b.dataset.addstory + ' 已加入素材库，标记为「待沉淀」', 'ok');
+  }));
+}
+
+/* =====================================================================
+   十一、渲染：生成控制台
+   ===================================================================== */
+function renderCtrl() {
+  const box = $('#ctrlBody');
+  $('#ctrlHint').textContent = state.subTab === 'hero' ? '商品图' : (state.subTab === 'scene' ? '场景批量' : '视频');
+
+  if (state.subTab === 'video') {
+    box.innerHTML = `
+      <div class="ctrl-sec">
+        <div class="lbl">视频规格</div>
+        <select class="field" id="cVidSpec">
+          <option>9:16 竖版 · 1080×1920（挂车）</option>
+          <option>1:1 方形 · 1080×1080（信息流）</option>
+          <option>16:9 横版 · 1920×1080（详情页）</option>
+        </select>
+      </div>
+      <div class="ctrl-sec">
+        <div class="lbl">分镜数量</div>
+        <div class="chips" id="cVidSeg">
+          <button class="chip" data-v="2">2 段</button>
+          <button class="chip on" data-v="3">3 段</button>
+          <button class="chip" data-v="4">4 段</button>
+        </div>
+      </div>
+      <div class="ctrl-sec">
+        <div class="lbl">口播风格</div>
+        <div class="chips" id="cVidTone">
+          <button class="chip on">闺蜜安利</button>
+          <button class="chip">专业测评</button>
+          <button class="chip">剧情反转</button>
+        </div>
+      </div>
+      <button class="btn block" id="btnMakeVideo">生成分镜脚本</button>
+      <button class="btn ghost block" id="btnMakeVideoVoice">生成配音文案</button>
+      <p style="font-size:11px;color:var(--ink-3);margin-top:12px;line-height:1.7">
+        分镜画面使用同一套商品 LoRA 与场景 LoRA，保证 15 秒内三段画面的服饰色卡完全一致。
+      </p>`;
+    $$('#cVidSeg .chip').forEach(c => c.addEventListener('click', () => {
+      $$('#cVidSeg .chip').forEach(x => x.classList.remove('on')); c.classList.add('on');
+      toast('分镜数量：' + c.textContent, 'ok');
+    }));
+    $$('#cVidTone .chip').forEach(c => c.addEventListener('click', () => {
+      $$('#cVidTone .chip').forEach(x => x.classList.remove('on')); c.classList.add('on');
+      toast('口播风格：' + c.textContent, 'ok');
+    }));
+    $('#btnMakeVideo').addEventListener('click', () => {
+      renderVideo();
+      toast('已生成 ' + cur().sku + ' 的三段式分镜脚本', 'ok');
+    });
+    $('#btnMakeVideoVoice').addEventListener('click', () => {
+      toast('配音文案已生成：15 秒 / 46 字，语速建议 3.1 字每秒', 'ok');
+    });
+    return;
+  }
+
+  /* hero / scene 共用控制台 */
+  const p = cur();
+  box.innerHTML = `
+    <div class="ctrl-sec">
+      <div class="lbl">目标平台</div>
+      <select class="field" id="cPlatform">
+        <option value="taobao" ${state.platform === 'taobao' ? 'selected' : ''}>淘宝 · 主图 / 详情页</option>
+        <option value="tmall" ${state.platform === 'tmall' ? 'selected' : ''}>天猫 · 旗舰店视觉规范</option>
+        <option value="douyin" ${state.platform === 'douyin' ? 'selected' : ''}>抖音 · 挂车短视频</option>
+        <option value="xhs" ${state.platform === 'xhs' ? 'selected' : ''}>小红书 · 种草笔记</option>
+      </select>
+    </div>
+
+    <div class="ctrl-sec">
+      <div class="lbl">出图模型</div>
+      <select class="field" id="cModel">
+        <option value="flux-fashion" ${state.model === 'flux-fashion' ? 'selected' : ''}>Flux-Fashion v2 + 商品 LoRA</option>
+        <option value="flux-shoe" ${state.model === 'flux-shoe' ? 'selected' : ''}>Flux-Shoe v3 + 鞋型 LoRA</option>
+        <option value="sdxl-apparel" ${state.model === 'sdxl-apparel' ? 'selected' : ''}>SDXL-Apparel（统一视觉）</option>
+        <option value="flux-outdoor" ${state.model === 'flux-outdoor' ? 'selected' : ''}>Flux-Outdoor v1（实景场景）</option>
+      </select>
+    </div>
+
+    <div class="ctrl-sec">
+      <div class="lbl">输出尺寸</div>
+      <div class="chips" id="cSize">
+        <button class="chip ${state.size === '800x800' ? 'on' : ''}" data-v="800x800">1:1 · 800</button>
+        <button class="chip ${state.size === '750x1000' ? 'on' : ''}" data-v="750x1000">3:4 · 750</button>
+        <button class="chip ${state.size === '1080x1920' ? 'on' : ''}" data-v="1080x1920">9:16 · 1080</button>
+      </div>
+    </div>
+
+    <div class="ctrl-sec">
+      <div class="lbl">出图数量</div>
+      <div class="chips" id="cCount">
+        ${[2, 4, 6, 8].map(n => '<button class="chip ' + (state.count === n ? 'on' : '') + '" data-v="' + n + '">' + n + ' 张</button>').join('')}
+      </div>
+    </div>
+
+    <div class="ctrl-sec" id="scenePickWrap" style="${state.subTab === 'scene' ? '' : 'display:none'}">
+      <div class="lbl">场景多选（已选 <span id="sceneSel">${state.scenes.length}</span>）</div>
+      <div class="chips" id="cScenes">
+        ${SCENES.map(s => '<button class="chip ' + (state.scenes.indexOf(s.key) >= 0 ? 'on' : '') + '" data-v="' + s.key + '">' + s.key + '</button>').join('')}
+      </div>
+    </div>
+
+    <div class="ctrl-sec">
+      <div class="lbl">参考图（可选）</div>
+      <img id="upPreview" alt="上传的参考图" hidden>
+      <div class="upload-zone" id="upZone">
+        <div class="ic">＋</div>
+        <b>上传实拍参考图</b>
+        <div class="hint">本地读取，不上传服务器 · 支持 jpg / png</div>
+      </div>
+      <button class="btn ghost block" id="btnSample">加载样例</button>
+    </div>
+
+    <button class="btn block" id="btnGenHero">${state.subTab === 'scene' ? '批量生成场景图' : '生成商品图（主图 + 模特图）'}</button>
+    <button class="btn ghost block" id="btnGenCheck">对最近出图做一致性检测</button>
+    <p style="font-size:11px;color:var(--ink-3);margin-top:12px;line-height:1.7">
+      当前商品 <b style="color:var(--rose-deep)">${esc(p.sku)}</b>：已绑定专属 LoRA，主色卡
+      ${p.colors.map(c => '<i class="sw" style="display:inline-block;vertical-align:-1px;background:' + c + '"></i>').join(' ')}
+      ，出图会自动套用公司级色卡与场景模板。
+    </p>`;
+
+  bindCtrl();
+}
+
+/* 控制台事件绑定 */
+function bindCtrl() {
+  const sel = $('#cPlatform');
+  if (sel) sel.addEventListener('change', () => {
+    state.platform = sel.value;
+    toast('目标平台已切换：' + sel.options[sel.selectedIndex].text, 'ok');
+  });
+  const mdl = $('#cModel');
+  if (mdl) mdl.addEventListener('change', () => {
+    state.model = mdl.value;
+    toast('出图模型已切换：' + mdl.options[mdl.selectedIndex].text, 'ok');
+  });
+
+  $$('#cSize .chip').forEach(c => c.addEventListener('click', () => {
+    $$('#cSize .chip').forEach(x => x.classList.remove('on'));
+    c.classList.add('on');
+    state.size = c.dataset.v;
+    toast('输出尺寸：' + c.textContent, 'ok');
+  }));
+
+  $$('#cCount .chip').forEach(c => c.addEventListener('click', () => {
+    $$('#cCount .chip').forEach(x => x.classList.remove('on'));
+    c.classList.add('on');
+    state.count = Number(c.dataset.v);
+    toast('出图数量：' + c.textContent, 'ok');
+  }));
+
+  $$('#cScenes .chip').forEach(c => c.addEventListener('click', () => {
+    const k = c.dataset.v;
+    const i = state.scenes.indexOf(k);
+    if (i >= 0) {
+      if (state.scenes.length <= 1) { toast('至少保留一个场景', 'warn'); return; }
+      state.scenes.splice(i, 1); c.classList.remove('on');
+    } else {
+      state.scenes.push(k); c.classList.add('on');
+    }
+    $('#sceneSel').textContent = state.scenes.length;
+    toast('已选场景 ' + state.scenes.length + ' 个：' + state.scenes.join(' / '));
+  }));
+
+  const zone = $('#upZone');
+  if (zone) zone.addEventListener('click', triggerUpload);
+  const btnSample = $('#btnSample');
+  if (btnSample) btnSample.addEventListener('click', loadSampleImage);
+  const bh = $('#btnGenHero');
+  if (bh) bh.addEventListener('click', () => generate(state.subTab === 'scene' ? 'scene' : 'hero'));
+  const bc = $('#btnGenCheck');
+  if (bc) bc.addEventListener('click', () => {
+    if (!state.lastShots.length) { toast('请先生成图片，再做一致性检测', 'warn'); return; }
+    runCheck();
+  });
+}
+
+/* =====================================================================
+   十二、生成流水线（进度条 + 骨架屏 + 逐张出图）
+   ===================================================================== */
+function buildShots(kind) {
+  const p = cur();
+  const mdlName = { 'flux-fashion': 'Flux-Fashion v2', 'flux-shoe': 'Flux-Shoe v3',
+    'sdxl-apparel': 'SDXL-Apparel', 'flux-outdoor': 'Flux-Outdoor v1' }[state.model];
+  const shots = [];
+
+  if (kind === 'hero') {
+    shots.push({
+      tag: 'hero', title: '白底主图', kind: 'hero', cls: 'sc-white',
+      size: state.size, latency: '6.2s', model: mdlName,
+      pmt: p.name + '，正面平铺，纯白背景，柔和顶光，高细节面料纹理，无模特，无文字，' + state.size,
+      score: 0.94
+    });
+    shots.push({
+      tag: 'model', title: '模特上身图', kind: 'model', cls: '',
+      size: state.size === '800x800' ? '750x1000' : state.size, latency: '9.1s', model: mdlName,
+      pmt: '亚洲女性模特穿着' + p.name + '，全身站姿，浅灰无缝背景，双柔光箱 45 度，突出面料垂坠感',
+      score: 0.92
+    });
+    for (let i = 2; i < state.count; i++) {
+      shots.push({
+        tag: 'detail', title: '细节图 ' + (i - 1), kind: 'hero',
+        cls: ['sc-studio', 'sc-home', 'sc-resort'][i % 3],
+        size: state.size, latency: (5.4 + i).toFixed(1) + 's', model: mdlName,
+        pmt: p.name + '，局部特写：' + ['缝线与罗纹', '五金与拉链', '面料纹理'][i % 3] + '，微距，柔和侧光',
+        score: 0.9
+      });
+    }
+    return shots;
+  }
+
+  /* 场景图批量 */
+  const devIdx = p.consist.devIdx % state.scenes.length;
+  state.scenes.forEach((sk, i) => {
+    const sc = SCENES.filter(x => x.key === sk)[0] || SCENES[0];
+    const isDev = (i === devIdx);
+    const score = isDev ? (p.consist.garment - 0.02) : (0.90 + ((i * 3) % 6) / 100);
+    shots.push({
+      tag: sk, title: sk + ' 场景图', kind: isDev ? 'model' : 'hero', cls: sc.cls,
+      size: '1080x1440', latency: sc.sec.toFixed(1) + 's', model: mdlName,
+      pmt: p.name + '，' + sk + '场景，' + sc.use + '，自然光，服装色卡严格对齐公司标准',
+      score: score,
+      deviant: isDev ? {
+        layer: '服饰', score: p.consist.garment - 0.02,
+        note: p.consist.devNote, from: p.consist.devFrom, to: p.consist.devTo, delta: p.consist.devDelta
+      } : null
+    });
+  });
+  return shots;
+}
+
+async function generate(kind) {
+  if (state.generating) { toast('正在出图中，请稍候…', 'warn'); return; }
+  const p = cur();
+  state.generating = true;
+  state.checked = false;
+
+  const bar = $('#genBar');
+  const label = $('#genLabel');
+  const fill = $('#genFill');
+  const pctEl = $('#genPct');
+
+  const shots = buildShots(kind);
+  const stages = kind === 'scene'
+    ? ['解析商品结构与公司色卡', '调用场景 LoRA 合成 ' + shots.length + ' 个场景', '一致性预检与色差回归', '写入素材库草稿箱']
+    : ['解析商品图与版型结构', '调用商品 LoRA 生成 ' + shots.length + ' 张', '面部与服饰细节精修', '生成缩略图与元数据'];
+
+  /* 骨架屏 */
+  bar.classList.add('on');
+  fill.style.width = '0%';
+  pctEl.textContent = '0%';
+  $('#shotArea').innerHTML = '<div class="skel-grid">' + shots.map(() =>
+    '<div class="skel"><div class="sk-img"></div><div class="sk-line"></div><div class="sk-line s"></div></div>').join('') + '</div>';
+
+  /* 阶段推进 */
+  for (let i = 0; i < stages.length; i++) {
+    label.textContent = stages[i];
+    const target = Math.round(((i + 1) / stages.length) * 92);
+    fill.style.width = target + '%';
+    pctEl.textContent = target + '%';
+    await sleep(420);
+  }
+
+  /* 逐张出图 */
+  const drawn = [];
+  for (let i = 0; i < shots.length; i++) {
+    drawn.push(shots[i]);
+    drawShots(drawn, true);
+    const v = 92 + Math.round(((i + 1) / shots.length) * 8);
+    fill.style.width = v + '%';
+    pctEl.textContent = v + '%';
+    await sleep(340);
+  }
+
+  label.textContent = '已完成 · 共 ' + shots.length + ' 张，用时 ' + (3.6 + shots.length * 0.34).toFixed(1) + ' 秒';
+  fill.style.width = '100%';
+  pctEl.textContent = '100%';
+
+  /* 数据回写 */
+  state.lastShots = shots;
+  p.gen += shots.length;
+  state.todayGen += shots.length;
+  state.generating = false;
+
+  countUp($('#topGen'), 0, state.todayGen, 700);
+  renderGoods();
+  const heroStat = $('.canvas-hero .stat b');
+  if (heroStat) heroStat.textContent = p.gen;
+
+  const devCount = shots.filter(s => s.deviant).length;
+  toast('出图完成：' + p.sku + ' 共 ' + shots.length + ' 张，用时 ' +
+    (3.6 + shots.length * 0.34).toFixed(1) + ' 秒', 'ok');
+  if (devCount) {
+    setTimeout(() => toast('一致性预检：' + devCount + ' 张服饰层偏差，已标红待人工确认', 'warn'), 620);
+  }
+  setTimeout(() => bar.classList.remove('on'), 1400);
+}
+
+/* =====================================================================
+   十三、一致性检测（三层：人物 / 服饰 / 场景）
+   ===================================================================== */
+function reportOf(p) {
+  const c = p.consist;
+  const shots = state.lastShots.length ? state.lastShots : buildShots('scene');
+  const rows = shots.map((s, i) => {
+    const dev = s.deviant;
+    return {
+      idx: i,
+      tag: s.tag,
+      title: s.title,
+      person: +(c.person - ((i * 7) % 4) / 100).toFixed(4),
+      garment: dev ? +dev.score.toFixed(4) : +(c.garment - ((i * 5) % 3) / 100).toFixed(4),
+      scene: +(c.scene - ((i * 3) % 3) / 100).toFixed(4),
+      deviant: dev || null
+    };
+  });
+  const avg = (k) => rows.reduce((a, b) => a + b[k], 0) / rows.length;
+  return {
+    sku: p.sku,
+    rows: rows,
+    layer: { person: avg('person'), garment: avg('garment'), scene: avg('scene') },
+    bad: rows.filter(r => r.deviant).length
+  };
+}
+
+function runCheck() {
+  const p = cur();
+  const rep = reportOf(p);
+  state.checked = true;
+  $('#ckSku').textContent = p.sku + ' · ' + p.name;
+
+  /* 环形动画 */
+  const setRing = (id, v, r) => {
+    const el = $(id);
+    if (!el) return;
+    const C = 2 * Math.PI * r;
+    el.setAttribute('stroke-dasharray', (C * v).toFixed(1) + ' ' + C.toFixed(1));
+  };
+  setRing('#ringPerson', 0, 54); setRing('#ringGarment', 0, 40); setRing('#ringScene', 0, 26);
+  setTimeout(() => {
+    setRing('#ringPerson', rep.layer.person, 54);
+    setRing('#ringGarment', rep.layer.garment, 40);
+    setRing('#ringScene', rep.layer.scene, 26);
+  }, 60);
+
+  const total = (rep.layer.person * 0.3 + rep.layer.garment * 0.45 + rep.layer.scene * 0.25);
+  countUp($('#ringTotal'), 0, total * 100, 900, v => v.toFixed(1));
+
+  /* 三层评分条 */
+  const layers = [
+    { k: '人物层', key: 'person', note: '模特五官 / 体型 / 发型与授权模特库比对，权重 30%' },
+    { k: '服饰层', key: 'garment', note: '款式结构 / 面料纹理 / 主色 ΔE 色差，权重 45%' },
+    { k: '场景层', key: 'scene', note: '透视 / 光照 / 投影 / 道具一致性，权重 25%' }
+  ];
+  $('#layerList').innerHTML = layers.map(l => {
+    const v = rep.layer[l.key];
+    const cls = v >= 0.9 ? 'ok' : (v >= 0.85 ? 'warn' : 'danger');
+    const bad = v < 0.85;
+    return `
+      <div class="layer ${bad ? 'bad' : ''}">
+        <div class="lh"><b>${l.k}</b><span style="font-size:10px;color:var(--ink-3)">${bad ? '未达标' : '通过'}</span>
+          <span class="sc" style="color:${bad ? '#D63B54' : (v >= 0.9 ? '#3E9E7A' : '#D6992C')}">${v.toFixed(3)}</span></div>
+        <div class="bar"><i class="${cls}" data-w="${(v * 100).toFixed(1)}"></i></div>
+        <div class="note">${esc(l.note)}</div>
+      </div>`;
+  }).join('');
+  setTimeout(() => $$('#layerList .bar > i').forEach(el => { el.style.width = el.dataset.w + '%'; }), 80);
+
+  /* 明细表 */
+  $('#ckTableWrap').innerHTML = `
+    <table class="cmp-table">
+      <thead><tr>
+        <th style="width:32%">出图</th><th>人物层</th><th>服饰层</th><th>场景层</th><th style="width:16%">结论</th>
+      </tr></thead>
+      <tbody>
+        ${rep.rows.map(r => `
+          <tr class="${r.deviant ? 'hit' : ''}">
+            <td><b style="font-weight:600">${esc(r.title)}</b>
+              <div style="font-size:10.5px;color:var(--ink-3);font-family:var(--mono)">${esc(r.tag)}</div></td>
+            <td><span style="font-family:var(--mono)">${r.person.toFixed(3)}</span></td>
+            <td><span style="font-family:var(--mono);${r.deviant ? 'color:#D63B54;font-weight:700' : ''}">${r.garment.toFixed(3)}</span>
+              ${r.deviant ? '<span class="pill bad" style="margin-left:7px">颜色偏差 ΔE ' + r.deviant.delta + '</span>' : ''}</td>
+            <td><span style="font-family:var(--mono)">${r.scene.toFixed(3)}</span></td>
+            <td>${r.deviant ? '<span class="pill bad">退回重绘</span>' : '<span class="pill ok">自动放行</span>'}</td>
+          </tr>`).join('')}
+      </tbody>
+    </table>`;
+
+  /* 偏差归因 */
+  const bads = rep.rows.filter(r => r.deviant);
+  $('#ckAdvice').innerHTML = bads.length ? bads.map((r, i) => `
+    <div class="dev-flag" style="margin:0 0 12px">
+      <b>${i + 1}. ${esc(r.title)} · ${esc(r.deviant.layer)}层偏差</b>
+      ${esc(r.deviant.note)}
+      <div style="margin-top:6px">
+        <span class="dev-chip"><i style="background:${esc(r.deviant.from)}"></i>标准色 ${esc(r.deviant.from)}</span>
+        <span class="dev-chip"><i style="background:${esc(r.deviant.to)}"></i>生成色 ${esc(r.deviant.to)}</span>
+        <span class="dev-chip">ΔE ${r.deviant.delta} / 容差 6</span>
+      </div>
+      <div style="margin-top:8px;color:var(--ink-2)">
+        <b style="color:var(--ink)">修图建议：</b>在提示词中追加
+        “color-accurate, sRGB #{0}” 并把负面提示补为
+        “color shift, warm cast, oversaturated, color banding, smooth, plastic”，
+        或以标准色卡图作为 ControlNet 参考重出。
+      </div>
+    </div>`).join('') : '<p style="font-size:12px;color:var(--ink-2)">本批次全部三层达标，无偏差项。</p>';
+
+  $('#ckSample').textContent = rep.rows.length;
+  $('#ckBad').textContent = rep.bad;
+  $('#ckPass').textContent = rep.rows.length - rep.bad;
+
+  toast('一致性检测完成：综合 ' + (total * 100).toFixed(1) + ' 分，' +
+    (rep.bad ? rep.bad + ' 张服饰层偏差已标红' : '三层全部达标'), rep.bad ? 'warn' : 'ok');
+}
+
+/* 切换到一致性验收 Tab 并执行检测 */
+function gotoCheck() {
+  if (!state.lastShots.length) { toast('请先在创作工作台生成图片', 'warn'); return; }
+  switchMainTab('check');
+  runCheck();
+}
+
+/* 一致性验收 Tab 的默认呈现（使用内置 mock 报告，保证无输入也有内容） */
+function renderCheckDefault() {
+  const p = cur();
+  state.lastShots = [];
+  $('#ckSku').textContent = p.sku + ' · ' + p.name;
+  const rep = reportOf(p);
+  /* 复用 runCheck 的渲染，但先备份 restore */
+  const backup = state.lastShots;
+  state.lastShots = buildShots('scene');
+  runCheck();
+  state.lastShots = backup;
+  /* 恢复 tab 上真实数值（避免首屏 toast 干扰） */
+  $('#ckSku').textContent = p.sku + ' · ' + p.name;
+}
+
+/* =====================================================================
+   十四、素材资产库
+   ===================================================================== */
+function renderAssetKpi() {
+  const sunkCount = ASSETS.filter(a => isSunk(a)).length;
+  $('#assetKpi').innerHTML = `
+    <div class="kpi"><div class="v">${ASSET_STATS.total.toLocaleString('zh-CN')}<small> 张</small></div><div class="k">素材总量</div></div>
+    <div class="kpi plain"><div class="v">${ASSET_STATS.personal.toLocaleString('zh-CN')}<small> 张</small></div><div class="k">个人产出（散落在个人电脑）</div></div>
+    <div class="kpi"><div class="v">${ASSET_STATS.sunk.toLocaleString('zh-CN')}<small> 张</small></div><div class="k">已沉淀公司资产</div></div>
+    <div class="kpi plain"><div class="v">${ASSET_STATS.reuse}<small> 次</small></div><div class="k">单素材平均复用</div></div>
+    <div class="kpi"><div class="v">${money(ASSET_STATS.saving)}</div><div class="k">累计节省棚拍/修图成本</div></div>
+    <div class="kpi plain"><div class="v">${sunkCount}<small> / ${ASSETS.length}</small></div><div class="k">当前列表已沉淀</div></div>`;
+  $('#tabNAsset').textContent = ASSETS.length;
+}
+
+function filteredAssets() {
+  const f = state.filter;
+  return ASSETS.filter(a => {
+    if (f.sku !== 'all' && a.sku !== f.sku) return false;
+    if (f.scene !== 'all' && a.scene !== f.scene) return false;
+    if (f.date !== 'all' && a.day > Number(f.date)) return false;
+    if (f.sunk === 'sunk' && !isSunk(a)) return false;
+    if (f.sunk === 'raw' && isSunk(a)) return false;
+    if (f.kw) {
+      const hay = (a.sku + a.name + a.scene + a.id + a.by).toLowerCase();
+      if (hay.indexOf(f.kw.toLowerCase()) < 0) return false;
+    }
+    return true;
+  });
+}
+
+function renderAssets() {
+  const list = filteredAssets();
+  const grid = $('#assetGrid');
+  grid.innerHTML = list.map(a => {
+    const p = PRODUCTS.filter(x => x.sku === a.sku)[0] || PRODUCTS[0];
+    const sunk = isSunk(a);
+    return `
+      <article class="asset ${sunk ? 'sunk' : ''}" data-aid="${esc(a.id)}">
+        <div class="asset-img" style="background:${gradOf(p.colors)}">${artSVG(p.art, p.colors)}</div>
+        <div class="asset-bd">
+          <div class="nm">${esc(a.name)}</div>
+          <div class="mt">${esc(a.id)} · ${esc(a.sku)} · ${a.w}×${a.h}</div>
+          <div class="row">
+            <span class="tagx-s">${esc(a.scene)}</span>
+            <span class="tagx-s">${esc(a.origin)}</span>
+            <span class="tagx-s">${esc(a.date)}</span>
+          </div>
+          <div class="row" style="justify-content:space-between">
+            <span style="font-size:10.5px;color:var(--ink-3)">复用 ${a.used} 次 · 一致性 ${a.score.toFixed(2)}</span>
+          </div>
+          <div class="row">
+            <button class="btn sm ${sunk ? 'ghost' : ''}" data-sink="${esc(a.id)}">${sunk ? '取消沉淀' : '标记为沉淀'}</button>
+            <span style="margin-left:auto;font-size:10.5px;color:var(--ink-3)">${esc(a.by)}</span>
+          </div>
+        </div>
+      </article>`;
+  }).join('');
+
+  $('#assetEmpty').textContent = list.length ? '' : '没有符合条件的素材，试试重置筛选条件。';
+  $('#tabNAsset').textContent = list.length;
+
+  $$('[data-sink]').forEach(b => b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const id = b.dataset.sink;
+    const a = ASSETS.filter(x => x.id === id)[0];
+    const now = !isSunk(a);
+    state.sunk[id] = now;
+    renderAssets();
+    renderAssetKpi();
+    toast(now ? '已沉淀为公司资产：' + a.name + '（全公司可复用）' : '已取消沉淀：' + a.name, now ? 'ok' : 'warn');
+  }));
+
+  $$('.asset').forEach(el => el.addEventListener('click', () => {
+    const a = ASSETS.filter(x => x.id === el.dataset.aid)[0];
+    toast('素材 ' + a.id + ' · ' + a.name + ' · 复用 ' + a.used + ' 次 · 上传人 ' + a.by);
+  }));
+}
+
+function renderAssetFilters() {
+  const sel = $('#fSku');
+  sel.innerHTML = '<option value="all">全部商品</option>' +
+    PRODUCTS.map(p => '<option value="' + esc(p.sku) + '">' + esc(p.sku + ' ' + p.name.split(' · ')[0]) + '</option>').join('');
+  sel.value = state.filter.sku;
+
+  sel.addEventListener('change', () => { state.filter.sku = sel.value; renderAssets(); toast('按商品筛选：' + sel.options[sel.selectedIndex].text); });
+  $('#fScene').addEventListener('change', (e) => { state.filter.scene = e.target.value; renderAssets(); toast('按场景筛选：' + e.target.options[e.target.selectedIndex].text); });
+  $('#fDate').addEventListener('change', (e) => { state.filter.date = e.target.value; renderAssets(); toast('按日期筛选：' + e.target.options[e.target.selectedIndex].text); });
+  $('#fSunk').addEventListener('change', (e) => { state.filter.sunk = e.target.value; renderAssets(); toast('按状态筛选：' + e.target.options[e.target.selectedIndex].text); });
+  $('#fKw').addEventListener('input', (e) => { state.filter.kw = e.target.value.trim(); renderAssets(); });
+
+  $('#btnAssetReset').addEventListener('click', () => {
+    state.filter = { sku: 'all', scene: 'all', date: 'all', sunk: 'all', kw: '' };
+    $('#fSku').value = 'all'; $('#fScene').value = 'all'; $('#fDate').value = 'all'; $('#fSunk').value = 'all'; $('#fKw').value = '';
+    renderAssets();
+    toast('已重置素材库筛选条件', 'ok');
+  });
+
+  $('#btnAssetSinkAll').addEventListener('click', () => {
+    const list = filteredAssets();
+    if (!list.length) { toast('当前没有可沉淀的素材', 'warn'); return; }
+    list.forEach(a => { state.sunk[a.id] = true; });
+    renderAssets(); renderAssetKpi();
+    toast('已批量沉淀 ' + list.length + ' 张素材为公司资产', 'ok');
+  });
+}
+
+/* =====================================================================
+   十五、人工审核队列
+   ===================================================================== */
+function renderAudit() {
+  const done = AUDIT_QUEUE.filter(a => auditState(a) !== 'pending').length;
+  $('#auditDone').textContent = done;
+  $('#tabNAudit').textContent = AUDIT_QUEUE.length - done;
+  const w = Math.round((done / AUDIT_QUEUE.length) * 100);
+  const bar = $('#auditBar');
+  bar.className = done === AUDIT_QUEUE.length ? 'ok' : '';
+  setTimeout(() => { bar.style.width = w + '%'; }, 60);
+  $('#auditTip').textContent = done === AUDIT_QUEUE.length
+    ? '本批次 6 条已全部处理完毕，结果已回写素材库：通过的直接标记为公司资产，驳回的进入重绘队列。'
+    : 'AI 初检已完成（6 条），' + (AUDIT_QUEUE.length - done) + ' 条等待人工确认。审核结果实时回写素材库资产状态。';
+
+  const lv = { ok: { t: 'AI 建议通过', c: 'ok' }, warn: { t: 'AI 建议人工确认', c: 'warn' }, bad: { t: 'AI 建议驳回', c: 'bad' } };
+  $('#auditList').innerHTML = AUDIT_QUEUE.map(a => {
+    const p = PRODUCTS.filter(x => x.sku === a.sku)[0] || PRODUCTS[0];
+    const st = auditState(a);
+    const d = st !== 'pending';
+    const verdict = st === 'pass' ? '<span class="pill ok">已通过</span>'
+      : st === 'reject' ? '<span class="pill bad">已驳回</span>' : '';
+    return `
+      <article class="audit ${d ? 'done' : ''}" data-au="${esc(a.id)}">
+        <div class="thumb" style="background:${gradOf(p.colors)}">${artSVG(p.art, p.colors)}</div>
+        <div class="body">
+          <div class="top">
+            <b>${esc(a.name)}</b>
+            <span class="pill info">${esc(a.sku)}</span>
+            <span class="pill gray">${esc(a.scene)}</span>
+            <span class="pill ${lv[a.level].c}">${lv[a.level].t}</span>
+            <span style="font-size:10.5px;color:var(--ink-3);font-family:var(--mono)">${esc(a.id)}</span>
+          </div>
+          <div class="ai">
+            <div class="hd">AI 初检意见</div>
+            ${esc(a.ai)}
+          </div>
+          <div class="ops">
+            <button class="btn sm ok" data-pass="${esc(a.id)}" ${d ? 'disabled' : ''}>通过并沉淀</button>
+            <button class="btn sm danger" data-rej="${esc(a.id)}" ${d ? 'disabled' : ''}>驳回并退回重绘</button>
+            <button class="btn sm ghost" data-view="${esc(a.id)}">查看原图</button>
+            ${verdict ? '<span class="verdict">' + verdict + '</span>' : ''}
+          </div>
+        </div>
+      </article>`;
+  }).join('');
+
+  $$('[data-pass]').forEach(b => b.addEventListener('click', () => decide(b.dataset.pass, 'pass')));
+  $$('[data-rej]').forEach(b => b.addEventListener('click', () => decide(b.dataset.rej, 'reject')));
+  $$('[data-view]').forEach(b => b.addEventListener('click', () => {
+    const a = AUDIT_QUEUE.filter(x => x.id === b.dataset.view)[0];
+    toast('已打开 ' + a.sku + ' 的原始出图（' + a.scene + '场景）对照视图');
+  }));
+}
+
+function decide(id, type) {
+  const a = AUDIT_QUEUE.filter(x => x.id === id)[0];
+  state.audit[id] = type;
+  renderAudit();
+  if (type === 'pass') {
+    toast('已通过：' + a.name + ' → 自动标记为公司资产并进入素材库', 'ok');
+    /* 同步素材库沉淀状态 */
+    const hit = ASSETS.filter(x => x.sku === a.sku && x.scene === a.scene)[0];
+    if (hit) { state.sunk[hit.id] = true; renderAssets(); renderAssetKpi(); }
+  } else {
+    toast('已驳回：' + a.name + ' → 进入重绘队列，已推送修图师', 'warn');
+  }
+}
+
+/* =====================================================================
+   十六、提示词优化
+   ===================================================================== */
+const PMT_DEFAULT = '帮我出一张我们那件粉色卫衣的图，要好看一点，最好模特穿着在街上走，' +
+  '背景别太乱，之前出的图颜色老是不对，注意一下颜色，还有不要有水印和文字，' +
+  '要能直接放天猫主图用的，清晰一点，别人家的风格那种感觉，模特要白一点高一点，衣服要显得有质感，' +
+  '最好能突出面料，光要自然一点，别太假，尺寸按平台要求来。';
+
+function optimizePrompt(raw) {
+  const p = cur();
+  /* 提取关键诉求（模拟 NLP 结构化解析） */
+  const has = (re) => re.test(raw);
+  const subject = p.name.split(' · ')[0];
+  const cloth = p.colors[0];
+  const scene = has(/街|街上|街拍/) ? '街拍' : (has(/户外|山|野/) ? '户外' : '电商白底');
+  const model = has(/模特|穿着|上身/) ? '亚洲女性模特上身' : '无模特';
+  const ok = [];
+
+  ok.push('【主体】' + subject + '（货号 ' + p.sku + '，' + p.cat + '），' + model + '，正面为主视角');
+  ok.push('【材质】突出面料纹理与垂坠感，' + (has(/针织|毛/) ? '毛羽层次清晰' : '缝线、罗纹、五金细节清晰'));
+  ok.push('【场景】' + scene + '，背景简洁，地面投影方向与主光一致');
+  ok.push('【镜头】35mm 定焦，f/2.8，全身构图，画面右侧留白用于卖点文案');
+  ok.push('【光照】自然光 + 柔光箱补光，色温 5500K，无强烈暖色偏移');
+  ok.push('【色彩】严格对齐公司标准色卡，主色 color-accurate sRGB ' + cloth + '，ΔE ≤ 6');
+  ok.push('【输出】' + state.size + '，sRGB，高细节，无压缩伪影');
+
+  const negative = [
+    'text, watermark, logo, signature, stamp',
+    'color shift, warm cast, oversaturated, color banding',
+    'distorted structure, merged zipper, extra fingers, deformed hands',
+    'blurry, low resolution, jpeg artifacts',
+    'competitor logo, celebrity face, unauthorized IP'
+  ];
+
+  const out = ok.join('\n') + '\n\n【负面提示 Negative Prompt】\n' + negative.join(', ');
+  return { out: out, negative: negative, saved: Math.max(0, raw.length - ok.join(' ').length) };
+}
+
+function renderPromptTool() {
+  const ta = $('#pmtIn');
+  if (ta && !ta.value) ta.value = PMT_DEFAULT;
+
+  $('#btnOptimize').addEventListener('click', () => {
+    const raw = $('#pmtIn').value.trim();
+    if (!raw) { toast('请先输入需要优化的提示词', 'warn'); return; }
+    const r = optimizePrompt(raw);
+    const words = raw.replace(/\s/g, '').length;
+    const outWords = r.out.replace(/\s/g, '').length;
+    $('#pmtOut').innerHTML =
+      '<div style="white-space:pre-wrap;font-family:var(--font)">' + esc(r.out.split('\n\n【负面提示')[0]) + '</div>' +
+      '<div class="neg"><b style="letter-spacing:.14em">◆ 负面提示 / 去水印要求</b><br>' +
+      esc(r.out.split('Negative Prompt】\n')[1].replace(/\n/g, '  ')) + '</div>';
+    $('#pmtStat').innerHTML =
+      '<span>原文 <b>' + words + '</b> 字</span>' +
+      '<span>结构化后 <b>' + outWords + '</b> 字</span>' +
+      '<span>关键诉求提取 <b>7</b> 项</span>' +
+      '<span>负面提示 <b>5</b> 组</span>' +
+      '<span>预计一次通过率 <b>91.2%</b></span>';
+    toast('提示词已优化：结构化为 7 个维度，并补齐负面提示与去水印要求', 'ok');
+  });
+
+  $('#btnPmtSample').addEventListener('click', () => {
+    $('#pmtIn').value = PMT_DEFAULT;
+    toast('已载入样例提示词（运营手写版）');
+  });
+  $('#btnPmtClear').addEventListener('click', () => {
+    $('#pmtIn').value = '';
+    $('#pmtOut').innerHTML = '<span style="color:var(--ink-3);font-size:12px">点击「一键优化」，系统会按「主体 → 材质 → 镜头 → 光照 → 输出规格」重排提示词，并自动补齐负面提示与去水印要求。</span>';
+    $('#pmtStat').innerHTML = '';
+  });
+
+  /* 模板库 */
+  $('#pmtTemplates').innerHTML = PMT_TEMPLATES.map((t, i) => `
+    <div class="cand" data-tpl="${i}" style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;
+      border:1px solid var(--line);border-radius:14px;margin-bottom:9px;cursor:pointer;transition:.18s">
+      <div style="flex:1;min-width:0">
+        <b style="font-size:12px;font-weight:600">${esc(t.t)}</b>
+        <div style="font-size:11px;color:var(--ink-3);margin-top:3px;line-height:1.55">${esc(t.p.slice(0, 52))}…</div>
+      </div>
+      <span class="pill info">套用</span>
+    </div>`).join('');
+  $$('[data-tpl]').forEach(el => el.addEventListener('click', () => {
+    const t = PMT_TEMPLATES[Number(el.dataset.tpl)];
+    $('#pmtIn').value = t.p;
+    toast('已套用模板：' + t.t, 'ok');
+  }));
+
+  /* 质检检查表 */
+  $('#pmtChecklist').innerHTML = PMT_CHECKLIST.map(c => `
+    <div style="display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #FBF1F5">
+      <span class="pill ${c.s}">${c.s === 'ok' ? '自动通过' : '需关注'}</span>
+      <div style="flex:1;min-width:0">
+        <b style="font-size:12px;font-weight:600">${esc(c.k)}</b>
+        <div style="font-size:11px;color:var(--ink-2);margin-top:2px">${esc(c.d)}</div>
+      </div>
+    </div>`).join('');
+}
+
+/* =====================================================================
+   十七、POC 反馈
+   ===================================================================== */
+function renderFeedback() {
+  const list = POC_FEEDBACK;
+  $('#fbCount').textContent = list.length + ' 条';
+  $('#fbList').innerHTML = list.map(f => `
+    <div class="fb">
+      <div class="ava" style="background:linear-gradient(135deg,${f.color},${f.color}cc)">${esc(f.name.slice(0, 1))}</div>
+      <div class="body">
+        <div class="who">${esc(f.name)}<span class="role">${esc(f.role)}</span><span class="tm">${esc(f.time)}</span></div>
+        <div class="txt">${esc(f.txt)}</div>
+        <div class="stars">${'★'.repeat(f.star)}${'☆'.repeat(5 - f.star)}</div>
+        <div class="tagline">${f.tags.map(t => '<span class="tagx-s">' + esc(t) + '</span>').join('')}</div>
+      </div>
+    </div>`).join('');
+
+  $('#pocMilestones').innerHTML = POC_MILESTONES.map(m => `
+    <div style="display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #FBF1F5">
+      <span class="pill ${m.s === 'done' ? 'ok' : 'warn'}">${m.s === 'done' ? '已完成' : '进行中'}</span>
+      <div style="flex:1;min-width:0">
+        <b style="font-size:12px;font-weight:600">${esc(m.w)} · ${esc(m.t)}</b>
+        <div style="font-size:11px;color:var(--ink-2);margin-top:2px">${esc(m.d)}</div>
+      </div>
+    </div>`).join('');
+}
+
+function submitFeedback() {
+  const name = $('#fbName').value.trim() || '匿名同学';
+  const role = $('#fbRole').value;
+  const txt = $('#fbText').value.trim();
+  if (txt.length < 4) { toast('请至少写 4 个字，让反馈更有价值', 'warn'); return; }
+  const palette = ['#E75480', '#D99A3C', '#3E9E7A', '#7B61FF', '#C13A64', '#2F8FA6'];
+  POC_FEEDBACK.unshift({
+    name: name, role: role, star: state.fbStar, time: '刚刚',
+    color: palette[POC_FEEDBACK.length % palette.length],
+    txt: txt, tags: ['新提交', '待跟进']
+  });
+  renderFeedback();
+  $('#fbText').value = '';
+  $('#fbName').value = '';
+  toast('反馈已提交，感谢 ' + name + '！已进入 POC 复盘清单', 'ok');
+}
+
+function bindFeedback() {
+  $$('#fbStars .chip').forEach(c => c.addEventListener('click', () => {
+    $$('#fbStars .chip').forEach(x => x.classList.remove('on'));
+    c.classList.add('on');
+    state.fbStar = Number(c.dataset.s);
+    toast('已选择 ' + state.fbStar + ' 星评分');
+  }));
+  $('#btnFbSubmit').addEventListener('click', submitFeedback);
+  $('#fbText').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitFeedback(); });
+}
+
+/* =====================================================================
+   十八、产能看板
+   ===================================================================== */
+function renderCapacity() {
+  $('#capKpi').innerHTML = CAPACITY.kpi.map((k, i) => `
+    <div class="kpi ${i % 2 ? 'plain' : ''}">
+      <div class="v">${typeof k.v === 'number' ? k.v.toLocaleString('zh-CN') : k.v}<small>${esc(k.u)}</small></div>
+      <div class="k">${esc(k.k)}</div>
+    </div>`).join('');
+
+  $('#capCmp').innerHTML = CAPACITY.compare.map(c => `
+    <div class="cmp-row">
+      <span class="lbl">${esc(c.lbl)}</span>
+      <div class="cmp-bar"><i class="${c.cls}" data-w="${(c.v / c.max) * 100}">${c.v} 张</i></div>
+    </div>
+    <div style="font-size:11px;color:var(--ink-3);margin:-8px 0 16px 125px">${esc(c.note)}</div>`).join('');
+  setTimeout(() => $$('#capCmp .cmp-bar > i').forEach(el => { el.style.width = Math.max(6, Number(el.dataset.w)) + '%'; }), 80);
+
+  $('#capNote').innerHTML = '结论：AI 素材工厂把人均日产从 <b style="color:var(--rose-deep)">3 张</b> 提升到 ' +
+    '<b style="color:var(--rose-deep)">30 张</b>，约 <b>10 倍</b>；单张出图成本从 380 元降到 0.2 元，' +
+    '并且视觉一致性由「依赖个人能力」变成「公司级标准」。';
+
+  $('#capSummary').innerHTML = `
+    <table class="cmp-table">
+      <thead><tr><th>指标</th><th>改造前</th><th>改造后</th></tr></thead>
+      <tbody>
+        ${CAPACITY.summary.map(r => `<tr><td>${esc(r[0])}</td>
+          <td style="color:var(--ink-3);font-family:var(--mono)">${esc(r[1])}</td>
+          <td style="font-family:var(--mono);color:var(--rose-deep);font-weight:600">${esc(r[2])}</td></tr>`).join('')}
+      </tbody>
+    </table>`;
+
+  const maxV = Math.max.apply(null, CAPACITY.weeks.map(w => w.v));
+  $('#weekBars').innerHTML = CAPACITY.weeks.map(w => `
+    <div class="wb"><i data-h="${(w.v / maxV) * 100}" title="${w.w}：${w.v} 张"></i><span>${esc(w.w)}</span></div>`).join('');
+  setTimeout(() => $$('#weekBars .wb i').forEach(el => { el.style.height = Math.max(5, Number(el.dataset.h)) + '%'; }), 100);
+}
+
+/* =====================================================================
+   十九、MCP 工具面板
+   ===================================================================== */
+/* JSON 语法着色 */
+function jsonHTML(obj) {
+  const s = JSON.stringify(obj, null, 2);
+  return esc(s)
+    .replace(/&quot;([^&]+?)&quot;(\s*:)/g, '<span class="k">"$1"</span>$2')
+    .replace(/:\s&quot;(.*?)&quot;/g, ': <span class="s">"$1"</span>')
+    .replace(/:\s(true|false)/g, ': <span class="b">$1</span>')
+    .replace(/:\s(-?\d+\.?\d*)/g, ': <span class="n">$1</span>');
+}
+
+const MCP_TOOLS = [
+  {
+    name: 'image_generate',
+    desc: '按商品与目标平台生成主图 / 模特图 / 细节图。内部会绑定该商品的专属 LoRA 与公司标准色卡，返回图片资源地址、色差与耗时。',
+    params: {
+      type: 'object',
+      required: ['sku', 'shot_type', 'platform'],
+      properties: {
+        sku: { type: 'string', description: '商品货号，如 HD-2301' },
+        shot_type: { type: 'string', enum: ['hero', 'model', 'detail'], description: '出图类型：白底主图 / 模特图 / 细节图' },
+        platform: { type: 'string', enum: ['taobao', 'tmall', 'douyin', 'xhs'], description: '目标平台，决定尺寸与合规规则' },
+        size: { type: 'string', description: '输出尺寸，如 800x800 / 750x1000 / 1080x1920' },
+        count: { type: 'integer', minimum: 1, maximum: 12, default: 4 },
+        color_card: { type: 'string', description: '公司标准色卡 ID，缺省则取商品默认色卡' },
+        seed: { type: 'integer', description: '随机种子，用于复现同一张图' }
+      }
+    },
+    result: (p) => ({
+      task_id: 'IMGGEN-20240612-' + (4100 + state.curIdx),
+      sku: p.sku,
+      shot_type: state.subTab === 'scene' ? 'scene' : 'hero',
+      platform: state.platform,
+      size: state.size,
+      model: state.model,
+      color_card: 'CC-APPAREL-2024-A',
+      images: (state.lastShots.length ? state.lastShots : buildShots('hero')).slice(0, 3).map((s, i) => ({
+        asset_id: 'IMG-' + p.sku + '-' + (2400 + i),
+        uri: 'asset://factory/' + p.sku + '/' + (i + 1) + '.png',
+        width: Number(state.size.split('x')[0]),
+        height: Number(state.size.split('x')[1]),
+        color_delta_e: s.deviant ? s.deviant.delta : 3.1,
+        consistency: s.score,
+        latency_ms: 6200 + i * 1400
+      })),
+      watermark: false,
+      status: 'succeeded',
+      cost_yuan: 0.18,
+      latency_ms: 38200
+    })
+  },
+  {
+    name: 'scene_adapt',
+    desc: '把已确认的商品图适配到多个业务场景（电商白底 / 街拍 / 户外 / 棚拍 / 居家 / 度假），保持服饰结构与主色不变。',
+    params: {
+      type: 'object',
+      required: ['sku', 'scenes'],
+      properties: {
+        sku: { type: 'string', description: '商品货号' },
+        scenes: { type: 'array', items: { type: 'string', enum: SCENES.map(s => s.key) }, description: '目标场景列表' },
+        keep_pose: { type: 'boolean', default: true, description: '是否锁定模特姿态' },
+        light_profile: { type: 'string', enum: ['natural', 'softbox', 'golden_hour', 'studio_flat'], description: '光照模板' },
+        batch: { type: 'boolean', default: true, description: '是否批量并行出图' }
+      }
+    },
+    result: (p) => ({
+      task_id: 'SCENE-' + p.sku + '-0612',
+      sku: p.sku,
+      scenes: state.scenes.map((k, i) => ({
+        scene: k,
+        asset_id: 'SC-' + p.sku + '-' + (i + 1),
+        uri: 'asset://factory/' + p.sku + '/scene-' + (i + 1) + '.png',
+        consistency: +(0.9 + ((i * 3) % 6) / 100).toFixed(3),
+        latency_s: SCENES.filter(s => s.key === k)[0] ? SCENES.filter(s => s.key === k)[0].sec : 8.0,
+        cost_yuan: 0.2
+      })),
+      locked_color: p.colors[0],
+      total_latency_s: 41.6,
+      status: 'succeeded'
+    })
+  },
+  {
+    name: 'consistency_check',
+    desc: '对一批出图做人物 / 服饰 / 场景三层一致性验收，返回每层得分、是否达标与偏差归因。',
+    params: {
+      type: 'object',
+      required: ['sku', 'assets'],
+      properties: {
+        sku: { type: 'string', description: '商品货号' },
+        assets: { type: 'array', items: { type: 'string' }, description: '待检测的素材 ID 列表' },
+        threshold: { type: 'number', default: 0.85, description: '三层加权通过阈值' },
+        color_tolerance: { type: 'number', default: 6, description: '服饰主色 CIEDE2000 容差 ΔE' },
+        layers: { type: 'array', items: { type: 'string', enum: ['person', 'garment', 'scene'] }, description: '参与检测的层' }
+      }
+    },
+    result: (p) => {
+      const rep = reportOf(p);
+      return {
+        sku: p.sku,
+        threshold: 0.85,
+        color_tolerance: 6,
+        summary: {
+          passed: rep.rows.length - rep.bad,
+          failed: rep.bad,
+          avg_person: +rep.layer.person.toFixed(3),
+          avg_garment: +rep.layer.garment.toFixed(3),
+          avg_scene: +rep.layer.scene.toFixed(3)
+        },
+        details: rep.rows.map(r => ({
+          asset_id: 'IMG-' + p.sku + '-' + (r.idx + 1),
+          layer_scores: { person: +r.person.toFixed(3), garment: +r.garment.toFixed(3), scene: +r.scene.toFixed(3) },
+          passed: !r.deviant,
+          deviation: r.deviant ? {
+            layer: 'garment', delta_e: r.deviant.delta,
+            expected: r.deviant.from, actual: r.deviant.to, note: r.deviant.note
+          } : null
+        }))
+      };
+    }
+  },
+  {
+    name: 'asset_index',
+    desc: '素材资产库检索：按商品 / 场景 / 日期 / 沉淀状态过滤，返回素材条目与「个人产出 vs 公司资产」统计。',
+    params: {
+      type: 'object',
+      properties: {
+        sku: { type: 'string', description: '商品货号，空表示全部' },
+        scene: { type: 'string', description: '场景名，空表示全部' },
+        date_from: { type: 'string', format: 'date', description: '起始日期 YYYY-MM-DD' },
+        sunk_only: { type: 'boolean', default: false, description: '是否只返回已沉淀的公司资产' },
+        keyword: { type: 'string', description: '关键词（货号 / 素材名 / 上传人）' },
+        limit: { type: 'integer', default: 20, maximum: 100 }
+      }
+    },
+    result: () => {
+      const list = filteredAssets();
+      return {
+        total_in_library: ASSET_STATS.total,
+        personal_output: ASSET_STATS.personal,
+        company_assets: ASSET_STATS.sunk,
+        matched: list.length,
+        filter: { sku: state.filter.sku, scene: state.filter.scene, date: state.filter.date, sunk_only: state.filter.sunk === 'sunk', keyword: state.filter.kw },
+        items: list.slice(0, 5).map(a => ({
+          asset_id: a.id, sku: a.sku, name: a.name, scene: a.scene,
+          date: a.date, size: a.w + 'x' + a.h, origin: a.origin,
+          sunk: isSunk(a), reused: a.used, consistency: a.score
+        })),
+        saved_cost_yuan: ASSET_STATS.saving,
+        avg_reuse: ASSET_STATS.reuse
+      };
+    }
+  },
+  {
+    name: 'audit_flow',
+    desc: '人工审核流：读取待审队列、提交人工结论（通过 / 驳回），并把结果回写素材库资产状态。',
+    params: {
+      type: 'object',
+      required: ['action'],
+      properties: {
+        action: { type: 'string', enum: ['list', 'approve', 'reject'], description: 'list 查询，approve 通过，reject 驳回' },
+        audit_id: { type: 'string', description: '审核单号，action 为 approve/reject 时必填' },
+        reviewer: { type: 'string', description: '审核人' },
+        comment: { type: 'string', description: '人工审核意见' }
+      }
+    },
+    result: () => {
+      const done = AUDIT_QUEUE.filter(a => auditState(a) !== 'pending').length;
+      const first = AUDIT_QUEUE.filter(a => auditState(a) === 'pending')[0] || AUDIT_QUEUE[0];
+      return {
+        queue_total: AUDIT_QUEUE.length,
+        handled: done,
+        pending: AUDIT_QUEUE.length - done,
+        progress: Math.round((done / AUDIT_QUEUE.length) * 100) + '%',
+        next: { audit_id: first.id, sku: first.sku, scene: first.scene, ai_suggestion: first.level, ai_comment: first.ai.slice(0, 46) + '…' },
+        write_back: { approved_to: 'company_asset_library', rejected_to: 'redraw_queue' }
+      };
+    }
+  },
+  {
+    name: 'prompt_optimize',
+    desc: '把运营手写的口语化需求结构化为可投喂的提示词：主体 / 材质 / 镜头 / 光照 / 色彩 / 输出规格，并补齐负面提示与去水印要求。',
+    params: {
+      type: 'object',
+      required: ['raw_prompt'],
+      properties: {
+        raw_prompt: { type: 'string', description: '原始口语化提示词' },
+        sku: { type: 'string', description: '关联商品货号，用于注入色卡与版型' },
+        target: { type: 'string', enum: ['hero', 'scene', 'video'], default: 'hero', description: '优化目标' },
+        add_negative: { type: 'boolean', default: true, description: '是否补充负面提示' },
+        remove_watermark_hint: { type: 'boolean', default: true, description: '是否补充去水印 / 无文字要求' }
+      }
+    },
+    result: (p) => {
+      const raw = $('#pmtIn') ? $('#pmtIn').value.trim() : PMT_DEFAULT;
+      const r = optimizePrompt(raw || PMT_DEFAULT);
+      return {
+        sku: p.sku,
+        raw_length: raw.replace(/\s/g, '').length,
+        optimized_length: r.out.replace(/\s/g, '').length,
+        extracted: {
+          subject: p.name, material: '面料纹理 + 结构细节', lens: '35mm f/2.8 全身',
+          light: '自然光 + 柔光箱 5500K', color: '标准色卡 ' + p.colors[0] + '（ΔE ≤ 6）', output: state.size
+        },
+        optimized_prompt: r.out.split('\n\n【负面提示')[0].replace(/\n/g, ' '),
+        negative_prompt: r.negative.join(', '),
+        watermark_rule: 'no text, no watermark, no logo, no signature',
+        expected_pass_rate: 0.912
+      };
+    }
+  },
+  {
+    name: 'video_storyboard',
+    desc: '生成挂车短视频的分镜脚本：分镜画面描述、时长、运镜、口播文案与字幕，可直接进剪辑软件合成。',
+    params: {
+      type: 'object',
+      required: ['sku'],
+      properties: {
+        sku: { type: 'string', description: '商品货号' },
+        duration_s: { type: 'integer', default: 15, description: '视频总时长（秒）' },
+        aspect: { type: 'string', enum: ['9:16', '1:1', '16:9'], default: '9:16' },
+        segments: { type: 'integer', default: 3, minimum: 2, maximum: 6 },
+        tone: { type: 'string', enum: ['friend', 'review', 'drama'], description: '口播风格' },
+        attach_cart: { type: 'boolean', default: true, description: '是否挂车' }
+      }
+    },
+    result: (p) => ({
+      sku: p.sku,
+      duration_s: 15,
+      aspect: '9:16',
+      resolution: '1080x1920',
+      attach_cart: true,
+      storyboard: videoPlan(p).map(s => ({
+        no: s.no, range: s.dur, shot: s.shot, scene: s.cls,
+        visual: s.desc, voice_over: s.vo, subtitle: s.sub
+      })),
+      consistency_lock: '同一商品 LoRA + 场景 LoRA，三段画面色卡一致'
+    })
+  },
+  {
+    name: 'poc_track',
+    desc: 'POC 试用跟踪：汇总员工反馈、满意度与验证里程碑，供项目组判断是否扩大到全量。',
+    params: {
+      type: 'object',
+      properties: {
+        week: { type: 'integer', minimum: 1, maximum: 8, description: 'POC 第几周' },
+        role: { type: 'string', description: '按岗位过滤反馈' },
+        min_star: { type: 'integer', minimum: 1, maximum: 5, description: '最低评分过滤' },
+        action: { type: 'string', enum: ['summary', 'list'], default: 'summary' }
+      }
+    },
+    result: () => {
+      const avg = POC_FEEDBACK.reduce((a, b) => a + b.star, 0) / POC_FEEDBACK.length;
+      return {
+        week: 4,
+        participants: 18,
+        feedback_count: POC_FEEDBACK.length,
+        avg_star: +avg.toFixed(2),
+        willing_to_continue: 0.92,
+        top_issues: ['人物层一致性（肤色偏黄）', '服饰主色 ΔE 偏差提示不够醒目', '户外场景光位与实拍对不上'],
+        milestones: POC_MILESTONES.map(m => ({ week: m.w, title: m.t, status: m.s === 'done' ? 'done' : 'in_progress' })),
+        decision: '建议扩至全量内容团队（28 人），并优先修复人物层肤色一致性'
+      };
+    }
+  }
+];
+
+function renderTools() {
+  $('#toolList').innerHTML = MCP_TOOLS.map((t, i) => `
+    <div class="tool" data-ti="${i}">
+      <div class="tool-hd">
+        <span class="nm">${esc(t.name)}</span>
+        <span class="bd">${esc(t.params.type || 'object')}</span>
+        <span class="arrow">▶</span>
+      </div>
+      <div class="tool-desc">${esc(t.desc)}</div>
+      <div class="tool-bd">
+        <div class="tool-lbl">parameters · json schema</div>
+        <pre class="json">${jsonHTML(t.params)}</pre>
+        <div class="tool-lbl">returns </div>
+        <pre class="json" data-role="ret">${jsonHTML(t.result(cur()))}</pre>
+        <div class="tool-actions">
+          <button class="btn sm" data-call="${i}">调用</button>
+          <span class="call-out" data-role="callout">idle</span>
+        </div>
+        <div class="res-box" data-role="res">
+          <div class="res-hd">调用结果 <span class="t" data-role="rt"></span></div>
+          <pre class="json" data-role="rjson"></pre>
+        </div>
+      </div>
+    </div>`).join('');
+  $('#mcpCnt').textContent = MCP_TOOLS.length;
+
+  $$('.tool', $('#toolList')).forEach(el => {
+    $('.tool-hd', el).addEventListener('click', () => el.classList.toggle('open'));
+  });
+
+  $$('[data-call]', $('#toolList')).forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const i = Number(btn.dataset.call);
+      const tool = MCP_TOOLS[i];
+      const root = btn.closest('.tool');
+      const callout = $('[data-role="callout"]', root);
+      const resBox = $('[data-role="res"]', root);
+      const t0 = performance.now();
+      callout.textContent = 'calling…';
+      btn.disabled = true;
+      await sleep(320 + Math.random() * 420);
+      let payload;
+      try {
+        payload = tool.result(cur());
+      } catch (err) {
+        payload = { error: 'tool_execution_failed', message: String(err && err.message) };
+      }
+      const cost = Math.round(performance.now() - t0);
+      $('[data-role="rjson"]', root).innerHTML = jsonHTML(payload);
+      $('[data-role="rt"]', root).textContent = cost + ' ms · 200 OK';
+      resBox.classList.add('on');
+      callout.textContent = 'ok · ' + cost + ' ms';
+      btn.disabled = false;
+      toast('MCP 调用成功：' + tool.name + '（' + cost + ' ms）', 'ok');
+    });
+  });
+}
+
+/* 切换商品 / 生成结果后刷新工具返回示例 */
+function renderToolReturns() {
+  $$('.tool', $('#toolList')).forEach((el, i) => {
+    const pre = $('[data-role="ret"]', el);
+    if (pre) {
+      try { pre.innerHTML = jsonHTML(MCP_TOOLS[i].result(cur())); }
+      catch (err) { pre.innerHTML = jsonHTML({ error: String(err && err.message) }); }
+    }
+    const resBox = $('[data-role="res"]', el);
+    if (resBox) resBox.classList.remove('on');
+    const callout = $('[data-role="callout"]', el);
+    if (callout) callout.textContent = 'idle';
+  });
+}
+
+/* =====================================================================
+   二十、上传参考图（FileReader 本地读取 + 模拟识别）
+   ===================================================================== */
+function triggerUpload() {
+  if (state.generating) { toast('正在出图中，请稍候…', 'warn'); return; }
+  $('#fileInput').click();
+}
+
+function onFile(e) {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  if (!/^image\//.test(f.type)) { toast('请上传图片格式的参考图（jpg / png）', 'err'); return; }
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    showPreview(ev.target.result, f.name, (f.size / 1024).toFixed(0) + ' KB', true);
+    toast('已读取本地参考图：' + f.name + '（' + (f.size / 1024).toFixed(0) + ' KB），本地解析不上传服务器', 'ok');
+    mockRecognize(f.name);
+  };
+  reader.onerror = () => toast('参考图读取失败，请重试', 'err');
+  reader.readAsDataURL(f);
+  e.target.value = '';
+}
+
+/* 加载模拟样例：用内联 SVG data URI 生成一张"实拍参考图" */
+function loadSampleImage() {
+  const p = cur();
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 120 120">' +
+    '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="' + p.colors[3] + '"/><stop offset="1" stop-color="' + p.colors[1] + '"/></linearGradient></defs>' +
+    '<rect width="120" height="120" fill="url(#bg)"/>' + ART[p.art](p.colors) + '</svg>';
+  const dataUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  showPreview(dataUri, 'sample-' + p.sku + '.svg', '样例', false);
+  toast('已加载参考图：' + p.sku + ' 实拍样张', 'ok');
+  mockRecognize('sample-' + p.sku + '.svg');
+}
+
+/* 把参考图渲染到控制台 */
+function showPreview(uri, name, sizeTxt, real) {
+  const ctrlPrev = $('#upPreview');
+  if (ctrlPrev) { ctrlPrev.removeAttribute('hidden'); ctrlPrev.setAttribute('alt', '参考图 ' + name); ctrlPrev.src = uri; }
+  const p = cur();
+  const box = document.createElement('div');
+  box.className = 'shot';
+  box.style.animation = 'popIn .35s forwards';
+  box.innerHTML =
+    '<div class="shot-img" style="background:#FDF3F7">' +
+      '<img alt="参考图预览" style="width:100%;height:100%;object-fit:cover">' +
+      '<span class="tagx">参考图</span>' +
+      '<span class="scorex">' + (real ? '本地' : '样例') + '</span>' +
+    '</div>' +
+    '<figcaption class="shot-cap"><b>' + esc(name) + '</b>' +
+    '<span class="meta">' + esc(sizeTxt) + ' · 已解析</span>' +
+    '<div class="pmt">AI 将以此为版型与色卡参考，锁定服饰结构后再生成目标场景图。</div></figcaption>';
+  const img = $('img', box);
+  img.src = uri;
+
+  const area = $('#shotArea');
+  const grid = $('.shot-grid', area);
+  if (grid) { grid.insertBefore(box, grid.firstChild); }
+  else { area.innerHTML = '<div class="shot-grid"></div>'; $('.shot-grid', area).appendChild(box); }
+}
+
+/* 模拟图像识别：给出结构化识别结果，并回写产品选中 */
+function mockRecognize(fileName) {
+  const p = cur();
+  setTimeout(() => {
+    const conf = (0.93 + Math.random() * 0.06).toFixed(3);
+    toast('识别完成：' + p.cat + ' · 主色 ' + p.colors[0] + ' · 置信度 ' + conf +
+      '，已自动匹配货号 ' + p.sku + ' 并套用专属 LoRA', 'ok');
+    const area = $('#shotArea');
+    const hint = document.createElement('div');
+    hint.className = 'dev-flag';
+    hint.style.margin = '14px 0 0';
+    hint.style.background = '#FBF7F9';
+    hint.style.borderColor = 'var(--line)';
+    hint.style.color = 'var(--ink-2)';
+    hint.innerHTML = '<b style="color:var(--rose-deep)">参考图识别结果 · ' + esc(fileName) + '</b>' +
+      '品类：' + esc(p.cat) + '　|　货号匹配：' + esc(p.sku) + '（置信度 ' + conf + '）　|　' +
+      '提取主色：' + esc(p.colors[0]) + '　|　版型：标准版　|　建议：可直接调用 image_generate 出图';
+    area.appendChild(hint);
+  }, 900);
+}
+
+/* =====================================================================
+   二十一、Tab 切换与事件绑定
+   ===================================================================== */
+function switchMainTab(v) {
+  state.mainTab = v;
+  $$('#mainTabs .tab').forEach(t => t.classList.toggle('on', t.dataset.v === v));
+  $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  if (v === 'capacity') renderCapacity();
+  if (v === 'check') {
+    $('#ckSku').textContent = cur().sku + ' · ' + cur().name;
+    if (state.lastShots.length) runCheck();
+  }
+  if (v === 'assets') { renderAssets(); renderAssetKpi(); }
+  if (v === 'audit') renderAudit();
+}
+
+function bind() {
+  /* 主导航 */
+  $$('#mainTabs .tab').forEach(t => t.addEventListener('click', () => {
+    switchMainTab(t.dataset.v);
+    toast('已切换到：' + t.textContent.replace(/\d+$/, ''));
+  }));
+
+  /* 画布子页 */
+  $$('#subTabs .subtab').forEach(t => t.addEventListener('click', () => {
+    if (state.generating) { toast('正在出图中，请稍候…', 'warn'); return; }
+    $$('#subTabs .subtab').forEach(x => x.classList.remove('on'));
+    t.classList.add('on');
+    state.subTab = t.dataset.s;
+    renderCtrl();
+    renderCanvas();
+    toast('画布已切换：' + t.textContent, 'ok');
+  }));
+
+  /* 上传 */
+  $('#fileInput').addEventListener('change', onFile);
+
+  /* 一致性验收 Tab */
+  $('#btnRecheck').addEventListener('click', () => {
+    if (!state.lastShots.length) {
+      state.lastShots = buildShots('scene');
+      toast('已载入 ' + cur().sku + ' 的出图批次用于检测', 'warn');
+    }
+    runCheck();
+  });
+
+  /* 审核队列重置 */
+  $('#btnAuditReset').addEventListener('click', () => {
+    state.audit = {};
+    renderAudit();
+    toast('审核队列已重置为 6 条待审', 'ok');
+  });
+
+  /* MCP 抽屉 */
+  const drawer = $('#mcpDrawer');
+  const fab = $('#mcpFab');
+  const toggleMCP = (force) => {
+    const on = typeof force === 'boolean' ? force : !state.mcpOpen;
+    state.mcpOpen = on;
+    drawer.classList.toggle('on', on);
+    fab.classList.toggle('on', on);
+    fab.firstChild.textContent = on ? '关闭' : 'MCP';
+    fab.style.fontSize = on ? '11.5px' : '12.5px';
+  };
+  fab.addEventListener('click', () => toggleMCP());
+  $('#mcpClose').addEventListener('click', () => toggleMCP(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.mcpOpen) toggleMCP(false); });
+}
+
+/* =====================================================================
+   二十二、初始化
+   ===================================================================== */
+function init() {
+  renderGoods();
+  renderCtrl();
+  renderCanvas();
+
+  renderAssetFilters();
+  renderAssets();
+  renderAssetKpi();
+
+  renderAudit();
+  renderPromptTool();
+  renderFeedback();
+  bindFeedback();
+  renderCapacity();
+
+  renderTools();
+  bind();
+
+  /* 首屏即有一致性结论可看（使用内置 mock 批次） */
+  state.lastShots = buildShots('scene');
+  runCheck();
+  state.lastShots = [];
+  renderToolReturns();
+
+  countUp($('#topGen'), 0, 0, 10);
+  setTimeout(() => { state.todayGen = 246; countUp($('#topGen'), 0, 246, 900); }, 420);
+
+  setTimeout(() => {
+    toast('已加载 8 款商品 · 6 场景 · 18 条素材 · 6 条待审，可直接体验', 'ok');
+  }, 520);
+  setTimeout(() => {
+    toast('提示：右下角 MCP 面板可查看 8 个工具接口并调用', '');
+  }, 1500);
+}
+
+init();
+</script>
+</body>
+</html>

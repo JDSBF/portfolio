@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>成均AI · 智能体矩阵平台</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0d0716;--violet:#8b5cf6;--violet2:#a78bfa;--pink:#f0abfc;--line:rgba(167,139,250,.16);--txt:#efe9ff;--muted:#a294c6;--ok:#34d399;--warn:#fbbf24;--off:#7c6f96;--glass:rgba(28,18,48,.62)}
+html,body{height:100%}
+body{background:radial-gradient(1100px 620px at 8% -12%,rgba(139,92,246,.30),transparent 62%),radial-gradient(900px 520px at 96% 0%,rgba(240,171,252,.14),transparent 60%),radial-gradient(820px 700px at 50% 118%,rgba(99,62,190,.28),transparent 66%),var(--bg);color:var(--txt);font:13px/1.55 "Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+#dots{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.7}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:rgba(139,92,246,.34);border-radius:9px}
+::-webkit-scrollbar-thumb:hover{background:rgba(167,139,250,.5)}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input{font-family:inherit}
+.app{position:relative;z-index:1;display:flex;height:100vh}
+.side{width:214px;flex:0 0 214px;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(30,19,52,.86),rgba(15,9,28,.9));border-right:1px solid var(--line);backdrop-filter:blur(14px);position:relative}
+.side::after{content:"";position:absolute;top:0;right:-1px;width:1px;height:100%;background:linear-gradient(180deg,transparent,rgba(167,139,250,.45),transparent)}
+.brand{padding:16px 16px 14px;border-bottom:1px solid var(--line)}
+.brand .logo{display:flex;align-items:center;gap:9px}
+.brand .mark{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:0 0 26px;background:linear-gradient(135deg,var(--violet),var(--pink));color:#1a0f2e;box-shadow:0 4px 14px rgba(139,92,246,.45)}
+.brand .mark svg{width:15px;height:15px}
+.brand .nm{font-size:14px;font-weight:650;letter-spacing:.4px}
+.brand .sub{font-size:11px;color:var(--muted);margin-top:2px;letter-spacing:.3px}
+.nav{padding:10px 9px;flex:1;overflow:auto}
+.nav .grp{font-size:10.5px;color:#7d6f9c;letter-spacing:1.4px;padding:8px 8px 6px}
+.nav a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;color:#c5b8e2;font-size:12.5px;text-decoration:none;margin-bottom:2px;transition:.16s;position:relative;cursor:pointer;border:1px solid transparent}
+.nav a svg{width:15px;height:15px;flex:0 0 15px;opacity:.8}
+.nav a:hover{background:rgba(139,92,246,.12);color:#efe9ff}
+.nav a.on{background:linear-gradient(90deg,rgba(139,92,246,.30),rgba(240,171,252,.10));border-color:rgba(167,139,250,.32);color:#fff}
+.nav a.on::before{content:"";position:absolute;left:-9px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,var(--violet2),var(--pink))}
+.nav a.on svg{opacity:1;color:var(--pink)}
+.nav .bdg{margin-left:auto;font-size:10.5px;min-width:19px;text-align:center;padding:1px 5px;border-radius:9px;background:rgba(139,92,246,.26);border:1px solid rgba(167,139,250,.3);color:#ddd0f8}
+.side .foot{padding:10px 12px 12px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+.who{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.who .av{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:linear-gradient(135deg,rgba(139,92,246,.9),rgba(240,171,252,.7));color:#1a0f2e;font-weight:650}
+.who b{font-size:12px;color:#e8defc;font-weight:600}
+.who span{display:block;font-size:10.5px;color:#8f81b0}
+.env{display:flex;align-items:center;gap:6px;font-size:10.5px}
+.env i{width:5px;height:5px;border-radius:50%;background:var(--ok);box-shadow:0 0 7px var(--ok)}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.top{height:56px;flex:0 0 56px;display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid var(--line);background:rgba(19,11,34,.66);backdrop-filter:blur(14px)}
+.top .tt{font-size:14.5px;font-weight:650;letter-spacing:.3px}
+.top .tt span{font-size:11.5px;color:var(--muted);font-weight:400;margin-left:8px}
+.top .sp{flex:1}
+.gsearch{position:relative;width:246px}
+.gsearch input{width:100%;height:30px;border-radius:8px;padding:0 12px 0 30px;font-size:12px;color:var(--txt);background:rgba(12,7,22,.72);border:1px solid var(--line);outline:none;transition:.16s}
+.gsearch input:focus{border-color:rgba(167,139,250,.62);box-shadow:0 0 0 3px rgba(139,92,246,.14)}
+.gsearch input::placeholder{color:#7d6f9c}
+.gsearch svg{position:absolute;left:9px;top:8px;width:13px;height:13px;color:#8b7cab}
+.clock{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#b8a9d6;padding:0 10px;border-left:1px solid var(--line);border-right:1px solid var(--line);height:26px}
+.clock svg{width:13px;height:13px;color:var(--violet2)}
+.clock b{font-weight:500;color:#e8defc;font-variant-numeric:tabular-nums}
+.org{font-size:11px;color:var(--muted);padding:3px 9px;border-radius:6px;border:1px solid var(--line);background:rgba(139,92,246,.10)}
+.views{flex:1;overflow:auto;padding:16px 18px 26px;position:relative}
+.view{display:none;animation:fade .22s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chipbtn{font-size:11.5px;padding:4px 11px;border-radius:7px;border:1px solid var(--line);background:rgba(24,15,42,.66);color:#bdafdc;transition:.15s}
+.chipbtn:hover{border-color:rgba(167,139,250,.5);color:#efe9ff}
+.chipbtn.on{background:linear-gradient(135deg,rgba(139,92,246,.42),rgba(240,171,252,.18));border-color:rgba(167,139,250,.6);color:#fff}
+.bar .sp{flex:1}
+.fbox{position:relative;width:212px}
+.fbox input{width:100%;height:28px;border-radius:7px;padding:0 9px 0 27px;font-size:11.5px;color:var(--txt);background:rgba(12,7,22,.7);border:1px solid var(--line);outline:none}
+.fbox input:focus{border-color:rgba(167,139,250,.6)}
+.fbox input::placeholder{color:#7d6f9c}
+.fbox svg{position:absolute;left:8px;top:7.5px;width:12px;height:12px;color:#8b7cab}
+.cnt{font-size:11px;color:var(--muted)}
+.cnt b{color:var(--pink);font-weight:600}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:11px;backdrop-filter:blur(12px);overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.24)}
+.card .hd{display:flex;align-items:center;gap:8px;padding:10px 13px;border-bottom:1px solid var(--line);font-size:12.5px;font-weight:600;color:#e4d9fb}
+.card .hd .sp{flex:1}
+.card .hd .hint{font-size:10.5px;color:#8b7cab;font-weight:400}
+.tb{width:100%;border-collapse:separate;border-spacing:0}
+.tb th{font-size:10.5px;font-weight:500;color:#9c8cbe;letter-spacing:.6px;text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);background:rgba(21,13,38,.86);position:sticky;top:0;z-index:2;white-space:nowrap}
+.tb td{padding:9px 12px;border-bottom:1px solid rgba(167,139,250,.07);font-size:12px;vertical-align:middle;color:#ddd2f4}
+.tb tr.rw{cursor:pointer;transition:background .14s}
+.tb tr.rw:hover td{background:rgba(139,92,246,.11)}
+.tb tr.rw:hover td:first-child{box-shadow:inset 2px 0 0 var(--violet2)}
+.tb tr:last-child td{border-bottom:none}
+.an{display:flex;align-items:center;gap:8px;min-width:0}
+.an .dot{width:6px;height:6px;border-radius:50%;flex:0 0 6px}
+.an .dot.run{background:var(--ok);box-shadow:0 0 7px var(--ok)}
+.an .dot.learn{background:var(--violet2);box-shadow:0 0 7px var(--violet2)}
+.an .dot.pause{background:var(--off)}
+.an b{font-weight:600;font-size:12px;color:#f2ecff;white-space:nowrap}
+.mono{font-variant-numeric:tabular-nums;color:#cbbceb;font-size:11.5px}
+.dpt{font-size:10.5px;padding:2px 8px;border-radius:5px;border:1px solid var(--line);color:#b7a8d8;background:rgba(139,92,246,.09);white-space:nowrap}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:2px 8px;border-radius:20px;border:1px solid;white-space:nowrap}
+.st i{width:4px;height:4px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
+.st.run{color:#34d399;border-color:rgba(52,211,153,.34);background:rgba(52,211,153,.10)}
+.st.learn{color:#a78bfa;border-color:rgba(167,139,250,.4);background:rgba(167,139,250,.12)}
+.st.pause{color:#8b7fa8;border-color:rgba(124,111,150,.4);background:rgba(124,111,150,.12)}
+.st.wait{color:#fbbf24;border-color:rgba(251,191,36,.34);background:rgba(251,191,36,.10)}
+.st.doing{color:#a78bfa;border-color:rgba(167,139,250,.4);background:rgba(167,139,250,.12)}
+.st.done{color:#34d399;border-color:rgba(52,211,153,.34);background:rgba(52,211,153,.10)}
+.st.fail{color:#fb7185;border-color:rgba(251,113,133,.34);background:rgba(251,113,133,.10)}
+.hb{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#9c8cbe}
+.hb i{width:5px;height:5px;border-radius:50%;background:var(--ok);animation:pl 2.2s infinite}
+.hb.dead i{background:var(--off);animation:none}
+@keyframes pl{0%,100%{opacity:.35}50%{opacity:1}}
+.arrow{width:12px;height:12px;color:#8b7cab;opacity:.75}
+.empty{padding:34px 14px;text-align:center;color:#8b7cab;font-size:12px}
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(6,3,12,.62);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .22s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:432px;max-width:92vw;z-index:45;background:linear-gradient(180deg,rgba(32,20,56,.97),rgba(15,9,28,.98));border-left:1px solid rgba(167,139,250,.3);box-shadow:-16px 0 44px rgba(0,0,0,.44);transform:translateX(103%);transition:transform .26s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dw-hd{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:10px}
+.dw-hd .tt{font-size:14px;font-weight:650;color:#f4efff}
+.dw-hd .sx{font-size:11px;color:var(--muted);margin-top:3px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dw-hd .close{margin-left:auto;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;border:1px solid var(--line);color:#b6a7d6;flex:0 0 26px;transition:.15s}
+.dw-hd .close:hover{background:rgba(251,113,133,.16);color:#fb7185;border-color:rgba(251,113,133,.4)}
+.dw-hd .close svg{width:13px;height:13px}
+.dw-bd{padding:14px 16px 26px;overflow:auto;flex:1}
+.sec{margin-bottom:16px}
+.sec>h4{font-size:11px;color:#9c8cbe;letter-spacing:1.2px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.sec>h4::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.swrow{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:9px;background:rgba(24,15,42,.8);border:1px solid var(--line)}
+.swrow .lb{font-size:12px;color:#e2d8f8}
+.swrow .lb span{display:block;font-size:10.5px;color:#8b7cab;margin-top:2px}
+.sw{margin-left:auto;width:40px;height:21px;border-radius:12px;background:rgba(124,111,150,.42);border:1px solid var(--line);position:relative;transition:.2s;flex:0 0 40px;cursor:pointer}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#cfc2ea;transition:.2s}
+.sw.on{background:linear-gradient(135deg,var(--violet),var(--pink));border-color:rgba(240,171,252,.6);box-shadow:0 0 14px rgba(139,92,246,.5)}
+.sw.on::after{left:21px;background:#1a0f2e}
+.capl{display:flex;flex-direction:column;gap:6px}
+.cap{display:flex;gap:8px;padding:8px 10px;border-radius:8px;font-size:11.5px;color:#d5c9ef;background:rgba(139,92,246,.08);border:1px solid rgba(167,139,250,.14)}
+.cap i{width:15px;height:15px;border-radius:5px;flex:0 0 15px;display:grid;place-items:center;background:rgba(240,171,252,.16);color:var(--pink);font-size:9.5px;font-style:normal;margin-top:1px}
+.tml{position:relative;padding-left:16px}
+.tml::before{content:"";position:absolute;left:4px;top:5px;bottom:5px;width:1px;background:linear-gradient(180deg,var(--violet2),rgba(167,139,250,.1))}
+.tml .it{position:relative;margin-bottom:11px}
+.tml .it::before{content:"";position:absolute;left:-15px;top:5px;width:6px;height:6px;border-radius:50%;background:var(--violet2);box-shadow:0 0 8px rgba(167,139,250,.9)}
+.tml .it .t{font-size:10.5px;color:#8b7cab;font-variant-numeric:tabular-nums}
+.tml .it .x{font-size:11.5px;color:#d5c9ef;margin-top:1px}
+.note{font-size:10.5px;color:#8b7cab;line-height:1.75;padding:9px 11px;border-radius:8px;background:rgba(240,171,252,.06);border:1px dashed rgba(240,171,252,.22)}
+.trace{display:flex;flex-direction:column;padding-left:16px;position:relative}
+.trace::before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:1px;background:rgba(167,139,250,.3)}
+.trace .s{position:relative;padding-bottom:13px}
+.trace .s::before{content:"";position:absolute;left:-14px;top:4px;width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.trace .s.w::before{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+.trace .s .tt2{font-size:11.5px;color:#e8defc}
+.trace .s .dd{font-size:10.5px;color:#8b7cab;margin-top:2px;font-variant-numeric:tabular-nums}
+.clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.ccard{background:var(--glass);border:1px solid var(--line);border-radius:11px;padding:12px 13px;cursor:pointer;transition:.16s;position:relative;overflow:hidden}
+.ccard:hover{border-color:rgba(167,139,250,.52);transform:translateY(-2px);box-shadow:0 10px 26px rgba(139,92,246,.2)}
+.ccard .cr{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.ccard .av{width:27px;height:27px;border-radius:8px;flex:0 0 27px;display:grid;place-items:center;font-size:11px;font-weight:650;color:#1a0f2e;background:linear-gradient(135deg,var(--violet2),var(--pink))}
+.ccard .nm{font-size:12.5px;font-weight:600;color:#f2ecff}
+.ccard .hd2{font-size:10.5px;color:#8b7cab;margin-top:1px}
+.ccard .tm{margin-left:auto;font-size:10.5px;color:#8b7cab;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.ccard .ct{font-size:11.5px;color:#b8a9d6;line-height:1.6}
+.ccard .tag{display:inline-block;font-size:10px;padding:1px 7px;border-radius:5px;margin-top:8px;border:1px solid rgba(240,171,252,.26);color:#e9b8f7;background:rgba(240,171,252,.09)}
+.ccard .tag.g{border-color:rgba(52,211,153,.3);color:#5fe0b0;background:rgba(52,211,153,.09)}
+.mask{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(6,3,12,.7);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .2s}
+.mask.on{opacity:1;pointer-events:auto}
+#chatMask{z-index:60}
+#cfmMask{z-index:70}
+#docMask{z-index:80}
+.dlg{width:100%;max-width:660px;max-height:86vh;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(34,21,60,.98),rgba(16,10,30,.99));border:1px solid rgba(167,139,250,.34);border-radius:14px;overflow:hidden;box-shadow:0 26px 70px rgba(0,0,0,.6);transform:translateY(10px) scale(.99);transition:.2s}
+.mask.on .dlg{transform:none}
+.dlg.sm{max-width:436px}
+.dlg-hd{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.dlg-hd .tt{font-size:13.5px;font-weight:650;color:#f4efff}
+.dlg-hd .sx{font-size:10.5px;color:var(--muted);margin-top:2px}
+.dlg-hd .close{margin-left:auto;width:26px;height:26px;border-radius:7px;border:1px solid var(--line);display:grid;place-items:center;color:#b6a7d6;flex:0 0 26px}
+.dlg-hd .close:hover{background:rgba(251,113,133,.16);color:#fb7185}
+.dlg-hd .close svg{width:13px;height:13px}
+.dlg-bd{padding:16px;overflow:auto;flex:1}
+.dlg-ft{padding:11px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+.btn{font-size:12px;padding:6px 15px;border-radius:8px;border:1px solid var(--line);color:#d5c9ef;background:rgba(24,15,42,.8);transition:.15s}
+.btn:hover{border-color:rgba(167,139,250,.55);color:#fff}
+.btn.pri{background:linear-gradient(135deg,var(--violet),var(--pink));color:#180d2b;border-color:transparent;font-weight:600;box-shadow:0 5px 18px rgba(139,92,246,.4)}
+.btn.pri:hover{filter:brightness(1.08)}
+.chatpane{display:flex;flex-direction:column;gap:13px}
+.msg{display:flex;gap:9px;align-items:flex-start}
+.msg.me{flex-direction:row-reverse}
+.msg .av{width:27px;height:27px;border-radius:8px;flex:0 0 27px;display:grid;place-items:center;font-size:10.5px;font-weight:650}
+.msg.ai .av{background:linear-gradient(135deg,var(--violet2),var(--pink));color:#1a0f2e}
+.msg.me .av{background:rgba(139,92,246,.28);color:#e2d8f8;border:1px solid var(--line)}
+.msg .wrap{max-width:80%;min-width:0}
+.msg .who2{font-size:10px;color:#8b7cab;margin-bottom:3px}
+.msg.me .who2{text-align:right}
+.bub{padding:9px 12px;border-radius:12px;font-size:12px;line-height:1.7;color:#e6ddfa;background:rgba(30,20,52,.94);border:1px solid rgba(167,139,250,.18)}
+.msg.me .bub{background:linear-gradient(135deg,rgba(139,92,246,.86),rgba(196,120,240,.72));border-color:rgba(240,171,252,.4);color:#fff}
+.bub .hl{color:#f0abfc;font-weight:600}
+.docref{display:inline-flex;align-items:center;gap:5px;margin:6px 6px 0 0;padding:3px 9px;border-radius:7px;font-size:10.5px;color:#e9b8f7;cursor:pointer;transition:.15s;border:1px dashed rgba(240,171,252,.44);background:rgba(240,171,252,.08)}
+.docref:hover{background:rgba(240,171,252,.2);border-style:solid;border-color:rgba(240,171,252,.8)}
+.docref svg{width:11px;height:11px}
+.drow{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(167,139,250,.1);font-size:11.5px}
+.drow:last-child{border-bottom:none}
+.drow .k{color:#8b7cab;flex:0 0 84px}
+.drow .v{color:#e2d8f8;flex:1}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:11px}
+.tpl{background:var(--glass);border:1px solid var(--line);border-radius:11px;padding:13px;display:flex;flex-direction:column;gap:8px;transition:.16s}
+.tpl:hover{border-color:rgba(167,139,250,.48);box-shadow:0 10px 26px rgba(139,92,246,.16)}
+.tpl .hd3{display:flex;align-items:center;gap:9px}
+.tpl .ic{width:29px;height:29px;border-radius:9px;flex:0 0 29px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(139,92,246,.34),rgba(240,171,252,.2));border:1px solid rgba(167,139,250,.3);color:var(--pink)}
+.tpl .ic svg{width:15px;height:15px}
+.tpl .nm2{font-size:12.5px;font-weight:600;color:#f2ecff}
+.tpl .sb{font-size:10.5px;color:#8b7cab;margin-top:1px}
+.tpl .ds{font-size:11.5px;color:#b0a1cf;line-height:1.65;min-height:38px}
+.tpl .ft{display:flex;align-items:center;gap:8px;padding-top:8px;border-top:1px solid rgba(167,139,250,.12)}
+.tpl .ft .u{font-size:10.5px;color:#8b7cab}
+.tpl .ft .u b{color:#d5c9ef;font-weight:600}
+.arch{display:grid;grid-template-columns:1fr 296px;gap:12px;align-items:start}
+.tl{padding:6px 4px}
+.tl .n{display:flex;gap:12px;cursor:pointer;padding:9px 8px;border-radius:9px;transition:.15s}
+.tl .n:hover{background:rgba(139,92,246,.1)}
+.tl .rail{flex:0 0 42px;text-align:right;padding-top:1px}
+.tl .rail .d{font-size:11px;color:var(--pink);font-weight:600;font-variant-numeric:tabular-nums}
+.tl .rail .m{font-size:9.5px;color:#8b7cab}
+.tl .mid{flex:0 0 12px;position:relative;display:flex;justify-content:center}
+.tl .mid::before{content:"";position:absolute;top:10px;bottom:-14px;width:1px;background:linear-gradient(180deg,rgba(167,139,250,.5),rgba(167,139,250,.08))}
+.tl .n:last-child .mid::before{display:none}
+.tl .mid i{width:8px;height:8px;border-radius:50%;margin-top:4px;background:var(--violet2);box-shadow:0 0 9px rgba(167,139,250,.9);transition:.2s;z-index:1}
+.tl .n.open .mid i{background:var(--pink);box-shadow:0 0 13px var(--pink);transform:scale(1.22)}
+.tl .body{flex:1;min-width:0;padding-bottom:4px}
+.tl .body .t1{font-size:12.5px;color:#f0e9ff;font-weight:600;display:flex;align-items:center;gap:7px}
+.tl .body .t1 .arw{width:11px;height:11px;color:#8b7cab;transition:transform .2s;flex:0 0 11px}
+.tl .n.open .arw{transform:rotate(90deg);color:var(--pink)}
+.tl .body .t2{font-size:11px;color:#9c8cbe;margin-top:2px}
+.tl .det{max-height:0;overflow:hidden;transition:max-height .28s ease}
+.tl .n.open .det{max-height:240px}
+.tl .det .in{margin-top:8px;padding:9px 11px;border-radius:8px;font-size:11.5px;color:#c8bce4;line-height:1.75;background:rgba(139,92,246,.09);border-left:2px solid rgba(240,171,252,.6)}
+.sidecard .row{display:flex;gap:8px;padding:8px 12px;border-bottom:1px solid rgba(167,139,250,.09);font-size:11.5px;align-items:flex-start}
+.sidecard .row:last-child{border-bottom:none}
+.sidecard .row .k{color:#8b7cab;flex:0 0 76px}
+.sidecard .row .v{color:#ded4f6;flex:1;line-height:1.6}
+.yld{font-size:11.5px;color:#c1b3dd;line-height:1.9;padding:11px 13px}
+.yld p{margin-bottom:7px}
+.yld p:last-child{margin-bottom:0}
+.yld b{color:#f0abfc;font-weight:600}
+#toasts{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:100;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{display:flex;align-items:center;gap:8px;padding:8px 15px;border-radius:9px;font-size:12px;color:#f2ecff;background:linear-gradient(135deg,rgba(52,40,82,.97),rgba(28,18,48,.97));border:1px solid rgba(167,139,250,.44);box-shadow:0 12px 32px rgba(0,0,0,.46);animation:tin .26s ease;white-space:nowrap}
+.toast.out{animation:tout .3s ease forwards}
+.toast .ic{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;flex:0 0 16px;background:rgba(52,211,153,.2);color:#34d399}
+.toast .ic.w{background:rgba(251,191,36,.2);color:#fbbf24}
+.toast .ic svg{width:10px;height:10px}
+@keyframes tin{from{opacity:0;transform:translateY(-9px)}to{opacity:1;transform:none}}
+@keyframes tout{to{opacity:0;transform:translateY(-9px)}}
+.flash{animation:fl 1.6s ease}
+@keyframes fl{0%,100%{background:transparent}25%{background:rgba(240,171,252,.22)}}
+</style>
+</head>
+<body>
+<canvas id="dots"></canvas>
+<div class="app">
+<aside class="side">
+<div class="brand">
+<div class="logo">
+<span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span>
+<div><div class="nm">成均AI</div><div class="sub">智能体工场 · 矩阵平台</div></div>
+</div>
+<a class="gohome" href="index.html" title="返回首页" style="display:inline-flex;align-items:center;gap:4px;flex:1 0 100%;margin-top:8px;padding:3px 10px;border:1px solid currentColor;border-radius:999px;font-size:11px;color:inherit;text-decoration:none;opacity:.7;white-space:nowrap;align-self:flex-start">← 返回首页</a>
+</div>
+<nav class="nav" id="nav">
+<div class="grp">日常运营</div>
+<a data-v="agents" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg><span>智能体管理</span><span class="bdg" id="bdgAgents">28</span></a>
+<a data-v="queue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span>任务队列</span><span class="bdg" id="bdgQueue">0</span></a>
+<a data-v="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-4-.9L3 21l1.9-4.6a8.3 8.3 0 0 1-1-4A8.4 8.4 0 0 1 12 4a8.4 8.4 0 0 1 9 7.5z"/></svg><span>对话记录</span><span class="bdg" id="bdgChat">6</span></a>
+<div class="grp">配置与档案</div>
+<a data-v="tpl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5l9 4.5 9-4.5L12 3z"/><path d="M3 12.5 12 17l9-4.5"/><path d="M3 17 12 21.5 21 17"/></svg><span>模板库</span><span class="bdg" id="bdgTpl">6</span></a>
+<a data-v="arch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-4.6 7-10a7 7 0 1 0-14 0c0 5.4 7 10 7 10z"/><circle cx="12" cy="11" r="2.4"/></svg><span>部署档案</span></a>
+</nav>
+<div class="foot">
+<div class="who"><span class="av">吴</span><div><b>吴敏</b><span>数字化负责人</span></div></div>
+<div class="env"><i></i>恒裕电气 · 生产域已接入</div>
+</div>
+</aside>
+<div class="main">
+<header class="top">
+<div class="tt" id="topTitle">智能体管理<span id="topSub">在册智能体台账</span></div>
+<div class="sp"></div>
+<div class="gsearch">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg>
+<input id="gSearch" type="text" placeholder="搜索智能体 / 部门" autocomplete="off" />
+</div>
+<div class="clock">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.2 2"/></svg>
+<b id="clk">--:--:--</b>
+</div>
+<div class="org">恒裕电气</div>
+</header>
+<div class="views" id="views">
+
+<section class="view on" id="v-agents">
+<div class="bar">
+<div class="chips" id="deptChips"></div>
+<div class="sp"></div>
+<div class="cnt" id="agentCnt"></div>
+<div class="fbox">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg>
+<input id="aSearch" type="text" placeholder="按名称检索" autocomplete="off" />
+</div>
+</div>
+<div class="card">
+<div class="hd">智能体台账<span class="sp"></span><span class="hint">点击行查看能力清单与最近任务</span></div>
+<table class="tb">
+<thead><tr><th style="width:30px">#</th><th>智能体名称</th><th style="width:96px">所属部门</th><th style="width:82px">运行状态</th><th style="width:96px">今日任务数</th><th style="width:110px">心跳</th><th style="width:36px"></th></tr></thead>
+<tbody id="agentRows"></tbody>
+</table>
+</div>
+</section>
+
+<section class="view" id="v-queue">
+<div class="bar">
+<div class="chips" id="tqChips"></div>
+<div class="sp"></div>
+<div class="cnt" id="queueCnt"></div>
+</div>
+<div class="card">
+<div class="hd">任务流转队列<span class="sp"></span><span class="hint">队列按调度节奏自动追加，点击行查看执行轨迹</span></div>
+<table class="tb">
+<thead><tr><th style="width:74px">时间</th><th style="width:96px">发起人</th><th style="width:150px">目标智能体</th><th>任务内容</th><th style="width:78px">状态</th><th style="width:32px"></th></tr></thead>
+<tbody id="queueRows"></tbody>
+</table>
+</div>
+</section>
+
+<section class="view" id="v-chat">
+<div class="bar"><div class="cnt">人机协同会话，点击任一卡片查看往来内容与引用单据</div></div>
+<div class="clist" id="chatList"></div>
+</section>
+
+<section class="view" id="v-tpl">
+<div class="bar"><div class="cnt">预置智能体模板，选定后可直接实例化为在册智能体</div></div>
+<div class="tgrid" id="tplGrid"></div>
+</section>
+
+<section class="view" id="v-arch">
+<div class="arch">
+<div class="card">
+<div class="hd">上线部署时间轴<span class="sp"></span><span class="hint">点击节点展开当日实施内容</span></div>
+<div class="tl" id="timeline"></div>
+</div>
+<div>
+<div class="card sidecard" style="margin-bottom:12px">
+<div class="hd">项目档案</div>
+<div class="row"><div class="k">建设单位</div><div class="v">恒裕电气 · 成套制造事业部</div></div>
+<div class="row"><div class="k">供应商</div><div class="v">成均AI 智能体工场</div></div>
+<div class="row"><div class="k">负责人</div><div class="v">吴敏（数字化）、唐立（车间）</div></div>
+<div class="row"><div class="k">部署周期</div><div class="v">14 天完成五域上线</div></div>
+<div class="row"><div class="k">在册规模</div><div class="v">28 个智能体，覆盖 5 个业务部门</div></div>
+</div>
+<div class="card">
+<div class="hd">运行成效</div>
+<div class="yld">
+<p>按上线后首个完整月口径统计，年化收益折算约 <b>300 万元</b>，投入回收周期 <b>2~3 个月</b>，整体 <b>ROI 高于 200%</b>。</p>
+<p>排产、质检、采购、仓储、设备五个环节的跨部门协同时间下降约 <b>60%</b>，其中排产变更响应从半天缩短到半小时内。</p>
+<p>上述口径由财务与数字化部门共同复核，考核周期为季度复盘一次。</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+</div>
+</div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer">
+<div class="dw-hd">
+<div style="min-width:0"><div class="tt" id="dwTitle">—</div><div class="sx" id="dwSub"></div></div>
+<button class="close" id="dwClose" title="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div class="dw-bd" id="dwBody"></div>
+</aside>
+
+<div class="mask" id="chatMask">
+<div class="dlg">
+<div class="dlg-hd">
+<div style="min-width:0"><div class="tt" id="chatTitle">—</div><div class="sx" id="chatSub"></div></div>
+<button class="close" data-close="chatMask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div class="dlg-bd"><div class="chatpane" id="chatPane"></div></div>
+<div class="dlg-ft"><button class="btn" data-close="chatMask">关闭</button></div>
+</div>
+</div>
+
+<div class="mask" id="docMask">
+<div class="dlg sm">
+<div class="dlg-hd">
+<div style="min-width:0"><div class="tt" id="docTitle">—</div><div class="sx" id="docSub"></div></div>
+<button class="close" data-close="docMask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div class="dlg-bd"><div id="docBody"></div></div>
+<div class="dlg-ft"><button class="btn pri" data-close="docMask">已阅</button></div>
+</div>
+</div>
+
+<div class="mask" id="cfmMask">
+<div class="dlg sm">
+<div class="dlg-hd">
+<div style="min-width:0"><div class="tt">确认实例化</div><div class="sx">实例化后该智能体将进入在册台账并开始接收任务</div></div>
+<button class="close" data-close="cfmMask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div class="dlg-bd" id="cfmBody"></div>
+<div class="dlg-ft"><button class="btn" data-close="cfmMask">再想想</button><button class="btn pri" id="cfmOk">确认实例化</button></div>
+</div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+var DEPTS = ["生产排产","质量检验","采购协同","仓储管理","设备运维"];
+var ST = {running:"run",learning:"learn",paused:"pause"};
+var STT = {running:"运行",learning:"学习",paused:"暂停"};
+
+var agents = [
+{id:"A01",name:"排产编排智能体",dept:"生产排产",status:"running",tasks:38,hb:4,caps:["按交期与产能生成周排产","工序并行度与设备占用校验","插单后重排并输出影响清单"],hist:[{t:"09:42",x:"接收唐立的插单请求，重排 3 条产线"},{t:"08:15",x:"生成次日计划，覆盖 42 台设备"}]},
+{id:"A02",name:"产能平衡智能体",dept:"生产排产",status:"running",tasks:26,hb:7,caps:["工段负荷滚动测算","瓶颈工位识别与分流","班次与人机配比建议"],hist:[{t:"09:20",x:"测算本周负荷，二次线超载 12%"},{t:"08:00",x:"输出分流建议 2 条，推送何静"}]},
+{id:"A03",name:"交期承诺智能体",dept:"生产排产",status:"running",tasks:19,hb:11,caps:["订单可承诺日期测算","齐套与产能双约束校验","延期风险分级提示"],hist:[{t:"09:05",x:"复核 17 张在途订单，2 张有风险"},{t:"08:40",x:"更新交期口径，同步销售台账"}]},
+{id:"A04",name:"换型优化智能体",dept:"生产排产",status:"learning",tasks:6,hb:23,caps:["同族产品合并排序","换型时间序列挖掘","减少换型次数建议"],hist:[{t:"08:50",x:"学习 30 天换型记录，形成 4 条规则"},{t:"07:55",x:"标注 3 处可合并换型节点待确认"}]},
+{id:"A05",name:"工单拆分智能体",dept:"生产排产",status:"running",tasks:31,hb:5,caps:["大工单按工段自动拆分","拆分与工艺路线对齐","下发报文对接 MES"],hist:[{t:"09:35",x:"拆分 6 张大工单为 19 个工序单"},{t:"08:25",x:"下发报文 19 条，回执全部成功"}]},
+{id:"A06",name:"瓶颈预警智能体",dept:"生产排产",status:"running",tasks:14,hb:16,caps:["在制品堆积趋势预警","关键工位停机联动分析","预警分级与责任人推送"],hist:[{t:"09:12",x:"识别总装工位堆积，触发中级预警"},{t:"08:05",x:"昨日预警 3 条，全部闭环"}]},
+{id:"A07",name:"来料质检智能体",dept:"质量检验",status:"running",tasks:44,hb:3,caps:["来料外观与尺寸判定","抽样方案自动匹配","不合格批自动暂扣"],hist:[{t:"09:48",x:"判定 12 批合格，1 批超差已暂扣"},{t:"08:30",x:"对齐抽样标准，更新判定阈值"}]},
+{id:"A08",name:"外观缺陷识别智能体",dept:"质量检验",status:"running",tasks:57,hb:2,caps:["表面划伤与漏涂识别","缺陷等级自动分级","缺陷图与工位绑定归档"],hist:[{t:"09:50",x:"识别 8 件划伤件，3 件判返修"},{t:"08:10",x:"复判昨日 4 件误判并回标注"}]},
+{id:"A09",name:"过程巡检智能体",dept:"质量检验",status:"running",tasks:22,hb:9,caps:["巡检路线自动排布","关键工序参数采集","异常项即时上报"],hist:[{t:"09:15",x:"完成二次线巡检，1 项参数偏离"},{t:"08:00",x:"生成当日巡检路线 5 条"}]},
+{id:"A10",name:"质量追溯智能体",dept:"质量检验",status:"running",tasks:15,hb:13,caps:["单件全链路追溯查询","批次与工艺参数关联","追溯报告一键生成"],hist:[{t:"09:28",x:"追溯 1 件客诉件，定位到夜班批次"},{t:"08:20",x:"生成追溯报告 1 份并归档"}]},
+{id:"A11",name:"客诉归因智能体",dept:"质量检验",status:"learning",tasks:5,hb:31,caps:["客诉文本归类","归因标签体系学习","同类问题聚类提示"],hist:[{t:"08:45",x:"学习近季度客诉，归并 6 类问题"},{t:"07:40",x:"提示 2 例相似归因，待罗晓东确认"}]},
+{id:"A12",name:"检验报告归档智能体",dept:"质量检验",status:"paused",tasks:0,hb:0,caps:["检验单据结构识别","按项目归档命名","归档缺失清单生成"],hist:[{t:"昨日 17:20",x:"因归档目录调整暂停，待重新授权"},{t:"昨日 16:50",x:"完成 22 份检验单据归档"}]},
+{id:"A13",name:"询比价智能体",dept:"采购协同",status:"running",tasks:33,hb:6,caps:["多供应商报价自动比对","价格条款差异提取","比价结论建议"],hist:[{t:"09:38",x:"完成 5 家报价比对，价差 6.4%"},{t:"08:15",x:"推送比价结论，附条款差异 2 处"}]},
+{id:"A14",name:"供应商画像智能体",dept:"采购协同",status:"running",tasks:18,hb:12,caps:["交付与质量双维评分","画像标签自动更新","风险供应商提示"],hist:[{t:"09:22",x:"更新 34 家画像，2 家降级"},{t:"08:05",x:"标注 1 家交付风险供应商"}]},
+{id:"A15",name:"到货跟催智能体",dept:"采购协同",status:"running",tasks:41,hb:4,caps:["到货节点倒排","催办消息自动下发","延期影响面测算"],hist:[{t:"09:44",x:"跟催 9 单在途，3 单承诺本周到"},{t:"08:10",x:"测算延期影响 2 个工单"}]},
+{id:"A16",name:"合同条款核对智能体",dept:"采购协同",status:"running",tasks:13,hb:18,caps:["付款与质保条款抽取","条款偏离自动标注","核对结论留痕"],hist:[{t:"09:18",x:"核对 4 份合同，标注 2 处偏离"},{t:"08:30",x:"留痕归档 4 份核对结论"}]},
+{id:"A17",name:"采购成本分析智能体",dept:"采购协同",status:"learning",tasks:4,hb:27,caps:["物料价格走势学习","成本结构拆解","降本空间提示"],hist:[{t:"08:55",x:"学习半年价格数据，识别 3 类空间"},{t:"07:50",x:"生成降本提示 3 条待评估"}]},
+{id:"A18",name:"备件寻源智能体",dept:"采购协同",status:"running",tasks:21,hb:8,caps:["备件替代型号匹配","历史寻源结果复用","寻源清单输出"],hist:[{t:"09:30",x:"为 6 项备件匹配型号，4 项可用"},{t:"08:00",x:"输出寻源清单 1 份"}]},
+{id:"A19",name:"库位优化智能体",dept:"仓储管理",status:"running",tasks:24,hb:10,caps:["出货频次聚类排位","库位动线优化建议","调整优先级输出"],hist:[{t:"09:25",x:"重排 3 个库区，拣选距离降 15%"},{t:"08:10",x:"输出调整优先级清单"}]},
+{id:"A20",name:"库存预警智能体",dept:"仓储管理",status:"running",tasks:36,hb:5,caps:["安全库存滚动测算","低于下限即时预警","补货建议生成"],hist:[{t:"09:40",x:"触发 7 条预警，5 条出补货建议"},{t:"08:20",x:"校准安全库存参数 12 项"}]},
+{id:"A21",name:"盘点核对智能体",dept:"仓储管理",status:"running",tasks:17,hb:14,caps:["盘点差异自动比对","差异原因归类提示","差异单据输出"],hist:[{t:"09:10",x:"核对 480 项物料，差异 6 项"},{t:"08:00",x:"输出差异单 1 份交蒋维复核"}]},
+{id:"A22",name:"出入库调度智能体",dept:"仓储管理",status:"running",tasks:29,hb:7,caps:["装卸月台排队调度","车辆到达与库门匹配","装卸班组派工建议"],hist:[{t:"09:33",x:"调度 11 车次，平均等待 9 分钟"},{t:"08:15",x:"生成当日派工建议 5 条"}]},
+{id:"A23",name:"呆滞料识别智能体",dept:"仓储管理",status:"paused",tasks:0,hb:0,caps:["呆滞周期测算","处置方案建议","处置台账生成"],hist:[{t:"昨日 18:05",x:"按计划暂停，待季度盘点后重启"},{t:"昨日 17:30",x:"识别呆滞物料 42 项"}]},
+{id:"A24",name:"设备健康度智能体",dept:"设备运维",status:"running",tasks:47,hb:3,caps:["振动与温度趋势建模","健康度评分自动刷新","劣化趋势预测"],hist:[{t:"09:46",x:"刷新 62 台健康度，2 台进关注区"},{t:"08:05",x:"输出劣化趋势 2 条，推送秦朗"}]},
+{id:"A25",name:"故障诊断智能体",dept:"设备运维",status:"running",tasks:27,hb:8,caps:["故障现象到原因映射","历史工单相似匹配","处置步骤推荐"],hist:[{t:"09:32",x:"诊断折弯机报警，定位液压阀组"},{t:"08:20",x:"匹配历史工单 3 条并附步骤"}]},
+{id:"A26",name:"保养计划智能体",dept:"设备运维",status:"running",tasks:20,hb:15,caps:["保养周期自动排布","工期与排产冲突校验","保养工单生成"],hist:[{t:"09:12",x:"排布下周保养 14 台次避开高峰"},{t:"08:00",x:"生成保养工单 14 张"}]},
+{id:"A27",name:"备件预测智能体",dept:"设备运维",status:"learning",tasks:5,hb:21,caps:["易损件寿命学习","备件需求预测","安全备货建议"],hist:[{t:"08:58",x:"学习一年更换记录，更新 9 项参数"},{t:"07:45",x:"预测下月备件需求 6 项"}]},
+{id:"A28",name:"能耗分析智能体",dept:"设备运维",status:"running",tasks:16,hb:11,caps:["分项能耗采集归集","异常能耗识别","节能改造建议"],hist:[{t:"09:08",x:"识别 2 处异常能耗，均在夜班"},{t:"08:10",x:"输出节能建议 2 条"}]}
+];
+
+var TASK_POOL = [
+["唐立","排产编排智能体","B 系列配电柜插单 40 台，重排本周产线并给出影响清单"],
+["吴敏","产能平衡智能体","测算二次线工段负荷，超载时给出分流方案"],
+["何静","工单拆分智能体","拆分 6 张大工单至工序级并下发"],
+["罗晓东","来料质检智能体","完成今日来料批次判定，超差批自动暂扣"],
+["罗晓东","外观缺陷识别智能体","复核昨日误判件，重新校准判定阈值"],
+["邵楠","询比价智能体","对 5 家供应商报价做条款与价格比对"],
+["邵楠","到货跟催智能体","跟催在途 9 单物料，输出承诺到货时间"],
+["蒋维","库存预警智能体","核对低库存清单并生成补货建议"],
+["蒋维","盘点核对智能体","完成 A 区物料盘点差异核对"],
+["秦朗","设备健康度智能体","刷新全厂设备健康度评分"],
+["秦朗","故障诊断智能体","诊断折弯机报警并给出处置步骤"],
+["顾海","保养计划智能体","排布下周保养计划，避开高峰工段"],
+["唐立","交期承诺智能体","复核在途 17 张订单可承诺日期"],
+["吴敏","备件寻源智能体","为 6 项停线备件匹配替代型号"]
+];
+
+var tasks = [];
+function seedTasks(){
+var t = ["09:48","09:44","09:40","09:35","09:32","09:28","09:22","09:18","09:15","09:12","09:08","09:05"];
+var sts = ["排队","执行","执行","完成","完成","完成","完成","完成","完成","完成","完成","完成"];
+for(var i=0;i<12;i++){
+var p = TASK_POOL[i % TASK_POOL.length];
+tasks.push({id:"T"+(1000+i),time:t[i],from:p[0],agent:p[1],body:p[2],status:sts[i],trace:buildTrace(p[0],p[1],sts[i])});
+}
+}
+function buildTrace(from,agent,status){
+var base = [
+{t:"接收指令",d:"来源："+from+" · 校验目标智能体在线"},
+{t:"解析目标",d:"拆解为 3 个子步骤并锁定数据范围"},
+{t:"调度执行",d:"调用 "+agent+" 并等待首个回执"}
+];
+if(status==="完成"||status==="执行"){ base.push({t:"回收结果",d:"结果已写入台账，附带影响项清单"}); }
+if(status==="完成"){ base.push({t:"归档留痕",d:"任务留痕编号已生成，可在追溯中检索"}); }
+return base;
+}
+
+var convs = [
+{id:"C1",with:"排产编排智能体",who:"唐立",role:"车间主任",time:"今天 09:42",dept:"生产排产",tag:"涉 1 张变更单",
+brief:"B 系列插单后，重排 3 条产线并确认可交付日期。",
+msgs:[
+{r:"u",n:"唐立",t:"B 系列配电柜来了 40 台插单，今天必须上线，先看会不会压到 A 系列。"},
+{r:"a",n:"排产编排智能体",t:"已重排本周计划。插单放在 <span class='hl'>2 号线</span> 与 <span class='hl'>3 号线</span> 白班，A 系列 6 个工单顺延 1 天，未超承诺日期，二次线负荷升到 96%。",docs:[{type:"排产变更单",no:"PC-2026-0431",title:"B 系列插单重排结果",detail:{部门:"生产排产",影响工单:"6 张顺延 1 天",负荷峰值:"二次线 96%",签发:"系统自动签发",复核:"待唐立确认"}}]},
+{r:"u",n:"唐立",t:"96% 太紧了，二次线能不能分一部分到夜班？"},
+{r:"a",n:"排产编排智能体",t:"可以。把 2 号线二次线的 8 个工单移入夜班，白班降到 81%，夜班 74%，都在安全区间。",docs:[{type:"排产变更单",no:"PC-2026-0435",title:"二次线夜班分流方案",detail:{部门:"生产排产",调整工单:"8 张移入夜班",白班负荷:"81%",夜班负荷:"74%",复核:"待唐立确认"}}]}
+]},
+{id:"C2",with:"来料质检智能体",who:"罗晓东",role:"质检班长",time:"今天 09:48",dept:"质量检验",tag:"涉 1 张暂扣单",
+brief:"今日 13 批来料判定完成，1 批超差已暂扣。",
+msgs:[
+{r:"u",n:"罗晓东",t:"今天这批铜排尺寸偏得有点多，判定结果出来了吗？"},
+{r:"a",n:"来料质检智能体",t:"已完成 13 批判定：12 批合格，<span class='hl'>1 批超差</span>（厚度公差 +0.08mm），该批已自动暂扣并冻结入库。",docs:[{type:"来料检验单",no:"IQC-2026-1187",title:"铜排来料判定结果",detail:{批次:"CU-2026-0412",抽检:"12 件",超差项:"厚度 +0.08mm",处置:"整批暂扣",通知:"邵楠 / 蒋维"}}]},
+{r:"u",n:"罗晓东",t:"能看出是供应商哪条线的问题吗？"},
+{r:"a",n:"来料质检智能体",t:"该批来自供应商 3 号线，近 30 天同规格厚度偏上限出现 4 次，建议下批改为全检。"}
+]},
+{id:"C3",with:"询比价智能体",who:"邵楠",role:"采购专员",time:"今天 09:38",dept:"采购协同",tag:"涉 1 份比价单",
+brief:"5 家报价比对完成，价差最大 6.4%，条款有 2 处偏离。",
+msgs:[
+{r:"u",n:"邵楠",t:"断路器和接触器的五家报价都回来了，出一份比价结论，重点看付款条款。"},
+{r:"a",n:"询比价智能体",t:"比价完成。最低价为供应商 2，低 <span class='hl'>6.4%</span>；但该家要求预付 60%，偏离标准条款。综合交付与条款，建议选供应商 4。",docs:[{type:"比价单",no:"CMP-2026-0226",title:"低压元件五家比价结论",detail:{标的:"断路器 / 接触器",参与家数:"5 家",价差:"最大 6.4%",条款偏离:"2 处",建议:"供应商 4"}}]},
+{r:"u",n:"邵楠",t:"预付比例能不能谈下来？"},
+{r:"a",n:"询比价智能体",t:"已起草议价要点：以年采购量承诺换预付降到 30%，质保期由 12 个月提到 18 个月。"}
+]},
+{id:"C4",with:"故障诊断智能体",who:"秦朗",role:"设备工程师",time:"今天 09:32",dept:"设备运维",tag:"涉 1 张维修工单",
+brief:"折弯机报警定位到液压阀组，附处置步骤。",
+msgs:[
+{r:"u",n:"秦朗",t:"3 号折弯机一直报警，压力上不去，你看是泵还是阀？"},
+{r:"a",n:"故障诊断智能体",t:"泵的输出正常，问题在 <span class='hl'>液压阀组</span>：保压阶段压降 2.1MPa，符合阀芯内泄特征，已匹配 3 条历史工单。",docs:[{type:"维修工单",no:"MT-2026-0772",title:"3 号折弯机液压阀组处置",detail:{设备:"3 号折弯机",判定:"阀芯内泄",历史相似:"3 条",建议备件:"阀芯组件 1 套",停机预估:"2.5 小时"}}]},
+{r:"u",n:"秦朗",t:"备件有现货吗？"},
+{r:"a",n:"故障诊断智能体",t:"阀芯组件有 2 套，已锁定 1 套。建议 14:00 后停机更换，避开插单高峰。"}
+]},
+{id:"C5",with:"库存预警智能体",who:"蒋维",role:"仓储主管",time:"今天 09:40",dept:"仓储管理",tag:"涉 5 张补货建议",
+brief:"7 条低库存预警，5 条已生成补货建议。",
+msgs:[
+{r:"u",n:"蒋维",t:"把低于安全库存的都列一下，能直接补货的先补。"},
+{r:"a",n:"库存预警智能体",t:"共 7 项低于下限。5 项有在途或可直采，已生成补货建议；2 项需寻源，已转给备件寻源智能体。",docs:[{type:"补货建议",no:"RP-2026-0518",title:"低库存补货建议清单",detail:{预警项:"7 项",可直采:"5 项",需寻源:"2 项",最紧物料:"接线端子",发起:"蒋维"}}]},
+{r:"u",n:"蒋维",t:"接线端子最紧，能不能先借调？"},
+{r:"a",n:"库存预警智能体",t:"3 号线备件库还有 1 箱可借调，可支撑 5 天，借调单已挂在补货建议下。"}
+]},
+{id:"C6",with:"交期承诺智能体",who:"吴敏",role:"数字化负责人",time:"今天 09:05",dept:"生产排产",tag:"涉 2 张风险订单",
+brief:"17 张在途订单复核，2 张存在延期风险。",
+msgs:[
+{r:"u",n:"吴敏",t:"销售问下周能不能多接两张订单，先看现有订单有没有延期风险。"},
+{r:"a",n:"交期承诺智能体",t:"17 张在途订单中 15 张安全，<span class='hl'>2 张存在延期风险</span>：都卡在钣金件齐套，缺口在后天。若插单会放大到 4 张。",docs:[{type:"交期复核单",no:"DL-2026-0093",title:"在途订单交期复核结果",detail:{复核范围:"17 张在途订单",安全:"15 张",风险:"2 张",缺口时点:"后天",插单影响:"风险扩至 4 张"}}]},
+{r:"u",n:"吴敏",t:"那先不接，把齐套问题给采购。"},
+{r:"a",n:"交期承诺智能体",t:"已把齐套缺口推给到货跟催智能体，并挂到今日跟催清单首位。"}
+]}
+];
+
+var templates = [
+{name:"工单异常处置模板",dept:"生产排产",used:4,desc:"面向工序异常上报，内置上报、判定、派工三段流程。",caps:["异常上报结构识别","责任工段自动判定","派工与闭环回执"]},
+{name:"来料判定模板",dept:"质量检验",used:6,desc:"按抽样标准自动判定来料批次，超差批自动暂扣。",caps:["抽样方案匹配","批次判定与暂扣","通知采购与仓储"]},
+{name:"供应商画像模板",dept:"采购协同",used:3,desc:"从交付、质量、条款三维持续更新供应商评分与标签。",caps:["多维评分计算","标签自动更新","风险供应商提示"]},
+{name:"库位动线模板",dept:"仓储管理",used:2,desc:"按出货频次重排库位，输出拣选路径优化建议。",caps:["出货频次聚类","库位重排建议","拣选路径输出"]},
+{name:"设备劣化趋势模板",dept:"设备运维",used:5,desc:"基于振动与温度数据预测劣化趋势，提前触发保养。",caps:["趋势建模","劣化节点预测","保养工单触发"]},
+{name:"跨部门协同摘要模板",dept:"生产排产",used:1,desc:"每日汇总五域待办，生成给负责人的协同摘要与风险排序。",caps:["五域待办汇总","风险排序","摘要推送"]}
+];
+
+var timeline = [
+{d:"第 1 天",m:"周一",t1:"现场调研与数据摸底",t2:"摸排五个部门的单据链路",in:"走访生产、质检、采购、仓储、设备五个部门，梳理 27 类单据与 43 个手工交接点。"},
+{d:"第 2 天",m:"周二",t1:"数据接入与环境准备",t2:"打通 MES / ERP / 质检台账",in:"完成三套系统只读接入，建立统一的物料、工单、设备主数据映射，核对主数据 1.2 万条。"},
+{d:"第 3 天",m:"周三",t1:"排产域智能体上线",t2:"排产编排与产能平衡先跑通",in:"排产编排、产能平衡、工单拆分进入试运行，首日接管 38 条排产任务。"},
+{d:"第 4 天",m:"周四",t1:"排产域扩围",t2:"交期承诺、换型优化、瓶颈预警接入",in:"补齐排产域 6 个智能体，换型优化进入学习态，合并建议由计划员每日评审。"},
+{d:"第 5 天",m:"周五",t1:"质检域智能体上线",t2:"来料判定与外观识别并行",in:"来料质检与外观识别上线，当日判定 13 批，识别结果先由罗晓东人工复核兜底。"},
+{d:"第 6 天",m:"周六",t1:"质检域扩围",t2:"巡检、追溯、客诉归因接入",in:"过程巡检与质量追溯投入使用，追溯查询从翻台账半天缩短到分钟级。"},
+{d:"第 7 天",m:"周日",t1:"第一阶段复盘",t2:"两周节奏的中期检查",in:"吴敏组织复盘，确认排产与质检两域进入稳定运行，梳理 11 条待优化项。"},
+{d:"第 8 天",m:"周一",t1:"采购域智能体上线",t2:"询比价与到货跟催先跑",in:"询比价、供应商画像、到货跟催上线，首日出具比价单 1 份。"},
+{d:"第 9 天",m:"周二",t1:"采购域扩围",t2:"条款核对、成本分析、备件寻源接入",in:"合同条款核对投入使用，采购成本分析进入学习态，条款偏离经人工复核后回写规则。"},
+{d:"第 10 天",m:"周三",t1:"仓储域智能体上线",t2:"库位优化与库存预警先跑",in:"库位优化、库存预警、盘点核对、出入库调度上线，蒋维用一周盘点数据核对差异。"},
+{d:"第 11 天",m:"周四",t1:"设备域智能体上线",t2:"健康度、故障诊断、保养计划接入",in:"设备健康度与故障诊断覆盖全厂重点设备，秦朗把两类高频故障先纳入诊断库。"},
+{d:"第 12 天",m:"周五",t1:"全域联调与值守",t2:"五域联动与异常兜底",in:"五域同时运行，重点验证跨域联动：插单能否自动触发采购跟催与质检加严，当日触发 6 次。"},
+{d:"第 13 天",m:"周六",t1:"权限与留痕收口",t2:"操作留痕与责任到人",in:"补齐操作留痕与责任矩阵，每个智能体的动作都能回溯到发起人与复核人。"},
+{d:"第 14 天",m:"周日",t1:"验收移交",t2:"交数字化部门日常运营",in:"吴敏主持验收，五个部门确认本域智能体进入日常运行，移交清单与值守安排同步下发。"}
+];
+
+var S = {view:"agents",dept:"全部",q:"",tq:"全部",taskSeq:12,pendingTpl:null};
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+var ICO_DOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
+var ICO_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+var ICO_INFO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 8h.01M12 12v5"/></svg>';
+var ICO_ARW = '<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+
+function toast(msg,kind){
+var el = document.createElement("div");
+el.className = "toast";
+var ic = kind === "warn" ? '<span class="ic w">'+ICO_INFO+'</span>' : '<span class="ic">'+ICO_OK+'</span>';
+el.innerHTML = ic + "<span>" + esc(msg) + "</span>";
+$("toasts").appendChild(el);
+setTimeout(function(){ el.classList.add("out"); setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); },320); },2600);
+}
+
+(function dots(){
+var cv = $("dots"), cx = cv.getContext("2d"), ps = [], W = 0, H = 0;
+function size(){
+W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; ps = [];
+var n = Math.min(78, Math.round(W*H/19000));
+for(var i=0;i<n;i++){ ps.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+.4,vx:(Math.random()-.5)*.15,vy:(Math.random()-.5)*.15,a:Math.random()*.5+.16}); }
+}
+function tick(){
+cx.clearRect(0,0,W,H);
+for(var i=0;i<ps.length;i++){
+var p = ps[i];
+p.x += p.vx; p.y += p.vy;
+if(p.x < -8) p.x = W+8; if(p.x > W+8) p.x = -8;
+if(p.y < -8) p.y = H+8; if(p.y > H+8) p.y = -8;
+cx.beginPath(); cx.arc(p.x,p.y,p.r,0,6.2832);
+cx.fillStyle = "rgba(196,170,255," + p.a + ")";
+cx.fill();
+}
+requestAnimationFrame(tick);
+}
+size(); tick();
+window.addEventListener("resize", size);
+})();
+
+var VIEW_TITLE = {
+agents:["智能体管理","在册智能体台账"],
+queue:["任务队列","智能体任务流转"],
+chat:["对话记录","人机协同往来"],
+tpl:["模板库","预置智能体模板"],
+arch:["部署档案","14 天上线记录与运行成效"]
+};
+function go(v){
+S.view = v;
+var links = document.querySelectorAll("#nav a");
+for(var i=0;i<links.length;i++){ links[i].classList.toggle("on", links[i].getAttribute("data-v") === v); }
+var vs = document.querySelectorAll(".view");
+for(var j=0;j<vs.length;j++){ vs[j].classList.toggle("on", vs[j].id === "v-" + v); }
+$("topTitle").innerHTML = VIEW_TITLE[v][0] + '<span>' + VIEW_TITLE[v][1] + '</span>';
+$("views").scrollTop = 0;
+if(v === "queue") renderQueue();
+if(v === "chat") renderChats();
+if(v === "tpl") renderTpl();
+if(v === "arch") renderTimeline();
+}
+$("nav").addEventListener("click", function(e){
+var a = e.target.closest ? e.target.closest("a[data-v]") : null;
+if(a) go(a.getAttribute("data-v"));
+});
+
+function renderDeptChips(){
+var html = '<button class="chipbtn' + (S.dept === "全部" ? " on" : "") + '" data-dept="全部">全部部门</button>';
+for(var i=0;i<DEPTS.length;i++){
+html += '<button class="chipbtn' + (S.dept === DEPTS[i] ? " on" : "") + '" data-dept="' + DEPTS[i] + '">' + DEPTS[i] + '</button>';
+}
+$("deptChips").innerHTML = html;
+}
+$("deptChips").addEventListener("click", function(e){
+var b = e.target.closest(".chipbtn");
+if(!b) return;
+S.dept = b.getAttribute("data-dept");
+renderDeptChips(); renderAgents();
+});
+$("aSearch").addEventListener("input", function(e){
+S.q = e.target.value.trim();
+renderAgents();
+});
+function filteredAgents(){
+var q = S.q.toLowerCase();
+return agents.filter(function(a){
+if(S.dept !== "全部" && a.dept !== S.dept) return false;
+if(!q) return true;
+return (a.name + a.dept + a.caps.join("")).toLowerCase().indexOf(q) >= 0;
+});
+}
+function renderAgents(){
+var list = filteredAgents(), rows = "";
+for(var i=0;i<list.length;i++){
+var a = list[i], dead = a.status === "paused";
+rows += '<tr class="rw" data-id="' + a.id + '">' +
+'<td class="mono" style="color:#7d6f9c">' + (i+1) + '</td>' +
+'<td><div class="an"><span class="dot ' + ST[a.status] + '"></span><b>' + esc(a.name) + '</b></div></td>' +
+'<td><span class="dpt">' + esc(a.dept) + '</span></td>' +
+'<td><span class="st ' + ST[a.status] + '"><i></i>' + STT[a.status] + '</span></td>' +
+'<td class="mono">' + a.tasks + ' 项</td>' +
+'<td><span class="hb' + (dead ? " dead" : "") + '"><i></i>' + (dead ? "已暂停" : a.hb + " 秒前") + '</span></td>' +
+'<td>' + ICO_ARW + '</td></tr>';
+}
+$("agentRows").innerHTML = rows || '<tr><td colspan="7"><div class="empty">没有匹配的智能体，换个关键词试试</div></td></tr>';
+$("agentCnt").innerHTML = '当前 <b>' + list.length + '</b> 个 / 在册 ' + agents.length + ' 个';
+$("bdgAgents").textContent = agents.length;
+}
+$("agentRows").addEventListener("click", function(e){
+var tr = e.target.closest("tr.rw");
+if(tr) openAgent(tr.getAttribute("data-id"));
+});
+function openAgent(id){
+var a = null;
+for(var i=0;i<agents.length;i++){ if(agents[i].id === id) a = agents[i]; }
+if(!a) return;
+$("dwTitle").textContent = a.name;
+$("dwSub").innerHTML = '<span class="dpt">' + esc(a.dept) + '</span><span class="st ' + ST[a.status] + '"><i></i>' + STT[a.status] + '</span><span style="color:#7d6f9c">编号 ' + a.id + '</span>';
+var caps = "";
+for(var c=0;c<a.caps.length;c++){ caps += '<div class="cap"><i>' + (c+1) + '</i><span>' + esc(a.caps[c]) + '</span></div>'; }
+var hist = "";
+for(var h=0;h<a.hist.length;h++){ hist += '<div class="it"><div class="t">' + esc(a.hist[h].t) + '</div><div class="x">' + esc(a.hist[h].x) + '</div></div>'; }
+var on = a.status !== "paused";
+$("dwBody").innerHTML =
+'<div class="sec"><h4>运行开关</h4><div class="swrow"><div class="lb">智能体启停<span>' + (on ? "运行中，可随时接管任务" : "已暂停，不再接收新任务") + '</span></div><div class="sw' + (on ? " on" : "") + '" id="swAgent"></div></div></div>' +
+'<div class="sec"><h4>能力清单</h4><div class="capl">' + caps + '</div></div>' +
+'<div class="sec"><h4>最近任务时间线</h4><div class="tml">' + hist + '</div></div>' +
+'<div class="sec"><h4>运行口径</h4><div class="note">今日累计任务 ' + a.tasks + ' 项；心跳间隔 ' + (on ? a.hb + ' 秒' : '—') + '；所属部门 ' + esc(a.dept) + '。暂停后新任务转入队列等待，重新启用后按原顺序回补。</div></div>';
+var sw = $("swAgent");
+if(sw){
+sw.addEventListener("click", function(){
+if(a.status === "paused"){ a.status = "running"; a.hb = 3 + Math.floor(Math.random()*14); toast(a.name + " 已启用，开始接收任务"); }
+else { a.status = "paused"; a.hb = 0; toast(a.name + " 已暂停，新任务转入队列","warn"); }
+renderAgents(); openAgent(id);
+});
+}
+openDrawer();
+}
+function openDrawer(){ $("drawer").classList.add("on"); $("scrim").classList.add("on"); }
+function closeDrawer(){ $("drawer").classList.remove("on"); $("scrim").classList.remove("on"); }
+$("dwClose").addEventListener("click", closeDrawer);
+$("scrim").addEventListener("click", closeDrawer);
+
+var TQ_STATUS = ["全部","排队","执行","完成","失败"];
+function renderTqChips(){
+var html = "";
+for(var i=0;i<TQ_STATUS.length;i++){
+var k = TQ_STATUS[i];
+html += '<button class="chipbtn' + (S.tq === k ? " on" : "") + '" data-tq="' + k + '">' + (k === "全部" ? "全部状态" : k) + '</button>';
+}
+$("tqChips").innerHTML = html;
+}
+$("tqChips").addEventListener("click", function(e){
+var b = e.target.closest(".chipbtn");
+if(!b) return;
+S.tq = b.getAttribute("data-tq");
+renderTqChips(); renderQueue();
+});
+function stClass(s){ return s === "排队" ? "wait" : s === "执行" ? "doing" : s === "完成" ? "done" : "fail"; }
+function renderQueue(){
+var list = tasks.filter(function(t){ return S.tq === "全部" || t.status === S.tq; }), rows = "";
+for(var i=0;i<list.length;i++){
+var t = list[i];
+rows += '<tr class="rw" data-tid="' + t.id + '">' +
+'<td class="mono">' + esc(t.time) + '</td>' +
+'<td>' + esc(t.from) + '</td>' +
+'<td><span style="color:#e4d9fb">' + esc(t.agent) + '</span></td>' +
+'<td style="color:#b8a9d6;line-height:1.5">' + esc(t.body) + '</td>' +
+'<td><span class="st ' + stClass(t.status) + '"><i></i>' + t.status + '</span></td>' +
+'<td>' + ICO_ARW + '</td></tr>';
+}
+$("queueRows").innerHTML = rows || '<tr><td colspan="6"><div class="empty">该状态下暂无任务</div></td></tr>';
+var wait = tasks.filter(function(t){ return t.status === "排队" || t.status === "执行"; }).length;
+$("queueCnt").innerHTML = '在流转 <b>' + wait + '</b> 条 / 今日累计 ' + tasks.length + ' 条';
+$("bdgQueue").textContent = wait;
+}
+$("queueRows").addEventListener("click", function(e){
+var tr = e.target.closest("tr.rw");
+if(!tr) return;
+var id = tr.getAttribute("data-tid"), t = null;
+for(var i=0;i<tasks.length;i++){ if(tasks[i].id === id) t = tasks[i]; }
+if(t) openTrace(t);
+});
+function openTrace(t){
+$("dwTitle").textContent = "执行轨迹";
+$("dwSub").innerHTML = '<span class="st ' + stClass(t.status) + '"><i></i>' + t.status + '</span><span style="color:#7d6f9c">任务 ' + t.id + '</span>';
+var tr = "";
+for(var i=0;i<t.trace.length;i++){
+var s = t.trace[i];
+tr += '<div class="s' + (s.t === "等待回执" ? " w" : "") + '"><div class="tt2">' + esc(s.t) + '</div><div class="dd">' + esc(s.d) + '</div></div>';
+}
+$("dwBody").innerHTML =
+'<div class="sec"><h4>任务信息</h4><div class="note" style="border-style:solid;background:rgba(139,92,246,.09)"><div style="margin-bottom:6px;color:#e6ddfa">' + esc(t.body) + '</div>发起人 ' + esc(t.from) + ' · 目标智能体 ' + esc(t.agent) + ' · 提交时间 ' + esc(t.time) + '</div></div>' +
+'<div class="sec"><h4>执行轨迹</h4><div class="trace">' + tr + '</div></div>' +
+'<div class="sec"><h4>说明</h4><div class="note">轨迹记录每一步的接收与回执时间，失败任务会标注失败环节与原因，可在追溯中按任务编号检索。</div></div>';
+openDrawer();
+}
+function nowHM(){
+var d = new Date();
+return ("0"+d.getHours()).slice(-2) + ":" + ("0"+d.getMinutes()).slice(-2);
+}
+function tickQueue(){
+S.taskSeq++;
+var p = TASK_POOL[Math.floor(Math.random()*TASK_POOL.length)];
+tasks.unshift({id:"T"+(1000+S.taskSeq),time:nowHM(),from:p[0],agent:p[1],body:p[2],status:"排队",trace:buildTrace(p[0],p[1],"排队")});
+if(tasks.length > 34) tasks.pop();
+for(var i=tasks.length-1;i>=0;i--){
+var t = tasks[i];
+if(t.status === "排队" && Math.random() < .62){
+t.status = "执行";
+t.trace.push({t:"等待回执",d:"已下发，等待 " + t.agent + " 返回结果"});
+} else if(t.status === "执行" && Math.random() < .5){
+t.status = "完成";
+t.trace.push({t:"回收结果",d:"结果已写入台账，附带影响项清单"});
+t.trace.push({t:"归档留痕",d:"任务留痕编号已生成，可在追溯中检索"});
+}
+}
+renderQueue();
+if(S.view === "queue"){ $("bdgQueue").classList.add("flash"); setTimeout(function(){ $("bdgQueue").classList.remove("flash"); },1500); }
+}
+
+function renderChats(){
+var html = "";
+for(var i=0;i<convs.length;i++){
+var c = convs[i];
+html += '<div class="ccard" data-cid="' + c.id + '">' +
+'<div class="cr"><span class="av">' + esc(c.who.slice(0,1)) + '</span>' +
+'<div style="min-width:0"><div class="nm">' + esc(c.with) + '</div><div class="hd2">' + esc(c.who) + ' · ' + esc(c.role) + '</div></div>' +
+'<div class="tm">' + esc(c.time) + '</div></div>' +
+'<div class="ct">' + esc(c.brief) + '</div>' +
+'<span class="tag">' + esc(c.tag) + '</span><span class="tag g" style="margin-left:5px">' + esc(c.dept) + '</span></div>';
+}
+$("chatList").innerHTML = html;
+$("bdgChat").textContent = convs.length;
+}
+$("chatList").addEventListener("click", function(e){
+var c = e.target.closest(".ccard");
+if(c) openChat(c.getAttribute("data-cid"));
+});
+function openChat(id){
+var c = null;
+for(var i=0;i<convs.length;i++){ if(convs[i].id === id) c = convs[i]; }
+if(!c) return;
+$("chatTitle").textContent = c.with;
+$("chatSub").innerHTML = esc(c.who) + ' · ' + esc(c.role) + ' · ' + esc(c.time) + ' · ' + esc(c.dept);
+var html = "";
+for(var m=0;m<c.msgs.length;m++){
+var g = c.msgs[m], isMe = g.r === "u", docs = "";
+if(g.docs){
+for(var d=0;d<g.docs.length;d++){
+docs += '<div class="docref" data-cid="' + c.id + '" data-di="' + d + '">' + ICO_DOC + '<span>' + esc(g.docs[d].type) + ' ' + esc(g.docs[d].no) + '</span></div>';
+}
+}
+html += '<div class="msg ' + (isMe ? "me" : "ai") + '"><span class="av">' + esc(g.n.slice(0,1)) + '</span>' +
+'<div class="wrap"><div class="who2">' + esc(g.n) + '</div><div class="bub">' + g.t + docs + '</div></div></div>';
+}
+$("chatPane").innerHTML = html;
+openMask("chatMask");
+}
+$("chatPane").addEventListener("click", function(e){
+var ref = e.target.closest(".docref");
+if(!ref) return;
+var cid = ref.getAttribute("data-cid"), di = parseInt(ref.getAttribute("data-di"),10), c = null;
+for(var i=0;i<convs.length;i++){ if(convs[i].id === cid) c = convs[i]; }
+if(!c) return;
+var doc = null;
+for(var m=0;m<c.msgs.length;m++){ if(c.msgs[m].docs && c.msgs[m].docs[di]) doc = c.msgs[m].docs[di]; }
+if(doc) openDoc(doc,c);
+});
+function openDoc(doc,c){
+$("docTitle").textContent = doc.type + " " + doc.no;
+$("docSub").textContent = doc.title + " · 关联会话：" + c.with;
+var html = '<div style="margin-bottom:9px;font-size:11.5px;color:#b8a9d6;line-height:1.7">该单据由 ' + esc(c.with) + ' 在会话中生成并挂出，点击可核对关键字段。</div>';
+for(var k in doc.detail){
+if(Object.prototype.hasOwnProperty.call(doc.detail,k)){ html += '<div class="drow"><div class="k">' + esc(k) + '</div><div class="v">' + esc(doc.detail[k]) + '</div></div>'; }
+}
+html += '<div class="drow"><div class="k">单据来源</div><div class="v">' + esc(c.dept) + ' · 由成均AI 智能体工场签发</div></div>';
+$("docBody").innerHTML = html;
+openMask("docMask");
+}
+
+function renderTpl(){
+var html = "";
+for(var i=0;i<templates.length;i++){
+var t = templates[i];
+html += '<div class="tpl"><div class="hd3"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5l9 4.5 9-4.5L12 3z"/><path d="M3 12.5 12 17l9-4.5"/></svg></span>' +
+'<div style="min-width:0"><div class="nm2">' + esc(t.name) + '</div><div class="sb">' + esc(t.dept) + ' · 已复用 ' + t.used + ' 次</div></div></div>' +
+'<div class="ds">' + esc(t.desc) + '</div>' +
+'<div class="ft"><span class="u">能力项 <b>' + t.caps.length + '</b></span><span style="flex:1"></span><button class="btn pri" data-tpl="' + i + '">实例化</button></div></div>';
+}
+$("tplGrid").innerHTML = html;
+$("bdgTpl").textContent = templates.length;
+}
+$("tplGrid").addEventListener("click", function(e){
+var b = e.target.closest("button[data-tpl]");
+if(!b) return;
+var t = templates[parseInt(b.getAttribute("data-tpl"),10)];
+if(!t) return;
+S.pendingTpl = t;
+var caps = "";
+for(var i=0;i<t.caps.length;i++){ caps += '<div class="drow"><div class="k">能力 ' + (i+1) + '</div><div class="v">' + esc(t.caps[i]) + '</div></div>'; }
+$("cfmBody").innerHTML = '<div class="note" style="border-style:solid;background:rgba(139,92,246,.1);margin-bottom:9px">即将由模板 <b style="color:#f0abfc">' + esc(t.name) + '</b> 生成 1 个在册智能体，归属 ' + esc(t.dept) + '，初始状态为学习。</div>' + caps +
+'<div class="drow"><div class="k">实例归属</div><div class="v">' + esc(t.dept) + ' · 恒裕电气</div></div>' +
+'<div class="drow"><div class="k">初始状态</div><div class="v">学习（观察三天后转运行）</div></div>';
+openMask("cfmMask");
+});
+$("cfmOk").addEventListener("click", function(){
+var t = S.pendingTpl;
+closeMask("cfmMask");
+if(t) instantiate(t);
+});
+function instantiate(t){
+var n = agents.filter(function(a){ return a.name === t.name; }).length;
+var nm = t.name.replace("模板","") + "智能体";
+if(n > 0) nm = nm + " " + (n + 1);
+var id = "A" + (agents.length + 1);
+agents.push({id:id,name:nm,dept:t.dept,status:"learning",tasks:0,hb:4+Math.floor(Math.random()*20),caps:t.caps.slice(0),hist:[{t:nowHM(),x:"由模板「" + t.name + "」实例化，进入学习态并接入部门数据"}]});
+t.used++;
+S.dept = "全部"; S.q = "";
+$("aSearch").value = ""; $("gSearch").value = "";
+renderDeptChips(); renderAgents(); renderTpl(); go("agents");
+toast("已实例化「" + nm + "」，台账已新增 1 行");
+setTimeout(function(){
+var row = document.querySelector('#agentRows tr[data-id="' + id + '"]');
+if(row){ row.classList.add("flash"); if(row.scrollIntoView) row.scrollIntoView({block:"center",behavior:"smooth"}); }
+},120);
+}
+
+function renderTimeline(){
+var html = "";
+for(var i=0;i<timeline.length;i++){
+var x = timeline[i];
+html += '<div class="n' + (i === 0 ? " open" : "") + '" data-tl="' + i + '">' +
+'<div class="rail"><div class="d">' + esc(x.d) + '</div><div class="m">' + esc(x.m) + '</div></div>' +
+'<div class="mid"><i></i></div>' +
+'<div class="body"><div class="t1"><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>' + esc(x.t1) + '</div>' +
+'<div class="t2">' + esc(x.t2) + '</div>' +
+'<div class="det"><div class="in">' + esc(x.in) + '</div></div></div></div>';
+}
+$("timeline").innerHTML = html;
+}
+$("timeline").addEventListener("click", function(e){
+var n = e.target.closest(".n");
+if(n) n.classList.toggle("open");
+});
+
+function openMask(id){ $(id).classList.add("on"); }
+function closeMask(id){ $(id).classList.remove("on"); }
+document.addEventListener("click", function(e){
+var b = e.target.closest("[data-close]");
+if(b) closeMask(b.getAttribute("data-close"));
+});
+["chatMask","docMask","cfmMask"].forEach(function(id){
+$(id).addEventListener("click", function(e){ if(e.target === this) closeMask(id); });
+});
+document.addEventListener("keydown", function(e){
+if(e.key === "Escape"){
+if($("docMask").classList.contains("on")) return closeMask("docMask");
+if($("cfmMask").classList.contains("on")) return closeMask("cfmMask");
+if($("chatMask").classList.contains("on")) return closeMask("chatMask");
+closeDrawer();
+}
+if(e.key === "/" && document.activeElement.tagName !== "INPUT"){ e.preventDefault(); $("gSearch").focus(); }
+});
+$("gSearch").addEventListener("input", function(e){
+var v = e.target.value.trim();
+S.q = v; $("aSearch").value = v;
+renderAgents();
+if(v && S.view !== "agents") go("agents");
+});
+$("gSearch").addEventListener("keydown", function(e){
+if(e.key !== "Enter") return;
+var list = filteredAgents();
+if(list.length === 1) openAgent(list[0].id);
+else if(list.length === 0) toast("没有找到匹配的智能体","warn");
+else { go("agents"); toast("匹配到 " + list.length + " 个智能体"); }
+});
+function tickClock(){
+var d = new Date(), p = function(n){ return ("0"+n).slice(-2); };
+$("clk").textContent = p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+}
+
+seedTasks();
+renderDeptChips();
+renderAgents();
+renderTqChips();
+renderQueue();
+renderChats();
+renderTpl();
+renderTimeline();
+tickClock();
+setInterval(tickClock, 1000);
+setInterval(tickQueue, 7000);
+setTimeout(function(){ toast("成均AI 智能体工场已就绪，在册 " + agents.length + " 个智能体"); }, 700);
+</script>
+</body>
+</html>

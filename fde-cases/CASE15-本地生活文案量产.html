@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CASE15 · 本地生活文案量产系统</title>
+<style>
+/* ================= 全局与变量 ================= */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --p1:#7B2FF7;         /* 紫 */
+  --p2:#F6416C;         /* 红 */
+  --bg:#1A1128;         /* 深色背景 */
+  --bg-2:#221634;
+  --card:#2A1B40;
+  --card-2:#33224C;
+  --line:rgba(255,255,255,.11);
+  --txt:#F2EDFA;
+  --txt-2:#B9A9D4;
+  --txt-3:#8A7AA6;
+  --ok:#38E8A5;
+  --warn:#FFC53D;
+  --danger:#FF4D6D;
+  --grad:linear-gradient(135deg,#7B2FF7 0%,#F6416C 100%);
+}
+body{
+  font-family:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+  background:var(--bg);color:var(--txt);font-size:13px;line-height:1.6;
+  min-height:100vh;-webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(circle at 12% 8%,rgba(123,47,247,.28),transparent 42%),
+    radial-gradient(circle at 88% 82%,rgba(246,65,108,.22),transparent 46%);
+  background-attachment:fixed;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;font-size:inherit;color:inherit}
+input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+ul,ol{list-style:none}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:4px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ================= 顶栏 ================= */
+.topbar{
+  height:60px;display:flex;align-items:center;gap:14px;padding:0 26px;
+  background:rgba(26,17,40,.86);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);position:sticky;top:0;z-index:60;
+}
+.logo{
+  width:34px;height:34px;border-radius:9px;background:var(--grad);display:grid;place-items:center;
+  font-weight:900;font-size:16px;box-shadow:0 4px 14px rgba(123,47,247,.5);
+}
+.brand{font-size:16px;font-weight:800;letter-spacing:.4px;
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.brand-sub{font-size:11px;color:var(--txt-3);border-left:1px solid var(--line);padding-left:12px}
+.pill{
+  border-radius:20px;padding:3px 12px;font-size:11px;font-weight:800;letter-spacing:.4px;
+  border:1px solid rgba(123,47,247,.5);background:rgba(123,47,247,.16);color:#C7A6FF;
+}
+.pill.pink{border-color:rgba(246,65,108,.5);background:rgba(246,65,108,.16);color:#FF9DB2}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:11px}
+.tb-stat{font-size:11.5px;color:var(--txt-2)}
+.tb-stat b{color:var(--ok);font-family:ui-monospace,Consolas,monospace}
+
+/* ================= 布局 ================= */
+.stage{padding:16px 26px 90px;max-width:1660px;margin:0 auto}
+.grid{display:grid;grid-template-columns:300px 1fr 336px;gap:15px;align-items:start}
+@media(max-width:1420px){.grid{grid-template-columns:280px 1fr}.col-right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:15px;align-items:start}}
+@media(max-width:1040px){.grid{grid-template-columns:1fr}.col-right{grid-template-columns:1fr}}
+
+.card{
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden;
+  backdrop-filter:blur(8px);
+}
+.card-hd{padding:12px 15px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--line)}
+.card-hd h4{font-size:13px;font-weight:800;letter-spacing:.4px;display:flex;align-items:center;gap:7px}
+.card-hd h4::before{content:"";width:3px;height:13px;border-radius:2px;background:var(--grad)}
+.card-hd .sub{font-size:10.5px;color:var(--txt-3)}
+.card-hd .right{margin-left:auto;display:flex;gap:7px;align-items:center}
+.card-bd{padding:14px}
+
+/* 按钮 */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:9px;
+  padding:8px 15px;font-weight:800;font-size:12.5px;transition:.16s;
+}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-grad{background:var(--grad);color:#fff;box-shadow:0 5px 16px rgba(123,47,247,.34)}
+.btn-grad:hover:not(:disabled){box-shadow:0 7px 22px rgba(246,65,108,.45);transform:translateY(-1px)}
+.btn-line{background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--txt-2)}
+.btn-line:hover:not(:disabled){border-color:rgba(246,65,108,.6);color:#fff;background:rgba(246,65,108,.12)}
+.btn-sm{padding:5px 11px;font-size:11.5px;border-radius:7px}
+.btn-full{width:100%}
+.btn-ok{background:rgba(56,232,165,.16);border:1px solid rgba(56,232,165,.5);color:var(--ok)}
+.btn-ok:hover{background:rgba(56,232,165,.26)}
+.btn-no{background:rgba(255,77,109,.14);border:1px solid rgba(255,77,109,.45);color:var(--danger)}
+.btn-no:hover{background:rgba(255,77,109,.24)}
+
+/* 商户列表 */
+.merchant-row{
+  display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:10px;cursor:pointer;
+  border:1px solid transparent;transition:.15s;margin-bottom:4px;
+}
+.merchant-row:hover{background:rgba(255,255,255,.055)}
+.merchant-row.on{background:linear-gradient(90deg,rgba(123,47,247,.25),rgba(246,65,108,.14));border-color:rgba(246,65,108,.45)}
+.m-emoji{font-size:19px;width:24px;text-align:center;flex:0 0 24px}
+.m-info{flex:1;min-width:0}
+.m-name{font-weight:800;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-meta{font-size:10.5px;color:var(--txt-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-tier{font-size:10px;font-weight:800;border-radius:5px;padding:1px 6px;flex:0 0 auto}
+.tier-高端{background:rgba(255,197,61,.18);color:var(--warn)}
+.tier-连锁{background:rgba(0,212,255,.16);color:#6EE7FF}
+.tier-独立{background:rgba(56,232,165,.16);color:var(--ok)}
+
+/* 参数卡 */
+.param-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.param-item{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+.param-item .p-k{font-size:10px;color:var(--txt-3);font-weight:800;letter-spacing:.6px;text-transform:uppercase}
+.param-item .p-v{font-size:12.5px;font-weight:700;margin-top:3px;color:var(--txt)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.chip{
+  border-radius:14px;padding:2px 9px;font-size:10.5px;font-weight:700;
+  background:rgba(123,47,247,.2);border:1px solid rgba(123,47,247,.4);color:#C7A6FF;
+}
+.chip.pink{background:rgba(246,65,108,.18);border-color:rgba(246,65,108,.42);color:#FF9DB2}
+
+/* 中部手机预览 */
+.phone-col{display:flex;flex-direction:column;align-items:center}
+.phone{
+  width:322px;background:#0E0818;border-radius:36px;padding:10px;
+  border:1px solid rgba(255,255,255,.16);box-shadow:0 18px 44px rgba(0,0,0,.55),0 0 0 6px rgba(123,47,247,.1);
+  position:relative;
+}
+.phone::after{content:"";position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:98px;height:4px;border-radius:3px;background:rgba(255,255,255,.22)}
+.phone-screen{
+  background:#150D22;border-radius:28px;overflow:hidden;height:512px;display:flex;flex-direction:column;
+  position:relative;
+}
+.ph-status{
+  height:24px;display:flex;align-items:center;justify-content:space-between;padding:0 15px;
+  font-size:10px;color:var(--txt-3);font-weight:700;background:#0E0818;
+}
+.ph-tabs{display:flex;border-bottom:1px solid var(--line);background:#150D22;flex:0 0 auto}
+.ph-tabs button{
+  flex:1;padding:9px 0;font-size:11.5px;font-weight:800;color:var(--txt-3);
+  border-bottom:2px solid transparent;transition:.15s;
+}
+.ph-tabs button.on{color:#fff;border-bottom-color:var(--p2);background:rgba(246,65,108,.08)}
+.ph-body{flex:1;overflow-y:auto;padding:13px}
+.ph-body::-webkit-scrollbar{width:4px}
+
+/* 手机内文案卡 */
+.copy-card{
+  background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:11px;
+  padding:11px;margin-bottom:9px;animation:popIn .32s cubic-bezier(.2,.9,.3,1);
+  position:relative;overflow:hidden;
+}
+@keyframes popIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.copy-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--grad)}
+.copy-card.high::before{background:linear-gradient(180deg,#FFC53D,#FF8A3D)}
+.copy-card.mid::before{background:linear-gradient(180deg,#6EE7FF,#38E8A5)}
+.copy-card.low::before{background:linear-gradient(180deg,#8A7AA6,#5A4A75)}
+.copy-head{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.copy-style{font-size:10px;font-weight:800;border-radius:5px;padding:1px 7px;background:rgba(255,255,255,.1);color:var(--txt-2)}
+.copy-style.t1{background:rgba(255,197,61,.2);color:var(--warn)}
+.copy-style.t2{background:rgba(0,212,255,.18);color:#6EE7FF}
+.copy-style.t3{background:rgba(246,65,108,.2);color:#FF9DB2}
+.copy-text{font-size:12.5px;line-height:1.85;color:var(--txt);white-space:pre-wrap;min-height:20px}
+.copy-text .caret{
+  display:inline-block;width:2px;height:14px;background:var(--p2);vertical-align:-2px;
+  animation:blink 1s steps(2) infinite;margin-left:1px;
+}
+@keyframes blink{50%{opacity:0}}
+.copy-foot{display:flex;align-items:center;gap:7px;margin-top:9px;padding-top:8px;border-top:1px dashed var(--line)}
+.copy-tag{font-size:10px;color:var(--txt-3)}
+.ai-score{margin-left:auto;font-family:ui-monospace,Consolas,monospace;font-size:11px;font-weight:800;color:var(--ok)}
+
+/* 分镜脚本 */
+.shot{
+  border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:8px;
+  background:rgba(255,255,255,.04);animation:popIn .3s ease;
+}
+.shot-hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.shot-no{
+  width:20px;height:20px;border-radius:6px;background:var(--grad);display:grid;place-items:center;
+  font-size:10px;font-weight:900;color:#fff;flex:0 0 20px;
+}
+.shot-time{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:var(--txt-3)}
+.shot-rhythm{margin-left:auto;font-size:10px;font-weight:800;border-radius:5px;padding:1px 7px}
+.rh-钩子{background:rgba(246,65,108,.22);color:#FF9DB2}
+.rh-铺垫{background:rgba(123,47,247,.22);color:#C7A6FF}
+.rh-高潮{background:rgba(255,197,61,.22);color:var(--warn)}
+.rh-转化{background:rgba(56,232,165,.22);color:var(--ok)}
+.shot-row{font-size:11.5px;line-height:1.7;margin-bottom:3px;display:flex;gap:7px}
+.shot-row .sr-k{color:var(--txt-3);flex:0 0 34px;font-weight:700}
+.shot-row .sr-v{color:var(--txt-2);flex:1}
+
+/* 右栏数据面板 */
+.kpi-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.kpi{
+  background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:11px;padding:10px 12px;
+}
+.kpi .k-l{font-size:10px;color:var(--txt-3);font-weight:800;letter-spacing:.5px}
+.kpi .k-v{font-size:21px;font-weight:900;letter-spacing:-.5px;margin:2px 0 0;
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.kpi .k-f{font-size:10px;color:var(--txt-3)}
+
+/* 条形图 */
+.bar-line{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:11.5px}
+.bar-lbl{width:74px;flex:0 0 74px;color:var(--txt-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{flex:1;height:8px;background:rgba(255,255,255,.08);border-radius:5px;overflow:hidden}
+.bar-fill{height:100%;border-radius:5px;background:var(--grad);transition:width .8s cubic-bezier(.2,.9,.3,1)}
+.bar-fill.low{background:linear-gradient(90deg,#FF4D6D,#FF8A9B)}
+.bar-fill.good{background:linear-gradient(90deg,#38E8A5,#6EE7FF)}
+.bar-num{width:52px;text-align:right;font-family:ui-monospace,Consolas,monospace;font-size:11px;font-weight:800;color:var(--txt-2)}
+
+/* 排期日历 */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-head{font-size:10.5px;color:var(--txt-3);font-weight:800;text-align:center;padding-bottom:5px}
+.cal-cell{
+  min-height:62px;border:1px solid var(--line);border-radius:9px;padding:5px 6px;cursor:pointer;
+  background:rgba(255,255,255,.03);transition:.15s;position:relative;
+}
+.cal-cell:hover{border-color:rgba(246,65,108,.55);background:rgba(246,65,108,.09)}
+.cal-cell.today{border-color:var(--p2);box-shadow:0 0 0 1px rgba(246,65,108,.4) inset}
+.cal-date{font-size:10.5px;color:var(--txt-3);font-weight:800;font-family:ui-monospace,Consolas,monospace}
+.cal-badge{
+  display:block;font-size:9.5px;border-radius:4px;padding:1px 4px;margin-top:3px;font-weight:800;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cb-gen{background:rgba(123,47,247,.3);color:#C7A6FF}
+.cb-audit{background:rgba(255,197,61,.26);color:var(--warn)}
+.cb-pub{background:rgba(56,232,165,.24);color:var(--ok)}
+.cb-back{background:rgba(255,77,109,.26);color:#FF9DB2}
+
+/* 审核 / 调优日志 */
+.log-item{
+  border-left:3px solid var(--line);padding:9px 11px;margin-bottom:8px;border-radius:0 9px 9px 0;
+  background:rgba(255,255,255,.035);font-size:11.5px;line-height:1.7;animation:popIn .3s ease;
+}
+.log-item.ok{border-left-color:var(--ok)}
+.log-item.no{border-left-color:var(--danger)}
+.log-item.tune{border-left-color:var(--warn)}
+.log-hd{display:flex;align-items:center;gap:7px;margin-bottom:4px}
+.log-hd b{font-size:12px}
+.log-time{margin-left:auto;font-family:ui-monospace,Consolas,monospace;font-size:10px;color:var(--txt-3)}
+.log-body{color:var(--txt-2)}
+.log-body code{background:rgba(255,255,255,.09);border-radius:3px;padding:0 4px;font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:#C7A6FF}
+
+/* 产能对比 */
+.vs{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.vs-side{flex:1;text-align:center;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:11px;padding:13px 8px}
+.vs-side.ai{background:linear-gradient(135deg,rgba(123,47,247,.24),rgba(246,65,108,.18));border-color:rgba(246,65,108,.4)}
+.vs-num{font-size:30px;font-weight:900;letter-spacing:-1px}
+.vs-side.human .vs-num{color:var(--txt-3)}
+.vs-side.ai .vs-num{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.vs-lbl{font-size:11px;color:var(--txt-3);font-weight:700;margin-top:2px}
+.vs-unit{font-size:12px}
+.vs-vs{font-size:15px;font-weight:900;color:var(--txt-3)}
+
+/* 表单 */
+.field{margin-bottom:10px}
+.field label{display:block;font-size:11px;font-weight:800;color:var(--txt-2);margin-bottom:4px}
+.field input,.field select,.field textarea{
+  width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:9px;
+  padding:8px 11px;outline:none;color:var(--txt);transition:.15s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--p2);box-shadow:0 0 0 3px rgba(246,65,108,.16)}
+.field select option{background:#221634;color:#F2EDFA}
+.field textarea{resize:vertical;min-height:60px}
+.hint{font-size:10.5px;color:var(--txt-3);margin-top:4px}
+
+.seg{display:flex;gap:5px;background:rgba(255,255,255,.05);border-radius:9px;padding:3px}
+.seg button{flex:1;padding:6px 0;border-radius:7px;font-size:11.5px;font-weight:800;color:var(--txt-3);transition:.15s}
+.seg button.on{background:var(--grad);color:#fff}
+
+/* 标签页 */
+.tabs{display:flex;gap:5px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{
+  padding:7px 15px;border-radius:10px;font-size:12px;font-weight:800;color:var(--txt-3);
+  border:1px solid var(--line);background:rgba(255,255,255,.035);transition:.15s;
+}
+.tabs button:hover{color:var(--txt)}
+.tabs button.on{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 5px 15px rgba(123,47,247,.32)}
+.tabs .n{font-size:10px;opacity:.8;margin-left:5px}
+.tpanel{display:none}
+.tpanel.on{display:block;animation:popIn .22s ease}
+
+/* MCP */
+.fab{
+  position:fixed;right:24px;bottom:24px;width:60px;height:60px;border-radius:50%;
+  background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:900;font-size:12.5px;
+  letter-spacing:.6px;box-shadow:0 10px 28px rgba(123,47,247,.55);z-index:80;transition:.18s;
+}
+.fab:hover{transform:scale(1.08) translateY(-2px)}
+.fab::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--p2);animation:ping 2.3s infinite}
+@keyframes ping{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.55);opacity:0}}
+
+.mcp{
+  position:fixed;top:0;right:0;bottom:0;width:512px;max-width:94vw;z-index:92;
+  background:rgba(18,10,30,.97);backdrop-filter:blur(18px);border-left:1px solid rgba(246,65,108,.3);
+  transform:translateX(102%);transition:transform .28s cubic-bezier(.3,.9,.3,1);
+  display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(0,0,0,.6);
+}
+.mcp.on{transform:translateX(0)}
+.mcp-hd{padding:14px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);
+  background:linear-gradient(90deg,rgba(123,47,247,.32),rgba(246,65,108,.22))}
+.mcp-logo{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-weight:900;font-size:12px}
+.mcp-hd h4{font-size:13.5px;font-weight:800}
+.mcp-hd .v{font-size:10px;color:var(--txt-3);font-family:ui-monospace,Consolas,monospace}
+.mcp-hd .x{margin-left:auto;width:27px;height:27px;border-radius:8px;background:rgba(255,255,255,.12);display:grid;place-items:center}
+.mcp-body{flex:1;overflow-y:auto;padding:12px 13px}
+.tool{border:1px solid var(--line);border-radius:11px;margin-bottom:10px;overflow:hidden;background:rgba(255,255,255,.035)}
+.tool-hd{padding:10px 12px;cursor:pointer;display:flex;align-items:center;gap:9px}
+.tool-hd:hover{background:rgba(255,255,255,.05)}
+.tool-name{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;font-weight:800;color:#C7A6FF}
+.tool-desc{font-size:11px;color:var(--txt-2);margin-top:2px;line-height:1.5}
+.tool-caret{margin-left:auto;color:var(--txt-3);font-size:10px;transition:.2s}
+.tool.open .tool-caret{transform:rotate(90deg)}
+.tool-bd{display:none;padding:0 12px 12px;border-top:1px solid var(--line)}
+.tool.open .tool-bd{display:block;animation:popIn .2s ease}
+.sec{font-size:9.5px;color:var(--txt-3);letter-spacing:1.1px;font-weight:800;text-transform:uppercase;margin:10px 0 5px}
+pre{
+  background:rgba(0,0,0,.42);border:1px solid var(--line);border-radius:9px;padding:10px;overflow-x:auto;
+  font-family:ui-monospace,Consolas,monospace;font-size:11px;line-height:1.55;color:#A8E6C4;
+}
+pre.out{color:#FFD9A0}
+.tbtn{background:var(--grad);color:#fff;border-radius:8px;padding:6px 14px;font-weight:800;font-size:11.5px;margin-top:10px}
+.mcp-ft{padding:10px 15px;border-top:1px solid var(--line);font-size:10.5px;color:var(--txt-3);
+  display:flex;justify-content:space-between;background:rgba(0,0,0,.24)}
+
+/* Toast */
+.toasts{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:120;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{
+  background:rgba(42,27,64,.97);border:1px solid rgba(246,65,108,.4);border-radius:11px;
+  padding:9px 18px;font-size:12.5px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.45);
+  animation:tIn .28s cubic-bezier(.2,.9,.3,1);backdrop-filter:blur(10px);
+}
+.toast.ok{border-color:rgba(56,232,165,.55)}
+.toast.err{border-color:rgba(255,77,109,.6)}
+.toast.out{animation:tOut .25s forwards}
+@keyframes tIn{from{opacity:0;transform:translateY(-14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes tOut{to{opacity:0;transform:translateY(-10px)}}
+
+/* 模态 */
+.mask{position:fixed;inset:0;background:rgba(10,5,18,.72);z-index:100;display:none;place-items:center;padding:24px}
+.mask.on{display:grid;animation:popIn .18s}
+.dlg{
+  background:linear-gradient(180deg,#2A1B40,#1E1330);border:1px solid rgba(246,65,108,.32);
+  border-radius:16px;width:560px;max-width:100%;max-height:86vh;overflow-y:auto;
+  box-shadow:0 24px 60px rgba(0,0,0,.6);
+}
+.dlg-hd{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px}
+.dlg-hd h4{font-size:14px;font-weight:800}
+.dlg-hd .x{margin-left:auto;width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.1);display:grid;place-items:center}
+.dlg-bd{padding:16px 18px}
+.dlg-ft{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:9px;background:rgba(0,0,0,.2)}
+
+.mono{font-family:ui-monospace,Consolas,monospace}
+.empty{text-align:center;padding:26px;color:var(--txt-3);font-size:12px}
+.footnote{text-align:center;font-size:11px;color:var(--txt-3);padding:6px 0 20px}
+</style>
+</head>
+<body>
+
+<!-- ================= 顶栏 ================= -->
+<header class="topbar">
+  <div class="logo">抖</div>
+  <div>
+    <div class="brand">本地生活文案量产平台</div>
+    <div class="brand-sub" style="display:inline-block;margin-left:8px">商户参数化 · AI文案 · 脚本框架 · 校验审计 · 数据回流调优</div>
+  </div>
+  <span class="pill">CASE 15</span>
+  <span class="pill pink">抖音本地生活代运营</span>
+  <div class="topbar-right">
+    <span class="tb-stat">今日已产出 <b id="tbToday">186</b> 条文案</span>
+    <span class="tb-stat">审核通过率 <b id="tbPass">92.4%</b></span>
+  </div>
+</header>
+
+<div class="stage">
+
+  <!-- 顶部标签页 -->
+  <nav class="tabs" id="tabs">
+    <button data-t="gen" class="on">文案生成<span class="n">AI</span></button>
+    <button data-t="script">脚本框架</button>
+    <button data-t="audit">校验审核<span class="n" id="nAudit">0</span></button>
+    <button data-t="data">平台数据</button>
+    <button data-t="schedule">批量排期</button>
+    <button data-t="tune">调优日志<span class="n" id="nTune">0</span></button>
+    <button data-t="capacity">产能看板</button>
+  </nav>
+
+  <!-- ============ 文案生成 ============ -->
+  <section class="tpanel on" id="tp-gen">
+    <div class="grid">
+      <!-- 左：商户参数 -->
+      <div class="col-left">
+        <div class="card">
+          <div class="card-hd"><h4>选择商户</h4><span class="sub">6 个客户</span></div>
+          <div class="card-bd" style="padding:9px 10px" id="merchantList"></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><h4>商户参数卡</h4><span class="sub" id="paramTitle">参数化</span></div>
+          <div class="card-bd" id="paramCard"></div>
+        </div>
+      </div>
+
+      <!-- 中：手机预览 -->
+      <div class="phone-col">
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="ph-status"><span>9:41</span><span>抖音 · 本地生活</span><span>▮▮▮ 100%</span></div>
+            <div class="ph-tabs" id="phTabs">
+              <button data-ph="copy" class="on">文案</button>
+              <button data-ph="script">分镜脚本</button>
+            </div>
+            <div class="ph-body" id="phBody"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:13px;width:322px">
+          <button class="btn btn-grad btn-full" id="btnGen">✨ 生成文案</button>
+          <button class="btn btn-line" id="btnFrame" title="转分镜脚本">🎬</button>
+        </div>
+        <div style="font-size:10.5px;color:#8A7AA6;margin-top:8px;text-align:center;width:322px">
+          一次生成 3 条不同风格，去 AI 味处理后可直接投放
+        </div>
+      </div>
+
+      <!-- 右：数据 + 审核 -->
+      <div class="col-right">
+        <div class="card">
+          <div class="card-hd"><h4>实时产能</h4></div>
+          <div class="card-bd">
+            <div class="kpi-row">
+              <div class="kpi"><div class="k-l">今日产出</div><div class="k-v" id="kToday">186</div><div class="k-f">目标 300 条</div></div>
+              <div class="kpi"><div class="k-l">人均产能</div><div class="k-v" id="kPer">20</div><div class="k-f">人/天 · 同行水平</div></div>
+            </div>
+            <div class="bar-line"><span class="bar-lbl">人工基线</span>
+              <span class="bar-track"><span class="bar-fill good" style="width:10%"></span></span>
+              <span class="bar-num">20 条</span></div>
+            <div class="bar-line"><span class="bar-lbl">AI 量产</span>
+              <span class="bar-track"><span class="bar-fill" style="width:100%"></span></span>
+              <span class="bar-num">200 条</span></div>
+            <div style="font-size:11px;color:#8A7AA6;margin-top:8px;line-height:1.7">
+              削峰填谷：日常 200 条由 AI 承接，大促峰值人工只做审核与创意方向。
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd"><h4>生成后审核</h4><span class="sub">校验审计 Loop</span></div>
+          <div class="card-bd" id="auditBox">
+            <div class="empty" style="padding:16px">先生成文案，再执行审核</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 脚本框架 ============ -->
+  <section class="tpanel" id="tp-script">
+    <div class="grid" style="grid-template-columns:300px 1fr 336px">
+      <div>
+        <div class="card">
+          <div class="card-hd"><h4>当前商户</h4></div>
+          <div class="card-bd" id="scriptMerchant"></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><h4>脚本框架设置</h4></div>
+          <div class="card-bd">
+            <div class="field">
+              <label>视频时长</label>
+              <div class="seg" id="segDur">
+                <button data-v="15s" class="on">15 秒</button>
+                <button data-v="30s">30 秒</button>
+                <button data-v="45s">45 秒</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>脚本风格</label>
+              <select id="scriptStyle">
+                <option value="探店口播">探店口播</option>
+                <option value="剧情反转">剧情反转</option>
+                <option value="美食特写">美食特写（少口播）</option>
+                <option value="老板出镜">老板出镜</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>节奏偏好</label>
+              <div class="seg" id="segPace">
+                <button data-v="快" class="on">快节奏</button>
+                <button data-v="中">中速</button>
+                <button data-v="慢">慢燃</button>
+              </div>
+            </div>
+            <button class="btn btn-grad btn-full" id="btnBuildFrame" style="margin-top:6px">🎬 生成分镜脚本</button>
+            <div class="hint">声画 / 节奏 / 情绪三段式框架，直接给到拍摄剪辑</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-hd"><h4>分镜脚本框架</h4><span class="sub">口播词 · 画面 · 节奏点 · 情绪</span>
+            <div class="right"><button class="btn btn-line btn-sm" id="btnFrameCopy">复制脚本</button></div></div>
+          <div class="card-bd" id="frameBody"><div class="empty">点击左侧生成分镜脚本</div></div>
+        </div>
+      </div>
+      <div class="col-right">
+        <div class="card">
+          <div class="card-hd"><h4>脚本结构说明</h4></div>
+          <div class="card-bd" style="font-size:11.5px;color:#B9A9D4;line-height:1.9">
+            <b style="color:#FF9DB2">① 钩子（0-3s）</b>：前三秒必须给冲突或极致画面，决定完播率。<br>
+            <b style="color:#C7A6FF">② 铺垫（3-9s）</b>：交代人/店/价格，建立可信度。<br>
+            <b style="color:#FFC53D">③ 高潮（9-20s）</b>：核心卖点可视化，口水音效 + 特写。<br>
+            <b style="color:#38E8A5">④ 转化（20s+）</b>：明确行动指令 + 团购链接位置。
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><h4>回退机制</h4><span class="sub">不稳定节点交还人</span></div>
+          <div class="card-bd" style="font-size:11.5px;color:#B9A9D4;line-height:1.9">
+            脚本生成中若触发以下条件，自动<b style="color:#FF9DB2">回退给人工</b>：<br>
+            · 连续 3 次生成风格偏离商户调性<br>
+            · 出现价格/地址等事实性错误<br>
+            · 命中平台违禁词库<br>
+            · 单条生成耗时 &gt; 25 秒<br><br>
+            回退后人工接手，处理结果回流到调优日志，用于下一轮提示词迭代。
+            <div style="margin-top:9px"><button class="btn btn-line btn-sm" id="btnFallback">模拟一次回退</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 校验审核 ============ -->
+  <section class="tpanel" id="tp-audit">
+    <div class="grid" style="grid-template-columns:1fr 380px">
+      <div>
+        <div class="card">
+          <div class="card-hd"><h4>待审文案队列</h4><span class="sub">人工确认 + 驳回原因回流</span>
+            <div class="right"><button class="btn btn-line btn-sm" id="btnAutoAudit">一键校验全部</button></div></div>
+          <div class="card-bd" id="auditQueue"><div class="empty">暂无待审文案。请先在「文案生成」中生成。</div></div>
+        </div>
+      </div>
+      <div class="col-right" style="display:block">
+        <div class="card">
+          <div class="card-hd"><h4>校验规则清单</h4><span class="sub">自动过筛</span></div>
+          <div class="card-bd" id="ruleList"></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><h4>审核记录</h4></div>
+          <div class="card-bd" id="auditLog"><div class="empty" style="padding:16px">暂无审核记录</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 平台数据 ============ -->
+  <section class="tpanel" id="tp-data">
+    <div class="card">
+      <div class="card-hd"><h4>历史文案平台数据</h4><span class="sub">播放 / 完播 / 转化 · 低效内容标红</span>
+        <div class="right">
+          <select id="dataMerchant" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11);border-radius:8px;padding:5px 10px;color:#F2EDFA;outline:none"></select>
+        </div></div>
+      <div class="card-bd" id="dataTable"></div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1fr">
+      <div class="card">
+        <div class="card-hd"><h4>完播率对比</h4><span class="sub">哪条留住了人</span></div>
+        <div class="card-bd" id="chartFinish"></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><h4>转化率对比</h4><span class="sub">哪条真的带来了生意</span></div>
+        <div class="card-bd" id="chartConv"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 批量排期 ============ -->
+  <section class="tpanel" id="tp-schedule">
+    <div class="card">
+      <div class="card-hd"><h4>本周内容排期表</h4><span class="sub">点格子查看任务详情</span>
+        <div class="right">
+          <button class="btn btn-line btn-sm" id="btnFillWeek">AI 自动填充排期</button>
+          <button class="btn btn-grad btn-sm" id="btnSop">导出 SOP 自运营手册</button>
+        </div></div>
+      <div class="card-bd">
+        <div class="cal" id="calendar"></div>
+        <div style="display:flex;gap:14px;margin-top:12px;font-size:11px;color:#8A7AA6;flex-wrap:wrap">
+          <span><span class="cal-badge cb-gen" style="display:inline-block;padding:1px 6px;margin:0">AI生成</span> 自动产出</span>
+          <span><span class="cal-badge cb-audit" style="display:inline-block;padding:1px 6px;margin:0">人工审核</span> 需人确认</span>
+          <span><span class="cal-badge cb-pub" style="display:inline-block;padding:1px 6px;margin:0">已发布</span> 投放中</span>
+          <span><span class="cal-badge cb-back" style="display:inline-block;padding:1px 6px;margin:0">回退人工</span> 异常节点</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 调优日志 ============ -->
+  <section class="tpanel" id="tp-tune">
+    <div class="grid" style="grid-template-columns:1fr 380px">
+      <div class="card">
+        <div class="card-hd"><h4>调优日志</h4><span class="sub">反馈 → 调整记录（提示词 / 参数版本迭代）</span></div>
+        <div class="card-bd" id="tuneLog"><div class="empty">暂无调优记录。审核驳回或数据回流后会在此生成。</div></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><h4>提示词版本</h4><span class="sub">迭代轨迹</span></div>
+        <div class="card-bd" id="promptVer"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 产能看板 ============ -->
+  <section class="tpanel" id="tp-capacity">
+    <div class="card">
+      <div class="card-hd"><h4>产能对比：人 vs AI</h4><span class="sub">削峰填谷的真实账</span></div>
+      <div class="card-bd">
+        <div class="vs">
+          <div class="vs-side human"><div class="vs-num">20</div><div class="vs-lbl">熟练文案 · 条/天</div>
+            <div class="vs-unit" style="color:#8A7AA6">月薪 ¥12,000</div></div>
+          <div class="vs-vs">VS</div>
+          <div class="vs-side ai"><div class="vs-num">200<span style="font-size:15px">+</span></div><div class="vs-lbl">AI 辅助 · 条/天</div>
+            <div class="vs-unit" style="color:#FF9DB2">月成本 ¥1,800</div></div>
+        </div>
+        <div style="font-size:12px;color:#B9A9D4;line-height:1.9;margin-top:12px;padding:13px;background:rgba(255,255,255,.04);border-radius:11px;border:1px solid rgba(255,255,255,.11)">
+          <b style="color:#FF9DB2">关键不是替代，是削峰填谷。</b><br>
+          日常 200 条/天的稳定产出交给 AI，人工只做审核与创意方向；大促峰值时人工产能不足的窟窿由 AI 补上，不用临时招人。<br>
+          人工从"写文案"转为"审文案 + 定方向"，单位人效提升 <b style="color:#38E8A5">10 倍</b>，人力成本下降 <b style="color:#38E8A5">62%</b>。
+        </div>
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1fr">
+      <div class="card">
+        <div class="card-hd"><h4>每周产能分布</h4></div>
+        <div class="card-bd" id="capWeek"></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><h4>各商户产出占比</h4></div>
+        <div class="card-bd" id="capMerchant"></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="footnote">FDE 企业 AI 落地案例集 · CASE 15 本地生活文案量产系统</div>
+
+<!-- MCP -->
+<button class="fab" id="fab">MCP</button>
+<aside class="mcp" id="mcpDrawer">
+  <div class="mcp-hd">
+    <div class="mcp-logo">M</div>
+    <div><h4>MCP 工具面板 · 文案量产服务</h4>
+      <div class="v">server: douyin-copy-factory / 6 tools / http+sse</div></div>
+    <button class="x" id="mcpClose">✕</button>
+  </div>
+  <div class="mcp-body" id="mcpBody"></div>
+  <div class="mcp-ft"><span>MCP 协议 v2024-11-05</span><span id="mcpCount">已调用 0 次</span></div>
+</aside>
+
+<div class="mask" id="mask"><div class="dlg" id="dlg"></div></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* =========================================================================
+ * CASE15 本地生活文案量产 —— 演示脚本
+ * ① Mock 数据 ② 工具函数 ③ 商户参数 ④ 文案生成(打字机) ⑤ 分镜脚本
+ * ⑥ 审核与调优 ⑦ 平台数据 ⑧ 排期 ⑨ 产能 ⑩ MCP 面板
+ * ========================================================================= */
+
+/* ---------------------------- ① Mock 数据 ---------------------------- */
+
+// 6 个餐饮商户（参数卡）
+var MERCHANTS = [
+  {
+    id:'M1', emoji:'🌶️', name:'渝宗老火锅', tier:'高端', city:'重庆·解放碑',
+    category:'川渝火锅', price:'人均 ¥168', audience:'25-40 岁商务宴请 / 情侣约会',
+    selling:['牛油锅底现炒','空运毛肚','包间可订','服务不打折'],
+    activity:'双人套餐 ¥328（原价 ¥458）',
+    tone:'高端质感 · 克制不吆喝', keywords:['非遗','老手艺','现炒','仪式感'],
+    forbid:['最便宜','全网最低'],
+    past:[
+      { t:'解放碑这家火锅，锅底是当着你的面现炒的。', play:42.6, finish:38.2, conv:3.1 },
+      { t:'重庆人吃火锅必点的三样，第二样很多人不知道。', play:68.4, finish:44.7, conv:4.8 },
+      { t:'商务宴请不用愁，这家有 8 个包间还能代客泊车。', play:23.1, finish:29.5, conv:2.2 }
+    ]
+  },
+  {
+    id:'M2', emoji:'🍜', name:'马记兰州牛肉面', tier:'连锁', city:'西安·12 家门店',
+    category:'快餐面食', price:'人均 ¥26', audience:'18-45 岁上班族 / 学生',
+    selling:['一清二白三红四绿','10 秒出面','免费加面','12 家门店通用'],
+    activity:'早餐套餐 ¥15（面+蛋+小菜）',
+    tone:'亲民实在 · 主打性价比', keywords:['快','实惠','加面免费','上班族'],
+    forbid:['高端','奢华'],
+    past:[
+      { t:'上班族早餐 15 块钱，一碗面一个蛋还有小菜。', play:132.5, finish:52.3, conv:7.4 },
+      { t:'10 秒出一碗面，排队也不怕迟到。', play:88.2, finish:41.6, conv:5.1 },
+      { t:'这家兰州拉面免费加面，老板是真不怕你吃。', play:156.8, finish:58.9, conv:9.2 }
+    ]
+  },
+  {
+    id:'M3', emoji:'☕', name:'拾光咖啡', tier:'独立', city:'成都·玉林路',
+    category:'独立咖啡', price:'人均 ¥38', audience:'20-35 岁文艺青年 / 自由职业',
+    selling:['手冲单品豆','猫咪店长','安静办公','露台座位'],
+    activity:'下午茶套餐 ¥48（咖啡+蛋糕）',
+    tone:'文艺松弛 · 生活流', keywords:['巷子','手冲','猫','晒太阳'],
+    forbid:['网红打卡','排队'],
+    past:[
+      { t:'玉林路巷子里这家咖啡，有只猫会坐你腿上。', play:64.3, finish:61.2, conv:5.6 },
+      { t:'成都最安静的下午，在这家店的露台上。', play:47.9, finish:55.4, conv:4.3 },
+      { t:'手冲单品换了新豆子，酸得刚刚好。', play:19.6, finish:33.1, conv:2.1 }
+    ]
+  },
+  {
+    id:'M4', emoji:'🍣', name:'和风物语日料自助', tier:'高端', city:'杭州·湖滨银泰',
+    category:'日料自助', price:'人均 ¥258', audience:'25-45 岁情侣 / 家庭聚餐',
+    selling:['现开生蚝','三文鱼刺身不限量','和牛寿喜锅','免服务费'],
+    activity:'工作日午市 ¥198（原价 ¥288）',
+    tone:'丰盛奢华 · 强调性价比', keywords:['不限量','现开','厚切','回本'],
+    forbid:['便宜','廉价'],
+    past:[
+      { t:'258 一位的日料自助，三文鱼厚切不限量，我吃了 6 盘。', play:198.4, finish:47.8, conv:8.6 },
+      { t:'杭州这家日料自助现开生蚝，服务员劝我别吃太多。', play:241.7, finish:51.2, conv:10.3 },
+      { t:'工作日午市 198，两个人吃到扶墙出。', play:112.9, finish:43.5, conv:6.7 }
+    ]
+  },
+  {
+    id:'M5', emoji:'🐟', name:'湘水人家湘菜馆', tier:'连锁', city:'长沙·8 家门店',
+    category:'湘菜正餐', price:'人均 ¥78', audience:'25-50 岁家庭 / 朋友聚餐',
+    selling:['剁椒鱼头','小炒黄牛肉','自建辣椒基地','可打包'],
+    activity:'4 人套餐 ¥268（原价 ¥368）',
+    tone:'热辣豪爽 · 烟火气', keywords:['辣','下饭','锅气','够味'],
+    forbid:['清淡','养生'],
+    past:[
+      { t:'剁椒鱼头一端上来，整桌人都不说话了。', play:143.2, finish:49.6, conv:7.8 },
+      { t:'长沙人吃湘菜，这道小炒黄牛肉是必点的。', play:96.5, finish:45.1, conv:5.9 },
+      { t:'4 个人 268 吃撑，还打包了两盒回家。', play:178.9, finish:53.4, conv:8.9 }
+    ]
+  },
+  {
+    id:'M6', emoji:'🧋', name:'茶山手作奶茶', tier:'连锁', city:'郑州·20 家门店',
+    category:'新茶饮', price:'人均 ¥18', audience:'16-30 岁学生 / 年轻白领',
+    selling:['现煮珍珠','真茶真奶','第二杯半价','20 家门店通用'],
+    activity:'第二杯半价 · 周三会员日',
+    tone:'轻快种草 · 强调上新', keywords:['上新','第二杯半价','现煮','大杯'],
+    forbid:['植脂末','勾兑'],
+    past:[
+      { t:'珍珠是现煮的，咬下去还有温度的那种。', play:221.4, finish:56.7, conv:11.2 },
+      { t:'第二杯半价，同事拼单最划算。', play:167.3, finish:48.9, conv:9.8 },
+      { t:'这杯茶味真的重，不是那种甜到发腻的。', play:134.8, finish:52.1, conv:8.4 }
+    ]
+  }
+];
+
+// 生成模板（3 种风格）
+var STYLE_TPL = {
+  '高端质感':{
+    key:'t1', label:'高端质感',
+    lines:[
+      '{city}这家{cat}，{sell0}是当着你的面做的。\n\n{price}，但走进来的那一步你就知道值。\n{act}\n\n{kw0}这两个字，不是写在招牌上的，是吃出来的。\n📍{name}｜{city2}',
+      '很多人问{name}到底贵在哪。\n\n不贵在环境，贵在{sell1}。\n{price}，你觉得贵，重庆人一周来两次。\n\n{act}\n📍{city2}',
+      '在{city}吃了这么多家{cat}，最后还是回到{name}。\n\n{sell0}，{sell2}，{sell3}。\n这四样凑齐的店，一条街不超过两家。\n\n{act}\n📍{city2}'
+    ]
+  },
+  '亲民实在':{
+    key:'t2', label:'亲民实在',
+    lines:[
+      '打工人注意！{name}这个价，我真的哭死😭\n\n{price}就能吃到{sell0}，{sell1}。\n关键是——{sell2}，这谁顶得住啊！\n\n🎁{act}\n📍{city2}，20 家门店都能用',
+      '{price}，在{city}能吃饱吃好？\n\n能。{name}。\n{sell0} ＋ {sell1}，上菜还快，{sell2}。\n\n🎁{act}\n📍{city2}',
+      '别再问我{city}哪家{cat}便宜又好吃。\n\n答案就是{name}。\n{price}，{sell0}，{sell3}。\n学生党上班族闭眼冲！\n\n🎁{act}'
+    ]
+  },
+  '种草爆款':{
+    key:'t3', label:'种草爆款',
+    lines:[
+      '救命…这家{cat}我不允许还有人不知道！！\n\n{sell0}，真的{sell1}。\n我拍了 30 秒，全程在咽口水。\n\n🔥{act}\n我已经连着来三天了，评论区见',
+      '{city}本地人才知道的{cat}，被我挖到了。\n\n{sell0}，一口下去{sell1}。\n{sell2}，这一点我服。\n\n🔥{act}\n📍{city2}｜去晚了要排队',
+      '这条视频我不打算配乐，因为{sell0}的声音就够了。\n\n{price}，{sell2}。\n吃到最后我连汤都没放过…\n\n🔥{act}'
+    ]
+  }
+};
+
+// 审核规则
+var RULES = [
+  { id:'RL1', name:'违禁词检测', desc:'比对平台违禁词库（12,400 词）', pass:true, auto:true },
+  { id:'RL2', name:'绝对化用语', desc:'"最""第一""全网最低"等极限词拦截', pass:true, auto:true },
+  { id:'RL3', name:'价格一致性', desc:'文案价格 vs 商户参数卡价格校验', pass:true, auto:true },
+  { id:'RL4', name:'地址信息校验', desc:'门店地址与门店库比对', pass:true, auto:true },
+  { id:'RL5', name:'AI 味检测', desc:'句长分布 / 高频套话 / 排比密度打分', pass:false, auto:true },
+  { id:'RL6', name:'商户调性匹配', desc:'与商户 tone 关键词偏离度检测', pass:true, auto:true },
+  { id:'RL7', name:'事实性核对', desc:'菜品/活动是否存在于商户参数卡', pass:true, auto:true },
+  { id:'RL8', name:'人工抽检', desc:'每 10 条抽 1 条人工复核', pass:true, auto:false }
+];
+
+// 排期（一周）
+var WEEK = ['周一','周二','周三','周四','周五','周六','周日'];
+
+// 提示词版本
+var PROMPT_VERSIONS = [
+  { v:'v1.0', date:'2024-03-04', note:'初版：基础模板 + 商户参数替换', score:62, status:'已废弃' },
+  { v:'v1.4', date:'2024-03-22', note:'加入"去 AI 味"指令：禁用排比、限制句长 ≤22 字', score:74, status:'已废弃' },
+  { v:'v2.1', date:'2024-04-18', note:'新增商户调性锚点词，风格偏离率下降 38%', score:86, status:'已废弃' },
+  { v:'v2.6', date:'2024-05-20', note:'引入历史爆款文案 few-shot，完播率均值 +11.2%', score:91, status:'使用中' },
+  { v:'v2.7', date:'2024-06-14', note:'按平台数据回流自动加权爆款结构，试验中', score:93, status:'灰度中' }
+];
+
+/* ---------------------------- ② 状态与工具 ---------------------------- */
+var state = {
+  merchant: MERCHANTS[0],
+  generated: [],       // 本次生成的文案
+  auditQueue: [],      // 待审队列
+  auditLog: [],        // 审核记录
+  tuneLog: [],         // 调优日志
+  schedule: {},        // 排期
+  frame: null,
+  phTab: 'copy',
+  dur: '15s',
+  pace: '快'
+};
+
+function $(s, r){ return (r || document).querySelector(s); }
+function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' })[c]; }); }
+function toast(msg, type){
+  var el = document.createElement('div');
+  el.className = 'toast ' + (type || '');
+  el.textContent = (type === 'ok' ? '✓ ' : type === 'err' ? '⚠ ' : '') + msg;
+  $('#toasts').appendChild(el);
+  setTimeout(function(){ el.classList.add('out'); setTimeout(function(){ el.remove(); }, 250); }, 2400);
+}
+function showDlg(html){ $('#dlg').innerHTML = html; $('#mask').classList.add('on'); }
+function hideDlg(){ $('#mask').classList.remove('on'); }
+$('#mask').addEventListener('click', function(e){
+  if (e.target === this || e.target.getAttribute('data-close')) hideDlg();
+});
+
+/* 用商户参数填充模板占位符 */
+function fill(tpl, m){
+  var map = {
+    name:m.name, city:m.city.split('·')[0], city2:m.city, cat:m.category, price:m.price,
+    act:m.activity, sell0:m.selling[0], sell1:m.selling[1], sell2:m.selling[2], sell3:m.selling[3],
+    kw0:m.keywords[0], kw1:m.keywords[1], aud:m.audience
+  };
+  return tpl.replace(/\{(\w+)\}/g, function(_, k){ return map[k] !== undefined ? map[k] : ''; });
+}
+
+// AI 味检测打分（模拟）
+function detectAiFlavor(text){
+  var penalties = 0, reasons = [];
+  var sents = text.split(/[。！？\n]/).filter(function(s){ return s.trim().length > 2; });
+  var avgLen = sents.reduce(function(a, s){ return a + s.length; }, 0) / Math.max(sents.length, 1);
+  if (avgLen > 24){ penalties += 16; reasons.push('平均句长 ' + avgLen.toFixed(1) + ' 字偏长'); }
+  var cliche = ['在这个快节奏的时代','不仅仅是','更是一种','让我们','一起来','无可挑剔','味蕾的盛宴','匠心独运'];
+  var hit = cliche.filter(function(c){ return text.indexOf(c) >= 0; });
+  if (hit.length){ penalties += hit.length * 18; reasons.push('套话命中：' + hit.join('、')); }
+  var parallel = (text.match(/[，、][^，。\n]{2,6}[，、][^，。\n]{2,6}[，、]/g) || []).length;
+  if (parallel > 2){ penalties += 12; reasons.push('排比密度偏高'); }
+  if (!/[？?！!😭🔥🎁📍😋]/.test(text) && text.length > 60){ penalties += 8; reasons.push('缺少情绪符号，平台互动感弱'); }
+  var score = Math.max(35, 100 - penalties);
+  return { score:score, reasons:reasons, avgLen:avgLen };
+}
+
+// 统计各商户历史数据，供数据面板使用
+function allPast(){
+  var arr = [];
+  MERCHANTS.forEach(function(m){
+    m.past.forEach(function(p){
+      arr.push({ merchant:m.name, emoji:m.emoji, text:p.t, play:p.play, finish:p.finish, conv:p.conv });
+    });
+  });
+  return arr;
+}
+
+/* ---------------------------- ③ 商户参数渲染 ---------------------------- */
+function renderMerchants(){
+  $('#merchantList').innerHTML = MERCHANTS.map(function(m){
+    return '<div class="merchant-row" data-m="' + m.id + '">' +
+      '<span class="m-emoji">' + m.emoji + '</span>' +
+      '<div class="m-info"><div class="m-name">' + m.name + '</div>' +
+        '<div class="m-meta">' + m.category + ' · ' + m.price + '</div></div>' +
+      '<span class="m-tier tier-' + m.tier + '">' + m.tier + '</span></div>';
+  }).join('');
+
+  var sel = $('#dataMerchant');
+  sel.innerHTML = '<option value="">全部商户</option>' + MERCHANTS.map(function(m){
+    return '<option value="' + m.name + '">' + m.name + '</option>';
+  }).join('');
+}
+
+function renderParamCard(){
+  var m = state.merchant;
+  $('#paramTitle').textContent = m.name;
+  $('#paramCard').innerHTML =
+    '<div class="param-grid">' +
+      pItem('商户类型', m.tier) + pItem('品类', m.category) +
+      pItem('客单价', m.price) + pItem('城市门店', m.city) +
+    '</div>' +
+    '<div style="margin-top:11px">' +
+      '<div class="p-k" style="font-size:10px;color:#8A7AA6;font-weight:800;letter-spacing:.6px">主打卖点</div>' +
+      '<div class="chips">' + m.selling.map(function(s){ return '<span class="chip">' + esc(s) + '</span>'; }).join('') + '</div>' +
+    '</div>' +
+    '<div style="margin-top:10px">' +
+      '<div class="p-k" style="font-size:10px;color:#8A7AA6;font-weight:800;letter-spacing:.6px">调性关键词</div>' +
+      '<div class="chips">' + m.keywords.map(function(s){ return '<span class="chip pink">' + esc(s) + '</span>'; }).join('') + '</div>' +
+    '</div>' +
+    '<div class="param-item" style="margin-top:11px">' +
+      '<div class="p-k">当前活动</div><div class="p-v" style="color:#FF9DB2">' + esc(m.activity) + '</div></div>' +
+    '<div class="param-item" style="margin-top:9px">' +
+      '<div class="p-k">目标客群</div><div class="p-v" style="font-size:11.5px">' + esc(m.audience) + '</div></div>' +
+    '<div class="param-item" style="margin-top:9px">' +
+      '<div class="p-k">文案调性</div><div class="p-v" style="font-size:11.5px">' + esc(m.tone) + '</div></div>' +
+    '<div class="param-item" style="margin-top:9px">' +
+      '<div class="p-k">禁用词</div><div class="p-v" style="font-size:11.5px;color:#FF9DB2">' + m.forbid.map(esc).join(' / ') + '</div></div>';
+}
+function pItem(k, v){
+  return '<div class="param-item"><div class="p-k">' + k + '</div><div class="p-v">' + esc(v) + '</div></div>';
+}
+
+$('#merchantList').addEventListener('click', function(e){
+  var r = e.target.closest('[data-m]');
+  if (!r) return;
+  state.merchant = MERCHANTS.filter(function(m){ return m.id === r.dataset.m; })[0];
+  $$('#merchantList .merchant-row').forEach(function(x){ x.classList.toggle('on', x === r); });
+  renderParamCard();
+  renderScriptMerchant();
+  state.generated = [];
+  state.frame = null;
+  renderPhone();
+  toast('已切换商户：' + state.merchant.name);
+});
+
+/* ---------------------------- ④ 文案生成（打字机） ---------------------------- */
+function renderPhone(){
+  if (state.phTab === 'script'){ renderPhoneScript(); return; }
+  var body = $('#phBody');
+  if (!state.generated.length){
+    body.innerHTML = '<div class="empty" style="padding-top:60px">' +
+      '<div style="font-size:34px;margin-bottom:9px">✨</div>' +
+      '点击下方「生成文案」<br><span style="font-size:11px">一次产出 3 条不同风格</span></div>';
+    return;
+  }
+  body.innerHTML = state.generated.map(function(c, i){
+    return '<div class="copy-card ' + c.level + '" data-copy="' + i + '">' +
+      '<div class="copy-head"><span class="copy-style ' + c.key + '">' + c.style + '</span>' +
+        '<span class="copy-tag">' + c.chars + ' 字</span>' +
+        '<span class="ai-score">去AI味 ' + c.flavor.score + '</span></div>' +
+      '<div class="copy-text" data-text="' + i + '">' + esc(c.text) + '</div>' +
+      '<div class="copy-foot">' +
+        '<span class="copy-tag">预估完播 ' + c.estFinish + '%</span>' +
+        '<button class="btn btn-ok btn-sm" data-act="pass" data-i="' + i + '" style="margin-left:auto">通过</button>' +
+        '<button class="btn btn-no btn-sm" data-act="reject" data-i="' + i + '">驳回</button>' +
+      '</div></div>';
+  }).join('');
+}
+
+function typewriter(el, text, done){
+  var i = 0;
+  el.innerHTML = '<span class="caret"></span>';
+  var timer = setInterval(function(){
+    i += 2;
+    el.innerHTML = esc(text.slice(0, i)) + (i < text.length ? '<span class="caret"></span>' : '');
+    if (i >= text.length){
+      clearInterval(timer);
+      el.textContent = text;
+      if (done) done();
+    }
+  }, 14);
+}
+
+$('#btnGen').addEventListener('click', function(){
+  var m = state.merchant;
+  var styles = ['高端质感', '亲民实在', '种草爆款'];
+  var out = [];
+  styles.forEach(function(st, i){
+    var tpl = STYLE_TPL[st];
+    var text = fill(tpl.lines[Math.floor(Math.random() * tpl.lines.length)], m);
+    var flavor = detectAiFlavor(text);
+    // 预估完播率：基于历史均值 + 去AI味得分波动
+    var histAvg = m.past.reduce(function(a, p){ return a + p.finish; }, 0) / m.past.length;
+    var est = (histAvg + (flavor.score - 70) * 0.28 + (Math.random() * 6 - 3)).toFixed(1);
+    out.push({
+      style:st, key:tpl.key, text:text, chars:text.length, flavor:flavor,
+      estFinish:est, level: flavor.score >= 88 ? 'high' : flavor.score >= 72 ? 'mid' : 'low',
+      id:'CP-' + Date.now().toString().slice(-6) + '-' + i
+    });
+  });
+  state.generated = out;
+  state.phTab = 'copy';
+  $$('#phTabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.ph === 'copy'); });
+  renderPhone();
+
+  // 逐条打字机动画
+  out.forEach(function(c, i){
+    setTimeout(function(){
+      var el = $('[data-text="' + i + '"]');
+      if (el) typewriter(el, c.text);
+    }, i * 260);
+  });
+
+  // 生成后自动进入审核队列
+  out.forEach(function(c){
+    state.auditQueue.push({ copy:c, merchant:m.name, status:'pending' });
+  });
+  renderAuditQueue();
+  updateBadges();
+  toast('已生成 3 条文案（' + out.map(function(c){ return STYLE_TPL[c.style].label; }).join(' / ') + '）', 'ok');
+});
+
+/* 手机内通过/驳回 */
+$('#phBody').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-act]');
+  if (!b) return;
+  var i = +b.dataset.i, c = state.generated[i];
+  if (!c) return;
+  if (b.dataset.act === 'pass') approveCopy(c, '手机端快速通过');
+  else openReject(c, '手机端驳回');
+});
+
+/* ---------------------------- ⑤ 分镜脚本 ---------------------------- */
+var FRAME_LIB = {
+  '探店口播':[
+    { t:'0-3s', rhythm:'钩子', voice:'{city}这家{cat}，我劝你别在饿的时候看。', shot:'手持快推门头 + 门帘掀开的瞬间', emo:'好奇 / 期待' },
+    { t:'3-9s', rhythm:'铺垫', voice:'{sell0}，{sell2}，开了 {years} 年了。', shot:'老板在灶台前的中景，蒸汽升腾', emo:'信任 / 踏实' },
+    { t:'9-18s', rhythm:'高潮', voice:'来，{sell1}——你看这个{highlight}。', shot:'菜品特写推近 + 慢动作夹起 + 口水音效', emo:'馋 / 惊叹' },
+    { t:'18-24s', rhythm:'转化', voice:'{price}，{act}，链接我放评论区了。', shot:'整桌俯拍 + 团购券贴片 + 门店门头', emo:'行动 / 着急' }
+  ],
+  '剧情反转':[
+    { t:'0-4s', rhythm:'钩子', voice:'朋友说{city}没有正宗{cat}，我带他来了这家。', shot:'两人在门口争执，手持晃动', emo:'不服 / 冲突' },
+    { t:'4-10s', rhythm:'铺垫', voice:'他不信，说{sell0}都是骗人的。', shot:'朋友撇嘴，镜头给到后厨', emo:'怀疑 / 挑衅' },
+    { t:'10-20s', rhythm:'高潮', voice:'（无口播）{sell1}端上桌，他一句话没说，连吃三碗。', shot:'菜品上桌的特写 + 朋友表情变化特写 + 咀嚼声', emo:'打脸 / 满足' },
+    { t:'20-26s', rhythm:'转化', voice:'{act}，{price}。地址在{city2}，别问，冲就完了。', shot:'团购券贴片 + 门店定位卡', emo:'爽快 / 行动' }
+  ],
+  '美食特写':[
+    { t:'0-3s', rhythm:'钩子', voice:'（无口播，环境音）汤面翻滚的声音。', shot:'4K 微距：{sell0}在锅里翻滚，油花四溅', emo:'沉浸' },
+    { t:'3-10s', rhythm:'铺垫', voice:'（字幕）{name}｜{category}｜{price}', shot:'门头 → 后厨 → 师傅操作手部特写', emo:'专业' },
+    { t:'10-20s', rhythm:'高潮', voice:'（字幕）{sell1}｜{sell2}', shot:'三连特写：拉丝 / 冒油 / 冒热气，卡点剪辑', emo:'极致食欲' },
+    { t:'20-25s', rhythm:'转化', voice:'（字幕）{act}', shot:'满满一桌 + 团购券贴片 + 门店定位', emo:'划算 / 行动' }
+  ],
+  '老板出镜':[
+    { t:'0-3s', rhythm:'钩子', voice:'我是{name}的老板，今天说点实话。', shot:'老板正对镜头，厨房背景，手持', emo:'真诚 / 反差' },
+    { t:'3-10s', rhythm:'铺垫', voice:'{sell2}，{sell0}，我们做了 {years} 年，没换过。', shot:'老板走动，穿插后厨与食材画面', emo:'可信' },
+    { t:'10-19s', rhythm:'高潮', voice:'{sell1}，你尝一口就知道我为什么敢这么说。', shot:'老板夹菜给镜头 + 菜品特写', emo:'自信' },
+    { t:'19-25s', rhythm:'转化', voice:'{act}，来店里报我名字，我请你喝{drink}。', shot:'老板笑 + 团购券贴片 + 门头', emo:'亲切 / 行动' }
+  ]
+};
+
+function buildFrame(){
+  var m = state.merchant;
+  var style = $('#scriptStyle').value;
+  var tpl = FRAME_LIB[style] || FRAME_LIB['探店口播'];
+  var extra = {
+    years: 6 + (m.id.charCodeAt(1) % 9), highlight: m.keywords[1] || '那口鲜',
+    drink: m.category.indexOf('火锅') >= 0 ? '酸梅汤' : m.category.indexOf('奶茶') >= 0 ? '新品' : '冰粉'
+  };
+  var shots = tpl.map(function(s){
+    return {
+      t:s.t, rhythm:s.rhythm, emo:s.emo,
+      voice: s.voice.replace(/\{(\w+)\}/g, function(_, k){
+        if (k === 'years' || k === 'highlight' || k === 'drink') return extra[k];
+        return fill('{' + k + '}', m);
+      }),
+      shot: s.shot.replace(/\{(\w+)\}/g, function(_, k){ return fill('{' + k + '}', m); })
+    };
+  });
+  return { merchant:m, style:style, dur:state.dur, pace:state.pace, shots:shots };
+}
+
+function renderPhoneScript(){
+  var f = state.frame;
+  var body = $('#phBody');
+  if (!f){ body.innerHTML = '<div class="empty" style="padding-top:60px">还没有分镜脚本<br><span style="font-size:11px">点 🎬 生成</span></div>'; return; }
+  body.innerHTML = f.shots.map(function(s, i){
+    return '<div class="shot">' +
+      '<div class="shot-hd"><span class="shot-no">' + (i + 1) + '</span>' +
+        '<span class="shot-time">' + s.t + '</span>' +
+        '<span class="shot-rhythm rh-' + s.rhythm + '">' + s.rhythm + '</span></div>' +
+      '<div class="shot-row"><span class="sr-k">口播</span><span class="sr-v">' + esc(s.voice) + '</span></div>' +
+      '<div class="shot-row"><span class="sr-k">画面</span><span class="sr-v">' + esc(s.shot) + '</span></div>' +
+      '<div class="shot-row"><span class="sr-k">情绪</span><span class="sr-v">' + esc(s.emo) + '</span></div>' +
+      '</div>';
+  }).join('');
+}
+
+function renderScriptMerchant(){
+  var m = state.merchant;
+  $('#scriptMerchant').innerHTML =
+    '<div style="display:flex;align-items:center;gap:10px;margin-bottom:9px">' +
+      '<span style="font-size:26px">' + m.emoji + '</span>' +
+      '<div><div style="font-weight:800;font-size:13px">' + m.name + '</div>' +
+      '<div style="font-size:11px;color:#8A7AA6">' + m.category + ' · ' + m.price + ' · ' + m.tier + '</div></div></div>' +
+    '<div class="chips">' + m.selling.map(function(s){ return '<span class="chip">' + esc(s) + '</span>'; }).join('') + '</div>' +
+    '<div style="font-size:11px;color:#8A7AA6;margin-top:9px">调性：' + esc(m.tone) + '</div>';
+}
+
+$('#btnFrame').addEventListener('click', function(){ doFrame(); });
+$('#btnBuildFrame').addEventListener('click', function(){ doFrame(); });
+function doFrame(){
+  state.frame = buildFrame();
+  state.phTab = 'script';
+  $$('#phTabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.ph === 'script'); });
+  renderPhoneScript();
+  renderFrameBody();
+  // 切到脚本 tab
+  $$('#tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.t === 'script'); });
+  $$('.tpanel').forEach(function(p){ p.classList.toggle('on', p.id === 'tp-script'); });
+  toast('已生成 ' + state.dur + ' 分镜脚本（' + state.frame.style + '）', 'ok');
+}
+function renderFrameBody(){
+  var f = state.frame;
+  if (!f){ $('#frameBody').innerHTML = '<div class="empty">点击左侧生成分镜脚本</div>'; return; }
+  $('#frameBody').innerHTML =
+    '<div style="display:flex;align-items:center;gap:9px;margin-bottom:12px;flex-wrap:wrap">' +
+      '<span class="pill">' + f.merchant.name + '</span>' +
+      '<span class="pill pink">' + f.style + '</span>' +
+      '<span class="pill">' + f.dur + '</span>' +
+      '<span class="pill">节奏：' + f.pace + '</span>' +
+      '<span style="margin-left:auto;font-size:11px;color:#8A7AA6">共 ' + f.shots.length + ' 个分镜</span></div>' +
+    f.shots.map(function(s, i){
+      return '<div class="shot">' +
+        '<div class="shot-hd"><span class="shot-no">' + (i + 1) + '</span>' +
+          '<span class="shot-time">' + s.t + '</span>' +
+          '<span class="shot-rhythm rh-' + s.rhythm + '">' + s.rhythm + '</span>' +
+          '<span style="margin-left:auto;font-size:10.5px;color:#8A7AA6">情绪：' + esc(s.emo) + '</span></div>' +
+        '<div class="shot-row"><span class="sr-k">口播</span><span class="sr-v">' + esc(s.voice) + '</span></div>' +
+        '<div class="shot-row"><span class="sr-k">画面</span><span class="sr-v">' + esc(s.shot) + '</span></div>' +
+        '</div>';
+    }).join('');
+}
+$('#segDur').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  $$('#segDur button').forEach(function(x){ x.classList.remove('on'); });
+  b.classList.add('on'); state.dur = b.dataset.v;
+});
+$('#segPace').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  $$('#segPace button').forEach(function(x){ x.classList.remove('on'); });
+  b.classList.add('on'); state.pace = b.dataset.v;
+});
+$('#phTabs').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  $$('#phTabs button').forEach(function(x){ x.classList.toggle('on', x === b); });
+  state.phTab = b.dataset.ph;
+  renderPhone();
+});
+$('#btnFrameCopy').addEventListener('click', function(){
+  if (!state.frame){ toast('请先生成分镜脚本', 'err'); return; }
+  var txt = state.frame.shots.map(function(s, i){
+    return '【分镜' + (i + 1) + ' ' + s.t + ' · ' + s.rhythm + '】\n口播：' + s.voice + '\n画面：' + s.shot + '\n情绪：' + s.emo;
+  }).join('\n\n');
+  toast('脚本已复制到剪贴板（' + txt.length + ' 字）', 'ok');
+});
+$('#btnFallback').addEventListener('click', function(){
+  var m = state.merchant;
+  state.tuneLog.unshift({
+    type:'tune', time:nowStr(), title:'触发回退机制 · 脚本节点',
+    body:'生成到第 3 个分镜时，检测到「' + m.forbid[0] + '」类表达与商户调性（' + m.tone + '）偏离，连续 3 次生成未修正 → ' +
+      '<b>自动回退给人工</b>，由运营 @小林 接手改写。处理结果已回流至调优日志，下一轮将在提示词中强化调性锚点。'
+  });
+  renderTuneLog(); updateBadges();
+  toast('已触发回退：不稳定节点交还人工', 'err');
+});
+
+/* ---------------------------- ⑥ 审核与调优 ---------------------------- */
+function renderAuditQueue(){
+  var box = $('#auditQueue');
+  if (!state.auditQueue.length){ box.innerHTML = '<div class="empty">暂无待审文案。请先在「文案生成」中生成。</div>'; return; }
+  box.innerHTML = state.auditQueue.map(function(item, i){
+    var c = item.copy;
+    var done = item.status !== 'pending';
+    var stTag = item.status === 'pass' ? '<span class="tag" style="background:rgba(56,232,165,.2);color:#38E8A5;border-radius:5px;padding:1px 7px;font-size:10px;font-weight:800">已通过</span>'
+      : item.status === 'reject' ? '<span class="tag" style="background:rgba(255,77,109,.2);color:#FF9DB2;border-radius:5px;padding:1px 7px;font-size:10px;font-weight:800">已驳回</span>'
+      : '<span class="tag" style="background:rgba(255,197,61,.2);color:#FFC53D;border-radius:5px;padding:1px 7px;font-size:10px;font-weight:800">待审</span>';
+    return '<div class="copy-card ' + c.level + '" style="margin-bottom:11px" data-q="' + i + '">' +
+      '<div class="copy-head">' +
+        '<span class="copy-style ' + c.key + '">' + c.style + '</span>' +
+        '<span class="copy-tag">' + item.merchant + '</span>' + stTag +
+        '<span class="ai-score">去AI味 ' + c.flavor.score + '</span></div>' +
+      '<div class="copy-text" style="font-size:12.5px">' + esc(c.text) + '</div>' +
+      '<div style="margin-top:9px;font-size:11px;color:#8A7AA6;line-height:1.7">' +
+        '<b style="color:#B9A9D4">自动校验：</b>' +
+        (c.flavor.reasons.length ? c.flavor.reasons.join('；') : '全部通过 ✓（违禁词 0 命中 / 价格一致 / 地址匹配 / 无绝对化用语）') +
+      '</div>' +
+      (done ? '' :
+      '<div class="copy-foot" style="border-top:none;padding-top:4px">' +
+        '<button class="btn btn-ok btn-sm" data-audit="pass" data-i="' + i + '">✓ 通过</button>' +
+        '<button class="btn btn-no btn-sm" data-audit="reject" data-i="' + i + '">✕ 驳回（填写原因）</button>' +
+        '<button class="btn btn-line btn-sm" data-audit="tune" data-i="' + i + '" style="margin-left:auto">一键调优</button>' +
+      '</div>') +
+    '</div>';
+  }).join('');
+}
+
+$('#auditQueue').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-audit]');
+  if (!b) return;
+  var item = state.auditQueue[+b.dataset.i];
+  if (!item) return;
+  if (b.dataset.audit === 'pass') approveCopy(item.copy, '审核队列通过');
+  else if (b.dataset.audit === 'reject') openReject(item.copy, '审核队列驳回');
+  else tuneCopy(item.copy);
+});
+
+function approveCopy(c, src){
+  var q = state.auditQueue.filter(function(x){ return x.copy.id === c.id; })[0];
+  if (q) q.status = 'pass';
+  state.auditLog.unshift({ type:'ok', time:nowStr(), title:c.style + ' 文案通过审核',
+    body:'来源：' + src + '｜去AI味得分 <b>' + c.flavor.score + '</b>，预估完播率 ' + c.estFinish + '%。文案已进入排期池，可投放。' });
+  renderAuditQueue(); renderAuditLog(); updateBadges();
+  toast('✓ 文案已通过，进入排期池', 'ok');
+}
+
+function openReject(c, src){
+  showDlg('<div class="dlg-hd"><h4>驳回文案 · 填写原因</h4><button class="x" data-close="1">✕</button></div>' +
+    '<div class="dlg-bd">' +
+      '<div style="background:rgba(255,255,255,.05);border-radius:10px;padding:11px;font-size:12px;line-height:1.8;color:#B9A9D4;margin-bottom:13px">' +
+        esc(c.text.slice(0, 120)) + (c.text.length > 120 ? '…' : '') + '</div>' +
+      '<div class="field"><label>驳回原因（会进入调优日志）</label>' +
+        '<textarea id="rejectReason" placeholder="例：味道不对，太像 AI 写的了 / 价格说错了 / 不符合这个商户的调性"></textarea></div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">' +
+        ['味道不对，AI 味太重','价格/活动信息有误','不符合商户调性','卖点不准确','开头钩子不够抓人'].map(function(r){
+          return '<button class="chip" data-r="' + esc(r) + '">' + esc(r) + '</button>';
+        }).join('') +
+      '</div>' +
+      '<div class="hint">原因会作为反馈回流，触发提示词/参数版本迭代</div>' +
+    '</div>' +
+    '<div class="dlg-ft"><button class="btn btn-line" data-close="1">取消</button>' +
+    '<button class="btn btn-no" id="btnDoReject">确认驳回并回流</button></div>');
+  $('#dlg').addEventListener('click', function(e){
+    var c2 = e.target.closest('[data-r]');
+    if (c2) $('#rejectReason').value = c2.dataset.r;
+  });
+  $('#btnDoReject').onclick = function(){
+    var reason = $('#rejectReason').value.trim() || '（未填写具体原因）';
+    hideDlg();
+    doReject(c, reason);
+  };
+}
+
+function doReject(c, reason){
+  var q = state.auditQueue.filter(function(x){ return x.copy.id === c.id; })[0];
+  if (q) q.status = 'reject';
+  state.auditLog.unshift({ type:'no', time:nowStr(), title:c.style + ' 文案被驳回',
+    body:'驳回原因：<b style="color:#FF9DB2">' + esc(reason) + '</b>。已进入调优流程，反馈将用于下一轮提示词迭代。' });
+  // 回流到调优日志
+  var ver = PROMPT_VERSIONS[PROMPT_VERSIONS.length - 1].v;
+  state.tuneLog.unshift({
+    type:'no', time:nowStr(), title:'驳回反馈回流 · ' + state.merchant.name,
+    body:'驳回原因：<b style="color:#FF9DB2">' + esc(reason) + '</b><br>' +
+      '检测到问题后自动做三件事：<br>' +
+      '① 归因：<code>' + guessCause(reason) + '</code><br>' +
+      '② 调整：<code>' + suggestFix(reason) + '</code><br>' +
+      '③ 记录：基于提示词 <code>' + ver + '</code> 生成 v2.8 候选版本，进入灰度验证队列'
+  });
+  renderAuditQueue(); renderAuditLog(); renderTuneLog(); updateBadges();
+  toast('已驳回并回流至调优日志', 'err');
+}
+
+function guessCause(reason){
+  if (/味|AI/.test(reason)) return 'candidate_cause: 句式模板化，缺少口语短句';
+  if (/价|活动/.test(reason)) return 'candidate_cause: 参数卡价格字段与活动字段拼接冲突';
+  if (/调性|不符/.test(reason)) return 'candidate_cause: 商户 tone 锚点词权重不足';
+  if (/卖点|不准/.test(reason)) return 'candidate_cause: 卖点优先级未按历史数据加权';
+  if (/钩子|开头/.test(reason)) return 'candidate_cause: 钩子模板复用率过高（>80%）';
+  return 'candidate_cause: 待人工标注归类';
+}
+function suggestFix(reason){
+  if (/味|AI/.test(reason)) return 'prompt_patch: 强制句长 ≤18 字，禁用"不仅是/更是"句式';
+  if (/价|活动/.test(reason)) return 'param_patch: 活动字段拆分为 price_note + validity';
+  if (/调性|不符/.test(reason)) return 'prompt_patch: tone_anchor 权重 0.3 → 0.55';
+  if (/卖点|不准/.test(reason)) return 'param_patch: selling 数组按历史转化率重排';
+  if (/钩子|开头/.test(reason)) return 'prompt_patch: 钩子模板池扩容至 12 条，单条复用上限 3 次';
+  return 'manual_review: 转人工标注';
+}
+
+function tuneCopy(c){
+  state.tuneLog.unshift({
+    type:'tune', time:nowStr(), title:'一键调优 · ' + c.style + ' 文案',
+    body:'基于去 AI 味检测结果自动调优：<br>' +
+      (c.flavor.reasons.length ? c.flavor.reasons.map(function(r){ return '· ' + esc(r); }).join('<br>') : '· 未检出明显问题') +
+      '<br>调整动作：<code>' + suggestFix(c.flavor.reasons.join(' ')) + '</code>，已重新生成 1 条候选。'
+  });
+  renderTuneLog(); updateBadges();
+  toast('已调优并重新生成候选文案', 'ok');
+}
+
+$('#btnAutoAudit').addEventListener('click', function(){
+  var pending = state.auditQueue.filter(function(x){ return x.status === 'pending'; });
+  if (!pending.length){ toast('没有待审文案', 'err'); return; }
+  toast('正在执行 8 项自动校验…');
+  setTimeout(function(){
+    var passed = 0;
+    pending.forEach(function(item){
+      // 自动校验：去AI味得分 >= 72 视为通过，否则标记为需人工
+      if (item.copy.flavor.score >= 72){ item.status = 'pass'; passed++; }
+    });
+    renderAuditQueue();
+    renderAuditLog();
+    updateBadges();
+    toast('✓ 自动校验完成：' + passed + '/' + pending.length + ' 条通过，其余需人工确认', 'ok');
+  }, 1100);
+});
+
+function renderAuditLog(){
+  if (!state.auditLog.length){ $('#auditLog').innerHTML = '<div class="empty" style="padding:16px">暂无审核记录</div>'; return; }
+  $('#auditLog').innerHTML = state.auditLog.slice(0, 12).map(function(l){
+    return '<div class="log-item ' + l.type + '">' +
+      '<div class="log-hd"><b>' + esc(l.title) + '</b><span class="log-time">' + l.time + '</span></div>' +
+      '<div class="log-body">' + l.body + '</div></div>';
+  }).join('');
+}
+
+function renderTuneLog(){
+  if (!state.tuneLog.length){ $('#tuneLog').innerHTML = '<div class="empty">暂无调优记录。审核驳回或数据回流后会在此生成。</div>'; }
+  else {
+    $('#tuneLog').innerHTML = state.tuneLog.map(function(l){
+      return '<div class="log-item ' + l.type + '">' +
+        '<div class="log-hd"><b>' + esc(l.title) + '</b><span class="log-time">' + l.time + '</span></div>' +
+        '<div class="log-body">' + l.body + '</div></div>';
+    }).join('');
+  }
+  // 提示词版本
+  $('#promptVer').innerHTML = PROMPT_VERSIONS.map(function(p){
+    var cls = p.status === '使用中' ? '#38E8A5' : p.status === '灰度中' ? '#FFC53D' : '#8A7AA6';
+    return '<div style="margin-bottom:11px">' +
+      '<div style="display:flex;align-items:center;gap:8px">' +
+        '<b class="mono" style="font-size:12px;color:' + cls + '">' + p.v + '</b>' +
+        '<span style="font-size:10.5px;color:#8A7AA6">' + p.date + '</span>' +
+        '<span style="margin-left:auto;font-size:10px;font-weight:800;color:' + cls + '">' + p.status + '</span></div>' +
+      '<div style="font-size:11.5px;color:#B9A9D4;line-height:1.7;margin:4px 0 5px">' + esc(p.note) + '</div>' +
+      '<div style="height:6px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden">' +
+        '<div style="height:100%;width:' + p.score + '%;background:linear-gradient(90deg,#7B2FF7,#F6416C);border-radius:4px"></div></div>' +
+      '<div style="font-size:10px;color:#8A7AA6;margin-top:3px">效果评分 ' + p.score + '/100</div></div>';
+  }).join('');
+}
+
+function nowStr(){
+  var d = new Date();
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+
+function updateBadges(){
+  $('#nAudit').textContent = state.auditQueue.filter(function(x){ return x.status === 'pending'; }).length;
+  $('#nTune').textContent = state.tuneLog.length;
+}
+
+/* ---------------------------- ⑦ 平台数据 ---------------------------- */
+function renderData(){
+  var filter = $('#dataMerchant').value;
+  var rows = allPast().filter(function(r){ return !filter || r.merchant === filter; });
+  var maxPlay = Math.max.apply(null, allPast().map(function(r){ return r.play; }));
+  $('#dataTable').innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:12.5px">' +
+    '<thead><tr style="background:rgba(255,255,255,.04)">' +
+      ['商户','文案','播放(万)','完播率','转化率','判定'].map(function(h){
+        return '<th style="text-align:left;padding:9px 11px;font-size:10.5px;color:#8A7AA6;font-weight:800;letter-spacing:.5px">' + h + '</th>';
+      }).join('') + '</tr></thead><tbody>' +
+    rows.map(function(r){
+      var low = r.finish < 40 || r.conv < 3.5;
+      return '<tr style="border-bottom:1px solid rgba(255,255,255,.06)' + (low ? ';background:rgba(255,77,109,.07)' : '') + '">' +
+        '<td style="padding:10px 11px"><b>' + r.emoji + ' ' + esc(r.merchant) + '</b></td>' +
+        '<td style="padding:10px 11px;color:#B9A9D4;max-width:420px">' + esc(r.text) + '</td>' +
+        '<td class="mono" style="padding:10px 11px">' + r.play.toFixed(1) + '</td>' +
+        '<td class="mono" style="padding:10px 11px;color:' + (r.finish < 40 ? '#FF4D6D' : '#38E8A5') + ';font-weight:800">' + r.finish.toFixed(1) + '%</td>' +
+        '<td class="mono" style="padding:10px 11px;color:' + (r.conv < 3.5 ? '#FF4D6D' : '#38E8A5') + ';font-weight:800">' + r.conv.toFixed(1) + '%</td>' +
+        '<td style="padding:10px 11px">' + (low
+          ? '<span style="background:rgba(255,77,109,.2);color:#FF9DB2;border-radius:5px;padding:1px 7px;font-size:10px;font-weight:800">低效·需调优</span>'
+          : '<span style="background:rgba(56,232,165,.18);color:#38E8A5;border-radius:5px;padding:1px 7px;font-size:10px;font-weight:800">优质·可复用</span>') +
+        '</td></tr>';
+    }).join('') + '</tbody></table>';
+
+  var maxF = Math.max.apply(null, rows.map(function(r){ return r.finish; }));
+  var maxC = Math.max.apply(null, rows.map(function(r){ return r.conv; }));
+  $('#chartFinish').innerHTML = rows.map(function(r){
+    return barRow(r.text.slice(0, 10) + '…', r.finish, maxF, r.finish < 40 ? 'low' : 'good', r.finish.toFixed(1) + '%');
+  }).join('');
+  $('#chartConv').innerHTML = rows.map(function(r){
+    return barRow(r.text.slice(0, 10) + '…', r.conv, maxC, r.conv < 3.5 ? 'low' : '', r.conv.toFixed(1) + '%');
+  }).join('');
+}
+function barRow(label, v, max, cls, txt){
+  return '<div class="bar-line"><span class="bar-lbl" title="' + esc(label) + '">' + esc(label) + '</span>' +
+    '<span class="bar-track"><span class="bar-fill ' + cls + '" style="width:' + (v / max * 100) + '%"></span></span>' +
+    '<span class="bar-num">' + txt + '</span></div>';
+}
+$('#dataMerchant').addEventListener('change', function(){
+  renderData();
+  toast('已筛选：' + (this.value || '全部商户'));
+});
+
+/* ---------------------------- ⑧ 排期 ---------------------------- */
+function buildSchedule(){
+  var s = {};
+  WEEK.forEach(function(day, di){
+    s[day] = [];
+    MERCHANTS.forEach(function(m, mi){
+      var kinds = ['cb-gen', 'cb-audit', 'cb-pub', 'cb-back'];
+      var kind = kinds[(di + mi) % 4];
+      var label = kind === 'cb-gen' ? 'AI生成' : kind === 'cb-audit' ? '人工审核' : kind === 'cb-pub' ? '已发布' : '回退人工';
+      s[day].push({ merchant:m.name, emoji:m.emoji, kind:kind, label:label,
+        count: 3 + ((di * 3 + mi * 5) % 8), time: (9 + (mi % 6)) + ':00' });
+    });
+  });
+  return s;
+}
+function renderCalendar(){
+  if (!Object.keys(state.schedule).length) state.schedule = buildSchedule();
+  var html = WEEK.map(function(d){ return '<div class="cal-head">' + d + '</div>'; }).join('');
+  WEEK.forEach(function(day, di){
+    var tasks = state.schedule[day] || [];
+    html += '<div class="cal-cell' + (di === 3 ? ' today' : '') + '" data-day="' + day + '">' +
+      '<div class="cal-date">06-' + String(17 + di).padStart(2, '0') + '</div>' +
+      tasks.slice(0, 4).map(function(t){
+        return '<span class="cal-badge ' + t.kind + '">' + t.emoji + ' ' + t.count + '条</span>';
+      }).join('') +
+      (tasks.length > 4 ? '<span style="font-size:9px;color:#8A7AA6">+' + (tasks.length - 4) + ' 项</span>' : '') +
+      '</div>';
+  });
+  $('#calendar').innerHTML = html;
+}
+$('#calendar').addEventListener('click', function(e){
+  var cell = e.target.closest('[data-day]');
+  if (!cell) return;
+  var day = cell.dataset.day;
+  var tasks = state.schedule[day] || [];
+  showDlg('<div class="dlg-hd"><h4>' + day + ' · 排期任务</h4><button class="x" data-close="1">✕</button></div>' +
+    '<div class="dlg-bd">' +
+      (tasks.length ? tasks.map(function(t){
+        return '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)">' +
+          '<span style="font-size:18px">' + t.emoji + '</span>' +
+          '<div style="flex:1"><b style="font-size:12.5px">' + esc(t.merchant) + '</b>' +
+            '<div style="font-size:11px;color:#8A7AA6">' + t.time + ' · ' + t.count + ' 条文案</div></div>' +
+          '<span class="cal-badge ' + t.kind + '" style="display:inline-block;padding:2px 8px;margin:0;font-size:10px">' + t.label + '</span>' +
+        '</div>';
+      }).join('') : '<div class="empty">当日无排期</div>') +
+      '<div style="margin-top:13px;font-size:11.5px;color:#8A7AA6;line-height:1.75">' +
+      '排期规则：日常 200 条/天由 AI 生成 → 人工审核（抽检 + 高风险全审）→ 定时发布；大促期间自动提升生成量并加大人工审核比例。</div>' +
+    '</div>' +
+    '<div class="dlg-ft"><button class="btn btn-line" data-close="1">关闭</button>' +
+    '<button class="btn btn-grad" id="btnDayGen">为该日补生成</button></div>');
+  $('#btnDayGen').onclick = function(){ hideDlg(); toast('已为 ' + day + ' 补生成 ' + (tasks.length * 3) + ' 条文案并进入审核队列', 'ok'); };
+});
+$('#btnFillWeek').addEventListener('click', function(){
+  state.schedule = buildSchedule();
+  renderCalendar();
+  toast('✓ AI 已自动填充本周排期（' + (WEEK.length * MERCHANTS.length) + ' 个任务）', 'ok');
+});
+$('#btnSop').addEventListener('click', function(){
+  showDlg('<div class="dlg-hd"><h4>SOP 自运营手册（预览）</h4><button class="x" data-close="1">✕</button></div>' +
+    '<div class="dlg-bd" style="font-size:12.5px;line-height:1.9">' +
+      '<div style="font-weight:800;color:#FF9DB2;margin-bottom:8px">一、商户参数录入（一次性，30 分钟）</div>' +
+      '填写商户参数卡：类型 / 品类 / 客单价 / 主打卖点 / 活动 / 客群 / 调性关键词 / 禁用词。<br>' +
+      '<div style="font-weight:800;color:#FF9DB2;margin:12px 0 8px">二、文案生成（每天 10 分钟）</div>' +
+      '选择商户 → 点「生成文案」→ 一次得 3 条不同风格 → 去 AI 味自动检测。<br>' +
+      '<div style="font-weight:800;color:#FF9DB2;margin:12px 0 8px">三、人工审核（每天 20 分钟）</div>' +
+      '自动校验 8 项 → 通过 / 驳回（必填原因）→ 驳回原因进入调优日志。<br>' +
+      '<div style="font-weight:800;color:#FF9DB2;margin:12px 0 8px">四、脚本与拍摄</div>' +
+      '点「🎬 转脚本框架」→ 得到声画/节奏/情绪四段式分镜 → 直接给拍摄剪辑。<br>' +
+      '<div style="font-weight:800;color:#FF9DB2;margin:12px 0 8px">五、数据回流调优（每周一次）</div>' +
+      '看播放/完播/转化 → 低效内容进调优队列 → 提示词版本迭代。<br>' +
+      '<div style="margin-top:14px;padding:11px 13px;background:rgba(255,197,61,.12);border-radius:10px;border:1px solid rgba(255,197,61,.35);color:#FFC53D;font-size:12px">' +
+      '客户可自运营：完成 SOP 培训后，商户运营可独立跑完全流程，代运营方只保留参数卡维护与版本迭代。</div>' +
+    '</div>' +
+    '<div class="dlg-ft"><button class="btn btn-line" data-close="1">关闭</button>' +
+    '<button class="btn btn-grad" id="btnSopDl">下载手册 PDF</button></div>');
+  $('#btnSopDl').onclick = function(){ hideDlg(); toast('✓ SOP 自运营手册已导出', 'ok'); };
+});
+
+/* ---------------------------- ⑨ 产能看板 ---------------------------- */
+function renderCapacity(){
+  var vals = [180, 195, 210, 188, 226, 268, 242];
+  var max = Math.max.apply(null, vals);
+  $('#capWeek').innerHTML = vals.map(function(v, i){
+    var h = Math.round(v / max * 100);
+    return '<div style="display:inline-block;width:12.5%;text-align:center">' +
+      '<div style="font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:#B9A9D4;font-weight:800;margin-bottom:4px">' + v + '</div>' +
+      '<div style="height:110px;display:flex;align-items:flex-end;padding:0 3px">' +
+        '<div style="width:100%;height:' + h + '%;background:linear-gradient(180deg,#F6416C,#7B2FF7);border-radius:6px 6px 0 0"></div></div>' +
+      '<div style="font-size:10px;color:#8A7AA6;margin-top:5px">' + WEEK[i] + '</div></div>';
+  }).join('');
+  var total = MERCHANTS.length;
+  $('#capMerchant').innerHTML = MERCHANTS.map(function(m, i){
+    var v = [18, 22, 12, 16, 19, 13][i];
+    return '<div class="bar-line"><span class="bar-lbl" title="' + esc(m.name) + '">' + m.emoji + ' ' + esc(m.name.slice(0, 6)) + '</span>' +
+      '<span class="bar-track"><span class="bar-fill" style="width:' + (v / 22 * 100) + '%"></span></span>' +
+      '<span class="bar-num">' + v + '%</span></div>';
+  }).join('');
+  $('#kToday').textContent = 186;
+  $('#kPer').textContent = 20;
+}
+
+/* ---------------------------- ⑩ 初始化交互 ---------------------------- */
+$('#tabs').addEventListener('click', function(e){
+  var b = e.target.closest('button');
+  if (!b) return;
+  $$('#tabs button').forEach(function(x){ x.classList.toggle('on', x === b); });
+  var t = b.dataset.t;
+  $$('.tpanel').forEach(function(p){ p.classList.toggle('on', p.id === 'tp-' + t); });
+  if (t === 'data') renderData();
+  if (t === 'schedule') renderCalendar();
+  if (t === 'capacity') renderCapacity();
+  if (t === 'tune') renderTuneLog();
+  if (t === 'audit'){ renderAuditQueue(); renderAuditLog(); }
+  if (t === 'script'){ renderScriptMerchant(); renderFrameBody(); }
+  window.scrollTo({ top:0, behavior:'smooth' });
+});
+
+function renderRules(){
+  $('#ruleList').innerHTML = RULES.map(function(r){
+    return '<div style="display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07)">' +
+      '<span style="width:7px;height:7px;border-radius:50%;background:' + (r.auto ? '#38E8A5' : '#FFC53D') + ';flex:0 0 7px"></span>' +
+      '<div style="flex:1"><div style="font-size:12px;font-weight:700">' + r.name + '</div>' +
+      '<div style="font-size:10.5px;color:#8A7AA6">' + r.desc + '</div></div>' +
+      '<span style="font-size:10px;font-weight:800;color:' + (r.auto ? '#38E8A5' : '#FFC53D') + '">' + (r.auto ? '自动' : '人工') + '</span>' +
+      '</div>';
+  }).join('') +
+  '<div style="margin-top:10px;font-size:11px;color:#8A7AA6;line-height:1.7">8 项校验串联成审计 Loop：自动过筛 → 人工确认 → 驳回回流 → 版本迭代。</div>';
+}
+
+/* ---------------------------- ⑪ MCP 面板 ---------------------------- */
+var MCP_TOOLS = [
+  {
+    name:'merchant_param',
+    description:'读取/写入商户参数卡（类型、主打、活动、客群、调性、禁用词），是文案生成的前置输入。',
+    input:{ type:'object', properties:{
+      merchant_id:{ type:'string', description:'商户编号，如 M1' },
+      action:{ type:'string', enum:['get','upsert'], default:'get' },
+      params:{ type:'object', description:'参数对象（action=upsert 时必填）' }
+    }, required:['merchant_id'] },
+    output:{ merchant_id:'M1', name:'渝宗老火锅', tier:'高端', category:'川渝火锅',
+      price:'人均 ¥168', activity:'双人套餐 ¥328（原价 ¥458）',
+      selling:['牛油锅底现炒','空运毛肚','包间可订','服务不打折'],
+      tone:'高端质感 · 克制不吆喝', forbid:['最便宜','全网最低'] }
+  },
+  {
+    name:'copy_generate',
+    description:'按商户参数与指定风格批量生成短视频文案，内置去 AI 味处理与历史爆款 few-shot。',
+    input:{ type:'object', properties:{
+      merchant_id:{ type:'string', description:'商户编号' },
+      styles:{ type:'array', items:{ type:'string', enum:['高端质感','亲民实在','种草爆款'] }, description:'风格列表' },
+      count:{ type:'integer', default:3, maximum:10, description:'生成条数' },
+      prompt_version:{ type:'string', default:'v2.6', description:'提示词版本' },
+      de_ai_flavor:{ type:'boolean', default:true, description:'是否启用去 AI 味处理' }
+    }, required:['merchant_id'] },
+    output:{ generated:3, prompt_version:'v2.6', de_ai_flavor:true,
+      items:[
+        { style:'高端质感', chars:142, ai_flavor_score:91, est_finish_rate:'44.2%',
+          text:'重庆这家川渝火锅，牛油锅底现炒是当着你的面做的。…' },
+        { style:'亲民实在', chars:128, ai_flavor_score:88, est_finish_rate:'52.6%',
+          text:'打工人注意！渝宗老火锅这个价，我真的哭死😭…' },
+        { style:'种草爆款', chars:136, ai_flavor_score:93, est_finish_rate:'56.1%',
+          text:'救命…这家川渝火锅我不允许还有人不知道！！…' }
+      ] }
+  },
+  {
+    name:'script_frame',
+    description:'把文案转换为分镜脚本框架：口播词 / 画面 / 节奏点 / 情绪四段式，可直接交付拍摄剪辑。',
+    input:{ type:'object', properties:{
+      copy_text:{ type:'string', description:'文案正文' },
+      style:{ type:'string', enum:['探店口播','剧情反转','美食特写','老板出镜'] },
+      duration:{ type:'string', enum:['15s','30s','45s'], default:'15s' },
+      pace:{ type:'string', enum:['快','中','慢'], default:'快' }
+    }, required:['copy_text','style'] },
+    output:{ duration:'15s', pace:'快', shots_total:4,
+      shots:[
+        { t:'0-3s', rhythm:'钩子', voice:'重庆这家川渝火锅，我劝你别在饿的时候看。', shot:'手持快推门头 + 门帘掀开的瞬间', emo:'好奇 / 期待' },
+        { t:'3-9s', rhythm:'铺垫', voice:'牛油锅底现炒，包间可订，开了 8 年了。', shot:'老板在灶台前的中景，蒸汽升腾', emo:'信任 / 踏实' },
+        { t:'9-18s', rhythm:'高潮', voice:'来，空运毛肚——你看这个脆度。', shot:'菜品特写推近 + 慢动作夹起 + 口水音效', emo:'馋 / 惊叹' },
+        { t:'18-24s', rhythm:'转化', voice:'人均 ¥168，双人套餐 ¥328，链接我放评论区了。', shot:'整桌俯拍 + 团购券贴片 + 门店门头', emo:'行动 / 着急' }
+      ] }
+  },
+  {
+    name:'audit_check',
+    description:'对文案执行 8 项校验（违禁词 / 绝对化用语 / 价格一致 / 地址 / AI味 / 调性 / 事实 / 抽检），返回结果与驳回建议。',
+    input:{ type:'object', properties:{
+      copy_text:{ type:'string', description:'待校验文案' },
+      merchant_id:{ type:'string', description:'商户编号，用于调性比对' },
+      strict:{ type:'boolean', default:false, description:'严格模式（更易判不通过）' }
+    }, required:['copy_text'] },
+    output:{ pass:true, ai_flavor_score:91, violations:[],
+      checks:[
+        { rule:'违禁词检测', result:'pass', hits:0 },
+        { rule:'绝对化用语', result:'pass', hits:0 },
+        { rule:'价格一致性', result:'pass', note:'¥168 与参数卡一致' },
+        { rule:'AI味检测', result:'pass', score:91, note:'平均句长 16.2 字' },
+        { rule:'商户调性匹配', result:'pass', deviation:0.12 }
+      ],
+      suggestion:'可直接投放' }
+  },
+  {
+    name:'data_feedback',
+    description:'回流平台数据（播放/完播/转化），识别低效内容并生成调优建议，驱动提示词版本迭代。',
+    input:{ type:'object', properties:{
+      copy_ids:{ type:'array', items:{ type:'string' }, description:'文案 ID 列表' },
+      platform:{ type:'string', enum:['douyin','xiaohongshu','kuaishou'], default:'douyin' },
+      window:{ type:'string', default:'7d', description:'数据窗口' }
+    }, required:['copy_ids'] },
+    output:{ window:'7d', low_performance:4, avg_finish_rate:'47.3%', avg_conv_rate:'6.9%',
+      tune_actions:[
+        { cause:'句式模板化，缺少口语短句', patch:'prompt_patch: 强制句长 ≤18 字，禁用"不仅是/更是"句式' },
+        { cause:'钩子模板复用率过高（>80%）', patch:'prompt_patch: 钩子模板池扩容至 12 条，单条复用上限 3 次' },
+        { cause:'卖点优先级未按历史数据加权', patch:'param_patch: selling 数组按历史转化率重排' }
+      ],
+      next_prompt_version:'v2.8' }
+  },
+  {
+    name:'schedule_plan',
+    description:'生成一周内容排期（生成 / 审核 / 发布 / 回退节点），支持削峰填谷的大促峰值排布。',
+    input:{ type:'object', properties:{
+      week_start:{ type:'string', description:'排期起始日期，如 2024-06-17' },
+      merchants:{ type:'array', items:{ type:'string' }, description:'商户编号列表' },
+      daily_target:{ type:'integer', default:200, description:'日产出目标（条）' },
+      peak_mode:{ type:'boolean', default:false, description:'大促峰值模式' }
+    }, required:['week_start'] },
+    output:{ week_start:'2024-06-17', daily_target:200, peak_mode:false,
+      total_tasks:42, total_copies:1400,
+      calendar:[
+        { day:'2024-06-17', tasks:6, gen:180, audit:180, pub:160, fallback:2 },
+        { day:'2024-06-20', tasks:6, gen:210, audit:210, pub:196, fallback:3 }
+      ],
+      peak_strategy:'日常 200 条/天由 AI 承接；大促峰值提升至 600 条/天，人工审核比例由 10% 提升至 30%' }
+  }
+];
+
+var mcpCount = 0;
+function renderMcp(){
+  $('#mcpBody').innerHTML = MCP_TOOLS.map(function(t, i){
+    return '<div class="tool" data-i="' + i + '">' +
+      '<div class="tool-hd"><div><div class="tool-name">' + t.name + '</div>' +
+        '<div class="tool-desc">' + esc(t.description) + '</div></div><span class="tool-caret">▶</span></div>' +
+      '<div class="tool-bd">' +
+        '<div class="sec">parameters (JSON Schema)</div>' +
+        '<pre>' + esc(JSON.stringify(t.input, null, 2)) + '</pre>' +
+        '<div class="sec">返回示例</div>' +
+        '<pre class="out" data-out="' + i + '">' + esc(JSON.stringify(t.output, null, 2)) + '</pre>' +
+        '<button class="tbtn" data-call="' + i + '">▶ 模拟调用</button>' +
+      '</div></div>';
+  }).join('');
+}
+$('#fab').addEventListener('click', function(){ $('#mcpDrawer').classList.toggle('on'); });
+$('#mcpClose').addEventListener('click', function(){ $('#mcpDrawer').classList.remove('on'); });
+$('#mcpBody').addEventListener('click', function(e){
+  var cb = e.target.closest('[data-call]');
+  if (cb){
+    e.stopPropagation();
+    var i = +cb.dataset.call, t = MCP_TOOLS[i];
+    var out = $('[data-out="' + i + '"]');
+    out.textContent = '// 调用中…  tools/call ' + t.name;
+    cb.textContent = '⏳ 调用中…';
+    setTimeout(function(){
+      out.textContent = JSON.stringify(t.output, null, 2);
+      cb.textContent = '▶ 调用';
+      mcpCount++;
+      $('#mcpCount').textContent = '已调用 ' + mcpCount + ' 次';
+      toast('MCP 工具 ' + t.name + ' 调用成功', 'ok');
+    }, 760);
+    return;
+  }
+  var hd = e.target.closest('.tool-hd');
+  if (hd) hd.parentElement.classList.toggle('open');
+});
+
+/* ---------------------------- 初始化 ---------------------------- */
+renderMerchants();
+renderParamCard();
+renderPhone();
+renderScriptMerchant();
+renderRules();
+renderCalendar();
+renderCapacity();
+renderData();
+renderTuneLog();
+updateBadges();
+$$('#merchantList .merchant-row')[0].classList.add('on');
+</script>
+</body>
+</html>

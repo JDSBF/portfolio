@@ -1,0 +1,126 @@
+/* ============================================================
+   成均AI · AI 车间监控 — 专属样式（工业蓝灰 #93c5fd）
+   ============================================================ */
+:root{
+  --accent:#93c5fd; --accent-deep:#60a5fa; --cyan:#93c5fd;
+}
+body{
+  background-image:
+    radial-gradient(1200px 520px at 85% -10%, rgba(147,197,253,.08), transparent 60%),
+    radial-gradient(900px 420px at -10% 110%, rgba(96,165,250,.06), transparent 60%),
+    linear-gradient(rgba(147,197,253,.02) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(147,197,253,.02) 1px,transparent 1px);
+  background-size:auto,auto,36px 36px,36px 36px;
+}
+.brand .mark{background:linear-gradient(135deg,#60a5fa,#93c5fd);box-shadow:0 0 18px rgba(147,197,253,.4)}
+.nav-item.active{
+  background:linear-gradient(90deg,rgba(96,165,250,.16),rgba(96,165,250,.05));
+  border-color:rgba(147,197,253,.25);
+}
+.nav-item.active::before{background:linear-gradient(180deg,#93c5fd,#60a5fa);box-shadow:0 0 8px rgba(147,197,253,.6)}
+.btn.primary{background:linear-gradient(135deg,#2563eb,#60a5fa);border-color:rgba(147,197,253,.4);color:#f0f7ff;box-shadow:0 2px 10px rgba(96,165,250,.25)}
+.btn.primary:hover{background:linear-gradient(135deg,#1d4ed8,#2563eb)}
+.filter-chip.on{background:rgba(96,165,250,.14);border-color:rgba(147,197,253,.4);color:#eef4fb}
+.kpi::after{background:radial-gradient(circle,rgba(147,197,253,.1),transparent 70%)}
+.kpi .v{color:#dbeafe}
+.avatar{background:linear-gradient(135deg,#93c5fd,#60a5fa)}
+.page-title .tag{color:#93c5fd;border-color:rgba(147,197,253,.35);background:rgba(147,197,253,.08)}
+.user-chip .avatar{background:linear-gradient(135deg,#93c5fd,#60a5fa)}
+.prompt-chip:hover{border-color:rgba(147,197,253,.5);background:rgba(96,165,250,.1)}
+.rich-card:hover{border-color:rgba(147,197,253,.4)}
+
+/* ---------- 车间布局图（专属视觉组件） ---------- */
+.floor-panel{background:radial-gradient(600px 320px at 50% 0%,rgba(147,197,253,.05),transparent 70%),var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.floor-svg{width:100%;display:block}
+.rail{stroke:#2b3d4f;stroke-width:2;fill:none}
+.st-block{fill:#121c27;stroke:#33485c;stroke-width:1.3;rx:6;cursor:pointer}
+.st-block:hover{filter:brightness(1.3)}
+.st-block.warn{stroke:#f5b03c;stroke-width:1.7;animation:breathe-warn 1.8s infinite}
+.st-block.err{stroke:#f87171;stroke-width:1.7;animation:breathe-err 1.2s infinite}
+.st-block.vs{stroke:#93c5fd;stroke-width:1.4}
+.st-val{font-family:var(--mono);font-size:9.5px;fill:#bfdbfe;font-variant-numeric:tabular-nums}
+.st-label{font-size:8.5px;fill:#8fa0b0}
+@keyframes breathe-warn{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes breathe-err{0%,100%{opacity:1}50%{opacity:.4}}
+.light-dot{cursor:pointer}
+.light-dot.led-run{fill:#34d399;filter:drop-shadow(0 0 3px rgba(52,211,153,.8));animation:pulse 2.4s infinite}
+.light-dot.led-warn{fill:#f5b03c;filter:drop-shadow(0 0 3px rgba(245,176,60,.9));animation:breathe-warn 1.8s infinite}
+.light-dot.led-err{fill:#f87171;filter:drop-shadow(0 0 3px rgba(248,113,113,.9));animation:breathe-err 1.2s infinite}
+.light-dot.led-off{fill:#33485c}
+
+/* ---------- 检出流 ---------- */
+.vision-row{display:flex;align-items:center;gap:10px;padding:7px 9px;border-bottom:1px solid var(--line);border-radius:7px;font-size:12px}
+.vision-row:hover{background:var(--panel2)}
+.thumb{width:36px;height:36px;border-radius:7px;flex:none;background:linear-gradient(135deg,#1a2836,#121c27);border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:9px}
+.thumb.def{border-color:rgba(248,113,113,.4)}
+.conf-badge{font-family:var(--mono);font-size:10px;padding:1px 7px;border-radius:6px;background:rgba(147,197,253,.08);border:1px solid rgba(147,197,253,.22);color:var(--accent)}
+
+/* ---------- 质检闭环事件流 ---------- */
+.qc-stage{display:inline-flex;align-items:center;gap:6px}
+.qc-stage .node{width:22px;height:22px;border-radius:50%;border:1px solid var(--line2);background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text3)}
+.qc-stage .node.done{border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.12);color:var(--green)}
+.qc-stage .node.on{border-color:rgba(147,197,253,.55);background:rgba(96,165,250,.14);color:#dbeafe;animation:breathe-warn 1.8s infinite}
+.qc-stage .seg{width:20px;height:2px;background:var(--line2)}
+.qc-stage .seg.done{background:rgba(52,211,153,.5)}
+
+/* ---------- 数据闭环链路图 ---------- */
+#loop-svg{width:100%;display:block}
+.loop-node{cursor:pointer}
+.loop-node rect{fill:#121c27;stroke:#33485c;stroke-width:1.4;rx:10}
+.loop-node:hover rect{stroke:#93c5fd}
+.loop-node.hl rect{stroke:#93c5fd;stroke-width:2}
+.loop-node text{font-size:11px;fill:#cfe3f6;pointer-events:none}
+.loop-edge{stroke:#2b3d4f;stroke-width:2;fill:none;marker-end:url(#arrow)}
+.loop-edge.hl{stroke:#93c5fd;stroke-width:2.6}
+
+/* ---------- 路径对标 ---------- */
+.route-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.route-col{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.route-col.self{border-top:3px solid #93c5fd}
+.route-col.lean{border-top:3px solid #34d399}
+.route-dim{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.route-dim .rk{width:96px;color:var(--text3);flex:none}
+.route-dim .rv{flex:1}
+.route-score{font-family:var(--mono);font-size:34px;font-weight:700}
+
+/* ---------- 产线平衡 ---------- */
+.balance-bar{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.balance-bar .bk{width:64px;color:var(--text3);font-size:11px;flex:none}
+.balance-bar .bb{flex:1;height:22px;border-radius:5px;background:var(--panel3);overflow:hidden;position:relative;cursor:pointer}
+.balance-bar .bb i{display:block;height:100%;background:linear-gradient(90deg,#2563eb,#93c5fd);transition:width .3s}
+.balance-bar .bb.bottle i{background:linear-gradient(90deg,#b45309,#f5b03c)}
+.balance-bar .bv{width:150px;font-size:11px;color:var(--text2);text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---------- 模型卡片 ---------- */
+.model-card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:13px;cursor:pointer;transition:all .15s}
+.model-card:hover{border-color:rgba(147,197,253,.4)}
+.model-card .mc-head{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.model-card .mc-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;text-align:center}
+.model-card .mc-stats .v{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.model-card .mc-stats .k{font-size:9px;color:var(--text3)}
+
+/* ---------- 覆盖率矩阵热力 ---------- */
+.matrix-cell{width:100%;aspect-ratio:1;border-radius:5px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:10px;cursor:pointer}
+.matrix-cell.c0{background:var(--panel3);color:var(--text3)}
+.matrix-cell.c1{background:rgba(96,165,250,.18);color:#dbeafe}
+.matrix-cell.c2{background:rgba(245,176,60,.22);color:var(--amber)}
+
+/* ---------- 审计行 ---------- */
+.audit-row{display:flex;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line);font-size:12px;align-items:baseline}
+.audit-row .at{color:var(--text3);font-size:11px;flex:none;width:66px;font-variant-numeric:tabular-nums}
+.audit-row .am{color:var(--text3);flex:none;width:78px;font-size:11px}
+.audit-row .aa{flex:1}
+
+.nav-item .badge.flash{animation:breathe-warn 1.6s infinite}
+
+/* 质检事件弹窗 */
+#def-pop{
+  position:fixed;right:16px;top:70px;width:330px;z-index:150;background:rgba(15,22,31,.98);
+  border:1px solid rgba(147,197,253,.4);border-left:3px solid #93c5fd;border-radius:12px;
+  box-shadow:0 18px 50px rgba(0,0,0,.6);padding:14px;animation:popin .3s ease;backdrop-filter:blur(8px);
+}
+#def-pop.mini{top:auto;bottom:16px;width:250px;border-color:var(--line2);border-left-color:var(--amber);padding:10px 13px;cursor:pointer}
+#def-pop.mini .dp-body{display:none}
+#def-pop.mini .dp-mini{display:block}
+#def-pop .dp-mini{display:none}
+@keyframes popin{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}

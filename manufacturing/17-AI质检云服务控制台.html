@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>成均AI · AI质检云服务控制台</title>
+<style>
+:root{
+  --bg:#f8fafc;--card:#fff;--line:#e6edf5;--line2:#eff4fa;
+  --ink:#0f172a;--ink2:#475569;--ink3:#64748b;--ink4:#94a3b8;
+  --brand:#0ea5e9;--brand-d:#0284c7;--brand-l:#eff9ff;
+  --ok:#10b981;--warn:#f59e0b;--err:#ef4444;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:13px/1.55 "Segoe UI",system-ui,-apple-system,"Microsoft YaHei UI","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;font-size:13px;color:var(--ink)}
+h1,h2,h3,p,ul{margin:0}
+ul{padding:0;list-style:none}
+.mono{font-family:"Consolas","Menlo",monospace;font-size:12px;letter-spacing:.2px}
+.ta-r{text-align:right}
+.app{display:flex;min-height:100vh}
+
+/* ===== 左侧导航 ===== */
+.side{width:212px;flex:0 0 212px;background:#fff;border-right:1px solid var(--line);height:100vh;position:sticky;top:0;display:flex;flex-direction:column;padding:14px 12px 12px}
+.brand{display:flex;gap:9px;align-items:center;padding:3px 6px 16px}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#0ea5e9,#22d3ee);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
+.bname{font-weight:700;font-size:14px}
+.bsub{color:var(--ink3);font-size:11px}
+nav{display:flex;flex-direction:column;gap:2px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;color:var(--ink2);cursor:pointer;border:0;background:none;text-align:left;width:100%;transition:.14s}
+.nav-item:hover{background:#f4f8fc;color:var(--ink)}
+.nav-item.active{background:var(--brand-l);color:var(--brand-d);font-weight:600}
+.nav-item svg{width:16px;height:16px;flex:0 0 16px}
+.nav-count{margin-left:auto;font-size:11px;color:var(--ink3);background:#f1f5f9;border-radius:999px;padding:0 6px;line-height:16px}
+.nav-item.active .nav-count{background:#dff2fe;color:var(--brand-d)}
+.side-foot{margin-top:auto;border-top:1px solid var(--line2);padding:10px 6px 0;color:var(--ink3);font-size:11.5px;display:flex;flex-direction:column;gap:6px}
+.side-foot b{color:var(--ink2)}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:var(--ok);vertical-align:1px}
+.dot.off{background:#94a3b8}
+.dot.warn{background:var(--warn)}
+
+/* ===== 顶栏 ===== */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{height:54px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 20px;position:sticky;top:0;z-index:20}
+.crumb{color:var(--ink3);font-size:12.5px}
+.crumb b{color:var(--ink);font-weight:600;font-size:13px}
+.spacer{flex:1}
+.clock{color:var(--ink3);font-size:12px;font-variant-numeric:tabular-nums}
+.tenant select{height:30px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 26px 0 9px;color:var(--ink2);cursor:pointer;appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,#94a3b8 50%),linear-gradient(135deg,#94a3b8 50%,transparent 50%);
+  background-position:calc(100% - 15px) 13px,calc(100% - 10px) 13px;background-size:5px 5px;background-repeat:no-repeat}
+.tenant select:hover{border-color:#c7d8e8}
+.icon-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;position:relative;color:var(--ink2)}
+.icon-btn:hover{background:#f6fafd;color:var(--ink)}
+.icon-btn svg{width:16px;height:16px}
+.badge-n{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;border-radius:999px;background:var(--err);color:#fff;font-size:10px;line-height:16px;text-align:center;padding:0 4px;font-weight:600}
+.notify-wrap{position:relative}
+.user{display:flex;align-items:center;gap:7px;padding-left:10px;border-left:1px solid var(--line2);margin-left:2px}
+.avatar{width:28px;height:28px;border-radius:50%;background:#e0f2fe;color:var(--brand-d);display:grid;place-items:center;font-size:12px;font-weight:700}
+.uname{font-size:12.5px;font-weight:600;line-height:1.2}
+.urole{font-size:11px;color:var(--ink4);line-height:1.2}
+
+/* ===== 内容区 ===== */
+.content{padding:20px 22px 40px;max-width:1240px;width:100%}
+.page{display:none}
+.page.on{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.page-head{display:flex;align-items:flex-end;gap:16px;margin-bottom:14px}
+.page-head h1{font-size:17px;font-weight:700;letter-spacing:.2px}
+.page-head p{color:var(--ink3);font-size:12px;margin-top:3px;max-width:640px}
+.head-actions{margin-left:auto;display:flex;gap:8px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.card-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line2)}
+.card-head h2{font-size:13px;font-weight:600}
+.hint{font-size:11.5px;color:var(--ink3)}
+.card-head .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.card-body{padding:14px}
+.grid-2{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-bottom:14px}
+.grid-2 .card{margin-bottom:0}
+
+/* 按钮 */
+.btn{height:31px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink2);cursor:pointer;font-weight:500;transition:.14s;white-space:nowrap}
+.btn:hover{border-color:#c7d8e8;color:var(--ink)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-d);border-color:var(--brand-d)}
+.btn.ghost{background:none;border-color:transparent;color:var(--brand-d)}
+.btn.ghost:hover{background:var(--brand-l)}
+.btn.sm{height:26px;padding:0 9px;font-size:12px;border-radius:7px}
+.btn.danger{color:#b91c1c;border-color:#fadada}
+.btn.danger:hover{background:#fdf1f1}
+
+/* 徽章 */
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:1px 8px;border-radius:999px;background:#f1f5f9;color:var(--ink2);white-space:nowrap;line-height:18px}
+.badge.g{background:#e9f9f2;color:#047857}
+.badge.a{background:#fff7e6;color:#b45309}
+.badge.e{background:#fdf0f0;color:#b91c1c}
+.badge.b{background:var(--brand-l);color:var(--brand-d)}
+.badge.n{background:#f1f5f9;color:var(--ink3)}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse}
+th{font-size:11.5px;font-weight:600;color:var(--ink3);text-align:left;padding:9px 14px;background:#fbfdff;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 14px;border-bottom:1px solid var(--line2);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#fbfdff}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl-wrap{overflow:auto}
+.tfoot td{background:#fbfdff;font-weight:600;color:var(--ink2);border-top:1px solid var(--line)}
+
+/* 套餐卡 */
+.plan-body{padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.plan-name{font-size:15px;font-weight:700}
+.plan-price{margin-top:4px;color:var(--ink)}
+.plan-price b{font-size:18px;font-weight:700;letter-spacing:.3px}
+.plan-price span{font-size:12px;color:var(--ink3);margin-left:3px}
+.plan-meta{font-size:11.5px;color:var(--ink3);margin-top:6px}
+.feat{margin-top:10px;display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--ink2)}
+.feat li{display:flex;gap:7px;align-items:flex-start}
+.feat li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--brand);margin-top:6px;flex:0 0 5px}
+.feat.sm{font-size:11.5px;margin-top:8px;gap:3px}
+.quota{display:flex;flex-direction:column;gap:11px}
+.q-row .q-top{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-bottom:5px}
+.q-row .q-top span:last-child{color:var(--ink3);font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:999px;background:#eef4f9;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#38bdf8,#0ea5e9)}
+.bar i.warn{background:linear-gradient(90deg,#fbbf24,#f59e0b)}
+
+/* 接入点 */
+.ap-name{font-weight:600;display:flex;align-items:center;gap:8px}
+.ap-sub{font-size:11px;color:var(--ink4);margin-top:2px}
+.detail-row td{background:#fbfdff;padding:0}
+.cam-box{padding:12px 14px 14px 34px}
+.cam-title{font-size:11.5px;color:var(--ink3);margin-bottom:8px;display:flex;gap:8px;align-items:center}
+.cam-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.cam{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:11.5px}
+.cam b{display:block;font-size:12px;font-weight:600;margin-bottom:2px}
+.cam .cm{color:var(--ink3);display:flex;justify-content:space-between;gap:6px}
+
+/* 表单 */
+.form-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:11.5px;color:var(--ink3)}
+.field label i{color:var(--err);font-style:normal}
+.field input,.field select{height:32px;border:1px solid var(--line);border-radius:8px;padding:0 9px;background:#fff;outline:none;transition:.14s;width:100%}
+.field input:focus,.field select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(14,165,233,.12)}
+.field input.err{border-color:var(--err);box-shadow:0 0 0 3px rgba(239,68,68,.1)}
+.field .tip{font-size:11px;color:var(--err);min-height:0}
+.note{font-size:11.5px;color:var(--ink3);margin-top:10px;line-height:1.6}
+.form-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;padding-top:12px;border-top:1px solid var(--line2)}
+
+/* 模型网格 */
+.model-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:12px;padding:14px}
+.model{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px;display:flex;flex-direction:column;gap:8px;transition:.14s}
+.model:hover{border-color:#cfe4f5;box-shadow:0 6px 18px -12px rgba(2,132,199,.45)}
+.model.off{background:#fcfdfe}
+.m-top{display:flex;align-items:flex-start;gap:8px}
+.m-name{font-weight:600;font-size:13px}
+.m-ico{width:26px;height:26px;border-radius:8px;background:var(--brand-l);color:var(--brand-d);display:grid;place-items:center;flex:0 0 26px}
+.m-ico svg{width:14px;height:14px}
+.m-tags{display:flex;gap:6px;flex-wrap:wrap}
+.m-meta{display:flex;gap:14px;font-size:11.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.m-foot{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:6px;border-top:1px solid var(--line2)}
+.m-foot .btn{margin-left:auto}
+.tabs{display:flex;gap:4px;background:#f5f8fc;border-radius:9px;padding:3px}
+.tabs button{border:0;background:none;padding:5px 11px;border-radius:7px;color:var(--ink3);cursor:pointer;font-size:12px}
+.tabs button.on{background:#fff;color:var(--brand-d);font-weight:600;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+.search{height:30px;border:1px solid var(--line);border-radius:8px;padding:0 10px;width:190px;outline:none}
+.search:focus{border-color:var(--brand)}
+
+/* 密钥 */
+.keybox{border:1px dashed #a7d9f4;background:var(--brand-l);border-radius:10px;padding:11px 12px;margin-top:12px}
+.kb-label{font-size:11.5px;color:var(--brand-d);margin-bottom:5px;font-weight:600}
+.kb-val{font-size:12.5px;color:var(--ink);word-break:break-all;background:#fff;border:1px solid #d7ecfa;border-radius:7px;padding:7px 9px;line-height:1.5}
+.kb-act{margin-top:8px}
+
+/* 弹窗 */
+.modal-mask{position:fixed;inset:0;background:rgba(15,23,42,.34);display:none;align-items:center;justify-content:center;z-index:80;padding:20px}
+.modal-mask.on{display:flex}
+.modal{background:#fff;border-radius:14px;width:600px;max-width:100%;max-height:88vh;overflow:auto;box-shadow:0 24px 60px -20px rgba(2,6,23,.5);animation:pop .18s ease}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.modal-head{display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line2)}
+.modal-head h3{font-size:14px}
+.modal-head .icon-btn{margin-left:auto;border:0;width:26px;height:26px;font-size:13px;color:var(--ink3)}
+.modal-body{padding:16px}
+.modal-foot{padding:12px 16px;border-top:1px solid var(--line2);display:flex;gap:8px;justify-content:flex-end;background:#fbfdff}
+.plan-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.plan-opt{border:1px solid var(--line);border-radius:11px;padding:11px;cursor:pointer;transition:.14s;display:block}
+.plan-opt:hover{border-color:#bfdcf0}
+.plan-opt.on{border-color:var(--brand);box-shadow:0 0 0 3px rgba(14,165,233,.13);background:#fbfeff}
+.po-top{display:flex;align-items:center;gap:6px}
+.po-name{font-weight:600;font-size:13px}
+.po-price{margin-top:5px;font-weight:700;font-size:15px}
+.po-price i{font-style:normal;font-weight:400;font-size:11px;color:var(--ink3);margin-left:2px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+
+/* 通知 */
+.notify-panel{position:absolute;top:44px;right:0;width:326px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px -18px rgba(2,6,23,.35);display:none;z-index:60;overflow:hidden}
+.notify-panel.on{display:block;animation:pop .16s ease}
+.np-head{display:flex;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line2);font-size:12.5px;font-weight:600}
+.np-head span{margin-left:auto;font-size:11.5px;color:var(--brand-d);font-weight:400;cursor:pointer}
+.np-list{max-height:330px;overflow:auto}
+.np-item{padding:9px 12px;border-bottom:1px solid var(--line2);cursor:pointer;display:flex;gap:8px}
+.np-item:hover{background:#fbfdff}
+.np-item.read{opacity:.6}
+.np-item .nc{flex:1}
+.np-item .nt{font-size:12.5px;line-height:1.45}
+.np-item .ntime{font-size:11px;color:var(--ink4);margin-top:2px;display:flex;gap:6px;align-items:center}
+.np-dot{width:6px;height:6px;border-radius:50%;background:var(--brand);margin-top:6px;flex:0 0 6px}
+.np-dot.hide{visibility:hidden}
+.np-empty{padding:26px;text-align:center;color:var(--ink4);font-size:12px}
+
+/* 提示条 */
+.toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:120}
+.toast{display:flex;align-items:center;gap:8px;background:#0f172a;color:#e2e8f0;padding:9px 13px;border-radius:9px;font-size:12.5px;box-shadow:0 12px 30px -14px rgba(2,6,23,.7);animation:tin .2s ease;max-width:340px}
+.toast.out{opacity:0;transform:translateY(6px);transition:.24s}
+.toast .ti{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:var(--ok);color:#052e1a;font-weight:700;flex:0 0 16px}
+.toast.warn .ti{background:var(--warn);color:#402a00}
+.toast.err .ti{background:var(--err);color:#fff}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* 打印视图 */
+#print-area{display:none}
+@media print{
+  .app,.toasts,.modal-mask,.notify-panel{display:none !important}
+  body{background:#fff}
+  #print-area{display:block;padding:0 6mm}
+  #print-area h1{font-size:15px;font-weight:700;margin-bottom:4px}
+  .pa-meta{font-size:11px;color:#334155;margin-bottom:10px}
+  #print-area table{width:100%;border-collapse:collapse;font-size:11px}
+  #print-area th,#print-area td{border:1px solid #cbd5e1;padding:4px 6px;text-align:left}
+  #print-area th{background:#f1f5f9}
+  .pa-total{margin-top:8px;font-size:11.5px;font-weight:700;text-align:right}
+  .pa-foot{margin-top:10px;font-size:10.5px;color:#64748b;border-top:1px dashed #cbd5e1;padding-top:6px}
+}
+@media (max-width:1080px){
+  .grid-2{grid-template-columns:1fr}
+  .plan-body{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:repeat(2,1fr)}
+  .plan-opts{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">AI</div>
+      <div>
+        <div class="bname">成均AI</div>
+        <div class="bsub">质检云 · 控制台</div>
+      </div>
+    </div>
+    <a class="gohome" href="index.html" title="返回首页" style="display:inline-flex;align-items:center;gap:4px;flex:1 0 100%;margin-top:8px;padding:3px 10px;border:1px solid currentColor;border-radius:999px;font-size:11px;color:inherit;text-decoration:none;opacity:.7;white-space:nowrap;align-self:flex-start">← 返回首页</a>
+    <nav id="nav"></nav>
+    <div class="side-foot">
+      <div>已接入产线 <b id="footLines">0</b> 条 · 相机 <b id="footCams">0</b> 台</div>
+      <div>服务状态 <span class="dot"></span> 正常 · 区域 cn-east</div>
+      <div>控制台版本 v4.8.2</div>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <div class="crumb">成均AI 质检云 / <b id="crumb">服务订阅</b></div>
+      <div class="spacer"></div>
+      <div class="clock" id="clock">--</div>
+      <div class="tenant"><select id="tenantSel" title="切换租户"></select></div>
+      <div class="notify-wrap">
+        <button class="icon-btn" data-act="bell" title="通知中心">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8.5a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6"/><path d="M10.3 19a2 2 0 0 0 3.4 0"/></svg>
+          <span class="badge-n" id="bellBadge">0</span>
+        </button>
+        <div class="notify-panel" id="notifyPanel">
+          <div class="np-head">通知中心 <span data-act="readAll">全部标为已读</span></div>
+          <div class="np-list" id="npList"></div>
+        </div>
+      </div>
+      <div class="user">
+        <span class="avatar">汤</span>
+        <span>
+          <span class="uname">汤悦</span>
+          <span class="urole" id="userRole">工厂管理员</span>
+        </span>
+      </div>
+    </header>
+    <div class="content">
+      <section class="page on" id="page-sub"></section>
+      <section class="page" id="page-access"></section>
+      <section class="page" id="page-model"></section>
+      <section class="page" id="page-key"></section>
+      <section class="page" id="page-bill"></section>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="modalMask"><div class="modal" id="modalBox"></div></div>
+<div class="toasts" id="toasts"></div>
+<div id="print-area"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= 通用工具 ================= */
+var $ = function(s,r){ return (r||document).querySelector(s); };
+var pad = function(n){ return String(n).padStart(2,'0'); };
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function seedOf(s){ var h=2166136261; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+function money(n){ return '¥'+Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+function int(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function hex(r,n){ var o=''; for(var i=0;i<n;i++) o+='0123456789abcdef'[Math.floor(r()*16)]; return o; }
+var NOW = new Date();
+function fmtD(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function fmtDT(d){ return fmtD(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes()); }
+function stamp(){ return fmtDT(new Date()); }
+function monthList(n){
+  var out=[], base=new Date(NOW.getFullYear(), NOW.getMonth(), 1);
+  for(var i=0;i<n;i++){
+    var c=new Date(base.getFullYear(), base.getMonth()-i, 1);
+    out.push({ key:c.getFullYear()+'-'+pad(c.getMonth()+1), label:c.getFullYear()+'年'+(c.getMonth()+1)+'月' });
+  }
+  return out;
+}
+var MONTHS = monthList(4);
+function firstOf(k){ return new Date(NOW.getFullYear(), NOW.getMonth()-k, 1); }
+function lastOf(k){ return new Date(NOW.getFullYear(), NOW.getMonth()-k+1, 0); }
+
+/* ================= 静态定义 ================= */
+var TENANTS = [
+  { id:'t1', name:'禾丰电器', code:'HF-DQ-01', planId:'pro' },
+  { id:'t2', name:'禾丰电器·二厂', code:'HF-DQ-02', planId:'ultra' },
+  { id:'t3', name:'禾丰电器·华东仓', code:'HF-HD-07', planId:'basic' }
+];
+
+var PLANS = [
+  { id:'basic', name:'基础版', price:2999, tag:'单线起步',
+    quota:{ line:2, call:300000, seat:5 },
+    feat:['2 条产线接入','每月 30 万次图像检测','标准模型 6 个','工单支持（8×5）'] },
+  { id:'pro', name:'专业版', price:8999, tag:'常用',
+    quota:{ line:6, call:1200000, seat:20 },
+    feat:['6 条产线接入','每月 120 万次图像检测','高精度模型全量开放','工单支持（7×12）+ 专属服务群'] },
+  { id:'ultra', name:'旗舰版', price:19999, tag:'多厂区',
+    quota:{ line:20, call:5000000, seat:80 },
+    feat:['20 条产线接入','每月 500 万次图像检测','模型定制训练 2 次/季度','交付经理 7×24 值守'] }
+];
+
+var LINE_NAMES = [
+  ['门体检测线','A 区'],['面板检测线','A 区'],['总装外观线','B 区'],['丝印检测线','B 区'],
+  ['内胆发泡线','C 区'],['门封条装配线','C 区'],['喷涂外观线','D 区'],['包检封箱线','D 区']
+];
+
+var MODEL_DEFS = [
+  ['冰箱门体缺陷','缺陷检测','v3.2.1',98.6,18400],
+  ['面板划痕','缺陷检测','v2.8.0',97.4,26100],
+  ['丝印偏移','尺寸测量','v1.9.4',99.1,9200],
+  ['门封条缺口','缺陷检测','v2.1.6',96.8,11300],
+  ['内胆气泡','缺陷检测','v1.4.2',95.9,7600],
+  ['焊点虚焊','缺陷检测','v4.0.3',98.2,31500],
+  ['螺钉漏装','装配校验','v2.6.7',99.4,14200],
+  ['标签错贴','字符识别','v1.2.0',97.1,8300],
+  ['表面脏污','缺陷检测','v3.5.9',96.3,22800],
+  ['色差偏差','尺寸测量','v1.7.1',94.7,6900],
+  ['边框变形','尺寸测量','v2.3.5',98.9,12400],
+  ['包装破损','缺陷检测','v1.1.8',95.2,5800]
+];
+
+var KEY_NAMES = ['产线相机网关','MES 系统对接','报表导出服务','第三方巡检通道','边缘盒子-A01'];
+
+var BILL_ITEMS = [
+  { name:'图像检测调用（标准模型）', unit:'次', price:0.02 },
+  { name:'图像检测调用（高精度模型）', unit:'次', price:0.055 },
+  { name:'模型推理时长', unit:'小时', price:6.8 },
+  { name:'视频抽帧解析', unit:'小时', price:4.2 },
+  { name:'检测结果存储', unit:'GB·月', price:0.35 },
+  { name:'训练样本标注', unit:'张', price:0.12 },
+  { name:'边缘节点授权', unit:'节点·月', price:260 },
+  { name:'接口调用超量', unit:'千次', price:1.6 },
+  { name:'产线看板席位', unit:'席位·月', price:38 },
+  { name:'质检报表推送', unit:'千条', price:0.9 }
+];
+
+var NAV = [
+  { id:'sub', label:'服务订阅', icon:'<path d="M4 6.5h16M4 12h11M4 17.5h13"/>' },
+  { id:'access', label:'接入管理', icon:'<path d="M12 3.8v6.4m0 0-4 4m4-4 4 4"/><circle cx="12" cy="18.4" r="2"/>' },
+  { id:'model', label:'模型市场', icon:'<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>' },
+  { id:'key', label:'API 密钥', icon:'<circle cx="8" cy="12" r="3.2"/><path d="M11.2 12H20m-3 0v3m-3-3v2.2"/>' },
+  { id:'bill', label:'用量与账单', icon:'<path d="M6 3.6h12v16.8l-3-2-3 2-3-2-3 2z"/><path d="M9 8.4h6M9 12h6"/>' }
+];
+
+var NOTIF_POOL = [
+  ['面板检测线 新增 1 台相机接入，等待标定','接入变更','info'],
+  ['总装外观线 检测置信度低于阈值，建议复查模型配置','质量提示','warn'],
+  ['本月图像检测调用已达套餐配额 75%','用量提醒','warn'],
+  ['模型「色差偏差」已发布 v1.7.2 版本，可前往模型市场更新','模型更新','info'],
+  ['API 密钥「MES 系统对接」将于 30 天后到期','密钥提醒','warn'],
+  ['边缘节点 边缘盒子-A01 心跳正常，延迟 21ms','节点状态','ok'],
+  ['上月账单已生成，可在「用量与账单」页导出明细','账单通知','info'],
+  ['丝印检测线 计划停机超过 40 分钟，已记录停机时长','设备事件','warn']
+];
+
+/* ================= 数据构建 ================= */
+function buildData(t){
+  var r = mulberry32(seedOf(t.id+'-cloud'));
+  var cur = PLANS.filter(function(p){ return p.id===t.planId; })[0];
+  var d = { tenantId:t.id, planId:t.planId, subs:[], points:[], models:[], keys:[], bills:[], usage:{} };
+
+  d.subs.push({ id:'SUB-'+t.code+'-032', plan:cur.name, amount:cur.price,
+    start:fmtD(firstOf(3)), end:'持续中', status:'生效中', op:'续订' });
+  var prev = PLANS[Math.max(0, PLANS.findIndex(function(p){ return p.id===t.planId; })-1)];
+  d.subs.push({ id:'SUB-'+t.code+'-019', plan:prev.name, amount:prev.price,
+    start:fmtD(firstOf(9)), end:fmtD(lastOf(3)), status:'已结束', op:'到期升级' });
+  d.subs.push({ id:'SUB-'+t.code+'-006', plan:'基础版', amount:PLANS[0].price,
+    start:fmtD(firstOf(15)), end:fmtD(lastOf(9)), status:'已结束', op:'首次开通' });
+
+  var rot = t.id==='t1'?0:(t.id==='t2'?3:5);
+  var STATUS_SET = ['在线','在线','在线','离线','在线','调试中','在线','离线'];
+  var POS = ['上料位','正面位','侧面位','底面位','出料位'];
+  var OWNERS = ['乔磊','汤悦'];
+
+  LINE_NAMES.forEach(function(ln,i){
+    var status = STATUS_SET[(i+rot)%STATUS_SET.length];
+    var total = 2 + Math.floor(r()*7);
+    var cams = [];
+    for(var c=0;c<total;c++){
+      var cs;
+      if(status==='离线') cs = r()<0.5?'离线':'在线';
+      else if(status==='调试中') cs = r()<0.4?'调试中':'在线';
+      else cs = r()<0.12?'离线':'在线';
+      cams.push({
+        id:'CAM-'+ln[1].replace(/\s/g,'')+pad(i+1)+'-'+pad(c+1),
+        pos:POS[c%5], status:cs,
+        res:['1920×1080','2560×1440','1280×720'][Math.floor(r()*3)]
+      });
+    }
+    var online = cams.filter(function(c){ return c.status==='在线'; }).length;
+    var seen = new Date(NOW.getTime() - Math.floor(r()*(status==='离线'?7200:900)+60)*1000);
+    d.points.push({
+      id:'PNT-'+t.code+'-'+pad(i+1), name:ln[0], area:ln[1], line:'L'+pad(i+1),
+      item:['外观缺陷','尺寸偏差','字符识别','装配完整性','表面脏污'][Math.floor(r()*5)],
+      total:total, online:online, status:status, cams:cams,
+      owner:OWNERS[i%2], ts:fmtDT(seen)
+    });
+  });
+
+  MODEL_DEFS.forEach(function(m,i){
+    var on = r()<0.6;
+    if(i===0) on = true;
+    if(i===11) on = false;
+    d.models.push({
+      id:'MDL-'+pad(i+1), name:m[0], type:m[1], ver:m[2],
+      acc:(m[3]/100), samples:m[4], enabled:on
+    });
+  });
+
+  var keyN = 3 + (t.id==='t1'?1:(t.id==='t2'?2:0));
+  for(var k=0;k<keyN;k++){
+    var cd = new Date(NOW.getTime() - Math.floor(r()*160+8)*86400000);
+    d.keys.push({
+      id:'KEY-'+pad(k+1), name:KEY_NAMES[k],
+      prefix:'sk-'+t.code.toLowerCase().replace(/-/g,'')+'-'+hex(r,6),
+      created:fmtD(cd) + ' ' + pad(8+Math.floor(r()*9)) + ':' + pad(Math.floor(r()*60)),
+      lastUsed: k===0 ? '今天 ' + pad(8+Math.floor(r()*8)) + ':' + pad(Math.floor(r()*60)) : fmtD(new Date(NOW.getTime() - Math.floor(r()*6+1)*86400000)),
+      status: k===2 ? '已禁用' : '启用中'
+    });
+  }
+
+  var counts = [24,16,13,11];
+  MONTHS.forEach(function(mo,mi){
+    var n = counts[mi] || 12;
+    for(var i=0;i<n;i++){
+      var it = BILL_ITEMS[Math.floor(r()*BILL_ITEMS.length)];
+      var qty;
+      if(it.unit==='次') qty = Math.round(1200+r()*96000);
+      else if(it.unit==='千次') qty = Math.round(20+r()*900);
+      else if(it.unit==='张') qty = Math.round(300+r()*4200);
+      else if(it.unit==='GB·月') qty = Math.round(80+r()*880);
+      else if(it.unit==='席位·月') qty = Math.round(5+r()*38);
+      else if(it.unit==='节点·月') qty = Math.round(2+r()*9);
+      else if(it.unit==='千条') qty = Math.round(10+r()*280);
+      else qty = Math.round((2+r()*58)*10)/10;
+      var day = 1+Math.floor(r()*27);
+      var hh = 6+Math.floor(r()*16), mm = Math.floor(r()*60);
+      d.bills.push({
+        month:mo.key, item:it.name, unit:it.unit, qty:qty,
+        amt:Math.round(qty*it.price*100)/100,
+        time:mo.key+'-'+pad(day)+' '+pad(hh)+':'+pad(mm)
+      });
+    }
+  });
+  d.bills.sort(function(a,b){ return b.time.localeCompare(a.time); });
+
+  d.usage = {
+    line: d.points.length,
+    call: Math.round(cur.quota.call*(0.32+r()*0.5)),
+    seat: Math.round(cur.quota.seat*(0.38+r()*0.5))
+  };
+  return d;
+}
+
+var CACHE = {};
+TENANTS.forEach(function(t){ CACHE[t.id] = buildData(t); });
+
+/* ================= 状态 ================= */
+var ST = {
+  tenantId:'t1', page:'sub', expanded:{}, apFilter:'全部',
+  modelTab:'all', modelQ:'', billMonth:MONTHS[0].key
+};
+function DATA(){ return CACHE[ST.tenantId]; }
+function TENANT(){ return TENANTS.filter(function(t){ return t.id===ST.tenantId; })[0]; }
+function PLAN(){ return PLANS.filter(function(p){ return p.id===DATA().planId; })[0]; }
+
+var NOTIFS = [
+  { id:1, text:'门体检测线 相机 CAM-A01-03 已恢复在线', tag:'接入告警', time:'08:47', read:false },
+  { id:2, text:'本月图像检测调用已达套餐配额 75%', tag:'用量提醒', time:'09:12', read:false },
+  { id:3, text:'旗舰版套餐续费成功，服务期已延长', tag:'账单通知', time:'09:35', read:true }
+];
+var notifSeq = 100;
+
+/* ================= 提示 ================= */
+function toast(msg, kind){
+  var t = document.createElement('div');
+  t.className = 'toast' + (kind?' '+kind:'');
+  t.innerHTML = '<span class="ti">'+(kind==='warn'?'!':(kind==='err'?'✕':'✓'))+'</span><span>'+esc(msg)+'</span>';
+  $('#toasts').appendChild(t);
+  setTimeout(function(){
+    t.classList.add('out');
+    setTimeout(function(){ t.remove(); }, 260);
+  }, 2700);
+}
+
+function copyText(txt){
+  function fallback(){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove();
+      toast('已复制到剪贴板');
+    }catch(e){ toast('复制失败，请手动选中密钥文本','err'); }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast('已复制到剪贴板'); }).catch(fallback);
+  } else { fallback(); }
+}
+
+/* ================= 徽章 ================= */
+function badgePoint(st){
+  if(st==='在线') return '<span class="badge g"><span class="dot"></span>在线</span>';
+  if(st==='离线') return '<span class="badge n"><span class="dot off"></span>离线</span>';
+  return '<span class="badge a"><span class="dot warn"></span>调试中</span>';
+}
+function badgeSub(st){
+  return st==='生效中' ? '<span class="badge g">生效中</span>' : '<span class="badge n">已结束</span>';
+}
+function badgeKey(st){
+  return st==='启用中' ? '<span class="badge b">启用中</span>' : '<span class="badge n">已禁用</span>';
+}
+
+/* ================= 导航 ================= */
+function renderNav(){
+  var d = DATA();
+  var counts = { access:d.points.length, model:d.models.filter(function(m){ return m.enabled; }).length,
+                 key:d.keys.filter(function(k){ return k.status==='启用中'; }).length };
+  $('#nav').innerHTML = NAV.map(function(n){
+    var c = counts[n.id];
+    return '<button class="nav-item'+(ST.page===n.id?' active':'')+'" data-act="nav" data-id="'+n.id+'">'+
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+n.icon+'</svg>'+
+      '<span>'+n.label+'</span>'+
+      (c!==undefined ? '<span class="nav-count">'+c+'</span>' : '')+
+    '</button>';
+  }).join('');
+  $('#crumb').textContent = (NAV.filter(function(n){ return n.id===ST.page; })[0]||{}).label || '';
+  var cams = d.points.reduce(function(s,p){ return s+p.total; },0);
+  $('#footLines').textContent = d.points.length;
+  $('#footCams').textContent = cams;
+}
+
+function renderTenantSel(){
+  $('#tenantSel').innerHTML = TENANTS.map(function(t){
+    return '<option value="'+t.id+'"'+(t.id===ST.tenantId?' selected':'')+'>'+esc(t.name)+' · '+t.code+'</option>';
+  }).join('');
+  $('#userRole').textContent = ST.tenantId==='t1' ? '工厂管理员' : '租户管理员';
+}
+
+function go(page){
+  ST.page = page;
+  document.querySelectorAll('.page').forEach(function(el){ el.classList.remove('on'); });
+  $('#page-'+page).classList.add('on');
+  renderNav();
+  if(page==='sub') renderSub();
+  if(page==='access') renderAccess();
+  if(page==='model') renderModel();
+  if(page==='key') renderKey();
+  if(page==='bill') renderBill();
+}
+
+/* ================= 服务订阅 ================= */
+function renderSub(){
+  var d = DATA(), plan = PLAN(), q = plan.quota;
+  var pct = function(a,b){ return Math.min(100, Math.round(a/b*100)); };
+  var renew = fmtD(new Date(NOW.getFullYear(), NOW.getMonth()+1, 1));
+
+  var rows = d.subs.map(function(s){
+    return '<tr>'+
+      '<td class="mono">'+s.id+'</td>'+
+      '<td><b>'+esc(s.plan)+'</b></td>'+
+      '<td class="num">'+money(s.amount)+'</td>'+
+      '<td>'+s.start+'</td>'+
+      '<td>'+s.end+'</td>'+
+      '<td>'+badgeSub(s.status)+'</td>'+
+      '<td>'+esc(s.op)+'</td>'+
+    '</tr>';
+  }).join('');
+
+  var qrows = [
+    ['产线接入', d.usage.line, q.line, '条'],
+    ['图像检测调用', d.usage.call, q.call, '次'],
+    ['看板席位', d.usage.seat, q.seat, '个']
+  ].map(function(x){
+    var p = pct(x[1],x[2]);
+    return '<div class="q-row"><div class="q-top"><span>'+x[0]+'</span><span>'+int(x[1])+' / '+int(x[2])+' '+x[3]+'</span></div>'+
+      '<div class="bar"><i class="'+(p>80?'warn':'')+'" style="width:'+p+'%"></i></div></div>';
+  }).join('');
+
+  $('#page-sub').innerHTML =
+  '<div class="page-head">'+
+    '<div><h1>服务订阅</h1><p>管理租户套餐、配额额度与订阅变更记录。套餐变更提交后约 10 分钟同步至全部接入点与已启用的模型实例。</p></div>'+
+    '<div class="head-actions">'+
+      '<button class="btn" data-act="renew">续费当前套餐</button>'+
+      '<button class="btn primary" data-act="upgrade">升级套餐</button>'+
+    '</div>'+
+  '</div>'+
+  '<div class="grid-2">'+
+    '<div class="card">'+
+      '<div class="card-head"><h2>当前套餐</h2><span class="badge b">'+plan.tag+'</span><span class="hint" style="margin-left:auto">租户：'+esc(TENANT().name)+'</span></div>'+
+      '<div class="plan-body">'+
+        '<div>'+
+          '<div class="plan-name">'+plan.name+'</div>'+
+          '<div class="plan-price"><b>'+money(plan.price)+'</b><span>/ 月 · 按自然月计费</span></div>'+
+          '<div class="plan-meta">生效中 · 起始 '+d.subs[0].start+' · 下次续费 '+renew+'</div>'+
+          '<ul class="feat">'+plan.feat.map(function(f){ return '<li>'+f+'</li>'; }).join('')+'</ul>'+
+        '</div>'+
+        '<div class="quota">'+qrows+'</div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="card">'+
+      '<div class="card-head"><h2>计费与开票</h2></div>'+
+      '<div class="card-body">'+
+        '<div class="feat" style="margin-top:0">'+
+          '<li>结算方式：月度后付费，次月 3 日出账</li>'+
+          '<li>计费口径：按检测调用次数与推理时长合并计算</li>'+
+          '<li>配额超出：按专业版单价 1.6 倍计费，不中断服务</li>'+
+          '<li>开票主体：成均AI 智能科技 · 华东区域 cn-east</li>'+
+        '</div>'+
+        '<div class="note">如需调整配额或结算账期，请联系租户管理员汤悦在控制台提交变更申请，审批通过后由服务平台生效。</div>'+
+        '<div class="form-foot" style="border-top:0;padding-top:10px">'+
+          '<button class="btn sm" data-act="gotoBill">查看账单明细</button>'+
+        '</div>'+
+      '</div>'+
+    '</div>'+
+  '</div>'+
+  '<div class="card">'+
+    '<div class="card-head"><h2>订阅记录</h2><span class="hint">共 '+d.subs.length+' 条</span>'+
+      '<div class="right"><span class="hint">最近一次变更：'+d.subs[0].start+'</span></div></div>'+
+    '<div class="tbl-wrap"><table><thead><tr>'+
+      '<th>订阅编号</th><th>套餐</th><th class="num">月费</th><th>生效日</th><th>结束日</th><th>状态</th><th>变更说明</th>'+
+    '</tr></thead><tbody>'+rows+'</tbody></table></div>'+
+  '</div>';
+}
+
+/* ================= 接入管理 ================= */
+function camCards(p){
+  return p.cams.map(function(c){
+    return '<div class="cam"><b>'+c.id+'</b>'+
+      '<div class="cm"><span>'+c.pos+'</span><span class="mono">'+c.res+'</span></div>'+
+      '<div class="cm" style="margin-top:4px"><span>'+badgePoint(c.status)+'</span></div></div>';
+  }).join('');
+}
+
+function renderApRows(){
+  var d = DATA();
+  var list = d.points.filter(function(p){ return ST.apFilter==='全部' || p.status===ST.apFilter; });
+  if(!list.length){
+    $('#apBody').innerHTML = '<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:28px">当前筛选条件下没有接入点</td></tr>';
+    return;
+  }
+  $('#apBody').innerHTML = list.map(function(p){
+    var open = !!ST.expanded[p.id];
+    var main = '<tr>'+
+      '<td><div class="ap-name">'+esc(p.name)+
+        '<button class="btn ghost sm" data-act="apDetail" data-id="'+p.id+'">'+(open?'收起':'详情')+'</button></div>'+
+        '<div class="ap-sub mono">'+p.id+' · '+p.area+' · '+p.line+'</div></td>'+
+      '<td>'+esc(p.item)+'</td>'+
+      '<td class="num">'+p.online+' / '+p.total+'</td>'+
+      '<td>'+badgePoint(p.status)+'</td>'+
+      '<td>'+esc(p.owner)+'</td>'+
+      '<td class="mono" style="color:#64748b">'+p.ts+'</td>'+
+      '<td class="ta-r"><button class="btn sm'+(p.status==='离线'?' primary':'')+'" data-act="apToggle" data-id="'+p.id+'">'+
+        (p.status==='离线'?'启用':'停用')+'</button></td>'+
+    '</tr>';
+    var det = open ? '<tr class="detail-row"><td colspan="7"><div class="cam-box">'+
+        '<div class="cam-title">相机清单 · 共 '+p.total+' 台，在线 '+p.online+' 台，最近上报 '+p.ts+'</div>'+
+        '<div class="cam-grid">'+camCards(p)+'</div>'+
+      '</div></td></tr>' : '';
+    return main + det;
+  }).join('');
+}
+
+function renderAccess(){
+  var d = DATA();
+  var opt = ['全部','在线','离线','调试中'].map(function(s){
+    return '<option'+(ST.apFilter===s?' selected':'')+'>'+s+'</option>';
+  }).join('');
+  $('#page-access').innerHTML =
+  '<div class="page-head">'+
+    '<div><h1>接入管理</h1><p>维护产线接入点与相机通道。新增接入点后需在产线侧完成相机标定，标定完成前状态保持为「调试中」。</p></div>'+
+    '<div class="head-actions"><button class="btn primary" data-act="apForm">新增接入</button></div>'+
+  '</div>'+
+  '<div class="card" id="apFormCard" hidden>'+
+    '<div class="card-head"><h2>新增接入点</h2><span class="hint">带 * 为必填项</span></div>'+
+    '<div class="card-body">'+
+      '<form id="apFormEl" novalidate>'+
+        '<div class="form-grid">'+
+          '<div class="field"><label>产线名称 <i>*</i></label><input id="apName" maxlength="16" placeholder="例如：门体检测线"></div>'+
+          '<div class="field"><label>相机数量 <i>*</i></label><input id="apCams" type="number" min="1" max="32" placeholder="1 - 32"></div>'+
+          '<div class="field"><label>检测项 <i>*</i></label><select id="apItem">'+
+            ['外观缺陷','尺寸偏差','字符识别','装配完整性','表面脏污'].map(function(x){ return '<option>'+x+'</option>'; }).join('')+
+          '</select></div>'+
+          '<div class="field"><label>归属区域</label><select id="apArea">'+
+            ['A 区','B 区','C 区','D 区'].map(function(x){ return '<option>'+x+'</option>'; }).join('')+
+          '</select></div>'+
+        '</div>'+
+        '<div class="form-foot">'+
+          '<button type="button" class="btn" data-act="apCancel">取消</button>'+
+          '<button type="submit" class="btn primary">提交接入</button>'+
+        '</div>'+
+      '</form>'+
+    '</div>'+
+  '</div>'+
+  '<div class="card">'+
+    '<div class="card-head"><h2>接入点列表</h2><span class="hint">共 '+d.points.length+' 个接入点</span>'+
+      '<div class="right"><select class="search" style="width:120px" id="apFilterSel">'+opt+'</select></div>'+
+    '</div>'+
+    '<div class="tbl-wrap"><table><thead><tr>'+
+      '<th>接入点</th><th>检测项</th><th class="num">在线相机</th><th>状态</th><th>负责人</th><th>最近上报</th><th></th>'+
+    '</tr></thead><tbody id="apBody"></tbody></table></div>'+
+  '</div>';
+  renderApRows();
+}
+
+function togglePoint(id){
+  var p = DATA().points.filter(function(x){ return x.id===id; })[0];
+  if(!p) return;
+  if(p.status==='离线'){
+    p.status='在线'; p.online = p.total;
+    p.cams.forEach(function(c){ c.status='在线'; });
+    p.ts = fmtDT(new Date());
+    toast('接入点「'+p.name+'」已启用，相机通道恢复');
+  }else{
+    p.status='离线'; p.online=0;
+    p.cams.forEach(function(c){ c.status='离线'; });
+    toast('接入点「'+p.name+'」已停用','warn');
+  }
+  renderApRows(); renderNav();
+}
+
+function submitAp(){
+  var d = DATA();
+  var nameEl = $('#apName'), camEl = $('#apCams');
+  var name = nameEl.value.trim();
+  var cams = parseInt(camEl.value, 10);
+  var ok = true;
+  [nameEl, camEl].forEach(function(el){ el.classList.remove('err'); });
+  if(!name){ nameEl.classList.add('err'); ok=false; }
+  if(!cams || cams<1 || cams>32){ camEl.classList.add('err'); ok=false; }
+  if(!ok){ toast('请完整填写必填项后再提交','warn'); return; }
+
+  var area = $('#apArea').value;
+  var r = mulberry32(seedOf(d.tenantId + name + d.points.length));
+  var sub = [];
+  for(var i=0;i<cams;i++){
+    sub.push({ id:'CAM-'+area.replace(/\s/g,'')+pad(9)+'-'+pad(i+1), pos:['上料位','正面位','侧面位','底面位','出料位'][i%5],
+      status:'调试中', res:['1920×1080','2560×1440'][Math.floor(r()*2)] });
+  }
+  d.points.push({
+    id:'PNT-'+TENANT().code+'-'+pad(d.points.length+1),
+    name:name, area:area, line:'L'+pad(d.points.length+1), item:$('#apItem').value,
+    total:cams, online:0, status:'调试中', cams:sub,
+    owner:'乔磊', ts:fmtDT(new Date())
+  });
+  $('#apFormCard').hidden = true;
+  $('#apFormEl').reset();
+  renderApRows(); renderNav();
+  toast('接入点「'+name+'」已创建，'+cams+' 台相机待标定');
+}
+
+/* ================= 模型市场 ================= */
+function renderModelGrid(){
+  var d = DATA();
+  var q = ST.modelQ.trim().toLowerCase();
+  var list = d.models.filter(function(m){
+    if(ST.modelTab==='on' && !m.enabled) return false;
+    if(ST.modelTab==='off' && m.enabled) return false;
+    if(q && (m.name.toLowerCase().indexOf(q)<0 && m.type.toLowerCase().indexOf(q)<0)) return false;
+    return true;
+  });
+  if(!list.length){
+    $('#modelGrid').innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:30px">没有符合条件的模型</div>';
+    return;
+  }
+  $('#modelGrid').innerHTML = list.map(function(m){
+    return '<div class="model'+(m.enabled?'':' off')+'">'+
+      '<div class="m-top">'+
+        '<div class="m-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4.2 20 8.6v6.8L12 19.8 4 15.4V8.6z"/><path d="M12 12v7.8M4 8.6 12 12l8-3.4"/></svg></div>'+
+        '<div><div class="m-name">'+esc(m.name)+'</div>'+
+          '<div class="m-tags" style="margin-top:4px"><span class="badge n">'+esc(m.type)+'</span><span class="badge n">'+m.ver+'</span></div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="m-meta"><span>准确率 '+(m.acc*100).toFixed(1)+'%</span><span>样本 '+int(m.samples)+'</span></div>'+
+      '<div class="m-foot">'+
+        (m.enabled?'<span class="badge g"><span class="dot"></span>已启用</span>':'<span class="badge n"><span class="dot off"></span>未启用</span>')+
+        '<button class="btn sm'+(m.enabled?'':' primary')+'" data-act="modelToggle" data-id="'+m.id+'">'+(m.enabled?'停用':'启用')+'</button>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+function renderModel(){
+  var d = DATA();
+  var tabs = [['all','全部 '+d.models.length],['on','已启用 '+d.models.filter(function(m){return m.enabled;}).length],
+              ['off','未启用 '+d.models.filter(function(m){return !m.enabled;}).length]];
+  $('#page-model').innerHTML =
+  '<div class="page-head">'+
+    '<div><h1>模型市场</h1><p>为当前租户启用或停用检测模型。停用后接入点将回退至同检测项的默认模型，历史检测记录不受影响。</p></div>'+
+    '<div class="head-actions"><button class="btn" data-act="modelRefresh">同步模型清单</button></div>'+
+  '</div>'+
+  '<div class="card">'+
+    '<div class="card-head">'+
+      '<div class="tabs">'+tabs.map(function(t){
+        return '<button class="'+(ST.modelTab===t[0]?'on':'')+'" data-act="modelTab" data-id="'+t[0]+'">'+t[1]+'</button>';
+      }).join('')+'</div>'+
+      '<div class="right"><input class="search" id="modelSearch" placeholder="搜索模型名称或类型" value="'+esc(ST.modelQ)+'"></div>'+
+    '</div>'+
+    '<div class="model-grid" id="modelGrid"></div>'+
+  '</div>';
+  renderModelGrid();
+}
+
+function toggleModel(id){
+  var m = DATA().models.filter(function(x){ return x.id===id; })[0];
+  if(!m) return;
+  m.enabled = !m.enabled;
+  renderModelGrid(); renderNav();
+  toast('模型「'+m.name+'」已'+(m.enabled?'启用':'停用'), m.enabled?'':'warn');
+}
+
+/* ================= API 密钥 ================= */
+function renderKey(){
+  var d = DATA();
+  var rows = d.keys.map(function(k){
+    return '<tr>'+
+      '<td><b>'+esc(k.name)+'</b><div class="ap-sub mono">'+k.id+'</div></td>'+
+      '<td class="mono">'+k.prefix+'••••••••</td>'+
+      '<td class="mono" style="color:#64748b">'+k.created+'</td>'+
+      '<td>'+esc(k.lastUsed)+'</td>'+
+      '<td>'+badgeKey(k.status)+'</td>'+
+      '<td class="ta-r">'+
+        '<button class="btn ghost sm" data-act="copyKey" data-key="'+k.prefix+'">复制</button>'+
+        '<button class="btn sm'+(k.status==='启用中'?' danger':'')+'" data-act="keyToggle" data-id="'+k.id+'"'+
+          (k.status==='启用中'?'':' disabled')+'>'+(k.status==='启用中'?'禁用':'已禁用')+'</button>'+
+      '</td>'+
+    '</tr>';
+  }).join('');
+
+  $('#page-key').innerHTML =
+  '<div class="page-head">'+
+    '<div><h1>API 密钥</h1><p>密钥用于产线网关与业务系统调用成均AI 质检云接口。密钥仅在创建时完整显示一次，列表中只保留前缀。</p></div>'+
+    '<div class="head-actions"><button class="btn primary" data-act="keyNew">创建密钥</button></div>'+
+  '</div>'+
+  '<div class="card">'+
+    '<div class="card-head"><h2>密钥列表</h2><span class="hint">共 '+d.keys.length+' 个，启用 '+d.keys.filter(function(k){return k.status==='启用中';}).length+' 个</span></div>'+
+    '<div class="tbl-wrap"><table><thead><tr>'+
+      '<th>名称</th><th>密钥前缀</th><th>创建时间</th><th>最近使用</th><th>状态</th><th></th>'+
+    '</tr></thead><tbody>'+rows+'</tbody></table></div>'+
+  '</div>'+
+  '<div class="card"><div class="card-body">'+
+    '<div class="note" style="margin-top:0">调用说明：在请求头中携带 <span class="mono">Authorization: Bearer sk-****</span>，单密钥默认限流 200 QPS；轮换密钥期间新旧密钥可同时使用 24 小时。</div>'+
+  '</div></div>';
+}
+
+function toggleKey(id){
+  var k = DATA().keys.filter(function(x){ return x.id===id; })[0];
+  if(!k) return;
+  k.status = '已禁用';
+  renderKey(); renderNav();
+  toast('密钥「'+k.name+'」已禁用','warn');
+}
+
+var pendingKey = null;
+function openKeyModal(){
+  pendingKey = null;
+  $('#modalBox').innerHTML =
+  '<div class="modal-head"><h3>创建 API 密钥</h3><button class="icon-btn" data-act="modalClose">✕</button></div>'+
+  '<div class="modal-body">'+
+    '<div class="field"><label>密钥名称 <i>*</i></label><input id="kName" maxlength="24" placeholder="例如：产线相机网关"></div>'+
+    '<div class="field-row">'+
+      '<div class="field"><label>调用范围</label><select id="kScope"><option>图像检测接口</option><option>模型管理接口</option><option>数据读取接口</option><option>全部接口</option></select></div>'+
+      '<div class="field"><label>有效期</label><select id="kExp"><option>90 天</option><option>180 天</option><option>365 天</option><option>长期有效</option></select></div>'+
+    '</div>'+
+    '<div id="kResult"></div>'+
+    '<p class="note">密钥仅在创建时完整显示一次，请立即保存到产线网关或密钥管理系统。平台不保留明文。</p>'+
+  '</div>'+
+  '<div class="modal-foot"><button class="btn" data-act="modalClose">取消</button><button class="btn primary" id="kGen">生成密钥</button></div>';
+  $('#modalMask').classList.add('on');
+  $('#kGen').onclick = function(){
+    if(pendingKey){ finishKey(); return; }
+    var name = $('#kName').value.trim();
+    if(!name){ $('#kName').classList.add('err'); toast('请填写密钥名称','warn'); return; }
+    $('#kName').classList.remove('err');
+    var t = TENANT();
+    var r = mulberry32(seedOf(t.id+name+Date.now()));
+    var full = 'sk-' + t.code.toLowerCase().replace(/-/g,'') + '-' + hex(r,24);
+    pendingKey = {
+      name:name, prefix:full.slice(0,20),
+      scope:$('#kScope').value, exp:$('#kExp').value, full:full
+    };
+    $('#kResult').innerHTML =
+      '<div class="keybox"><div class="kb-label">新密钥（仅显示一次）</div>'+
+      '<div class="kb-val mono" id="kbVal">'+full+'</div>'+
+      '<div class="kb-act"><button class="btn sm" data-act="copyKey" data-key="'+full+'">复制密钥</button></div></div>';
+    $('#kName').disabled = true;
+    $('#kScope').disabled = true;
+    $('#kExp').disabled = true;
+    $('#kGen').textContent = '完成';
+    toast('密钥已生成，请立即保存');
+  };
+}
+
+function finishKey(){
+  var d = DATA();
+  d.keys.unshift({
+    id:'KEY-'+pad(d.keys.length+1), name:pendingKey.name, prefix:pendingKey.prefix,
+    created:fmtDT(new Date()), lastUsed:'尚未使用', status:'启用中'
+  });
+  var nm = pendingKey.name;
+  pendingKey = null;
+  closeModal();
+  renderKey(); renderNav();
+  toast('密钥「'+nm+'」已创建并生效');
+}
+
+/* ================= 用量与账单 ================= */
+function billRows(){
+  var d = DATA();
+  return d.bills.filter(function(b){ return b.month===ST.billMonth; });
+}
+
+function renderBillRows(){
+  var rows = billRows();
+  var total = rows.reduce(function(s,b){ return s+b.amt; },0);
+  if(!rows.length){
+    $('#billBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:28px">该账期暂无计费明细</td></tr>';
+    $('#billFoot').innerHTML = '';
+    $('#billSum').textContent = '0.00';
+    return;
+  }
+  $('#billBody').innerHTML = rows.map(function(b){
+    return '<tr>'+
+      '<td>'+esc(b.item)+'</td>'+
+      '<td class="num">'+int(b.qty)+' '+b.unit+'</td>'+
+      '<td class="num">'+money(b.amt)+'</td>'+
+      '<td class="mono" style="color:#64748b">'+b.time+'</td>'+
+    '</tr>';
+  }).join('');
+  $('#billFoot').innerHTML =
+    '<tr class="tfoot"><td>合计</td><td class="num">'+rows.length+' 条计费项</td>'+
+    '<td class="num">'+money(total)+'</td><td></td></tr>';
+  var el = $('#billSum');
+  if(el) el.textContent = total.toFixed(2);
+}
+
+function renderBill(){
+  var d = DATA();
+  var mo = MONTHS.filter(function(m){ return m.key===ST.billMonth; })[0] || MONTHS[0];
+  var rows = billRows();
+  $('#page-bill').innerHTML =
+  '<div class="page-head">'+
+    '<div><h1>用量与账单</h1><p>按账期查看计费明细。导出会生成只含明细表的打印视图，可直接打印或另存为 PDF 交给财务。</p></div>'+
+    '<div class="head-actions">'+
+      '<select class="search" id="billMonthSel" style="width:132px">'+MONTHS.map(function(m){
+        return '<option value="'+m.key+'"'+(m.key===ST.billMonth?' selected':'')+'>'+m.label+'</option>';
+      }).join('')+'</select>'+
+      '<button class="btn primary" data-act="billExport">导出明细</button>'+
+    '</div>'+
+  '</div>'+
+  '<div class="card">'+
+    '<div class="card-head"><h2>'+mo.label+' 计费明细</h2>'+
+      '<span class="hint">'+rows.length+' 条记录 · 合计 ¥<span id="billSum">0.00</span></span>'+
+      '<div class="right"><span class="hint">账期状态：已出账 · 出账日 '+mo.key+'-03</span></div>'+
+    '</div>'+
+    '<div class="tbl-wrap"><table><thead><tr>'+
+      '<th>计费项</th><th class="num">用量</th><th class="num">金额</th><th>计费时间</th>'+
+    '</tr></thead><tbody id="billBody"></tbody><tfoot id="billFoot"></tfoot></table></div>'+
+  '</div>';
+  renderBillRows();
+}
+
+function exportBills(){
+  var d = DATA(), t = TENANT();
+  var mo = MONTHS.filter(function(m){ return m.key===ST.billMonth; })[0] || MONTHS[0];
+  var rows = billRows().slice().sort(function(a,b){ return a.time.localeCompare(b.time); });
+  var total = rows.reduce(function(s,b){ return s+b.amt; },0);
+  $('#print-area').innerHTML =
+    '<h1>成均AI 质检云 · 用量与账单明细</h1>'+
+    '<div class="pa-meta">租户：'+esc(t.name)+'（'+t.code+'）　套餐：'+PLAN().name+'　账期：'+mo.label+'　导出时间：'+stamp()+'</div>'+
+    '<table><thead><tr><th>序号</th><th>计费项</th><th>用量</th><th>金额</th><th>计费时间</th></tr></thead><tbody>'+
+      rows.map(function(b,i){
+        return '<tr><td>'+(i+1)+'</td><td>'+esc(b.item)+'</td><td>'+int(b.qty)+' '+b.unit+'</td><td>'+money(b.amt)+'</td><td>'+b.time+'</td></tr>';
+      }).join('')+
+    '</tbody></table>'+
+    '<div class="pa-total">合计金额：'+money(total)+'（共 '+rows.length+' 条计费项）</div>'+
+    '<div class="pa-foot">本明细由成均AI 质检云控制台按账期生成，如需对账请联系租户管理员汤悦。</div>';
+  toast('已生成打印视图，共 '+rows.length+' 条记录');
+  setTimeout(function(){ window.print(); }, 80);
+}
+
+/* ================= 通知中心 ================= */
+function renderNotif(){
+  var unread = NOTIFS.filter(function(n){ return !n.read; }).length;
+  $('#bellBadge').textContent = unread;
+  $('#bellBadge').style.display = unread ? 'block' : 'none';
+  $('#npList').innerHTML = NOTIFS.length ? NOTIFS.map(function(n){
+    return '<div class="np-item'+(n.read?' read':'')+'" data-act="notifyRead" data-id="'+n.id+'">'+
+      '<span class="np-dot'+(n.read?' hide':'')+'"></span>'+
+      '<div class="nc"><div class="nt">'+esc(n.text)+'</div>'+
+      '<div class="ntime"><span>'+n.tag+'</span><span>·</span><span>'+n.time+'</span></div></div>'+
+    '</div>';
+  }).join('') : '<div class="np-empty">暂无新通知</div>';
+}
+
+function markRead(id){
+  var n = NOTIFS.filter(function(x){ return x.id===id; })[0];
+  if(n && !n.read){ n.read = true; renderNotif(); }
+}
+
+function pushNotif(){
+  var r = Math.random;
+  var src = NOTIF_POOL[Math.floor(r()*NOTIF_POOL.length)];
+  var d = new Date();
+  NOTIFS.unshift({ id:++notifSeq, text:src[0], tag:src[1], time:pad(d.getHours())+':'+pad(d.getMinutes()), read:false });
+  if(NOTIFS.length>18) NOTIFS.pop();
+  renderNotif();
+}
+
+/* ================= 弹窗 ================= */
+function closeModal(){
+  $('#modalMask').classList.remove('on');
+  $('#modalBox').innerHTML = '';
+  pendingKey = null;
+}
+
+var upSel = 'pro';
+function openUpgrade(){
+  var d = DATA();
+  upSel = d.planId;
+  var opts = PLANS.map(function(p){
+    return '<label class="plan-opt'+(p.id===upSel?' on':'')+'" data-act="pickPlan" data-id="'+p.id+'">'+
+      '<div class="po-top"><span class="po-name">'+p.name+'</span>'+
+        (p.id===d.planId?'<span class="badge g">当前</span>':'')+'</div>'+
+      '<div class="po-price">'+money(p.price)+'<i>/ 月</i></div>'+
+      '<ul class="feat sm">'+p.feat.map(function(f){ return '<li>'+f+'</li>'; }).join('')+'</ul>'+
+    '</label>';
+  }).join('');
+  $('#modalBox').innerHTML =
+  '<div class="modal-head"><h3>变更套餐</h3><button class="icon-btn" data-act="modalClose">✕</button></div>'+
+  '<div class="modal-body">'+
+    '<div class="plan-opts">'+opts+'</div>'+
+    '<p class="note">套餐变更即时生效，原套餐按剩余天数折算，差额在下期账单中抵扣。变更记录会写入订阅记录。</p>'+
+    '<div class="field-row">'+
+      '<div class="field"><label>生效方式</label><select><option>立即生效</option><option>下个账单周期生效</option></select></div>'+
+      '<div class="field"><label>变更申请人</label><input value="汤悦" readonly></div>'+
+    '</div>'+
+  '</div>'+
+  '<div class="modal-foot"><button class="btn" data-act="modalClose">取消</button>'+
+  '<button class="btn primary" id="upConfirm">确认变更</button></div>';
+  $('#modalMask').classList.add('on');
+  $('#upConfirm').onclick = confirmUpgrade;
+}
+
+function confirmUpgrade(){
+  var d = DATA();
+  if(upSel === d.planId){
+    toast('当前已是「'+PLAN().name+'」套餐');
+    return;
+  }
+  var np = PLANS.filter(function(p){ return p.id===upSel; })[0];
+  var today = fmtD(new Date());
+  d.subs.forEach(function(s){
+    if(s.status==='生效中'){ s.status='已结束'; s.end=today; }
+  });
+  d.subs.unshift({
+    id:'SUB-'+TENANT().code+'-'+pad(d.subs.length+40), plan:np.name, amount:np.price,
+    start:today, end:'持续中', status:'生效中', op:'套餐变更'
+  });
+  d.planId = upSel;
+  var q = np.quota;
+  d.usage.line = Math.min(d.usage.line, q.line);
+  d.usage.call = Math.min(d.usage.call, q.call);
+  d.usage.seat = Math.min(d.usage.seat, q.seat);
+  closeModal();
+  renderSub(); renderNav();
+  toast('套餐已变更并生效：「'+np.name+'」'+money(np.price)+'/月');
+}
+
+/* ================= 事件 ================= */
+document.addEventListener('click', function(e){
+  if(!e.target.closest('.notify-wrap')){ $('#notifyPanel').classList.remove('on'); }
+  var el = e.target.closest('[data-act]');
+  if(!el) return;
+  var act = el.getAttribute('data-act');
+  var id = el.getAttribute('data-id');
+  switch(act){
+    case 'nav': go(id); break;
+    case 'upgrade': openUpgrade(); break;
+    case 'renew': toast('续费申请已提交，账单将在次日出账后自动扣款'); break;
+    case 'gotoBill': go('bill'); break;
+    case 'modalClose': closeModal(); break;
+    case 'pickPlan':
+      upSel = id;
+      document.querySelectorAll('.plan-opt').forEach(function(o){ o.classList.remove('on'); });
+      el.classList.add('on');
+      break;
+    case 'apForm':
+      var fc = $('#apFormCard');
+      fc.hidden = !fc.hidden;
+      if(!fc.hidden){
+        fc.scrollIntoView({behavior:'smooth', block:'nearest'});
+        $('#apName').focus();
+        toast('请填写产线名称与相机数量');
+      }
+      break;
+    case 'apCancel':
+      $('#apFormCard').hidden = true;
+      ['#apName','#apCams'].forEach(function(s){ $(s).classList.remove('err'); });
+      break;
+    case 'apDetail':
+      ST.expanded[id] = !ST.expanded[id];
+      renderApRows();
+      break;
+    case 'apToggle': togglePoint(id); break;
+    case 'modelTab': ST.modelTab = id; renderModel(); break;
+    case 'modelRefresh':
+      renderModelGrid();
+      toast('模型清单已同步，共 '+DATA().models.length+' 个模型');
+      break;
+    case 'modelToggle': toggleModel(id); break;
+    case 'keyNew': openKeyModal(); break;
+    case 'keyToggle': toggleKey(id); break;
+    case 'copyKey': copyText(el.getAttribute('data-key')); break;
+    case 'billExport': exportBills(); break;
+    case 'bell': $('#notifyPanel').classList.toggle('on'); break;
+    case 'notifyRead': markRead(Number(id)); break;
+    case 'readAll':
+      NOTIFS.forEach(function(n){ n.read = true; });
+      renderNotif();
+      toast('通知已全部标为已读');
+      break;
+  }
+});
+
+document.addEventListener('submit', function(e){
+  if(e.target.id === 'apFormEl'){ e.preventDefault(); submitAp(); }
+});
+
+document.addEventListener('input', function(e){
+  if(e.target.id === 'modelSearch'){ ST.modelQ = e.target.value; renderModelGrid(); }
+});
+
+document.addEventListener('change', function(e){
+  if(e.target.id === 'apFilterSel'){ ST.apFilter = e.target.value; renderApRows(); }
+  if(e.target.id === 'billMonthSel'){ ST.billMonth = e.target.value; renderBill(); }
+  if(e.target.id === 'tenantSel'){
+    ST.tenantId = e.target.value;
+    ST.expanded = {};
+    ST.apFilter = '全部';
+    ST.modelTab = 'all';
+    ST.modelQ = '';
+    renderAll(); go(ST.page);
+    toast('已切换租户：'+TENANT().name+'（'+TENANT().code+'）');
+  }
+});
+
+/* ================= 时钟与在线状态 ================= */
+var WEEK = ['周日','周一','周二','周三','周四','周五','周六'];
+function tickClock(){
+  var d = new Date();
+  $('#clock').textContent = d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+
+    WEEK[d.getDay()]+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+}
+
+function jitterStatus(){
+  var d = DATA();
+  var pool = d.points.filter(function(p){ return p.status==='在线'; });
+  if(!pool.length) return;
+  var p = pool[Math.floor(Math.random()*pool.length)];
+  var cam = p.cams.filter(function(c){ return c.status==='在线'; });
+  if(!cam.length) return;
+  var c = cam[Math.floor(Math.random()*cam.length)];
+  c.status = Math.random()<0.5 ? '调试中' : '在线';
+  p.online = p.cams.filter(function(x){ return x.status==='在线'; }).length;
+  p.ts = fmtDT(new Date());
+  if(ST.page==='access') renderApRows();
+  if(!$('#npList')) return;
+  if(Math.random()<0.35){
+    pushNotif();
+  }
+  renderNav();
+}
+
+/* ================= 初始化 ================= */
+function renderAll(){
+  renderNav();
+  renderTenantSel();
+  renderSub();
+  renderAccess();
+  renderModel();
+  renderKey();
+  renderBill();
+}
+
+renderAll();
+renderNotif();
+tickClock();
+setInterval(tickClock, 1000);
+setInterval(pushNotif, 15000);
+setInterval(jitterStatus, 9000);
+})();
+</script>
+</body>
+</html>

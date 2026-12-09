@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>质量化验溯源智能体 · 选矿厂AI智能体管控平台</title>
+<link rel="stylesheet" href="css/common.css">
+<style>
+.chain .chain-node .cn-metric { font-size: 11.5px; }
+.chain-node .cn-badge { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); }
+</style>
+</head>
+<body>
+<div class="screen">
+
+  <!-- 顶部栏 -->
+  <div class="topbar">
+    <div class="tb-left">
+      <a class="btn-back" href="index.html"><span data-ic="back"></span>返回首页</a>
+      <div style="margin-left:10px">
+        <div class="tb-title" style="font-size:19px"><span data-ic="scale" style="color:var(--cyan);font-size:20px;margin-right:8px"></span>质量化验溯源智能体</div>
+        <div class="tb-sub">全流程质量闭环 · 化验自动汇总 / 异常溯源 / 质量报表</div>
+      </div>
+    </div>
+    <div class="tb-center"><span class="page-tag">原矿→精矿 全链路品位监控 · 在线检测+人工化验</span></div>
+    <div class="tb-right">
+      <span class="tb-status ok" id="tbStatus"><span class="dot ok pulse-cyan"></span>运行正常</span>
+      <div class="tb-item"><span data-ic="clock" style="font-size:16px;color:var(--cyan)"></span><span class="tb-time" data-clock>--:--:--</span></div>
+      <div class="dd" id="ddRefresh">
+        <button class="dd-btn"><span data-ic="refresh"></span><span class="dd-label">刷新 5s</span><span>▾</span></button>
+        <div class="dd-menu">
+          <div class="dd-item" data-dd-val="5s" data-act="setRefresh"><span class="dd-lb">刷新 5s</span></div>
+          <div class="dd-item" data-dd-val="10s" data-act="setRefresh"><span class="dd-lb">刷新 10s</span></div>
+          <div class="dd-item" data-dd-val="30s" data-act="setRefresh"><span class="dd-lb">刷新 30s</span></div>
+        </div>
+      </div>
+      <div class="dd" id="ddDrill">
+        <button class="dd-btn btn-warn" style="border-color:rgba(255,176,32,.5);color:var(--yellow)"><span data-ic="fire"></span><span class="dd-label">质量分析</span><span>▾</span></button>
+        <div class="dd-menu">
+          <div class="dd-item" data-dd-val="anomaly" data-act="doDrill"><span class="dd-lb">品位异常溯源演练</span></div>
+          <div class="dd-item" data-dd-val="calib" data-act="showCalib"><span class="dd-lb">化验数据校准</span></div>
+          <div class="dd-sep"></div>
+          <div class="dd-item" data-dd-val="daily" data-act="showDaily"><span class="dd-lb">生成质量日报</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="body">
+    <!-- 左侧功能标签 -->
+    <div class="fn-tabs" data-tabs="panels">
+      <div class="fn-item active" data-tab="monitor"><span class="fn-ic" data-ic="monitor"></span><span class="fn-name">实时监测</span><span class="fn-en">REALTIME</span></div>
+      <div class="fn-item" data-tab="trend"><span class="fn-ic" data-ic="chart"></span><span class="fn-name">趋势分析</span><span class="fn-en">TREND</span></div>
+      <div class="fn-item" data-tab="alarms"><span class="fn-ic" data-ic="bell"></span><span class="fn-name">告警记录</span><span class="fn-en">ALARM</span></div>
+      <div class="fn-item" data-tab="config"><span class="fn-ic" data-ic="gear"></span><span class="fn-name">参数配置</span><span class="fn-en">CONFIG</span></div>
+      <div class="fn-card fn-foot">
+        <div style="font-weight:700;color:var(--cyan);margin-bottom:5px"><span data-ic="chip" style="margin-right:6px"></span>智能体状态</div>
+        <div class="fc-row"><span>化验数据链路</span><b class="hl-green">在线</b></div>
+        <div class="fc-row"><span>溯源定位准确率</span><b>89%</b></div>
+        <div class="fc-row"><span>在线检测点位</span><b>6 个</b></div>
+        <div class="fc-row"><span>本次会话</span><b>5.4 h</b></div>
+      </div>
+    </div>
+
+    <!-- 中部主区 -->
+    <div class="main" id="panels">
+      <!-- ===== 实时监测 ===== -->
+      <div class="tab-panel active" data-panel="monitor">
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <div class="kpi-label">精矿品位合格率 <span class="kpi-unit">目标 ≥93%</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kQual">94.5</span><span class="unit">%</span></div>
+            <div class="kpi-foot"><span class="delta up">▲ +0.8pp</span><span class="kpi-sub">近7班 · 目标线 22.0%</span></div>
+          </div>
+          <div class="kpi-card c-green">
+            <div class="kpi-label">尾矿品位达标率 <span class="kpi-unit">目标 ≥98%</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kTailing">98.2</span><span class="unit">%</span></div>
+            <div class="kpi-foot"><span class="delta up">▲ +0.4pp</span><span class="kpi-sub">尾矿品位 ≤0.08% 班次占比</span></div>
+          </div>
+          <div class="kpi-card c-purple">
+            <div class="kpi-label">化验及时率 <span class="kpi-unit">目标 ≥95%</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kTimely">96.7</span><span class="unit">%</span></div>
+            <div class="kpi-foot"><span class="delta up">▲ +1.2pp</span><span class="kpi-sub">人工化验 2小时/次 全部准点</span></div>
+          </div>
+          <div class="kpi-card c-warn">
+            <div class="kpi-label">质量异常 <span class="kpi-unit">本班</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kAnomaly">0</span><span class="unit">起</span></div>
+            <div class="kpi-foot"><span class="delta flat">◆ 本班无异常</span><span class="kpi-sub">近7日 2 起 · 全部闭环</span></div>
+          </div>
+        </div>
+
+        <!-- 全流程质量溯源链 -->
+        <div class="panel" style="flex:1.1;min-height:0">
+          <div class="panel-hd">
+            <div class="ph-t">全流程质量溯源链</div>
+            <div class="ph-r"><span class="mut">点击节点查看质量数据与化验记录</span><span class="tag ok">链路完整度 100%</span></div>
+          </div>
+          <div class="panel-bd">
+            <div class="chain">
+              <div class="chain-node" data-chain="ore">
+                <div class="cn-status"><span class="dot ok"></span></div>
+                <div class="cn-ic" data-ic="rock"></div>
+                <div class="cn-name">原矿</div>
+                <div class="cn-metric">Cu 品位 <b>0.72%</b><br>X荧光在线 · 5min/次</div>
+              </div>
+              <div class="chain-link"></div>
+              <div class="chain-node" data-chain="crush">
+                <div class="cn-status"><span class="dot ok"></span></div>
+                <div class="cn-ic" data-ic="bolt"></div>
+                <div class="cn-name">破碎</div>
+                <div class="cn-metric">排矿粒度 <b>P80 42mm</b><br>合格率 <b>97.2%</b></div>
+              </div>
+              <div class="chain-link"></div>
+              <div class="chain-node" data-chain="grind">
+                <div class="cn-status"><span class="dot ok"></span></div>
+                <div class="cn-ic" data-ic="mill"></div>
+                <div class="cn-name">磨矿</div>
+                <div class="cn-metric">-200目细度 <b>65.8%</b><br>溢流浓度 <b>32%</b></div>
+              </div>
+              <div class="chain-link"></div>
+              <div class="chain-node" data-chain="float" id="chainFloat">
+                <div class="cn-status"><span class="dot ok" id="floatDot"></span></div>
+                <div class="cn-ic" data-ic="bubble"></div>
+                <div class="cn-name">浮选</div>
+                <div class="cn-metric">精矿 <b>22.4%</b> · 尾矿 <b>0.07%</b><br>在线预测 + 2h化验校准</div>
+              </div>
+              <div class="chain-link"></div>
+              <div class="chain-node" data-chain="product">
+                <div class="cn-status"><span class="dot ok"></span></div>
+                <div class="cn-ic" data-ic="check"></div>
+                <div class="cn-name">精矿产品</div>
+                <div class="cn-metric">Cu 品位 <b>22.4%</b> · 合格<br>含水 <b>8.9%</b> · 待发运</div>
+                <span class="cn-badge tag ok">合格</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="viz-row" style="flex:1;min-height:0;gap:12px;display:flex">
+          <div class="panel">
+            <div class="panel-hd"><div class="ph-t">近7班精矿品位 / 回收率</div><div class="ph-r"><span class="mut">绿线 = 品位目标 22.0%</span></div></div>
+            <div class="panel-bd"><div class="chart" id="chShift"></div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-hd"><div class="ph-t">化验数据明细（最新批次）</div><div class="ph-r"><span class="tag info">16:00 批次</span></div></div>
+            <div class="panel-bd tbl-scroll"><div id="tblAssay"></div></div>
+          </div>
+        </div>
+
+        <div class="detail-strip">
+          <div class="panel">
+            <div class="panel-hd"><div class="ph-t">采样点在线检测与人工化验对比</div><div class="ph-r"><span class="mut" data-hd-update>更新于 刚刚</span></div></div>
+            <div class="panel-bd tbl-scroll"><div id="tblCompare"></div></div>
+          </div>
+          <div class="panel" style="max-width:420px">
+            <div class="panel-hd"><div class="ph-t">质量事件记录</div><div class="ph-r"><span class="tag info">今日 8 条</span></div></div>
+            <div class="panel-bd" style="overflow-y:auto"><div id="logPanel" style="padding:8px 10px"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 趋势分析 ===== -->
+      <div class="tab-panel" data-panel="trend">
+        <div class="viz">
+          <div class="viz-col c1">
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">精矿品位 · 近30日</div><div class="ph-r"><span class="mut">红线 = 合格线 22.0%</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendGrade"></div></div>
+            </div>
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">回收率 · 近30日</div><div class="ph-r"><span class="mut">目标 90.0%</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendRec"></div></div>
+            </div>
+          </div>
+          <div class="viz-col c1">
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">品位合格率 · 近6个月</div><div class="ph-r"><span class="tag ok">稳定提升</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendQual"></div></div>
+            </div>
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">在线AI值与人工化验偏差 · 近30日</div><div class="ph-r"><span class="tag ok">平均偏差 0.4%</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendDev"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 告警记录 ===== -->
+      <div class="tab-panel" data-panel="alarms">
+        <div class="panel" style="flex:1">
+          <div class="panel-hd"><div class="ph-t">质量异常告警记录（近30日）</div><div class="ph-r"><span class="tag err">未处置 0</span><span class="tag gray">已闭环 6</span></div></div>
+          <div class="panel-bd tbl-scroll"><div id="tblAlarms"></div></div>
+        </div>
+      </div>
+
+      <!-- ===== 参数配置 ===== -->
+      <div class="tab-panel" data-panel="config">
+        <div class="panel" style="flex:1">
+          <div class="panel-hd"><div class="ph-t">质量管控与溯源参数</div><div class="ph-r"><span class="tag info">修改需质检主管权限</span></div></div>
+          <div class="panel-bd pad" style="overflow:auto">
+            <div class="frm" style="max-width:760px;margin:6px auto">
+              <div class="frm-row"><div class="frm-label">精矿品位合格线</div><div class="frm-ctrl"><input class="inp" value="22.0"><div class="inp-hint">% · 低于该值判定为不合格班次</div></div></div>
+              <div class="frm-row"><div class="frm-label">尾矿品位上限</div><div class="frm-ctrl"><input class="inp" value="0.08"><div class="inp-hint">% · 超过触发质量异常溯源</div></div></div>
+              <div class="frm-row"><div class="frm-label">人工化验周期</div><div class="frm-ctrl"><select class="sel"><option>2 小时/次（当前）</option><option>1 小时/次</option><option>4 小时/次</option></select></div></div>
+              <div class="frm-row"><div class="frm-label">AI预测模型校准策略</div><div class="frm-ctrl"><select class="sel"><option>自动校准（化验值回传即校准）</option><option>偏差超 1% 时校准</option><option>人工触发校准</option></select></div></div>
+              <div class="frm-row"><div class="frm-label">溯源置信度阈值</div><div class="frm-ctrl"><input class="inp" value="85"><div class="inp-hint">% · 溯源结论置信度低于该值转人工复核</div></div></div>
+              <div class="frm-row"><div class="frm-label">化验偏差预警阈值</div><div class="frm-ctrl"><input class="inp" value="3"><div class="inp-hint">σ · 人工化验与AI预测偏差超 3σ 触发预警</div></div></div>
+              <div class="frm-row"><div class="frm-label"></div><div class="frm-ctrl flex gap8">
+                <button class="btn btn-primary" id="btnSaveCfg"><span data-ic="check"></span>保存配置</button>
+                <button class="btn btn-ghost" id="btnResetCfg"><span data-ic="refresh"></span>恢复默认</button>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧信息面板 -->
+    <div class="side">
+      <div class="sec">
+        <div class="sec-hd"><div class="sh-t">质量异常告警</div><span class="tag ok" style="font-size:11px">本班无异常</span></div>
+        <div class="sec-bd" id="alertList"></div>
+      </div>
+      <div class="sec" style="flex:1.15">
+        <div class="sec-hd"><div class="sh-t">异常溯源分析</div><span class="mut" style="font-size:11px">最近一次</span></div>
+        <div class="sec-bd" id="tracePanel">
+          <div class="advice-card" id="traceCard">
+            <div class="ac-h">昨日 19:20 · 精矿品位下探 <span class="tag gray">已闭环</span></div>
+            <div class="ac-body" id="traceBody">
+              根因定位：<b>浮选药剂调整滞后 12 分钟</b><br>
+              证据链：加药记录 → 品位趋势 → 化验确认<br>
+              溯源置信度 <b>89%</b> · 定位耗时 3 分钟<br>
+              处置：校准加药控制模型，后续未复发
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-hd"><div class="sh-t">质量报表</div><span class="mut" style="font-size:11px">一键生成</span></div>
+        <div class="sec-bd" style="display:flex;flex-direction:column;gap:8px;justify-content:center">
+          <button class="btn" id="btnShiftReport"><span data-ic="doc"></span>生成班报（16:00 班次）</button>
+          <button class="btn" id="btnDailyReport"><span data-ic="doc"></span>生成日报</button>
+          <button class="btn btn-ghost" id="btnMonthReport"><span data-ic="doc"></span>生成月报</button>
+          <div class="sum-total mt6"><span class="st-k">本月质量达标率</span><span class="st-v">96.1%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/echarts.min.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  /* ================= 溯源链节点 ================= */
+  var CHAIN = {
+    ore: { t: '原矿节点', rows: [['Cu 品位', '0.72%'], ['检测方式', 'X荧光在线 · 5min/次'], ['今日化验', '3 批次 · 全部正常'], ['质量状态', '正常']] },
+    crush: { t: '破碎节点', rows: [['排矿粒度 P80', '42 mm'], ['粒度合格率', '97.2%'], ['今日化验', '2 批次'], ['质量状态', '正常']] },
+    grind: { t: '磨矿节点', rows: [['-200目细度', '65.8%'], ['溢流浓度', '32%'], ['今日化验', '4 批次'], ['质量状态', '正常']] },
+    float: { t: '浮选节点', rows: [['精矿品位', '22.4%'], ['尾矿品位', '0.07%'], ['回收率', '90.6%'], ['质量状态', '正常']] },
+    product: { t: '精矿产品节点', rows: [['Cu 品位', '22.4% · 合格'], ['含水率', '8.9%'], ['当日产量', '1,100 t'], ['发运状态', '380 t 装车中']] }
+  };
+  document.querySelectorAll('[data-chain]').forEach(function (node) {
+    node.addEventListener('click', function () {
+      var d = CHAIN[node.getAttribute('data-chain')];
+      XK.modal('<div class="m-block"><div class="mb-t"><span data-ic="scale"></span>' + d.t + ' · 质量数据</div>' +
+        d.rows.map(function (r) { return '<div class="sum-row"><span class="sr-k">' + r[0] + '</span><span class="sr-v cyan">' + r[1] + '</span></div>'; }).join('') + '</div>' +
+        '<div class="m-block"><div class="mb-t"><span data-ic="doc"></span>关联化验记录</div>' +
+        '<div class="mb-txt">最近批次：16:00 · 化验员 李婷 · 复核 张工 · 记录编号 HJ-2025-0930-1600-03，数据已回传校准AI预测模型。</div></div>',
+        { title: '质量节点详情', icon: 'scale', buttons: [{ key: 'c', label: '关闭', cls: 'btn-primary', onclick: XK.closeModal }] });
+    });
+  });
+
+  /* ================= 近7班品位/回收率 ================= */
+  var shifts = ['09-28早', '09-28中', '09-28夜', '09-29早', '09-29中', '09-29夜', '09-30早'];
+  XK.chart('chShift', {
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+    legend: { data: ['精矿品位', '回收率'], top: 0 },
+    grid: { left: 10, right: 14, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: shifts },
+    yAxis: [{ type: 'value', name: '品位 %', min: 20, max: 24 }, { type: 'value', name: '回收率 %', min: 85, max: 95, splitLine: { show: false } }],
+    series: [
+      { name: '精矿品位', type: 'bar', barWidth: 14, data: [21.8, 22.3, 22.5, 22.1, 22.4, 22.6, 22.4], itemStyle: { color: 'rgba(41,197,255,.75)', borderRadius: [3, 3, 0, 0] },
+        markLine: { silent: true, symbol: 'none', label: { formatter: '合格线 22.0', color: '#2ee6a8', fontSize: 10 }, lineStyle: { color: 'rgba(46,230,168,.6)', type: 'dashed' }, data: [{ yAxis: 22 }] } },
+      { name: '回收率', type: 'line', yAxisIndex: 1, data: [89.2, 90.1, 90.5, 89.8, 90.4, 90.7, 90.6], smooth: true, symbol: 'circle', symbolSize: 6, lineStyle: { width: 2, color: '#ffc53d' }, itemStyle: { color: '#ffc53d' } }
+    ]
+  });
+
+  /* ================= 化验数据明细 ================= */
+  var ASSAY_ROWS = [
+    ['16:00', '精矿', 'Cu', '22.4 %', '22.3 %', '-0.5%', '正常'],
+    ['16:00', '尾矿', 'Cu', '0.07 %', '0.07 %', '0.0%', '正常'],
+    ['16:00', '原矿', 'Cu', '0.72 %', '0.71 %', '-1.4%', '正常'],
+    ['14:00', '精矿', 'Cu', '22.2 %', '22.3 %', '+0.5%', '正常'],
+    ['14:00', '尾矿', 'Cu', '0.07 %', '0.07 %', '0.0%', '正常'],
+    ['12:00', '精矿', 'Cu', '22.5 %', '22.4 %', '-0.4%', '正常'],
+    ['12:00', '原矿', 'Cu', '0.73 %', '0.73 %', '0.0%', '正常']
+  ];
+  function renderAssay() {
+    XK.renderTable(document.getElementById('tblAssay'), {
+      head: [{ t: '时间' }, { t: '样品' }, { t: '元素' }, { t: '在线AI值' }, { t: '人工化验值' }, { t: '偏差' }, { t: '状态', center: true }],
+      rows: ASSAY_ROWS.map(function (r) {
+        return [{ v: r[0], c: 'mut' }, r[1], { v: r[2], c: 'cyan' }, { v: r[3], bold: true }, r[4], { v: r[5], c: r[5].indexOf('+') === 0 ? 'yellow' : 'green' }, { v: '<span class="tag ok">' + r[6] + '</span>', center: true }];
+      })
+    });
+  }
+  renderAssay();
+
+  /* ================= 采样点对比 ================= */
+  var CMP_ROWS = [
+    ['原矿皮带 · X荧光', '0.72%', '0.71%', '-1.4%', '正常'],
+    ['磨矿溢流 · 粒度仪', '65.8%', '65.5%', '-0.5%', '正常'],
+    ['粗精矿 · 在线品位仪', '18.2%', '18.0%', '-1.1%', '正常'],
+    ['精选精矿 · 在线品位仪', '22.4%', '22.3%', '-0.5%', '正常'],
+    ['扫选尾矿 · 在线品位仪', '0.07%', '0.07%', '0.0%', '正常'],
+    ['精矿仓 · 出厂化验', '22.4%', '22.4%', '0.0%', '正常']
+  ];
+  XK.renderTable(document.getElementById('tblCompare'), {
+    head: [{ t: '采样点' }, { t: '在线AI值' }, { t: '人工化验值' }, { t: '偏差' }, { t: '状态', center: true }],
+    rows: CMP_ROWS.map(function (r) {
+      return [r[0], { v: r[1], bold: true }, r[2], { v: r[3], c: 'green' }, { v: '<span class="tag ok">' + r[4] + '</span>', center: true }];
+    })
+  });
+
+  /* ================= 日志 ================= */
+  var logEl = document.getElementById('logPanel');
+  [
+    { time: '16:00', tag: '化验', cls: 'ok', txt: '16:00 批次化验完成（6 样品），回传校准AI模型' },
+    { time: '14:00', tag: '化验', cls: 'ok', txt: '14:00 批次化验完成，偏差全部 <1%' },
+    { time: '11:40', tag: '溯源', cls: 'ok', txt: '精矿品位 21.9% 短时下探，溯源定位：浮选充气量波动' },
+    { time: '09:15', tag: '校准', cls: 'ok', txt: '在线品位仪漂移校准完成（+0.02%）' },
+    { time: '08:00', tag: '报表', cls: 'info', txt: '早班班报生成并归档' }
+  ].forEach(function (l) { XK.pushLog(logEl, { time: l.time, tag: l.tag, txt: '<b>' + l.txt + '</b>', tagCls: 'tag ' + l.cls }); });
+
+  /* ================= 告警 ================= */
+  var ALERTS = [
+    { lvl: 4, title: '化验偏差提示', tag: '已闭环', tagCls: 'gray', time: '10:40', desc: '原矿在线值 0.75% 与化验 0.72% 偏差 4.2%，排查为X荧光窗口积尘，清洁后恢复。' }
+  ];
+  function renderAlerts() {
+    XK.renderAlerts(document.getElementById('alertList'), ALERTS, function (it) {
+      XK.modal('<div class="m-block"><div class="mb-t"><span data-ic="bell"></span>' + it.title + '</div><div class="mb-txt">' + it.desc + '</div></div>',
+        { title: '告警详情', icon: 'bell', buttons: [{ key: 'c', label: '关闭', cls: 'btn-primary', onclick: XK.closeModal }] });
+    });
+  }
+  renderAlerts();
+
+  /* ================= 品位异常溯源演练 ================= */
+  var drillTrace = false;
+  function doDrillTrace() {
+    if (drillTrace) return;
+    drillTrace = true;
+    XK.toast('精矿品位异常：22.4% → 21.6%，低于合格线', 'err', 4200);
+    XK.setStatus(document.getElementById('tbStatus'), 'err');
+    XK.animateNumber(document.getElementById('kQual'), 91.2, { dec: 1 });
+    XK.animateNumber(document.getElementById('kAnomaly'), 1, { dec: 0 });
+    // 浮选节点红色高亮
+    var fn = document.getElementById('chainFloat');
+    fn.classList.add('abnormal');
+    document.getElementById('floatDot').className = 'dot err pulse';
+    ALERTS.unshift({ lvl: 2, title: '精矿品位异常', tag: '溯源中', tagCls: 'err', alerting: true, time: XK.now(), desc: '精矿品位 21.6% 低于合格线 22.0%，AI 已启动全链路溯源。' });
+    renderAlerts();
+    XK.pushLog(logEl, { time: XK.now(), tag: '二级告警', txt: '<b>精矿品位异常触发，启动全链路溯源</b>', tagCls: 'tag err' });
+    setTimeout(function () {
+      var tc = document.getElementById('traceCard');
+      tc.querySelector('.ac-h').innerHTML = '实时溯源 · 精矿品位异常 <span class="tag err">定位完成</span>';
+      document.getElementById('traceBody').innerHTML =
+        '根因定位：<b style="color:var(--red)">浮选工段药剂调整滞后 12 分钟</b><br>' +
+        '证据链：<b>加药记录（14:48 未跟随品位变化）→ 品位趋势拐点 → 化验确认</b><br>' +
+        '溯源置信度 <b>89%</b> · 定位耗时 2 分 40 秒<br>' +
+        '处置：已联动浮选智能体上调捕收剂 +8 g/t';
+      XK.toast('溯源完成：根因 = 浮选药剂调整滞后，已联动处置', 'info', 4400);
+      XK.pushLog(logEl, { time: XK.now(), tag: '溯源', txt: '<b>根因定位：浮选药剂调整滞后 12 分钟，置信度 89%</b>', tagCls: 'tag warn' });
+      setTimeout(function () {
+        fn.classList.remove('abnormal');
+        document.getElementById('floatDot').className = 'dot ok';
+        XK.animateNumber(document.getElementById('kQual'), 94.5, { dec: 1 });
+        XK.animateNumber(document.getElementById('kAnomaly'), 1, { dec: 0 });
+        XK.setStatus(document.getElementById('tbStatus'), 'ok');
+        ALERTS[0] = { lvl: 2, title: '精矿品位异常', tag: '已闭环', tagCls: 'gray', time: XK.now(), desc: '溯源定位浮选药剂滞后，联动上调捕收剂后品位恢复 22.4%，处置闭环。' };
+        renderAlerts();
+        tc.querySelector('.ac-h').innerHTML = '今日 · 精矿品位异常 <span class="tag gray">已闭环</span>';
+        document.getElementById('traceBody').innerHTML =
+          '根因定位：<b>浮选工段药剂调整滞后 12 分钟</b><br>' +
+          '证据链：加药记录 → 品位趋势 → 化验确认<br>' +
+          '溯源置信度 <b>89%</b> · 定位耗时 2 分 40 秒<br>' +
+          '处置：联动浮选智能体上调捕收剂，并优化加药控制模型响应速度';
+        XK.pushLog(logEl, { time: XK.now(), tag: '闭环', txt: '<b>品位恢复 22.4%，异常处置闭环，加药模型已优化</b>', tagCls: 'tag ok' });
+        drillTrace = false;
+      }, 9000);
+    }, 2800);
+  }
+
+  /* ================= 化验数据校准 ================= */
+  function showCalib() {
+    XK.modal(
+      '<div class="m-block"><div class="mb-t"><span data-ic="scale"></span>在线检测与人工化验校准</div>' +
+      '<div class="mb-txt">输入最新人工化验值，系统将自动校准 AI 预测模型，并记录校准日志。</div></div>' +
+      '<div class="frm">' +
+      '<div class="frm-row"><div class="frm-label">采样点</div><div class="frm-ctrl"><select class="sel"><option>精选精矿 · 在线品位仪</option><option>扫选尾矿 · 在线品位仪</option><option>原矿皮带 · X荧光</option></select></div></div>' +
+      '<div class="frm-row"><div class="frm-label">人工化验值</div><div class="frm-ctrl"><input class="inp" id="calibVal" value="22.3" placeholder="%"></div></div>' +
+      '<div class="frm-row"><div class="frm-label">化验员</div><div class="frm-ctrl"><input class="inp" value="李婷"></div></div>' +
+      '</div>' +
+      '<div class="m-block mt10"><div class="mb-t"><span data-ic="check"></span>校准效果</div><div class="mb-txt" id="calibResult">当前 AI 在线值 22.4%，人工化验 22.3%，偏差 <b>-0.5%</b>。校准后预测偏差预计由 0.9% 降至 <b>0.2%</b>。</div></div>',
+      { title: '化验数据校准', icon: 'scale', buttons: [
+        { key: 'go', label: '执行校准', cls: 'btn-primary', onclick: function () {
+          XK.closeModal();
+          XK.toast('校准完成：模型偏差 0.9% → 0.2%，校准记录已归档', 'ok', 3600);
+          XK.pushLog(logEl, { time: XK.now(), tag: '校准', txt: '<b>AI预测模型校准完成，偏差降至 0.2%（操作人：李婷）</b>', tagCls: 'tag ok' });
+        } },
+        { key: 'c', label: '取消', cls: 'btn-ghost', onclick: XK.closeModal }
+      ] }
+    );
+  }
+
+  /* ================= 报表 ================= */
+  function reportModal(kind, title) {
+    var head, rows;
+    if (kind === 'shift') {
+      head = ['项目', '早班（00-08）'];
+      rows = [['精矿品位均值', '22.4% · 合格'], ['回收率', '90.6%'], ['尾矿品位', '0.07% · 达标'], ['化验批次', '4 批次 · 及时率 100%'], ['质量异常', '0 起']];
+    } else if (kind === 'day') {
+      head = ['项目', '当日'];
+      rows = [['精矿品位合格率', '94.5%'], ['尾矿品位达标率', '98.2%'], ['回收率', '90.6%'], ['化验及时率', '96.7%'], ['质量异常', '1 起 · 已闭环'], ['精矿产量', '1,100 t']];
+    } else {
+      head = ['项目', '2025年9月'];
+      rows = [['精矿品位合格率', '94.1%'], ['尾矿品位达标率', '97.8%'], ['综合回收率', '90.3%'], ['化验及时率', '95.9%'], ['质量异常闭环率', '100%'], ['质量达标率', '96.1%']];
+    }
+    XK.modal(
+      '<div class="m-block"><div class="mb-t"><span data-ic="doc"></span>' + title + '</div>' +
+      '<table class="tbl"><tr><th>' + head[0] + '</th><th>' + head[1] + '</th></tr>' +
+      rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td class="c-cyan num" style="font-weight:600">' + r[1] + '</td></tr>'; }).join('') + '</table></div>' +
+      '<div class="m-block"><div class="mb-t"><span data-ic="check"></span>AI 质量小结</div><div class="mb-txt">质量指标整体受控：品位合格率、化验及时率持续提升；异常闭环率 100%，溯源定位平均耗时 <b>3 分钟</b>。</div></div>',
+      { title: title, icon: 'doc', buttons: [
+        { key: 'exp', label: '导出并归档', cls: 'btn-primary', onclick: function () { XK.closeModal(); XK.toast(title + '已导出并归档', 'ok', 3200); } },
+        { key: 'c', label: '关闭', cls: 'btn-ghost', onclick: XK.closeModal }
+      ] }
+    );
+  }
+  document.getElementById('btnShiftReport').addEventListener('click', function () { reportModal('shift', '质量班报（早班 00:00-08:00）'); });
+  document.getElementById('btnDailyReport').addEventListener('click', function () { reportModal('day', '质量日报（2025-09-30）'); });
+  document.getElementById('btnMonthReport').addEventListener('click', function () { reportModal('month', '质量月报（2025年9月）'); });
+
+  /* ================= 告警 Tab ================= */
+  var ALARM_ROWS = [
+    ['2025-09-30 10:40', '四级', '化验偏差', '原矿在线与化验偏差 4.2%，窗口积尘', '已闭环'],
+    ['2025-09-29 19:20', '二级', '精矿品位异常', '品位 21.5%，溯源：药剂滞后', '已闭环'],
+    ['2025-09-28 21:05', '三级', '尾矿品位超标', '尾矿 0.082%，溯源：扫选充气不足', '已闭环'],
+    ['2025-09-27 14:30', '四级', '回收率下探', '回收率 88.6%，溯源：入料品位低', '已闭环'],
+    ['2025-09-25 11:20', '三级', '化验及时率下降', '午班化验延迟 18 分钟，流程优化', '已闭环'],
+    ['2025-09-22 09:45', '四级', '在线仪漂移', '粗精矿品位仪漂移 +0.05%，已校准', '已闭环'],
+    ['2025-09-18 20:10', '三级', '精矿含水偏高', '含水 10.2%，压滤参数调整', '已闭环']
+  ];
+  XK.renderTable(document.getElementById('tblAlarms'), {
+    head: [{ t: '时间' }, { t: '等级', center: true }, { t: '类型' }, { t: '内容' }, { t: '状态', center: true }],
+    rows: ALARM_ROWS.map(function (r) {
+      var lvlCls = r[1] === '一级' ? 'lvl-1' : r[1] === '二级' ? 'lvl-2' : r[1] === '三级' ? 'lvl-3' : 'lvl-4';
+      return [{ v: r[0], c: 'mut' }, { v: '<span class="lvl ' + lvlCls + '">' + r[1] + '</span>', center: true }, r[2], r[3], { v: '<span class="tag gray">' + r[4] + '</span>', center: true }];
+    })
+  });
+
+  /* ================= 趋势 Tab ================= */
+  function days30() { var arr = []; for (var i = 29; i >= 0; i--) arr.push(i < 20 ? '09-' + XK.pad(30 - i) : '08-' + XK.pad(51 - i)); return arr; }
+  var d30 = days30();
+  function w30(base, amp, dec) { var arr = [], v = base; for (var i = 0; i < d30.length; i++) { v += XK.rnd(-amp, amp); arr.push(+v.toFixed(dec)); } return arr; }
+  XK.chart('chTrendGrade', {
+    tooltip: { trigger: 'axis' }, legend: { data: ['精矿品位'], top: 0 },
+    grid: { left: 10, right: 12, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: d30, boundaryGap: false },
+    yAxis: { type: 'value', name: '%', min: 20, max: 24 },
+    series: [{ name: '精矿品位', type: 'line', data: w30(22.3, 0.25, 2), smooth: true, symbol: 'none', lineStyle: { width: 2, color: '#29c5ff' }, areaStyle: { color: 'rgba(41,197,255,.12)' },
+      markLine: { silent: true, symbol: 'none', label: { formatter: '合格线 22.0', color: '#2ee6a8', fontSize: 10 }, lineStyle: { color: 'rgba(46,230,168,.6)', type: 'dashed' }, data: [{ yAxis: 22 }] } }]
+  });
+  XK.chart('chTrendRec', {
+    tooltip: { trigger: 'axis' }, legend: { data: ['回收率'], top: 0 },
+    grid: { left: 10, right: 12, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: d30, boundaryGap: false },
+    yAxis: { type: 'value', name: '%', min: 87, max: 93 },
+    series: [{ name: '回收率', type: 'line', data: w30(90.4, 0.5, 1), smooth: true, symbol: 'none', lineStyle: { width: 2, color: '#1fe6c3' }, areaStyle: { color: 'rgba(31,230,195,.1)' },
+      markLine: { silent: true, symbol: 'none', label: { formatter: '目标 90.0', color: '#ffc53d', fontSize: 10 }, lineStyle: { color: 'rgba(255,197,61,.6)', type: 'dashed' }, data: [{ yAxis: 90 }] } }]
+  });
+  XK.chart('chTrendQual', {
+    tooltip: { trigger: 'axis' },
+    grid: { left: 10, right: 12, top: 24, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: ['04月', '05月', '06月', '07月', '08月', '09月'] },
+    yAxis: { type: 'value', name: '%', min: 88, max: 98 },
+    series: [{ type: 'line', data: [91.2, 92.0, 92.6, 93.4, 93.9, 94.5], smooth: true, symbol: 'circle', symbolSize: 7,
+      lineStyle: { width: 2.5, color: '#29c5ff' }, itemStyle: { color: '#29c5ff' }, areaStyle: { color: 'rgba(41,197,255,.12)' },
+      label: { show: true, fontSize: 10, color: '#8fb0d6' } }]
+  });
+  XK.chart('chTrendDev', {
+    tooltip: { trigger: 'axis' }, legend: { data: ['AI与化验偏差'], top: 0 },
+    grid: { left: 10, right: 12, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: d30, boundaryGap: false },
+    yAxis: { type: 'value', name: '%', min: 0, max: 3 },
+    series: [{ name: 'AI与化验偏差', type: 'line', data: w30(0.45, 0.2, 2).map(function (v) { return Math.abs(v); }), smooth: true, symbol: 'none', lineStyle: { width: 2, color: '#9a6bff' }, areaStyle: { color: 'rgba(154,107,255,.12)' },
+      markLine: { silent: true, symbol: 'none', label: { formatter: '预警 3σ', color: '#ff4d5e', fontSize: 10 }, lineStyle: { color: 'rgba(255,77,94,.6)', type: 'dashed' }, data: [{ yAxis: 3 }] } }]
+  });
+
+  /* ================= 配置 ================= */
+  document.getElementById('btnSaveCfg').addEventListener('click', function () {
+    XK.toast('质量管控参数已保存并生效', 'ok', 3000);
+    XK.pushLog(logEl, { time: XK.now(), tag: '配置变更', txt: '<b>质量管控与溯源参数更新（操作人：质检主管）</b>', tagCls: 'tag info' });
+  });
+  document.getElementById('btnResetCfg').addEventListener('click', function () { XK.toast('已恢复默认参数', 'info', 2400); });
+
+  /* ================= 动作注册 ================= */
+  XK.actions.setRefresh = function (val) { XK.toast('数据刷新频率已切换为 ' + val, 'info', 2200); };
+  XK.actions.doDrill = function (val) { if (val === 'anomaly') doDrillTrace(); };
+  XK.actions.showCalib = showCalib;
+  XK.actions.showDaily = function () { reportModal('day', '质量日报（2025-09-30）'); };
+
+  XK.startJitter(5000, function () {
+    document.querySelector('[data-hd-update]').textContent = '更新于 ' + XK.now();
+  });
+})();
+</script>
+</body>
+</html>

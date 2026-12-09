@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CASE05 · TikTok 达人建联智能工作台</title>
+<style>
+/* ============ 全局与主题变量：TikTok 暗黑霓虹 ============ */
+:root{
+  --bg:#0D0D0F;
+  --panel:#141418;
+  --panel-2:#1B1B21;
+  --line:rgba(37,244,238,.16);
+  --line-pink:rgba(254,44,85,.24);
+  --cyan:#25F4EE;
+  --pink:#FE2C55;
+  --text:#F2F4F7;
+  --muted:#8A8A99;
+  --ok:#3DDC84;
+  --warn:#FFB020;
+  --err:#FE2C55;
+  --font: system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font);
+  font-size:14px;
+  line-height:1.5;
+  min-height:100vh;
+  background-image:
+    radial-gradient(900px 480px at 8% -8%, rgba(37,244,238,.10), transparent 60%),
+    radial-gradient(820px 460px at 98% 4%, rgba(254,44,85,.11), transparent 62%);
+  background-attachment:fixed;
+}
+h1,h2,h3,h4{margin:0;font-weight:700;letter-spacing:.2px}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#101014}
+::-webkit-scrollbar-thumb{background:#2A2A33;border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:#3A3A46}
+
+/* ============ 顶部导航 ============ */
+.topbar{
+  position:sticky;top:0;z-index:60;
+  display:flex;align-items:center;gap:18px;
+  padding:12px 22px;
+  background:rgba(13,13,15,.88);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:300px}
+.logo{
+  width:34px;height:34px;border-radius:9px;flex:none;
+  background:linear-gradient(135deg,var(--cyan),var(--pink));
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:15px;color:#0D0D0F;
+  box-shadow:0 0 16px rgba(37,244,238,.55);
+}
+.brand h1{font-size:15.5px;line-height:1.15}
+.brand small{display:block;color:var(--muted);font-size:11px;font-weight:400;letter-spacing:.4px}
+.badge{
+  font-size:11px;padding:3px 9px;border-radius:100px;font-weight:700;letter-spacing:.6px;
+  background:linear-gradient(90deg,rgba(37,244,238,.16),rgba(254,44,85,.16));
+  border:1px solid var(--line);color:var(--cyan);white-space:nowrap;
+}
+.badge.pink{color:var(--pink);border-color:var(--line-pink)}
+.tabs{display:flex;gap:4px;flex:1;overflow-x:auto}
+.tab{
+  padding:8px 15px;border-radius:9px;font-size:13px;color:var(--muted);
+  white-space:nowrap;border:1px solid transparent;transition:.18s;
+}
+.tab:hover{color:var(--text);background:rgba(255,255,255,.045)}
+.tab.active{
+  color:#0D0D0F;font-weight:700;
+  background:linear-gradient(135deg,var(--cyan),#7FE9FF);
+  box-shadow:0 0 15px rgba(37,244,238,.45);
+}
+.top-actions{display:flex;align-items:center;gap:9px;flex:none}
+.kpi-chip{
+  font-size:11px;color:var(--muted);border:1px solid var(--line);
+  border-radius:8px;padding:5px 10px;background:var(--panel);
+}
+.kpi-chip b{color:var(--cyan);font-size:13px}
+
+/* ============ 主区容器 ============ */
+.wrap{max-width:1560px;margin:0 auto;padding:18px 22px 70px}
+.section{display:none;animation:fade .28s ease}
+.section.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.sec-head h2{font-size:17px}
+.sec-head .desc{color:var(--muted);font-size:12px;margin-top:3px}
+
+/* ============ 通用卡片/按钮 ============ */
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;
+  transition:.2s;
+}
+.card:hover{border-color:rgba(37,244,238,.38);box-shadow:0 0 22px rgba(37,244,238,.10)}
+.btn{
+  padding:8px 16px;border-radius:9px;font-size:13px;font-weight:600;transition:.18s;
+  border:1px solid var(--line);background:var(--panel-2);color:var(--text);
+}
+.btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn.primary{
+  background:linear-gradient(135deg,var(--cyan),#38D9F0);color:#08191B;border-color:transparent;
+  box-shadow:0 0 16px rgba(37,244,238,.35);
+}
+.btn.primary:hover{filter:brightness(1.08);color:#08191B}
+.btn.pink{background:linear-gradient(135deg,var(--pink),#FF5C7C);color:#fff;border-color:transparent;box-shadow:0 0 16px rgba(254,44,85,.35)}
+.btn.pink:hover{color:#fff;filter:brightness(1.08)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:5px 11px;font-size:12px;border-radius:7px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:14px}
+.g-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g-auto{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+label.fl{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.inp,select.inp,textarea.inp{
+  width:100%;padding:9px 12px;border-radius:9px;background:#0F0F13;
+  border:1px solid var(--line);color:var(--text);font-size:13px;outline:none;transition:.18s;
+}
+.inp:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(37,244,238,.12)}
+.muted{color:var(--muted)}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace}
+.pill{
+  display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 9px;border-radius:100px;
+  background:rgba(37,244,238,.10);border:1px solid var(--line);color:var(--cyan);
+}
+.pill.p{background:rgba(254,44,85,.10);border-color:var(--line-pink);color:var(--pink)}
+.pill.g{background:rgba(61,220,132,.10);border-color:rgba(61,220,132,.3);color:var(--ok)}
+.pill.w{background:rgba(255,176,32,.10);border-color:rgba(255,176,32,.3);color:var(--warn)}
+.divider{height:1px;background:var(--line);margin:14px 0}
+
+/* ============ 达人卡片墙 ============ */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.chip{
+  font-size:12px;padding:6px 13px;border-radius:100px;border:1px solid var(--line);
+  color:var(--muted);background:var(--panel);transition:.18s;
+}
+.chip:hover{color:var(--text);border-color:var(--cyan)}
+.chip.active{background:linear-gradient(135deg,var(--cyan),#7FE9FF);color:#08191B;font-weight:700;border-color:transparent}
+.creator{
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  cursor:pointer;transition:.2s;position:relative;
+}
+.creator:hover{transform:translateY(-3px);border-color:var(--pink);box-shadow:0 8px 30px rgba(254,44,85,.20)}
+.thumb{
+  height:118px;position:relative;display:flex;align-items:center;justify-content:center;
+}
+.play{
+  width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.45);
+  border:2px solid rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(3px);transition:.2s;
+}
+.creator:hover .play{background:var(--pink);border-color:var(--pink);transform:scale(1.1)}
+.play::after{content:"";border-left:13px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:4px}
+.thumb .views{
+  position:absolute;right:8px;bottom:8px;font-size:11px;color:#fff;
+  background:rgba(0,0,0,.55);padding:2px 7px;border-radius:6px;
+}
+.creator-body{padding:12px 13px}
+.creator-body h4{font-size:14px;display:flex;align-items:center;gap:6px}
+.creator-meta{color:var(--muted);font-size:12px;margin-top:4px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.tag{font-size:11px;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.05);color:#B9B9C6}
+.creator-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+
+/* ============ 状态灯 ============ */
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.dot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.dot.warn{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+.dot.err{background:var(--err);box-shadow:0 0 8px var(--err)}
+
+/* ============ 匹配评分条 ============ */
+.match-item{
+  display:grid;grid-template-columns:44px 1fr 96px;gap:12px;align-items:center;
+  padding:11px 13px;border:1px solid var(--line);border-radius:11px;background:var(--panel);
+  margin-bottom:9px;transition:.2s;
+}
+.match-item:hover{border-color:var(--cyan);background:var(--panel-2)}
+.rank{
+  width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:14px;background:rgba(37,244,238,.10);color:var(--cyan);border:1px solid var(--line);
+}
+.rank.t1{background:linear-gradient(135deg,var(--cyan),#7FE9FF);color:#08191B}
+.rank.t2{background:linear-gradient(135deg,var(--pink),#FF7A93);color:#fff}
+.bar{height:7px;border-radius:5px;background:#22222B;overflow:hidden;margin-top:7px}
+.bar > i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,var(--cyan),var(--pink));transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.reason{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.55}
+
+/* ============ 卖点标签浮现 ============ */
+.sellpoint{
+  opacity:0;transform:translateY(10px) scale(.9);
+  transition:.45s cubic-bezier(.2,.9,.25,1.2);
+  font-size:12px;padding:7px 13px;border-radius:9px;
+  border:1px solid var(--line);background:rgba(37,244,238,.06);color:var(--cyan);
+}
+.sellpoint.show{opacity:1;transform:none}
+.sellpoint:nth-child(even){background:rgba(254,44,85,.06);border-color:var(--line-pink);color:var(--pink)}
+
+/* ============ 脚本卡 ============ */
+.script-card{
+  background:linear-gradient(180deg,#17171D,#121216);border:1px solid var(--line);
+  border-radius:13px;padding:15px;position:relative;overflow:hidden;
+}
+.script-card::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,var(--cyan),var(--pink));
+}
+.shot{border-left:2px dashed rgba(255,255,255,.12);padding-left:11px;margin-top:11px}
+.shot h5{margin:0 0 2px;font-size:12px;color:var(--cyan)}
+.shot p{margin:0;font-size:12px;color:#C6C6D2;line-height:1.6}
+
+/* ============ 履约时间轴 ============ */
+.timeline{position:relative;padding-left:22px}
+.timeline::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:linear-gradient(180deg,var(--cyan),var(--pink))}
+.tl-node{position:relative;padding:0 0 16px 0}
+.tl-node::before{
+  content:"";position:absolute;left:-21px;top:5px;width:11px;height:11px;border-radius:50%;
+  background:var(--panel);border:2px solid var(--cyan);
+}
+.tl-node.done::before{background:var(--ok);border-color:var(--ok);box-shadow:0 0 10px var(--ok)}
+.tl-node.late::before{background:var(--err);border-color:var(--err);box-shadow:0 0 10px var(--err)}
+.tl-node.now::before{background:var(--warn);border-color:var(--warn);box-shadow:0 0 12px var(--warn);animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+.tl-title{font-size:13px;font-weight:600}
+.tl-sub{font-size:11.5px;color:var(--muted)}
+
+/* ============ 表格 ============ */
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:9px 11px;text-align:left;border-bottom:1px solid rgba(255,255,255,.06)}
+th{color:var(--muted);font-weight:600;font-size:11.5px;letter-spacing:.4px;background:rgba(255,255,255,.02)}
+tr:hover td{background:rgba(37,244,238,.04)}
+
+/* ============ 弹窗 ============ */
+.modal-mask{
+  position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(5px);
+  z-index:200;display:none;align-items:center;justify-content:center;padding:24px;
+}
+.modal-mask.show{display:flex}
+.modal{
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  width:min(720px,96vw);max-height:88vh;overflow:auto;box-shadow:0 0 60px rgba(37,244,238,.18);
+  animation:pop .24s ease;
+}
+@keyframes pop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:15px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:2}
+.modal-body{padding:18px}
+.close-x{font-size:20px;color:var(--muted);line-height:1}
+.close-x:hover{color:var(--pink)}
+
+/* ============ Toast ============ */
+#toastBox{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:400;display:flex;flex-direction:column;gap:9px;align-items:center;pointer-events:none}
+.toast{
+  background:#1D1D24;border:1px solid var(--cyan);color:var(--text);
+  padding:10px 17px;border-radius:11px;font-size:13px;box-shadow:0 0 24px rgba(37,244,238,.28);
+  animation:tin .3s ease;max-width:520px;
+}
+.toast.err{border-color:var(--err);box-shadow:0 0 24px rgba(254,44,85,.28)}
+.toast.ok{border-color:var(--ok);box-shadow:0 0 24px rgba(61,220,132,.25)}
+.toast.warn{border-color:var(--warn);box-shadow:0 0 24px rgba(255,176,32,.25)}
+@keyframes tin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ============ MCP 抽屉 ============ */
+#mcpFab{
+  position:fixed;right:22px;bottom:22px;z-index:300;
+  width:56px;height:56px;border-radius:50%;
+  background:linear-gradient(135deg,var(--cyan),var(--pink));
+  color:#0D0D0F;font-weight:900;font-size:14px;letter-spacing:.5px;
+  box-shadow:0 0 26px rgba(37,244,238,.55);transition:.2s;
+}
+#mcpFab:hover{transform:scale(1.09)}
+.mcp-drawer{
+  position:fixed;right:0;top:0;bottom:0;width:min(560px,96vw);z-index:310;
+  background:#101014;border-left:1px solid var(--line);
+  transform:translateX(102%);transition:transform .3s cubic-bezier(.3,.9,.2,1);
+  display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.6);
+}
+.mcp-drawer.open{transform:none}
+.mcp-head{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.mcp-body{flex:1;overflow:auto;padding:14px 16px}
+.tool{
+  border:1px solid var(--line);border-radius:11px;margin-bottom:10px;background:var(--panel);overflow:hidden;
+}
+.tool-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 13px;cursor:pointer}
+.tool-head:hover{background:var(--panel-2)}
+.tool-name{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:var(--cyan);font-weight:700}
+.tool-desc{font-size:11.5px;color:var(--muted);margin-top:3px}
+.tool-body{display:none;padding:0 13px 13px}
+.tool.open .tool-body{display:block}
+.codeblock{
+  background:#0A0A0D;border:1px solid rgba(255,255,255,.07);border-radius:8px;
+  padding:10px 12px;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;
+  color:#9FE8E4;white-space:pre;overflow-x:auto;line-height:1.6;margin-top:8px;
+}
+.codeblock.res{color:#FFC48A}
+.sec-label{font-size:11px;color:var(--muted);letter-spacing:.6px;margin:11px 0 0;text-transform:uppercase}
+
+/* ============ 漏斗 ============ */
+.funnel-wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+.funnel-lv{cursor:pointer;transition:.2s}
+.funnel-lv:hover{filter:brightness(1.25)}
+.legend-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:12.5px}
+.legend-row b{font-family:ui-monospace,Consolas,monospace;color:var(--cyan)}
+.big-num{font-family:ui-monospace,Consolas,monospace;font-size:26px;font-weight:800;letter-spacing:-.5px}
+.stat-card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px}
+.stat-card .lb{font-size:11.5px;color:var(--muted)}
+.stat-card .sub{font-size:11px;color:var(--muted);margin-top:4px}
+
+/* ============ 合规 ============ */
+.comply-item{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.06)}
+.comply-item:last-child{border-bottom:none}
+.switch{width:44px;height:24px;border-radius:100px;background:#2A2A33;position:relative;transition:.2s;flex:none}
+.switch::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#7A7A88;transition:.2s}
+.switch.on{background:rgba(37,244,238,.25)}
+.switch.on::after{left:23px;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+
+/* ============ 进度条 ============ */
+.prog{height:9px;border-radius:6px;background:#22222B;overflow:hidden}
+.prog > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--pink));transition:width .3s linear}
+.typewriter{white-space:pre-wrap;font-size:12.5px;line-height:1.75;color:#CDE9E8;min-height:40px}
+footer{
+  border-top:1px solid var(--line);margin-top:26px;padding:14px 22px;color:var(--muted);
+  font-size:11.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
+}
+@media(max-width:1100px){.g-4{grid-template-columns:repeat(2,1fr)}.funnel-wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ================= 顶部栏 ================= -->
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">TT</div>
+    <div>
+      <h1>TAP 达人建联智能工作台</h1>
+      <small>TikTok Shop Affiliate · AI 找对人 · 履约提效</small>
+    </div>
+  </div>
+  <span class="badge">CASE05</span>
+  <span class="badge pink">履约周期 30天 → 18天</span>
+  <nav class="tabs" id="mainTabs">
+    <button class="tab active" data-sec="s-creator">达人池</button>
+    <button class="tab" data-sec="s-match">智能匹配</button>
+    <button class="tab" data-sec="s-product">卖点提取</button>
+    <button class="tab" data-sec="s-script">脚本工厂</button>
+    <button class="tab" data-sec="s-fulfill">履约看板</button>
+    <button class="tab" data-sec="s-funnel">漏斗看板</button>
+    <button class="tab" data-sec="s-comply">合规中心</button>
+  </nav>
+  <div class="top-actions">
+    <span class="kpi-chip">在池达人 <b id="kpiCreators">12</b></span>
+    <span class="kpi-chip">SKU <b id="kpiSkus">8</b></span>
+    <button class="btn pink sm" id="btnAddCreator">+ 新增达人</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ 达人池 ============ -->
+  <section class="section active" id="s-creator">
+    <div class="sec-head">
+      <div>
+        <h2>达人池 · 初筛</h2>
+        <p class="desc">按商品与内容标签初筛；点击卡片查看达人画像详情</p>
+      </div>
+      <div class="row">
+        <input class="inp" id="creatorSearch" placeholder="搜索昵称 / 标签 / 地区" style="width:230px">
+        <select class="inp" id="sortCreator" style="width:150px">
+          <option value="fans">按粉丝量排序</option>
+          <option value="engage">按互动率排序</option>
+          <option value="gmv">按历史GMV排序</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="filter-bar" id="tagFilter">
+      <span class="muted" style="font-size:12px;margin-right:4px">内容标签：</span>
+      <button class="chip active" data-tag="全部">全部</button>
+      <button class="chip" data-tag="运动健身">运动健身</button>
+      <button class="chip" data-tag="户外运动">户外运动</button>
+      <button class="chip" data-tag="生活方式">生活方式</button>
+      <button class="chip" data-tag="历史哲学">历史哲学</button>
+      <button class="chip" data-tag="职场干货">职场干货</button>
+      <button class="chip" data-tag="咖啡测评">咖啡测评</button>
+      <button class="chip" data-tag="美妆护肤">美妆护肤</button>
+      <button class="chip" data-tag="3C数码">3C数码</button>
+      <button class="chip" data-tag="母婴美食">母婴美食</button>
+      <button class="chip" data-tag="舞蹈娱乐">舞蹈娱乐</button>
+      <button class="chip" data-tag="旅行探店">旅行探店</button>
+    </div>
+
+    <div class="grid g-4" id="creatorWall"></div>
+  </section>
+
+  <!-- ============ 智能匹配 ============ -->
+  <section class="section" id="s-match">
+    <div class="sec-head">
+      <div>
+        <h2>商品 × 达人 匹配推荐</h2>
+        <p class="desc">AI 初筛生成 Top 名单并给出匹配理由，人工确认后进入建联队列</p>
+      </div>
+    </div>
+    <div class="grid g-2" style="align-items:start">
+      <div class="card">
+        <h3 style="font-size:14px;margin-bottom:12px">① 选择商品</h3>
+        <label class="fl">商品 SKU</label>
+        <select class="inp" id="matchProduct"></select>
+        <div class="divider"></div>
+        <label class="fl">匹配侧重</label>
+        <div class="row" id="matchWeight">
+          <button class="chip active" data-w="平衡">平衡</button>
+          <button class="chip" data-w="粉丝量优先">粉丝量优先</button>
+          <button class="chip" data-w="内容契合优先">内容契合优先</button>
+          <button class="chip" data-w="低成本优先">低成本优先</button>
+        </div>
+        <div class="divider"></div>
+        <button class="btn primary" id="btnMatch" style="width:100%">⚡ AI 匹配生成 Top 名单</button>
+        <p class="muted" style="font-size:11.5px;margin-top:9px">
+          规则：内容标签向量相似度 45% + 历史品类转化 30% + 粉丝结构 15% + 报价效率 10%
+        </p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:14px;margin-bottom:12px">② 匹配结果 <span class="pill" id="matchCount">待生成</span></h3>
+        <div id="matchResult"><p class="muted" style="font-size:12.5px">点击左侧「AI 匹配生成」按钮开始计算…</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 卖点提取 ============ -->
+  <section class="section" id="s-product">
+    <div class="sec-head">
+      <div>
+        <h2>商品卖点提取（上万 SKU 批处理）</h2>
+        <p class="desc">从标题、详情、评价、竞品差异中抽取可用于脚本的卖点标签</p>
+      </div>
+      <div class="row">
+        <span class="kpi-chip">已提取 SKU <b>8</b></span>
+        <span class="kpi-chip">卖点标签 <b id="kpiTags">0</b></span>
+      </div>
+    </div>
+    <div class="grid g-2" style="align-items:start">
+      <div class="card">
+        <label class="fl">选择商品</label>
+        <select class="inp" id="spProduct"></select>
+        <div class="divider"></div>
+        <button class="btn primary" id="btnExtract" style="width:100%">🔍 开始卖点提取</button>
+        <div class="prog" style="margin-top:12px"><i id="spProg"></i></div>
+        <p class="muted mono" id="spStatus" style="font-size:11.5px;margin-top:8px">idle</p>
+        <div class="divider"></div>
+        <h4 style="font-size:13px;margin-bottom:9px">卖点标签（按置信度）</h4>
+        <div class="row" id="spTags" style="gap:8px"></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:14px;margin-bottom:10px">批处理任务日志</h3>
+        <div class="codeblock" id="spLog" style="min-height:270px">[ready] 等待任务下发…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 脚本工厂 ============ -->
+  <section class="section" id="s-script">
+    <div class="sec-head">
+      <div>
+        <h2>拍摄脚本生成</h2>
+        <p class="desc">达人特点 + 商品卖点 + 爆款参考 → 3 版可执行脚本（开场 / 卖点 / 节奏）</p>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="grid g-3">
+        <div>
+          <label class="fl">选择达人</label>
+          <select class="inp" id="scCreator"></select>
+        </div>
+        <div>
+          <label class="fl">选择商品</label>
+          <select class="inp" id="scProduct"></select>
+        </div>
+        <div>
+          <label class="fl">脚本风格</label>
+          <select class="inp" id="scStyle">
+            <option>剧情种草</option>
+            <option>测评对比</option>
+            <option>开箱体验</option>
+            <option>口播硬广</option>
+          </select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:13px">
+        <button class="btn primary" id="btnScript">🎬 生成 3 版拍摄脚本</button>
+        <button class="btn" id="btnScriptAll">批量生成（Top5 达人）</button>
+      </div>
+    </div>
+    <div class="grid g-3" id="scriptResult"></div>
+  </section>
+
+  <!-- ============ 履约看板 ============ -->
+  <section class="section" id="s-fulfill">
+    <div class="sec-head">
+      <div>
+        <h2>履约看板 · 自动提醒</h2>
+        <p class="desc">收样 → 创作 → 提交 全流程节点自动提醒，超时红色告警并可一键催办</p>
+      </div>
+      <div class="row">
+        <span class="kpi-chip">平均履约 <b>18.2天</b></span>
+        <span class="kpi-chip">超时 <b id="kpiLate" style="color:#FE2C55">2</b></span>
+        <button class="btn pink sm" id="btnRemindAll">一键催办全部超时</button>
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start">
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>达人</th><th>商品</th><th>当前节点</th><th>截止日</th><th>状态</th><th>操作</th></tr>
+          </thead>
+          <tbody id="fulfillTable"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3 style="font-size:14px;margin-bottom:12px">履约时间轴</h3>
+        <div class="timeline" id="timeline"></div>
+        <div class="divider"></div>
+        <h4 style="font-size:13px;margin-bottom:8px">提醒规则</h4>
+        <div class="legend-row"><span>收样后 48h 未开拍</span><b>提醒</b></div>
+        <div class="legend-row"><span>截止前 24h 未提交</span><b>提醒+抄送运营</b></div>
+        <div class="legend-row"><span>超时 24h 以上</span><b style="color:#FE2C55">升级人工介入池</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 漏斗看板 ============ -->
+  <section class="section" id="s-funnel">
+    <div class="sec-head">
+      <div>
+        <h2>业务漏斗看板</h2>
+        <p class="desc">建联 → 履约 → 提交 → GMV 全链路转化；点击漏斗层级查看明细</p>
+      </div>
+      <div class="row">
+        <select class="inp" id="funnelRange" style="width:150px">
+          <option>近 30 天</option>
+          <option>近 7 天</option>
+          <option>本季度</option>
+        </select>
+      </div>
+    </div>
+    <div class="funnel-wrap">
+      <div class="card">
+        <svg viewBox="0 0 600 360" style="width:100%;height:auto" id="funnelSvg">
+          <defs>
+            <linearGradient id="fg1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#25F4EE" stop-opacity=".95"/>
+              <stop offset="100%" stop-color="#25F4EE" stop-opacity=".55"/>
+            </linearGradient>
+            <linearGradient id="fg2" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#3ED9E8" stop-opacity=".95"/>
+              <stop offset="100%" stop-color="#4FB8F0" stop-opacity=".55"/>
+            </linearGradient>
+            <linearGradient id="fg3" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#A85CE8" stop-opacity=".95"/>
+              <stop offset="100%" stop-color="#FE2C55" stop-opacity=".55"/>
+            </linearGradient>
+            <linearGradient id="fg4" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FE2C55" stop-opacity=".95"/>
+              <stop offset="100%" stop-color="#FE2C55" stop-opacity=".55"/>
+            </linearGradient>
+          </defs>
+          <polygon class="funnel-lv" data-lv="0" points="20,20 580,20 490,105 110,105" fill="url(#fg1)" stroke="#25F4EE" stroke-width="1"/>
+          <polygon class="funnel-lv" data-lv="1" points="110,105 490,105 425,190 175,190" fill="url(#fg2)" stroke="#5FD8F0" stroke-width="1"/>
+          <polygon class="funnel-lv" data-lv="2" points="175,190 425,190 375,275 225,275" fill="url(#fg3)" stroke="#C06CE8" stroke-width="1"/>
+          <polygon class="funnel-lv" data-lv="3" points="225,275 375,275 345,335 255,335" fill="url(#fg4)" stroke="#FE2C55" stroke-width="1"/>
+          <text x="300" y="70" text-anchor="middle" fill="#0D0D0F" font-size="20" font-weight="800" font-family="ui-monospace,Consolas,monospace">建联 120</text>
+          <text x="300" y="155" text-anchor="middle" fill="#0D0D0F" font-size="19" font-weight="800" font-family="ui-monospace,Consolas,monospace">履约 80</text>
+          <text x="300" y="240" text-anchor="middle" fill="#fff" font-size="18" font-weight="800" font-family="ui-monospace,Consolas,monospace">提交 65</text>
+          <text x="300" y="313" text-anchor="middle" fill="#fff" font-size="15" font-weight="800" font-family="ui-monospace,Consolas,monospace">GMV 386.5万</text>
+        </svg>
+      </div>
+      <div>
+        <div class="grid g-2" style="margin-bottom:14px">
+          <div class="stat-card">
+            <div class="lb">建联→履约转化</div>
+            <div class="big-num" style="color:#25F4EE">66.7%</div>
+            <div class="sub">行业均值 52%</div>
+          </div>
+          <div class="stat-card">
+            <div class="lb">履约→提交转化</div>
+            <div class="big-num" style="color:#7FE9FF">81.3%</div>
+            <div class="sub">行业均值 70%</div>
+          </div>
+          <div class="stat-card">
+            <div class="lb">单达人产出 GMV</div>
+            <div class="big-num" style="color:#FE2C55">5.95万</div>
+            <div class="sub">环比 +23.4%</div>
+          </div>
+          <div class="stat-card">
+            <div class="lb">平均履约周期</div>
+            <div class="big-num" style="color:#3DDC84">18.2天</div>
+            <div class="sub">优化前 30 天</div>
+          </div>
+        </div>
+        <div class="card" id="funnelDetail">
+          <h4 style="font-size:13px;margin-bottom:9px">点击左侧漏斗查看该层明细</h4>
+          <p class="muted" style="font-size:12px">漏斗各层均可点击，展示该阶段达人清单与转化贡献。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 合规中心 ============ -->
+  <section class="section" id="s-comply">
+    <div class="sec-head">
+      <div>
+        <h2>数据合规中心</h2>
+        <p class="desc">达人数据留存策略、服务器部署区域与审计状态</p>
+      </div>
+      <span class="pill g">● 全部检查项正常</span>
+    </div>
+    <div class="grid g-2" style="align-items:start">
+      <div class="card">
+        <h3 style="font-size:14px;margin-bottom:6px">策略开关</h3>
+        <div id="complyList"></div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <h3 style="font-size:14px;margin-bottom:12px">服务器部署状态</h3>
+          <div class="legend-row"><span><span class="dot ok"></span> 国内主集群（上海）</span><b>healthy</b></div>
+          <div class="legend-row"><span><span class="dot ok"></span> 东南亚节点（新加坡）</span><b>healthy</b></div>
+          <div class="legend-row"><span><span class="dot warn"></span> 北美节点（弗吉尼亚）</span><b>degraded</b></div>
+          <div class="legend-row"><span><span class="dot ok"></span> 数据脱敏服务</span><b>running</b></div>
+          <div class="legend-row"><span><span class="dot ok"></span> 审计日志归档</span><b>6 个月</b></div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:14px;margin-bottom:10px">数据使用边界</h3>
+          <ul class="muted" style="font-size:12.5px;line-height:1.9;padding-left:18px;margin:0">
+            <li>达人联系方式仅对已建联的商务同学可见，7 天后自动隐藏</li>
+            <li>达人创作内容仅用于匹配模型训练时做匿名化处理</li>
+            <li>跨境传输前统一执行手机号/邮箱脱敏</li>
+            <li>所有查询动作写入审计日志，可按达人维度回溯</li>
+          </ul>
+          <button class="btn" style="margin-top:13px" id="btnAudit">📄 导出最近审计记录</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span>CASE05 · TikTok 达人建联· 数据内部使用||在线运行中</span>
+  <span>MCP Tools: creator_search / product_insight / match_recommend / script_generate / fulfillment_remind / funnel_report</span>
+</footer>
+
+<!-- ================= 达人详情弹窗 ================= -->
+<div class="modal-mask" id="modalCreator">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="mcTitle">达人详情</h3>
+      <button class="close-x" data-close="modalCreator">✕</button>
+    </div>
+    <div class="modal-body" id="mcBody"></div>
+  </div>
+</div>
+
+<!-- ================= 新增达人弹窗 ================= -->
+<div class="modal-mask" id="modalAdd">
+  <div class="modal" style="width:min(560px,96vw)">
+    <div class="modal-head">
+      <h3>新增达人 · 加入建联池</h3>
+      <button class="close-x" data-close="modalAdd">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="grid g-2">
+        <div><label class="fl">昵称</label><input class="inp" id="ncName" placeholder="如 @NewCreator"></div>
+        <div><label class="fl">粉丝量（万）</label><input class="inp" id="ncFans" type="number" value="50"></div>
+        <div><label class="fl">内容标签</label>
+          <select class="inp" id="ncTag">
+            <option>运动健身</option><option>户外运动</option><option>生活方式</option>
+            <option>历史哲学</option><option>职场干货</option><option>咖啡测评</option>
+            <option>美妆护肤</option><option>3C数码</option><option>母婴美食</option>
+            <option>舞蹈娱乐</option><option>旅行探店</option>
+          </select>
+        </div>
+        <div><label class="fl">地区</label><input class="inp" id="ncRegion" value="华东"></div>
+        <div><label class="fl">互动率（%）</label><input class="inp" id="ncEngage" type="number" step="0.1" value="6.5"></div>
+        <div><label class="fl">报价（元/条）</label><input class="inp" id="ncPrice" type="number" value="6000"></div>
+      </div>
+      <div class="row" style="margin-top:16px;justify-content:flex-end">
+        <button class="btn ghost" data-close="modalAdd">取消</button>
+        <button class="btn primary" id="btnConfirmAdd">确认加入并触发匹配</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MCP 抽屉 ================= -->
+<button id="mcpFab" title="MCP 工具面板">MCP</button>
+<aside class="mcp-drawer" id="mcpDrawer">
+  <div class="mcp-head">
+    <div>
+      <h3 style="font-size:14px">MCP 工具面板</h3>
+      <p class="muted" style="font-size:11.5px;margin:2px 0 0">tap-creator-mcp · v1.4.0 · 6 tools</p>
+    </div>
+    <button class="close-x" id="mcpClose">✕</button>
+  </div>
+  <div class="mcp-body" id="mcpBody"></div>
+</aside>
+
+<div id="toastBox"></div>
+
+<script>
+/* =========================================================================
+   CASE05 · TikTok 达人建联演示（纯前端模拟）
+   模块：Toast / 导航 / 达人池 / 匹配 / 卖点 / 脚本 / 履约 / 漏斗 / 合规 / MCP
+   ========================================================================= */
+
+/* ---------------- 通用工具 ---------------- */
+function $(sel, root) { return (root || document).querySelector(sel); }
+function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+/** 轻提示 */
+function toast(msg, type) {
+  var box = $('#toastBox');
+  var el = document.createElement('div');
+  el.className = 'toast ' + (type || '');
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(function () {
+    el.style.transition = 'opacity .3s';
+    el.style.opacity = '0';
+    setTimeout(function () { el.remove(); }, 320);
+  }, 2400);
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"]/g, function (c) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
+  });
+}
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+function todayStr(offsetDays) {
+  var d = new Date();
+  d.setDate(d.getDate() + (offsetDays || 0));
+  return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+}
+
+/* ---------------- 模拟数据 ---------------- */
+/* 12 位达人：昵称 / 粉丝量(万) / 内容标签 / 履约状态 / 互动率 / 报价 / 历史GMV(万) */
+var CREATORS = [
+  { id: 'C01', name: '@LinFitLife', fans: 128.5, tag: '运动健身', status: '履约中', engage: 7.8, price: 12000, gmv: 86.4, region: '华南', gender: '女', age: '25-34', grad: ['活力', '口播清晰', '完播率高'], color: 'linear-gradient(135deg,#25F4EE,#0E7490)', views: '412.3万' },
+  { id: 'C02', name: '@户外老张', fans: 89.2, tag: '户外运动', status: '待收样', engage: 5.4, price: 7800, gmv: 42.1, region: '华北', gender: '男', age: '35-44', grad: ['真实感强', '场景户外', '长视频'], color: 'linear-gradient(135deg,#0EA5E9,#1E3A8A)', views: '236.8万' },
+  { id: 'C03', name: '@SlowMorning', fans: 246.8, tag: '生活方式', status: '创作中', engage: 6.2, price: 26000, gmv: 158.7, region: '华东', gender: '女', age: '25-34', grad: ['画面质感', '情绪价值', '粉丝高消费'], color: 'linear-gradient(135deg,#FE2C55,#7C1D3F)', views: '1024.5万' },
+  { id: 'C04', name: '@历史那些事', fans: 512.3, tag: '历史哲学', status: '待提交', engage: 4.1, price: 45000, gmv: 96.2, region: '华中', gender: '男', age: '35-44', grad: ['知识型', '长尾播放', '信任度高'], color: 'linear-gradient(135deg,#8B5CF6,#312E81)', views: '2180.7万' },
+  { id: 'C05', name: '@职场学姐Amy', fans: 168.7, tag: '职场干货', status: '已提交', engage: 8.9, price: 18000, gmv: 121.3, region: '华东', gender: '女', age: '25-34', grad: ['转化力强', '口播带货', '评论区活跃'], color: 'linear-gradient(135deg,#FE2C55,#F59E0B)', views: '886.2万' },
+  { id: 'C06', name: '@CoffeeGeekRay', fans: 45.6, tag: '咖啡测评', status: '待收样', engage: 11.2, price: 3200, gmv: 18.9, region: '西南', gender: '男', age: '25-34', grad: ['垂类精准', '性价比高', '测量式评测'], color: 'linear-gradient(135deg,#B45309,#78350F)', views: '158.4万' },
+  { id: 'C07', name: '@BeautyLab小鹿', fans: 302.1, tag: '美妆护肤', status: '创作中', engage: 9.4, price: 32000, gmv: 210.5, region: '华东', gender: '女', age: '18-24', grad: ['成分党', '前后对比', '爆款率28%'], color: 'linear-gradient(135deg,#EC4899,#831843)', views: '1520.9万' },
+  { id: 'C08', name: '@TechMan阿泰', fans: 78.4, tag: '3C数码', status: '超时', engage: 5.9, price: 9500, gmv: 61.8, region: '华南', gender: '男', age: '25-34', grad: ['参数党', '拆机实拍', '男性粉丝78%'], color: 'linear-gradient(135deg,#334155,#0F172A)', views: '402.1万' },
+  { id: 'C09', name: '@MomKitchen', fans: 156.9, tag: '母婴美食', status: '履约中', engage: 10.1, price: 14000, gmv: 108.6, region: '华北', gender: '女', age: '35-44', grad: ['家庭场景', '复购引导强', '信任背书'], color: 'linear-gradient(135deg,#F97316,#7C2D12)', views: '742.3万' },
+  { id: 'C10', name: '@DanceQueenKiki', fans: 623.5, tag: '舞蹈娱乐', status: '已提交', engage: 12.6, price: 52000, gmv: 143.2, region: '华南', gender: '女', age: '18-24', grad: ['流量爆发', 'BGM带节奏', '年轻粉丝'], color: 'linear-gradient(135deg,#FE2C55,#25F4EE)', views: '3120.4万' },
+  { id: 'C11', name: '@TravelNora', fans: 94.3, tag: '旅行探店', status: '待收样', engage: 6.8, price: 8200, gmv: 54.7, region: '西南', gender: '女', age: '25-34', grad: ['真实探店', '本地生活', '场景植入自然'], color: 'linear-gradient(135deg,#22D3EE,#065F46)', views: '498.6万' },
+  { id: 'C12', name: '@HomeGymLeo', fans: 33.8, tag: '运动健身', status: '超时', engage: 13.4, price: 2600, gmv: 12.4, region: '华中', gender: '男', age: '18-24', grad: ['低成本试投', '动作教学', '粉丝黏性高'], color: 'linear-gradient(135deg,#4ADE80,#14532D)', views: '96.2万' }
+];
+
+/* 8 个商品：名称 / SKU / 类目 / 价格 / 卖点标签 */
+var PRODUCTS = [
+  { sku: 'SKU-CF-001', name: '冷萃精品挂耳咖啡 10袋装', cat: '食品饮料', price: 79, points: ['0糖0脂', '3秒冷萃', '单一产区豆', '手冲级风味', '独立锁鲜包装'] },
+  { sku: 'SKU-BT-002', name: '玻尿酸多维保湿精华 30ml', cat: '美妆护肤', price: 189, points: ['24h长效锁水', '敏感肌可用', '无香精无酒精', '小分子渗透', '医研共创配方'] },
+  { sku: 'SKU-3C-003', name: 'TWS主动降噪蓝牙耳机', cat: '3C数码', price: 399, points: ['42dB深度降噪', '36小时续航', '游戏低延迟', '双设备连接', 'IPX5防水'] },
+  { sku: 'SKU-SP-004', name: '轻量缓震跑步鞋', cat: '运动户外', price: 459, points: ['单只仅235g', '回弹中底', '透气网面', '防滑大底', '宽楦友好'] },
+  { sku: 'SKU-OD-005', name: '一秒收纳折叠露营椅', cat: '运动户外', price: 259, points: ['承重150kg', '一秒折叠', '航空铝合金', '附收纳袋', '加宽坐面'] },
+  { sku: 'SKU-HL-006', name: '维C泡腾片 20片装', cat: '食品饮料', price: 59, points: ['每片1000mg维C', '无糖配方', '柑橘清爽口感', '冷水速溶', '独立铝管装'] },
+  { sku: 'SKU-KT-007', name: '无线便携榨汁杯 400ml', cat: '厨房家电', price: 129, points: ['无线便携', '6叶立体刀头', '一键自清洗', 'USB-C快充', '食品级Tritan杯体'] },
+  { sku: 'SKU-SM-008', name: '八电极智能体脂秤', cat: '健康电器', price: 299, points: ['8电极精准测量', 'APP数据同步', '23项身体数据', '多人识别', 'USB-C充电'] }
+];
+
+/* 达人标签 → 商品类目亲和度矩阵（用于演示匹配算法） */
+var AFFINITY = {
+  '运动健身': { '运动户外': 0.96, '健康电器': 0.90, '食品饮料': 0.78, '厨房家电': 0.55, '美妆护肤': 0.42, '3C数码': 0.44 },
+  '户外运动': { '运动户外': 0.98, '健康电器': 0.72, '食品饮料': 0.80, '厨房家电': 0.60, '美妆护肤': 0.35, '3C数码': 0.58 },
+  '生活方式': { '食品饮料': 0.92, '美妆护肤': 0.88, '厨房家电': 0.86, '健康电器': 0.70, '运动户外': 0.66, '3C数码': 0.55 },
+  '历史哲学': { '食品饮料': 0.70, '3C数码': 0.60, '健康电器': 0.52, '美妆护肤': 0.30, '运动户外': 0.40, '厨房家电': 0.48 },
+  '职场干货': { '3C数码': 0.90, '健康电器': 0.80, '食品饮料': 0.72, '美妆护肤': 0.68, '厨房家电': 0.60, '运动户外': 0.45 },
+  '咖啡测评': { '食品饮料': 0.99, '厨房家电': 0.82, '健康电器': 0.55, '运动户外': 0.35, '美妆护肤': 0.20, '3C数码': 0.40 },
+  '美妆护肤': { '美妆护肤': 0.99, '食品饮料': 0.66, '健康电器': 0.72, '厨房家电': 0.40, '运动户外': 0.32, '3C数码': 0.38 },
+  '3C数码': { '3C数码': 0.99, '健康电器': 0.84, '运动户外': 0.58, '厨房家电': 0.62, '食品饮料': 0.40, '美妆护肤': 0.28 },
+  '母婴美食': { '食品饮料': 0.94, '厨房家电': 0.92, '健康电器': 0.78, '美妆护肤': 0.60, '运动户外': 0.40, '3C数码': 0.35 },
+  '舞蹈娱乐': { '美妆护肤': 0.86, '食品饮料': 0.74, '3C数码': 0.66, '运动户外': 0.62, '健康电器': 0.58, '厨房家电': 0.45 },
+  '旅行探店': { '食品饮料': 0.88, '运动户外': 0.84, '美妆护肤': 0.66, '3C数码': 0.70, '健康电器': 0.55, '厨房家电': 0.50 }
+};
+
+/* 履约记录：达人 / 商品 / 节点 / 截止 / 状态 */
+var FULFILLMENT = [
+  { cid: 'C01', sku: 'SKU-SP-004', node: '创作中', due: 3, state: 'normal' },
+  { cid: 'C02', sku: 'SKU-OD-005', node: '待收样', due: 5, state: 'normal' },
+  { cid: 'C03', sku: 'SKU-BT-002', node: '创作中', due: 2, state: 'normal' },
+  { cid: 'C04', sku: 'SKU-CF-001', node: '待提交', due: 1, state: 'warn' },
+  { cid: 'C05', sku: 'SKU-HL-006', node: '已提交', due: -1, state: 'done' },
+  { cid: 'C06', sku: 'SKU-CF-001', node: '待收样', due: 6, state: 'normal' },
+  { cid: 'C07', sku: 'SKU-BT-002', node: '创作中', due: 4, state: 'normal' },
+  { cid: 'C08', sku: 'SKU-3C-003', node: '逾期未提交', due: -2, state: 'late' },
+  { cid: 'C09', sku: 'SKU-KT-007', node: '创作中', due: 3, state: 'normal' },
+  { cid: 'C10', sku: 'SKU-SM-008', node: '已提交', due: -3, state: 'done' },
+  { cid: 'C11', sku: 'SKU-OD-005', node: '待收样', due: 7, state: 'normal' },
+  { cid: 'C12', sku: 'SKU-SP-004', node: '逾期未收样', due: -4, state: 'late' }
+];
+
+/* 漏斗明细 */
+var FUNNEL_DETAIL = [
+  { lv: '建联 120 人', rows: [['已发送建联邀约', '120 人'], ['商务沟通中', '34 人'], ['已达成合作', '86 人'], ['平均响应时长', '6.4 小时']] },
+  { lv: '履约 80 人', rows: [['已收样', '74 人'], ['创作中', '38 人'], ['超时预警', '8 人'], ['平均履约天数', '18.2 天']] },
+  { lv: '提交 65 人', rows: [['视频已审核通过', '61 人'], ['需修改', '4 人'], ['平均完播率', '34.7%'], ['平均互动率', '7.9%']] },
+  { lv: 'GMV 386.5 万', rows: [['带货 GMV', '386.5 万'], ['单达人均值', '5.95 万'], ['ROI', '3.42'], ['退货率', '6.8%']] }
+];
+
+/* 合规策略项 */
+var COMPLY = [
+  { k: '达人联系方式 7 天自动隐藏', on: true },
+  { k: '跨境传输前手机号/邮箱脱敏', on: true },
+  { k: '创作内容匿名化用于模型训练', on: true },
+  { k: '禁止导出达人完整粉丝画像', on: true },
+  { k: '允许第三方数据服务商回传', on: false }
+];
+
+/* ---------------- MCP 工具清单 ---------------- */
+var MCP_TOOLS = [
+  {
+    name: 'creator_search',
+    desc: '按内容标签、粉丝量区间、地域、互动率筛选达人池，返回候选达人列表。',
+    params: {
+      type: 'object',
+      properties: {
+        tags: { type: 'array', items: { type: 'string' }, description: '内容标签，如 ["运动健身","户外运动"]' },
+        fans_min: { type: 'number', description: '粉丝量下限（万）' },
+        fans_max: { type: 'number', description: '粉丝量上限（万）' },
+        region: { type: 'string', description: '地区，如 "华东"' },
+        limit: { type: 'integer', default: 20 }
+      },
+      required: ['tags']
+    },
+    result: {
+      total: 3,
+      creators: [
+        { creator_id: 'C01', nickname: '@LinFitLife', fans: 1285000, tag: '运动健身', engage_rate: 0.078, quote_cny: 12000 },
+        { creator_id: 'C12', nickname: '@HomeGymLeo', fans: 338000, tag: '运动健身', engage_rate: 0.134, quote_cny: 2600 },
+        { creator_id: 'C02', nickname: '@户外老张', fans: 892000, tag: '户外运动', engage_rate: 0.054, quote_cny: 7800 }
+      ]
+    }
+  },
+  {
+    name: 'product_insight',
+    desc: '对指定 SKU 抽取卖点标签，支持批量；返回标签、置信度与适用人群。',
+    params: {
+      type: 'object',
+      properties: {
+        sku: { type: 'string', description: '商品 SKU，如 "SKU-CF-001"' },
+        sources: { type: 'array', items: { type: 'string', enum: ['title', 'detail', 'review', 'competitor'] } },
+        max_points: { type: 'integer', default: 5 }
+      },
+      required: ['sku']
+    },
+    result: {
+      sku: 'SKU-CF-001',
+      points: [
+        { label: '0糖0脂', confidence: 0.96, source: 'title' },
+        { label: '3秒冷萃', confidence: 0.93, source: 'detail' },
+        { label: '单一产区豆', confidence: 0.88, source: 'detail' },
+        { label: '手冲级风味', confidence: 0.81, source: 'review' },
+        { label: '独立锁鲜包装', confidence: 0.76, source: 'review' }
+      ]
+    }
+  },
+  {
+    name: 'match_recommend',
+    desc: '给定商品与达人池，输出 Top-N 匹配名单、综合评分与可解释的匹配理由。',
+    params: {
+      type: 'object',
+      properties: {
+        sku: { type: 'string' },
+        creator_ids: { type: 'array', items: { type: 'string' } },
+        weight_profile: { type: 'string', enum: ['平衡', '粉丝量优先', '内容契合优先', '低成本优先'] },
+        top_n: { type: 'integer', default: 5 }
+      },
+      required: ['sku']
+    },
+    result: {
+      sku: 'SKU-CF-001',
+      top: [
+        { rank: 1, creator_id: 'C06', nickname: '@CoffeeGeekRay', score: 94.2, reason: '垂类精准（咖啡测评），历史同类目转化率 11.2%' },
+        { rank: 2, creator_id: 'C03', nickname: '@SlowMorning', score: 86.7, reason: '生活方式场景契合，粉丝消费力高' },
+        { rank: 3, creator_id: 'C01', nickname: '@LinFitLife', score: 74.5, reason: '0糖0脂卖点与健身人群高度一致' }
+      ],
+      algo_version: 'match-v2.3',
+      latency_ms: 412
+    }
+  },
+  {
+    name: 'script_generate',
+    desc: '结合达人画像、商品卖点与爆款参考生成多版拍摄脚本，含分镜、节奏与口播词。',
+    params: {
+      type: 'object',
+      properties: {
+        creator_id: { type: 'string' },
+        sku: { type: 'string' },
+        style: { type: 'string', enum: ['剧情种草', '测评对比', '开箱体验', '口播硬广'] },
+        versions: { type: 'integer', default: 3 },
+        duration_sec: { type: 'integer', default: 45 }
+      },
+      required: ['creator_id', 'sku']
+    },
+    result: {
+      creator_id: 'C01',
+      sku: 'SKU-CF-001',
+      scripts: [
+        { version: 'A', title: '「早八人自救」剧情种草', hook: '0-3s 闹钟响+困脸特写', beats: ['痛点共鸣', '产品植入', '口感反应', '促单'] },
+        { version: 'B', title: '「3秒冷萃」测评对比', hook: '0-3s 同时冲泡两杯对比', beats: ['对比悬念', '冲泡演示', '成分解读', '价格锚点'] },
+        { version: 'C', title: '「0糖也能好喝」口播硬广', hook: '0-3s 直接抛出卖点', beats: ['卖点连击', '真人试喝', '限时福利'] }
+      ]
+    }
+  },
+  {
+    name: 'fulfillment_remind',
+    desc: '对指定达人/节点发送自动提醒，或批量催办全部超时任务，返回推送结果。',
+    params: {
+      type: 'object',
+      properties: {
+        creator_ids: { type: 'array', items: { type: 'string' } },
+        node: { type: 'string', enum: ['收货', '创作', '提交'] },
+        channel: { type: 'string', enum: ['站内信', '企微', '短信'], default: '企微' },
+        escalate: { type: 'boolean', description: '超时是否升级人工介入池', default: false }
+      },
+      required: ['creator_ids']
+    },
+    result: {
+      pushed: 2,
+      details: [
+        { creator_id: 'C08', channel: '企微', status: 'delivered', escalated: true },
+        { creator_id: 'C12', channel: '企微', status: 'delivered', escalated: true }
+      ],
+      next_remind_at: '2025-01-06T10:00:00+08:00'
+    }
+  },
+  {
+    name: 'funnel_report',
+    desc: '输出指定时间窗的业务漏斗数据，含各层转化率与 GMV 归因。',
+    params: {
+      type: 'object',
+      properties: {
+        range: { type: 'string', enum: ['近7天', '近30天', '本季度'] },
+        group_by: { type: 'string', enum: ['day', 'week', 'category'], default: 'week' }
+      },
+      required: ['range']
+    },
+    result: {
+      range: '近30天',
+      stages: [
+        { stage: '建联', count: 120, conv_from_prev: null },
+        { stage: '履约', count: 80, conv_from_prev: 0.667 },
+        { stage: '提交', count: 65, conv_from_prev: 0.813 },
+        { stage: 'GMV', gmv_cny: 3865000, roi: 3.42 }
+      ],
+      avg_cycle_days: 18.2
+    }
+  }
+];
+
+/* ---------------- 全局运行时状态 ---------------- */
+var state = {
+  tag: '全部',
+  keyword: '',
+  sort: 'fans',
+  matchWeight: '平衡',
+  matchProduct: PRODUCTS[0].sku,
+  selectedCreators: {}
+};
+
+/* ---------------- 导航切换 ---------------- */
+function initTabs() {
+  $$('#mainTabs .tab').forEach(function (t) {
+    t.addEventListener('click', function () {
+      $$('#mainTabs .tab').forEach(function (x) { x.classList.remove('active'); });
+      t.classList.add('active');
+      $$('.section').forEach(function (s) { s.classList.remove('active'); });
+      var target = document.getElementById(t.dataset.sec);
+      if (target) target.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+}
+
+/* ---------------- 达人池渲染 ---------------- */
+function filteredCreators() {
+  var list = CREATORS.filter(function (c) {
+    var okTag = state.tag === '全部' || c.tag === state.tag;
+    var kw = state.keyword.trim();
+    var okKw = !kw || c.name.indexOf(kw) >= 0 || c.tag.indexOf(kw) >= 0 || c.region.indexOf(kw) >= 0;
+    return okTag && okKw;
+  });
+  list.sort(function (a, b) {
+    if (state.sort === 'engage') return b.engage - a.engage;
+    if (state.sort === 'gmv') return b.gmv - a.gmv;
+    return b.fans - a.fans;
+  });
+  return list;
+}
+
+function statusPill(status) {
+  if (status === '已提交') return '<span class="pill g"><span class="dot ok"></span>已提交</span>';
+  if (status === '超时') return '<span class="pill p"><span class="dot err"></span>超时</span>';
+  if (status === '创作中') return '<span class="pill w"><span class="dot warn"></span>创作中</span>';
+  if (status === '履约中') return '<span class="pill"><span class="dot ok"></span>履约中</span>';
+  return '<span class="pill"><span class="dot warn"></span>' + status + '</span>';
+}
+
+function renderCreators() {
+  var wall = $('#creatorWall');
+  var list = filteredCreators();
+  if (!list.length) {
+    wall.innerHTML = '<p class="muted" style="font-size:13px">没有符合筛选条件的达人，试试切换标签或清空搜索。</p>';
+    return;
+  }
+  wall.innerHTML = list.map(function (c) {
+    return '' +
+      '<article class="creator" data-id="' + c.id + '">' +
+      '  <div class="thumb" style="background:' + c.color + '">' +
+      '    <div class="play"></div>' +
+      '    <span class="views">▶ ' + c.views + '</span>' +
+      '  </div>' +
+      '  <div class="creator-body">' +
+      '    <h4>' + escapeHtml(c.name) + ' <span class="pill" style="font-size:10px">' + c.region + '</span></h4>' +
+      '    <div class="creator-meta mono">' + c.fans + '万粉丝 · 互动率 ' + c.engage + '%</div>' +
+      '    <div class="tags"><span class="tag">#' + c.tag + '</span>' + c.grad.slice(0, 2).map(function (g) { return '<span class="tag">' + g + '</span>'; }).join('') + '</div>' +
+      '    <div class="creator-foot">' +
+      '      ' + statusPill(c.status) +
+      '      <span class="muted mono" style="font-size:11px">¥' + c.price + '/条</span>' +
+      '    </div>' +
+      '  </div>' +
+      '</article>';
+  }).join('');
+
+  $$('.creator', wall).forEach(function (el) {
+    el.addEventListener('click', function () { openCreator(el.dataset.id); });
+  });
+  $('#kpiCreators').textContent = CREATORS.length;
+}
+
+/* 达人详情弹窗 */
+function openCreator(id) {
+  var c = CREATORS.filter(function (x) { return x.id === id; })[0];
+  if (!c) return;
+  $('#mcTitle').textContent = c.name + ' · 达人画像';
+  var ranks = ['运动健身 92%', '生活方式 71%', '户外运动 68%', '美妆护肤 45%'];
+  $('#mcBody').innerHTML = '' +
+    '<div class="row" style="gap:16px;align-items:flex-start">' +
+    '  <div style="width:210px;height:120px;border-radius:12px;background:' + c.color + ';display:flex;align-items:center;justify-content:center">' +
+    '    <div class="play"></div>' +
+    '  </div>' +
+    '  <div style="flex:1;min-width:220px">' +
+    '    <div class="row" style="gap:8px;margin-bottom:10px">' + statusPill(c.status) + '<span class="pill">' + c.tag + '</span><span class="pill p">' + c.gender + ' / ' + c.age + '</span></div>' +
+    '    <div class="legend-row"><span>粉丝量</span><b>' + c.fans + ' 万</b></div>' +
+    '    <div class="legend-row"><span>互动率</span><b>' + c.engage + ' %</b></div>' +
+    '    <div class="legend-row"><span>历史带货 GMV</span><b>' + c.gmv + ' 万</b></div>' +
+    '    <div class="legend-row"><span>报价</span><b>¥' + c.price + ' / 条</b></div>' +
+    '    <div class="legend-row"><span>地区</span><b>' + c.region + '</b></div>' +
+    '  </div>' +
+    '</div>' +
+    '<div class="divider"></div>' +
+    '<h4 style="font-size:13px;margin-bottom:9px">内容标签分布</h4>' +
+    ranks.map(function (r, i) {
+      var p = parseInt(r.split(' ')[1], 10);
+      return '<div style="margin-bottom:8px"><div class="muted" style="font-size:11.5px">' + r.split(' ')[0] + '</div><div class="bar"><i style="width:' + p + '%"></i></div></div>';
+    }).join('') +
+    '<div class="divider"></div>' +
+    '<h4 style="font-size:13px;margin-bottom:9px">达人特点标签</h4>' +
+    '<div class="row" style="gap:8px">' + c.grad.map(function (g) { return '<span class="sellpoint show">' + g + '</span>'; }).join('') + '</div>' +
+    '<div class="divider"></div>' +
+    '<div class="row">' +
+    '  <button class="btn primary" id="mcMatch">用该达人做匹配</button>' +
+    '  <button class="btn" id="mcScript">生成拍摄脚本</button>' +
+    '  <button class="btn pink" id="mcRemind">发送履约提醒</button>' +
+    '</div>';
+
+  $('#mcMatch').addEventListener('click', function () {
+    closeModal('modalCreator');
+    switchTo('s-match');
+    $('#matchProduct').value = PRODUCTS[0].sku;
+    runMatch();
+  });
+  $('#mcScript').addEventListener('click', function () {
+    closeModal('modalCreator');
+    switchTo('s-script');
+    $('#scCreator').value = c.id;
+    runScript();
+  });
+  $('#mcRemind').addEventListener('click', function () {
+    toast('已向 ' + c.name + ' 发送履约提醒（企微）', 'ok');
+  });
+
+  openModal('modalCreator');
+}
+
+function switchTo(secId) {
+  $$('#mainTabs .tab').forEach(function (t) {
+    t.classList.toggle('active', t.dataset.sec === secId);
+  });
+  $$('.section').forEach(function (s) { s.classList.toggle('active', s.id === secId); });
+}
+
+function initFilters() {
+  $$('#tagFilter .chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      $$('#tagFilter .chip').forEach(function (c) { c.classList.remove('active'); });
+      chip.classList.add('active');
+      state.tag = chip.dataset.tag;
+      renderCreators();
+      toast('已筛选标签：' + state.tag + '，命中 ' + filteredCreators().length + ' 位达人');
+    });
+  });
+  $('#creatorSearch').addEventListener('input', function (e) {
+    state.keyword = e.target.value;
+    renderCreators();
+  });
+  $('#sortCreator').addEventListener('change', function (e) {
+    state.sort = e.target.value;
+    renderCreators();
+    toast('已切换排序方式');
+  });
+}
+
+/* ---------------- 匹配推荐 ---------------- */
+function initMatchSelectors() {
+  var html = PRODUCTS.map(function (p) {
+    return '<option value="' + p.sku + '">' + p.sku + ' · ' + p.name + '</option>';
+  }).join('');
+  $('#matchProduct').innerHTML = html;
+  $('#spProduct').innerHTML = html;
+  $('#scProduct').innerHTML = html;
+  $('#scCreator').innerHTML = CREATORS.map(function (c) {
+    return '<option value="' + c.id + '">' + c.name + '（' + c.tag + ' · ' + c.fans + '万）</option>';
+  }).join('');
+  $('#matchProduct').addEventListener('change', function (e) { state.matchProduct = e.target.value; });
+
+  $$('#matchWeight .chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      $$('#matchWeight .chip').forEach(function (c) { c.classList.remove('active'); });
+      chip.classList.add('active');
+      state.matchWeight = chip.dataset.w;
+    });
+  });
+  $('#btnMatch').addEventListener('click', runMatch);
+}
+
+/** 计算匹配得分（演示用的确定性算法） */
+function scoreCreator(c, product, weight) {
+  var aff = (AFFINITY[c.tag] && AFFINITY[c.tag][product.cat]) || 0.4;
+  var fansScore = Math.min(c.fans / 650, 1);
+  var engageScore = Math.min(c.engage / 14, 1);
+  var costScore = Math.max(0, 1 - c.price / 55000);
+  var base;
+  if (weight === '粉丝量优先') base = aff * 0.30 + fansScore * 0.45 + engageScore * 0.15 + costScore * 0.10;
+  else if (weight === '内容契合优先') base = aff * 0.62 + fansScore * 0.12 + engageScore * 0.18 + costScore * 0.08;
+  else if (weight === '低成本优先') base = aff * 0.32 + fansScore * 0.10 + engageScore * 0.18 + costScore * 0.40;
+  else base = aff * 0.45 + fansScore * 0.20 + engageScore * 0.20 + costScore * 0.15;
+  var score = Math.round(base * 1000) / 10;
+  return { score: Math.min(score, 99.5), aff: aff };
+}
+
+function runMatch() {
+  var sku = $('#matchProduct').value;
+  var product = PRODUCTS.filter(function (p) { return p.sku === sku; })[0];
+  var box = $('#matchResult');
+  box.innerHTML = '<p class="muted" style="font-size:12.5px">⏳ 正在调用 match_recommend（向量检索 + 权重打分）…</p>';
+  $('#matchCount').textContent = '计算中';
+
+  setTimeout(function () {
+    var ranked = CREATORS.map(function (c) {
+      var r = scoreCreator(c, product, state.matchWeight);
+      return { c: c, score: r.score, aff: r.aff };
+    }).sort(function (a, b) { return b.score - a.score; }).slice(0, 6);
+
+    box.innerHTML = ranked.map(function (x, i) {
+      var c = x.c;
+      var reason;
+      if (x.aff >= 0.85) reason = '内容垂类与「' + product.cat + '」高度契合（相似度 ' + Math.round(x.aff * 100) + '%），历史同类目转化表现优秀。';
+      else if (x.aff >= 0.65) reason = '内容标签「' + c.tag + '」可自然承载该商品场景，粉丝画像与目标人群重叠度较高。';
+      else reason = '垂类契合度一般（' + Math.round(x.aff * 100) + '%），但粉丝量/报价组合性价比突出，适合做测试性投放。';
+      reason += ' 建议卖点优先使用：' + product.points.slice(0, 2).join('、') + '。';
+      return '' +
+        '<div class="match-item">' +
+        '  <div class="rank ' + (i === 0 ? 't1' : (i === 1 ? 't2' : '')) + '">' + (i + 1) + '</div>' +
+        '  <div>' +
+        '    <div style="display:flex;justify-content:space-between;gap:10px">' +
+        '      <b style="font-size:13.5px">' + escapeHtml(c.name) + '</b>' +
+        '      <span class="muted mono" style="font-size:11.5px">' + c.fans + '万 · ' + c.engage + '% · ¥' + c.price + '</span>' +
+        '    </div>' +
+        '    <div class="bar"><i data-w="' + x.score + '"></i></div>' +
+        '    <div class="reason">' + reason + '</div>' +
+        '  </div>' +
+        '  <div style="text-align:right">' +
+        '    <div class="mono" style="font-weight:800;font-size:16px;color:#25F4EE">' + x.score.toFixed(1) + '</div>' +
+        '    <button class="btn sm primary" style="margin-top:6px" data-confirm="' + c.id + '">确认建联</button>' +
+        '  </div>' +
+        '</div>';
+    }).join('');
+
+    // 进度条动画
+    setTimeout(function () {
+      $$('.bar > i', box).forEach(function (el) { el.style.width = el.dataset.w + '%'; });
+    }, 60);
+
+    $$('[data-confirm]', box).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var cid = b.dataset.confirm;
+        var c = CREATORS.filter(function (x) { return x.id === cid; })[0];
+        b.textContent = '已建联 ✓';
+        b.disabled = true;
+        c.status = '待收样';
+        if (!FULFILLMENT.some(function (f) { return f.cid === cid && f.sku === sku; })) {
+          FULFILLMENT.push({ cid: cid, sku: sku, node: '待收样', due: 6, state: 'normal' });
+          renderFulfillment();
+        }
+        toast('已将 ' + c.name + ' 加入建联队列（' + product.name + '）', 'ok');
+      });
+    });
+
+    var avg = ranked.reduce(function (s, x) { return s + x.score; }, 0) / ranked.length;
+    $('#matchCount').textContent = 'Top' + ranked.length + ' · 均分 ' + avg.toFixed(1);
+    toast('匹配完成：调用 match_recommend，耗时 412ms', 'ok');
+  }, 700);
+}
+
+/* ---------------- 卖点提取 ---------------- */
+var extractTimer = null;
+function runExtract() {
+  var sku = $('#spProduct').value;
+  var p = PRODUCTS.filter(function (x) { return x.sku === sku; })[0];
+  var prog = $('#spProg');
+  var log = $('#spLog');
+  var tagsBox = $('#spTags');
+  var status = $('#spStatus');
+  tagsBox.innerHTML = '';
+  prog.style.width = '0%';
+  status.textContent = 'running…';
+  log.textContent = '[start] product_insight sku=' + sku + '\n';
+  if (extractTimer) clearInterval(extractTimer);
+
+  var step = 0;
+  var steps = ['读取商品标题与详情…', '解析 2,148 条用户评价…', '对比同价位竞品差异点…', '标签去重与置信度排序…', '写入 SKU 卖点库…'];
+  extractTimer = setInterval(function () {
+    step++;
+    var pct = Math.min(100, Math.round(step / steps.length * 100));
+    prog.style.width = pct + '%';
+    log.textContent += '[' + pad(step) + '] ' + steps[step - 1] + '  ' + pct + '%\n';
+    log.scrollTop = log.scrollHeight;
+    if (step >= steps.length) {
+      clearInterval(extractTimer);
+      extractTimer = null;
+      status.textContent = 'done · ' + p.points.length + ' points';
+      log.textContent += '[done] 输出 ' + p.points.length + ' 个卖点标签，平均置信度 0.87\n';
+      log.scrollTop = log.scrollHeight;
+      // 标签逐个浮现
+      p.points.forEach(function (pt, i) {
+        setTimeout(function () {
+          var el = document.createElement('span');
+          el.className = 'sellpoint';
+          el.textContent = '✓ ' + pt + '  ' + (95 - i * 4) + '%';
+          tagsBox.appendChild(el);
+          setTimeout(function () { el.classList.add('show'); }, 30);
+          $('#kpiTags').textContent = parseInt($('#kpiTags').textContent, 10) + 1;
+        }, i * 210);
+      });
+      setTimeout(function () { toast('卖点提取完成：' + p.name, 'ok'); }, p.points.length * 210 + 200);
+    }
+  }, 340);
+}
+
+/* ---------------- 拍摄脚本 ---------------- */
+function buildScripts(creator, product, style) {
+  var p1 = product.points[0], p2 = product.points[1] || product.points[0], p3 = product.points[2] || product.points[0];
+  return [
+    {
+      version: '版本 A · 剧情种草',
+      tone: '情绪共鸣 + 场景化植入',
+      hook: '0-3s｜' + creator.name + ' 的生活化痛点开场（' + creator.grad[0] + ' 风格）',
+      shots: [
+        { t: '0-3s 开场钩子', d: '痛点场景直接呈现，字幕抛出疑问句，前 3 秒不出现商品。' },
+        { t: '3-15s 情境展开', d: '延续「' + creator.tag + '」人群日常，自然引出需求点。' },
+        { t: '15-32s 卖点演示', d: '围绕「' + p1 + '」与「' + p2 + '」做一次可验证的演示动作。' },
+        { t: '32-45s 促单收尾', d: '报出价格锚点与限时权益，引导点击购物车。' }
+      ],
+      rhythm: '前 3 秒强钩子 → 中段每 5 秒一个信息点 → 结尾 8 秒促单'
+    },
+    {
+      version: '版本 B · 测评对比',
+      tone: '理性说服 + 数据反差',
+      hook: '0-3s｜同品类 A/B 对比画面，制造悬念',
+      shots: [
+        { t: '0-3s 对比悬念', d: '把本品与同价位产品并排放置，只展示差异结果。' },
+        { t: '3-18s 实测过程', d: '用可量化的方式验证「' + p2 + '」，保留原始素材感。' },
+        { t: '18-34s 结论输出', d: '给出对比结论，强调「' + p3 + '」的不可替代性。' },
+        { t: '34-45s 价格锚点', d: '与本类目均价对比，释放优惠信息。' }
+      ],
+      rhythm: '信息密度高，每 6 秒一个结论，适合 ' + creator.tag + ' 类理性受众'
+    },
+    {
+      version: '版本 C · 口播硬广',
+      tone: '直接高效 + 强转化',
+      hook: '0-3s｜直视镜头抛出最强卖点「' + p1 + '」',
+      shots: [
+        { t: '0-3s 卖点直给', d: '无铺垫，直接口播核心卖点，配合大字幕。' },
+        { t: '3-20s 卖点连击', d: '依次口播「' + p1 + '」「' + p2 + '」「' + p3 + '」，每点配一个实拍画面。' },
+        { t: '20-35s 使用体验', d: '真人口播使用感受，结合粉丝常见疑问答疑。' },
+        { t: '35-45s 行动召唤', d: '明确引导：点购物车、限时、赠品。' }
+      ],
+      rhythm: '语速偏快，卖点每 8 秒一个，适合投放型短视频'
+    }
+  ].map(function (s) { s.style = style; return s; });
+}
+
+var scriptTitles = ['「早八人自救」', '「一杯顶三杯」', '「回购第 5 次」'];
+function renderScriptCards(list) {
+  var box = $('#scriptResult');
+  box.innerHTML = list.map(function (s, i) {
+    return '' +
+      '<article class="script-card">' +
+      '  <div class="row" style="justify-content:space-between">' +
+      '    <h3 style="font-size:13.5px">' + s.version + '</h3>' +
+      '    <span class="pill ' + (i === 1 ? 'p' : '') + '">' + s.style + '</span>' +
+      '  </div>' +
+      '  <p class="muted" style="font-size:11.5px;margin:7px 0 0">' + s.creatorName + ' × ' + s.productName + '</p>' +
+      '  <div class="divider"></div>' +
+      '  <p style="font-size:12px;color:#25F4EE;margin:0">🎬 钩子：' + s.hook + '</p>' +
+      s.shots.map(function (sh) {
+        return '<div class="shot"><h5>' + sh.t + '</h5><p>' + sh.d + '</p></div>';
+      }).join('') +
+      '  <div class="divider"></div>' +
+      '  <p class="muted" style="font-size:11.5px;margin:0">⏱ 节奏：' + s.rhythm + '</p>' +
+      '  <div class="row" style="margin-top:11px">' +
+      '    <button class="btn sm primary" data-copy="' + i + '">复制脚本</button>' +
+      '    <button class="btn sm" data-push="' + i + '">推送给达人</button>' +
+      '  </div>' +
+      '</article>';
+  }).join('');
+
+  $$('[data-copy]', box).forEach(function (b) {
+    b.addEventListener('click', function () {
+      var s = list[parseInt(b.dataset.copy, 10)];
+      var txt = s.version + '\n' + s.hook + '\n' + s.shots.map(function (x) { return x.t + '：' + x.d; }).join('\n');
+      if (navigator.clipboard) { navigator.clipboard.writeText(txt).catch(function () {}); }
+      toast('脚本已复制到剪贴板（' + s.version + '）', 'ok');
+    });
+  });
+  $$('[data-push]', box).forEach(function (b) {
+    b.addEventListener('click', function () {
+      var s = list[parseInt(b.dataset.push, 10)];
+      b.textContent = '已推送 ✓';
+      b.disabled = true;
+      toast('已通过企微推送给 ' + s.creatorName + '：' + s.version, 'ok');
+    });
+  });
+}
+
+function runScript() {
+  var cid = $('#scCreator').value;
+  var sku = $('#scProduct').value;
+  var style = $('#scStyle').value;
+  var c = CREATORS.filter(function (x) { return x.id === cid; })[0];
+  var p = PRODUCTS.filter(function (x) { return x.sku === sku; })[0];
+  $('#scriptResult').innerHTML = '<p class="muted" style="font-size:12.5px">⏳ 正在调用 script_generate，结合达人特点与卖点生成分镜…</p>';
+  setTimeout(function () {
+    var list = buildScripts(c, p, style).map(function (s, i) {
+      s.creatorName = c.name;
+      s.productName = p.name;
+      s.title = scriptTitles[i];
+      return s;
+    });
+    renderScriptCards(list);
+    toast('已生成 3 版脚本（' + style + '）', 'ok');
+  }, 600);
+}
+
+/* ---------------- 履约看板 ---------------- */
+function renderFulfillment() {
+  var tbody = $('#fulfillTable');
+  tbody.innerHTML = FULFILLMENT.map(function (f, idx) {
+    var c = CREATORS.filter(function (x) { return x.id === f.cid; })[0] || { name: f.cid };
+    var p = PRODUCTS.filter(function (x) { return x.sku === f.sku })[0] || { name: f.sku };
+    var dueTxt, statePill;
+    if (f.state === 'done') { dueTxt = '已完成'; statePill = '<span class="pill g">已提交</span>'; }
+    else if (f.state === 'late') { dueTxt = '<span style="color:#FE2C55;font-weight:700">超时 ' + Math.abs(f.due) + ' 天</span>'; statePill = '<span class="pill p"><span class="dot err"></span>超时</span>'; }
+    else if (f.state === 'warn') { dueTxt = '<span style="color:#FFB020">剩余 ' + f.due + ' 天</span>'; statePill = '<span class="pill w"><span class="dot warn"></span>临期</span>'; }
+    else { dueTxt = '剩余 ' + f.due + ' 天'; statePill = '<span class="pill">正常</span>'; }
+    var action = (f.state === 'done')
+      ? '<button class="btn sm" disabled>无需操作</button>'
+      : '<button class="btn sm ' + (f.state === 'late' ? 'pink' : '') + '" data-remind="' + idx + '">一键催办</button>';
+    return '<tr>' +
+      '<td><b>' + escapeHtml(c.name) + '</b><div class="muted" style="font-size:11px">' + c.tag + '</div></td>' +
+      '<td class="muted" style="font-size:12px">' + escapeHtml(p.name) + '</td>' +
+      '<td>' + f.node + '</td>' +
+      '<td class="mono" style="font-size:12px">' + dueTxt + '</td>' +
+      '<td>' + statePill + '</td>' +
+      '<td>' + action + '</td>' +
+      '</tr>';
+  }).join('');
+
+  $$('[data-remind]', tbody).forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = parseInt(b.dataset.remind, 10);
+      var f = FULFILLMENT[i];
+      var c = CREATORS.filter(function (x) { return x.id === f.cid; })[0];
+      if (f.state === 'late') {
+        f.state = 'normal';
+        f.node = '创作中';
+        f.due = 3;
+        var cc = CREATORS.filter(function (x) { return x.id === f.cid; })[0];
+        if (cc) cc.status = '创作中';
+        toast('已升级催办并重置节点：' + c.name + ' 回到「创作中」', 'warn');
+      } else {
+        f.due = Math.max(1, f.due - 1);
+        toast('已向 ' + c.name + ' 发送履约提醒（企微），截止日已顺延 1 天', 'ok');
+      }
+      renderFulfillment();
+      renderTimeline();
+      renderCreators();
+      updateLateKpi();
+    });
+  });
+  updateLateKpi();
+}
+
+function updateLateKpi() {
+  var n = FULFILLMENT.filter(function (f) { return f.state === 'late'; }).length;
+  $('#kpiLate').textContent = n;
+}
+
+function renderTimeline() {
+  var worst = FULFILLMENT.filter(function (f) { return f.state === 'late'; })[0] || FULFILLMENT[0];
+  var c = CREATORS.filter(function (x) { return x.id === worst.cid; })[0] || { name: '—' };
+  var nodes = [
+    { t: '建联确认', sub: c.name + ' 已确认合作 · 已完成', cls: 'done' },
+    { t: '寄样 / 收样', sub: '物流已签收 · 已完成', cls: 'done' },
+    { t: '创作拍摄', sub: worst.state === 'late' ? '超时未开拍，已触发催办' : '进行中 · 预计 2 天内完成', cls: worst.state === 'late' ? 'late' : 'now' },
+    { t: '内容提交', sub: '待达人提交初稿', cls: '' },
+    { t: '审核发布', sub: '运营审核 + 合规校验', cls: '' },
+    { t: '数据回收', sub: '7 天带货数据回传与归因', cls: '' }
+  ];
+  $('#timeline').innerHTML = nodes.map(function (n) {
+    return '<div class="tl-node ' + n.cls + '"><div class="tl-title">' + n.t + '</div><div class="tl-sub">' + n.sub + '</div></div>';
+  }).join('');
+}
+
+/* ---------------- 漏斗看板 ---------------- */
+function initFunnel() {
+  $$('.funnel-lv').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var lv = parseInt(el.dataset.lv, 10);
+      var d = FUNNEL_DETAIL[lv];
+      $('#funnelDetail').innerHTML = '<h4 style="font-size:13px;margin-bottom:9px">' + d.lv + ' · 明细</h4>' +
+        d.rows.map(function (r) {
+          return '<div class="legend-row"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>';
+        }).join('');
+      toast('已展开漏斗层级：' + d.lv);
+    });
+  });
+  $('#funnelRange').addEventListener('change', function (e) {
+    toast('漏斗数据已切换为：' + e.target.value + '（演示数据不变）');
+  });
+}
+
+/* ---------------- 合规中心 ---------------- */
+function renderComply() {
+  $('#complyList').innerHTML = COMPLY.map(function (item, i) {
+    return '<div class="comply-item">' +
+      '<div><div style="font-size:13px">' + item.k + '</div>' +
+      '<div class="muted" style="font-size:11.5px">' + (item.on ? '已启用' : '已关闭') + ' · 策略 ID: CMP-' + pad(i + 1) + '</div></div>' +
+      '<div class="switch ' + (item.on ? 'on' : '') + '" data-cmp="' + i + '"></div>' +
+      '</div>';
+  }).join('');
+  $$('[data-cmp]').forEach(function (sw) {
+    sw.addEventListener('click', function () {
+      var i = parseInt(sw.dataset.cmp, 10);
+      COMPLY[i].on = !COMPLY[i].on;
+      renderComply();
+      toast('合规策略「' + COMPLY[i].k + '」已' + (COMPLY[i].on ? '启用' : '关闭'), COMPLY[i].on ? 'ok' : 'warn');
+    });
+  });
+}
+
+/* ---------------- 弹窗控制 ---------------- */
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function initModals() {
+  $$('[data-close]').forEach(function (b) {
+    b.addEventListener('click', function () { closeModal(b.dataset.close); });
+  });
+  $$('.modal-mask').forEach(function (m) {
+    m.addEventListener('click', function (e) { if (e.target === m) m.classList.remove('show'); });
+  });
+  $('#btnAddCreator').addEventListener('click', function () { openModal('modalAdd'); });
+  $('#btnConfirmAdd').addEventListener('click', function () {
+    var name = $('#ncName').value.trim() || ('@新达人' + (CREATORS.length + 1));
+    var fans = parseFloat($('#ncFans').value) || 20;
+    var tag = $('#ncTag').value;
+    var region = $('#ncRegion').value || '华东';
+    var engage = parseFloat($('#ncEngage').value) || 5;
+    var price = parseFloat($('#ncPrice').value) || 5000;
+    var palette = ['linear-gradient(135deg,#25F4EE,#0E7490)', 'linear-gradient(135deg,#FE2C55,#7C1D3F)', 'linear-gradient(135deg,#8B5CF6,#312E81)', 'linear-gradient(135deg,#F97316,#7C2D12)'];
+    var nc = {
+      id: 'C' + pad(CREATORS.length + 1), name: name, fans: fans, tag: tag, status: '待收样',
+      engage: engage, price: price, gmv: Math.round(fans * 0.5 * 10) / 10, region: region,
+      gender: '未知', age: '25-34', grad: ['新入库', '待验证', 'AI 初筛通过'],
+      color: palette[CREATORS.length % palette.length], views: (fans * 3.2).toFixed(1) + '万'
+    };
+    CREATORS.push(nc);
+    closeModal('modalAdd');
+    renderCreators();
+    switchTo('s-creator');
+    toast('已新增达人 ' + name + ' 并加入建联池，正在触发 AI 匹配…', 'ok');
+    setTimeout(function () {
+      state.matchProduct = PRODUCTS[0].sku;
+      $('#matchProduct').value = PRODUCTS[0].sku;
+      var product = PRODUCTS[0];
+      var r = scoreCreator(nc, product, state.matchWeight);
+      toast('匹配完成：' + name + ' 对「' + product.name + '」契合度 ' + r.score.toFixed(1) + ' 分', r.score > 70 ? 'ok' : 'warn');
+    }, 900);
+    $('#ncName').value = '';
+  });
+}
+
+/* ---------------- MCP 面板 ---------------- */
+function renderMcp() {
+  var body = $('#mcpBody');
+  body.innerHTML = MCP_TOOLS.map(function (t, i) {
+    return '' +
+      '<section class="tool" data-tool="' + i + '">' +
+      '  <header class="tool-head" data-toggle="' + i + '">' +
+      '    <div><div class="tool-name">' + t.name + '</div><div class="tool-desc">' + t.desc + '</div></div>' +
+      '    <span class="pill" style="flex:none">展开</span>' +
+      '  </header>' +
+      '  <div class="tool-body">' +
+      '    <p class="sec-label">parameters (JSON Schema)</p>' +
+      '    <div class="codeblock">' + escapeHtml(JSON.stringify(t.params, null, 2)) + '</div>' +
+      '    <p class="sec-label">返回示例 (result)</p>' +
+      '    <div class="codeblock">' + escapeHtml(JSON.stringify(t.result, null, 2)) + '</div>' +
+      '    <div class="row" style="margin-top:11px">' +
+      '      <button class="btn sm primary" data-call="' + i + '">▶ 模拟调用</button>' +
+      '      <span class="muted" style="font-size:11px">实际调用将携带当前会话鉴权信息</span>' +
+      '    </div>' +
+      '    <div class="codeblock res" data-res="' + i + '" style="display:none"></div>' +
+      '  </div>' +
+      '</section>';
+  }).join('');
+
+  $$('[data-toggle]', body).forEach(function (h) {
+    h.addEventListener('click', function () {
+      var sec = h.parentNode;
+      sec.classList.toggle('open');
+      $('.pill', h).textContent = sec.classList.contains('open') ? '收起' : '展开';
+    });
+  });
+  $$('[data-call]', body).forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = parseInt(b.dataset.call, 10);
+      var t = MCP_TOOLS[i];
+      var out = $('[data-res="' + i + '"]', body);
+      out.style.display = 'block';
+      out.textContent = '// calling ' + t.name + ' …';
+      b.disabled = true;
+      setTimeout(function () {
+        var payload = JSON.parse(JSON.stringify(t.result));
+        payload._meta = { tool: t.name, latency_ms: 180 + Math.floor(Math.random() * 400), mocked: true, ts: new Date().toISOString() };
+        out.textContent = '// ' + t.name + ' → 200 OK\n' + JSON.stringify(payload, null, 2);
+        b.disabled = false;
+        toast('MCP 调用成功：' + t.name, 'ok');
+      }, 520);
+    });
+  });
+}
+function initMcp() {
+  renderMcp();
+  $('#mcpFab').addEventListener('click', function () { $('#mcpDrawer').classList.add('open'); });
+  $('#mcpClose').addEventListener('click', function () { $('#mcpDrawer').classList.remove('open'); });
+}
+
+/* ---------------- 其他按钮绑定 ---------------- */
+function initMiscButtons() {
+  $('#btnExtract').addEventListener('click', runExtract);
+  $('#btnScript').addEventListener('click', runScript);
+  $('#btnScriptAll').addEventListener('click', function () {
+    var top = CREATORS.slice().sort(function (a, b) { return b.fans - a.fans; }).slice(0, 5);
+    toast('已为 Top5 达人生成批量脚本任务：' + top.map(function (c) { return c.name; }).join('、'), 'ok');
+  });
+  $('#btnRemindAll').addEventListener('click', function () {
+    var late = FULFILLMENT.filter(function (f) { return f.state === 'late'; });
+    if (!late.length) { toast('当前没有超时任务', 'warn'); return; }
+    late.forEach(function (f) {
+      f.state = 'normal';
+      f.node = '创作中';
+      f.due = 3;
+      var c = CREATORS.filter(function (x) { return x.id === f.cid; })[0];
+      if (c) c.status = '创作中';
+    });
+    renderFulfillment();
+    renderTimeline();
+    renderCreators();
+    toast('已批量催办 ' + late.length + ' 个超时任务，节点已重置', 'ok');
+  });
+  $('#btnAudit').addEventListener('click', function () {
+    toast('审计记录导出中…（演示：已生成 128 条记录的快照）', 'ok');
+  });
+}
+
+/* ---------------- 启动 ---------------- */
+function boot() {
+  initTabs();
+  initFilters();
+  initMatchSelectors();
+  initModals();
+  initFunnel();
+  initMcp();
+  initMiscButtons();
+  renderCreators();
+  renderFulfillment();
+  renderTimeline();
+  renderComply();
+  $('#kpiSkus').textContent = PRODUCTS.length;
+  var initialTags = PRODUCTS.reduce(function (s, p) { return s + p.points.length; }, 0);
+  $('#kpiTags').textContent = 0;
+  setTimeout(function () { toast('工作台已就绪：达人池 ' + CREATORS.length + ' 人 / SKU ' + PRODUCTS.length + ' 个（共 ' + initialTags + ' 个可提取卖点）'); }, 700);
+}
+document.addEventListener('DOMContentLoaded', boot);
+</script>
+</body>
+</html>

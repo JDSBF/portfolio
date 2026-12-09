@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成均AI · 数字件档案平台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2394a3b8'/%3E%3Cpath d='M6 8h12v10H6zM8 4v4M16 4v4M10 14h4' stroke='%230a0e13' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/archive.css">
+</head>
+<body>
+
+<div id="app">
+  <header id="topbar">
+    <div class="brand">
+      <div class="mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#0a0e13" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 8h12v10H6z"/><path d="M8 4v4M16 4v4M10 14h4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="t">成均AI <span style="font-weight:400;color:var(--text2)">· 数字件档案平台</span></div>
+        <div class="sub">DIGITAL PART ARCHIVE · 一件一档全链路</div>
+      </div>
+      <span class="ver">DPA-ARCH v3.1.0</span>
+    </div>
+
+    <div class="top-search" id="search-area" style="margin-left:auto">
+      <span class="ic">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.4"/><path d="M15.6 15.6L21 21"/></svg>
+      </span>
+      <input id="global-search" placeholder="全局检索：档案号 / OE 码 / 名称 / 批次…">
+      <kbd>Ctrl K</kbd>
+      <div id="search-drop" class="drop-panel"></div>
+    </div>
+
+    <button class="icon-btn" id="btn-bell" title="消息通知">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.5 1.6 5.5 1.6 5.5H4.4S6 14 6 9.5z"/><path d="M10 18.5a2.1 2.1 0 0 0 4 0"/></svg>
+      <span class="dot" id="notice-dot"></span>
+      <div id="notice-drop" class="drop-panel" style="width:340px"></div>
+    </button>
+
+    <div class="user-chip">
+      <div class="avatar">成</div>
+      <div>
+        <div class="nm">王成均</div>
+        <div class="rl">档案治理主管</div>
+      </div>
+    </div>
+  </header>
+
+  <nav id="sidebar"></nav>
+
+  <div id="content-wrap">
+    <main id="content"></main>
+  </div>
+</div>
+
+<div id="overlay-root"></div>
+<div id="toast-root"></div>
+
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/engine.js"></script>
+<script src="assets/js/modules/m01_overview.js"></script>
+<script src="assets/js/modules/m02_search.js"></script>
+<script src="assets/js/modules/m03_detail.js"></script>
+<script src="assets/js/modules/m04_timeline.js"></script>
+<script src="assets/js/modules/m05_aftersales.js"></script>
+<script src="assets/js/modules/m06_staff.js"></script>
+<script src="assets/js/modules/m07_process.js"></script>
+<script src="assets/js/modules/m08_pipeline.js"></script>
+<script src="assets/js/modules/m09_govern.js"></script>
+<script src="assets/js/modules/m10_graph.js"></script>
+<script src="assets/js/modules/m11_agents.js"></script>
+<script src="assets/js/modules/m12_insights.js"></script>
+<script src="assets/js/app.js"></script>
+<!-- 平台门户 · 返回首页 -->
+<style>
+.cj-home-fab{position:fixed;left:18px;bottom:18px;z-index:420;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px 0 10px;border-radius:18px;background:rgba(13,23,38,.94);border:1px solid #24385a;color:#9db0c8;font-size:12px;cursor:pointer;text-decoration:none;box-shadow:0 10px 26px -10px rgba(0,0,0,.6);backdrop-filter:blur(8px);transition:all .15s;font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif}
+.cj-home-fab:hover{color:#f0cd7f;border-color:rgba(217,164,65,.55);transform:translateY(-2px)}
+.cj-home-fab svg{flex:none}
+</style>
+<a class="cj-home-fab" href="../首页_成均AI汽车和零配件行业智慧平台/index.html" title="返回平台首页">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/></svg>
+返回首页
+</a>
+</body>
+</html>

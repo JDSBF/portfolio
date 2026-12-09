@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>成均AI · 企业AI工作流编排</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:#fafafa;color:#1e293b;font-size:13px;line-height:1.45;overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;font-size:12.5px;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:12.5px;color:#1e293b}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#d3d8e0;border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:#bcc3cd}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- 顶部栏 ---------- */
+.topbar{
+  height:54px;flex:0 0 54px;background:#fff;border-bottom:1px solid #e6e8ee;
+  display:flex;align-items:center;gap:14px;padding:0 14px;position:relative;z-index:40;
+}
+.brand{display:flex;align-items:center;gap:8px;padding-right:14px;border-right:1px solid #eceff4}
+.brand-mark{
+  width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:#fff;
+  font-size:12px;font-weight:700;background:linear-gradient(135deg,#6d5cf6,#22b8cf);letter-spacing:-.5px;
+}
+.brand-name{font-size:14px;font-weight:700;letter-spacing:.2px}
+.brand-sub{font-size:11px;color:#94a3b8;margin-top:-2px}
+.top-mid{display:flex;align-items:center;gap:10px;min-width:0}
+.wf-title{font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px}
+.pill{display:inline-flex;align-items:center;gap:5px;height:21px;padding:0 8px;border-radius:11px;font-size:11px;font-weight:600;white-space:nowrap}
+.pill.pub{background:#ecfdf5;color:#15803d}
+.pill.draft{background:#fffbeb;color:#a16207}
+.pill.off{background:#f1f5f9;color:#64748b}
+.pill .dt{width:6px;height:6px;border-radius:50%;background:currentColor}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.btn{
+  height:29px;padding:0 12px;border-radius:7px;border:1px solid #e2e6ee;background:#fff;
+  font-weight:600;color:#475569;display:inline-flex;align-items:center;gap:6px;transition:.15s;
+}
+.btn:hover{background:#f8fafc;border-color:#cfd6e2;color:#1e293b}
+.btn.primary{background:#4f46e5;border-color:#4f46e5;color:#fff;box-shadow:0 1px 2px rgba(79,70,229,.3)}
+.btn.primary:hover{background:#4338ca;border-color:#4338ca}
+.btn.ghost{background:#fff}
+.btn.sm{height:25px;padding:0 9px;font-size:11.5px;border-radius:6px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.user{display:flex;align-items:center;gap:7px;padding-left:12px;border-left:1px solid #eceff4}
+.avatar{width:26px;height:26px;border-radius:50%;background:#eef2ff;color:#4f46e5;display:grid;place-items:center;font-weight:700;font-size:12px}
+.user-meta{font-size:11px;line-height:1.25}
+.user-meta b{display:block;font-size:12px;font-weight:650;color:#334155}
+.user-meta span{color:#94a3b8}
+
+/* ---------- 主布局 ---------- */
+.app{height:100%;display:flex;flex-direction:column}
+.body{flex:1;display:flex;min-height:0}
+
+/* ---------- 左侧栏 ---------- */
+.aside{
+  width:250px;flex:0 0 250px;background:#fff;border-right:1px solid #e6e8ee;
+  display:flex;flex-direction:column;min-height:0;
+}
+.side-tabs{display:flex;gap:2px;padding:8px 8px 0;border-bottom:1px solid #eff2f6}
+.side-tab{
+  flex:1;height:28px;border-radius:7px 7px 0 0;font-size:12px;font-weight:600;color:#94a3b8;
+  position:relative;top:1px;border-bottom:2px solid transparent;
+}
+.side-tab.on{color:#4f46e5;border-bottom-color:#4f46e5;background:#f8f9ff}
+.side-scroll{flex:1;overflow:auto;padding:10px}
+.side-note{font-size:11px;color:#94a3b8;padding:2px 4px 8px;line-height:1.5}
+.grp{margin-bottom:12px}
+.grp-hd{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#64748b;padding:0 4px 6px;letter-spacing:.4px}
+.grp-hd .cnt{margin-left:auto;font-weight:600;color:#a8b3c4;font-size:10.5px}
+.drag-item{
+  display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid #eceff4;border-left-width:3px;
+  border-radius:7px;background:#fff;margin-bottom:6px;cursor:grab;transition:.14s;user-select:none;
+}
+.drag-item:hover{box-shadow:0 2px 8px rgba(15,23,42,.08);transform:translateX(1px)}
+.drag-item:active{cursor:grabbing}
+.drag-item .nm{font-size:12.2px;font-weight:600;color:#334155}
+.drag-item .tp{font-size:10.5px;color:#94a3b8;margin-top:-1px}
+.drag-item .grip{margin-left:auto;color:#cbd5e1;font-size:13px;letter-spacing:-2px}
+
+.tpl-item{border:1px solid #eceff4;border-radius:8px;padding:9px 10px;margin-bottom:7px;background:#fff;transition:.14s}
+.tpl-item:hover{border-color:#d8def0;box-shadow:0 2px 10px rgba(15,23,42,.07)}
+.tpl-name{font-size:12.3px;font-weight:650;color:#334155}
+.tpl-desc{font-size:11px;color:#8b97a8;margin:3px 0 6px;line-height:1.45}
+.tpl-foot{display:flex;align-items:center;gap:6px}
+.tpl-tag{font-size:10.5px;color:#64748b;background:#f4f6fa;border-radius:4px;padding:1px 6px}
+.tpl-foot .btn{margin-left:auto}
+
+/* ---------- 中央区 ---------- */
+.center{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.wfstrip{
+  height:38px;flex:0 0 38px;background:#fff;border-bottom:1px solid #e6e8ee;
+  display:flex;align-items:center;gap:4px;padding:0 10px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;
+}
+.wfstrip::-webkit-scrollbar{height:0}
+.wf-tab{
+  height:25px;padding:0 10px;border-radius:14px;font-size:11.8px;font-weight:600;color:#64748b;
+  display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;transition:.14s;border:1px solid transparent;
+}
+.wf-tab:hover{background:#f4f6fa;color:#334155}
+.wf-tab.on{background:#eef2ff;color:#4338ca;border-color:#dbe2fe}
+.wf-tab .st{width:5px;height:5px;border-radius:50%}
+.st.pub{background:#22c55e}.st.draft{background:#f59e0b}.st.off{background:#cbd5e1}
+
+.toolbar{
+  height:36px;flex:0 0 36px;background:#fff;border-bottom:1px solid #e6e8ee;
+  display:flex;align-items:center;gap:6px;padding:0 10px;
+}
+.tb-sep{width:1px;height:18px;background:#edeff4;margin:0 3px}
+.zoom-lab{font-size:11.5px;color:#64748b;min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;color:#94a3b8}
+.hint{display:flex;align-items:center;gap:5px}
+.hint kbd{
+  font-family:inherit;font-size:10.5px;background:#f4f6fa;border:1px solid #e6e9f0;border-bottom-width:2px;
+  border-radius:4px;padding:1px 4px;color:#64748b;
+}
+
+.canvas{
+  position:relative;flex:1;overflow:hidden;background-color:#fafafa;
+  background-image:radial-gradient(circle,#d5dae3 1px,transparent 1px);
+  background-size:22px 22px;cursor:default;min-height:0;
+}
+.canvas.panning{cursor:grabbing}
+.world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+.world.smooth .node{transition:left .34s cubic-bezier(.4,0,.2,1),top .34s cubic-bezier(.4,0,.2,1)}
+#edgeLayer{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+#edgeLayer path.edge-hit{fill:none;stroke:transparent;stroke-width:14;pointer-events:stroke;cursor:pointer}
+#edgeLayer path.edge{fill:none;stroke:#8b95a6;stroke-width:1.6;pointer-events:none}
+#edgeLayer path.edge.sel{stroke:#4f46e5;stroke-width:2.2}
+#edgeLayer path.temp{fill:none;stroke:#4f46e5;stroke-width:1.8;stroke-dasharray:5 4;pointer-events:none}
+
+.node{
+  position:absolute;width:178px;height:62px;background:#fff;border-radius:8px;
+  border:1px solid #e6e9f0;border-left:3px solid #8b95a6;
+  box-shadow:0 1px 2px rgba(15,23,42,.05),0 4px 12px rgba(15,23,42,.04);
+  padding:6px 9px;cursor:grab;user-select:none;overflow:hidden;
+}
+.node:hover{box-shadow:0 2px 6px rgba(15,23,42,.08),0 8px 20px rgba(15,23,42,.07)}
+.node.sel{border-color:#4f46e5;box-shadow:0 0 0 2px rgba(79,70,229,.18),0 6px 18px rgba(79,70,229,.16)}
+.node.dragging{cursor:grabbing;z-index:9;box-shadow:0 10px 26px rgba(15,23,42,.16)}
+.node-hd{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:#94a3b8}
+.node-hd .kdot{width:6px;height:6px;border-radius:2px}
+.node-hd .nid{margin-left:auto;font-variant-numeric:tabular-nums;color:#c2cad6;font-weight:600}
+.node-ti{font-size:12.3px;font-weight:650;color:#1e293b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node-sub{font-size:10.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.port{
+  position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #b6c0cf;
+  top:26px;transition:.12s;
+}
+.port.pin{left:-6px}
+.port.pout{right:-6px;cursor:crosshair;border-color:#8b95a6}
+.port.pout:hover{background:#4f46e5;border-color:#4f46e5;transform:scale(1.25)}
+.node.sel .port{border-color:#4f46e5}
+.empty-canvas{
+  position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center;color:#a8b3c4;
+  font-size:12.5px;line-height:1.9;pointer-events:none;
+}
+.empty-canvas b{display:block;font-size:13.5px;color:#8894a6;margin-bottom:3px}
+
+/* ---------- 右侧属性抽屉 ---------- */
+.drawer{
+  width:312px;flex:0 0 312px;background:#fff;border-left:1px solid #e6e8ee;
+  display:flex;flex-direction:column;min-height:0;
+}
+.dr-hd{padding:11px 13px 9px;border-bottom:1px solid #eff2f6}
+.dr-title{display:flex;align-items:center;gap:7px}
+.dr-title b{font-size:13px;font-weight:650}
+.dr-kicker{font-size:10.5px;color:#a8b3c4;margin-top:2px;letter-spacing:.3px}
+.dr-body{flex:1;overflow:auto;padding:11px 13px}
+.fld{margin-bottom:10px}
+.fld label{display:block;font-size:11px;font-weight:650;color:#7b8798;margin-bottom:4px;letter-spacing:.2px}
+.fld input[type=text],.fld select,.fld textarea{
+  width:100%;border:1px solid #e2e6ee;border-radius:6px;background:#fcfdfe;padding:6px 8px;
+  outline:none;transition:.14s;
+}
+.fld input[type=text]:focus,.fld select:focus,.fld textarea:focus{border-color:#8b83f0;background:#fff;box-shadow:0 0 0 3px rgba(99,91,255,.1)}
+.fld textarea{resize:vertical;min-height:62px;line-height:1.5;font-size:12px}
+.fld .row2{display:flex;gap:8px}
+.fld .row2>div{flex:1}
+.dr-foot{border-top:1px solid #eff2f6;padding:9px 13px;display:flex;gap:7px;align-items:center}
+.dr-foot .btn.primary{padding:0 14px}
+.dr-empty{padding:26px 16px;text-align:center;color:#a8b3c4;font-size:12px;line-height:1.85}
+.dr-empty .ico{font-size:22px;color:#cfd6e2;margin-bottom:6px}
+.dr-stat{margin-top:14px;border-top:1px dashed #e8ebf1;padding-top:11px;text-align:left}
+.dr-stat .st-row{display:flex;font-size:11.5px;color:#7b8798;padding:2.5px 0}
+.dr-stat .st-row span:last-child{margin-left:auto;color:#334155;font-weight:650;font-variant-numeric:tabular-nums}
+.dr-meta{font-size:10.5px;color:#b0bac8;padding:0 13px 10px}
+
+/* ---------- 底部运行记录 ---------- */
+.bottom{border-top:1px solid #e2e6ee;background:#fff;display:flex;flex-direction:column;flex:0 0 auto}
+.bt-hd{height:34px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid #eff2f6}
+.bt-tab{height:26px;padding:0 10px;border-radius:6px;font-size:12px;font-weight:650;color:#94a3b8}
+.bt-tab.on{background:#f1f3ff;color:#4338ca}
+.bt-right{margin-left:auto;display:flex;align-items:center;gap:6px}
+.bt-right select{height:25px;border:1px solid #e2e6ee;border-radius:6px;background:#fcfdfe;padding:0 6px;font-size:11.5px;color:#475569;outline:none}
+.bt-right select:focus{border-color:#8b83f0}
+.bt-right input{height:25px;width:132px;border:1px solid #e2e6ee;border-radius:6px;background:#fcfdfe;padding:0 8px;font-size:11.5px;outline:none}
+.bt-right input:focus{border-color:#8b83f0;background:#fff}
+.bt-count{font-size:11px;color:#a8b3c4;padding-right:2px;font-variant-numeric:tabular-nums}
+.bt-body{height:196px;overflow:auto;transition:height .2s}
+.bottom.collapsed .bt-body{height:0;overflow:hidden}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl thead th{
+  position:sticky;top:0;background:#fbfcfd;text-align:left;font-size:10.5px;font-weight:700;color:#8b97a8;
+  padding:6px 12px;border-bottom:1px solid #eff2f6;letter-spacing:.4px;z-index:2;white-space:nowrap;
+}
+.tbl tbody td{padding:5.5px 12px;border-bottom:1px solid #f4f6fa;color:#475569;white-space:nowrap}
+.tbl tbody tr{cursor:pointer;transition:background .12s}
+.tbl tbody tr:hover{background:#f7f9ff}
+.tbl tbody tr.flash{animation:fl .9s ease-out}
+@keyframes fl{0%{background:#eef2ff}100%{background:transparent}}
+.tbl .mono{font-variant-numeric:tabular-nums;color:#64748b}
+.tbl .wfname{font-weight:600;color:#334155}
+.sp{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:650;padding:1px 7px;border-radius:8px}
+.sp.ok{background:#ecfdf5;color:#15803d}
+.sp.fail{background:#fef2f2;color:#b91c1c}
+.sp.skip{background:#f1f5f9;color:#64748b}
+.sp .d{width:5px;height:5px;border-radius:50%;background:currentColor}
+.ovw{padding:11px 14px;font-size:12px;color:#475569;line-height:1.95}
+.ovw .kv{display:flex;gap:26px;flex-wrap:wrap;margin-bottom:8px}
+.ovw .kv div b{color:#1e293b;font-size:13px}
+.ovw .kv div span{color:#94a3b8;font-size:11px;margin-left:4px}
+.bars{display:flex;align-items:flex-end;gap:5px;height:52px;margin-top:4px}
+.bars i{flex:1;background:#dfe3fb;border-radius:2px 2px 0 0;min-height:3px;transition:height .4s}
+.bars i.hi{background:#8b83f0}
+
+/* ---------- 提示 / 弹层 ---------- */
+.toast-wrap{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;gap:7px;z-index:120;align-items:center;pointer-events:none}
+.toast{
+  background:#1e293b;color:#fff;font-size:12.3px;padding:7px 15px;border-radius:8px;
+  box-shadow:0 8px 24px rgba(15,23,42,.24);animation:tin .22s ease-out;display:flex;align-items:center;gap:7px;
+}
+.toast.ok{background:#0f766e}
+.toast.warn{background:#b45309}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.34);z-index:110;display:flex;align-items:center;justify-content:center;animation:tin .16s ease-out}
+.dlg{background:#fff;border-radius:12px;width:400px;box-shadow:0 24px 60px rgba(15,23,42,.24);overflow:hidden}
+.dlg-hd{padding:13px 16px 0;font-size:13.5px;font-weight:700}
+.dlg-bd{padding:8px 16px 4px;font-size:12.3px;color:#5a6678;line-height:1.7}
+.dlg-ft{padding:12px 16px 14px;display:flex;justify-content:flex-end;gap:8px}
+.dlg.wide{width:496px}
+.trace{border:1px solid #eff2f6;border-radius:8px;margin:6px 0 2px;max-height:236px;overflow:auto}
+.trace-row{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #f5f7fa;font-size:12px}
+.trace-row:last-child{border-bottom:none}
+.trace-row .no{width:16px;color:#c2cad6;font-size:10.5px;font-variant-numeric:tabular-nums}
+.trace-row .nm{flex:1;color:#3d4859;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trace-row .ms{color:#94a3b8;font-size:11px;font-variant-numeric:tabular-nums}
+.kvlist{font-size:12px;color:#5a6678;line-height:1.95}
+.kvlist b{color:#1e293b;font-weight:650}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= 顶部栏 ================= -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">成</div>
+      <div>
+        <div class="brand-name">成均AI</div>
+        <div class="brand-sub">企业AI工作流编排</div>
+      </div>
+    </div>
+    <a class="gohome" href="index.html" title="返回首页" style="display:inline-flex;align-items:center;gap:5px;margin-left:14px;padding:3px 10px;border:1px solid currentColor;border-radius:999px;font-size:11.5px;color:inherit;text-decoration:none;opacity:.75;white-space:nowrap">← 返回首页</a>
+    <div class="top-mid">
+      <span class="wf-title" id="topWfName">新订单自动报价流</span>
+      <span class="pill pub" id="topWfStatus"><i class="dt"></i>已发布</span>
+      <span id="topWfMeta" style="font-size:11px;color:#a8b3c4"></span>
+    </div>
+    <div class="top-right">
+      <button class="btn ghost" id="btnSave">保存</button>
+      <button class="btn primary" id="btnPublish">发布</button>
+      <div class="user">
+        <div class="avatar">宋</div>
+        <div class="user-meta"><b>宋宁</b><span>运营 · 流程编排</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="body">
+
+    <!-- ================= 左侧栏 ================= -->
+    <aside class="aside">
+      <div class="side-tabs">
+        <button class="side-tab on" data-side="lib">节点库</button>
+        <button class="side-tab" data-side="tpl">模板库</button>
+      </div>
+      <div class="side-scroll" id="sideLib"></div>
+      <div class="side-scroll" id="sideTpl" style="display:none"></div>
+      <div class="dr-meta" id="sideMeta">编排人 宋宁 · 开发 秦朗</div>
+    </aside>
+
+    <!-- ================= 中央区 ================= -->
+    <div class="center">
+      <div class="wfstrip" id="wfStrip"></div>
+      <div class="toolbar">
+        <button class="btn sm ghost" id="btnLayout" title="按层级重新排布节点">自动布局</button>
+        <button class="btn sm ghost" id="btnDel" title="删除选中节点或连线">删除</button>
+        <div class="tb-sep"></div>
+        <button class="btn sm ghost" id="btnZoomOut" title="缩小">−</button>
+        <span class="zoom-lab" id="zoomLab">100%</span>
+        <button class="btn sm ghost" id="btnZoomIn" title="放大">+</button>
+        <button class="btn sm ghost" id="btnFit" title="缩放到可视图内">适应</button>
+        <div class="tb-right">
+          <span class="hint"><kbd>拖</kbd>端口连线</span>
+          <span class="hint"><kbd>Del</kbd>删除</span>
+          <span class="hint"><kbd>空格</kbd>拖动画布</span>
+        </div>
+      </div>
+      <div class="canvas" id="canvas">
+        <div class="world" id="world">
+          <svg id="edgeLayer" width="6000" height="4000"></svg>
+        </div>
+        <div class="empty-canvas" id="emptyCanvas" style="display:none">
+          <b>该工作流画布为空</b>
+          从左侧节点库拖入节点开始编排
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 右侧属性抽屉 ================= -->
+    <aside class="drawer">
+      <div class="dr-hd">
+        <div class="dr-title" id="drTitle"><b>节点属性</b></div>
+        <div class="dr-kicker" id="drKicker">未选中节点</div>
+      </div>
+      <div class="dr-body" id="drBody"></div>
+      <div class="dr-foot" id="drFoot" style="display:none">
+        <button class="btn primary sm" id="btnNodeSave">保存属性</button>
+        <button class="btn sm ghost" id="btnNodeDel">删除节点</button>
+      </div>
+      <div class="dr-meta" id="drMeta">最近编辑 秦朗 · 开发 · 10-19 14:26</div>
+    </aside>
+
+  </div>
+
+  <!-- ================= 底部运行记录 ================= -->
+  <div class="bottom" id="bottom">
+    <div class="bt-hd">
+      <button class="bt-tab on" data-bt="runs">运行记录</button>
+      <button class="bt-tab" data-bt="ovw">运行概览</button>
+      <div class="bt-right" id="btFilters">
+        <span class="bt-count" id="runCount"></span>
+        <select id="fStatus">
+          <option value="">全部状态</option>
+          <option value="成功">成功</option>
+          <option value="失败">失败</option>
+          <option value="跳过">跳过</option>
+        </select>
+        <select id="fWf"><option value="">全部工作流</option></select>
+        <input id="fKey" type="text" placeholder="搜索节点名称">
+      </div>
+      <button class="btn sm ghost" id="btnCollapse" title="展开或收起">收起</button>
+    </div>
+    <div class="bt-body" id="btBody">
+      <table class="tbl">
+        <thead><tr>
+          <th style="width:132px">时间</th>
+          <th style="width:176px">工作流</th>
+          <th>节点</th>
+          <th style="width:74px">状态</th>
+          <th style="width:84px">耗时</th>
+          <th style="width:118px">运行编号</th>
+        </tr></thead>
+        <tbody id="runBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+<div id="overlayHost"></div>
+
+<script>
+/* =======================================================================
+   一、基础数据
+   ======================================================================= */
+var NK = {
+  trigger:  {label:'触发', color:'#06b6d4'},
+  condition:{label:'条件', color:'#f59e0b'},
+  ai:       {label:'AI 节点', color:'#8b5cf6'},
+  data:     {label:'数据', color:'#3b82f6'},
+  notify:   {label:'通知', color:'#22c55e'}
+};
+
+/* 节点库分类与可拖拽条目 */
+var LIB = [
+  {kind:'trigger', items:[
+    {t:'订单接入', s:'ERP 事件 · 订单创建'},
+    {t:'定时巡检', s:'调度 · 每 15 分钟'},
+    {t:'手动发起', s:'人工按钮触发'}
+  ]},
+  {kind:'ai', items:[
+    {t:'成均AI 文本理解', s:'成均AI-理解 · 抽取要素'},
+    {t:'成均AI 决策打分', s:'成均AI-决策 · 评分排序'},
+    {t:'成均AI 文档生成', s:'成均AI-文档 · 输出单据'}
+  ]},
+  {kind:'condition', items:[
+    {t:'数值判断', s:'阈值比较 · 分支'},
+    {t:'多条件分支', s:'全条件 · 互斥路由'}
+  ]},
+  {kind:'data', items:[
+    {t:'读取业务库表', s:'查询 · 只读'},
+    {t:'回写业务系统', s:'写入 · 幂等'},
+    {t:'字段转换', s:'转换 · 映射规则'}
+  ]},
+  {kind:'notify', items:[
+    {t:'群组消息推送', s:'企业微信 · 群机器人'},
+    {t:'站内信与邮件', s:'邮件 · 指定接收人'}
+  ]}
+];
+
+/* 模板库 */
+var TPL = [
+  {id:'t1', name:'报价单自动生成', cat:'销售', desc:'订单接入后自动测算成本、生成报价单并推送销售负责人。', nodes:[['trigger','订单接入'],['data','读取订单明细'],['ai','成均AI 成本测算'],['condition','毛利是否达标'],['ai','成均AI 报价单生成'],['notify','推送销售负责人']]},
+  {id:'t2', name:'缺料分级预警', cat:'供应链', desc:'库存巡检命中缺料后评估影响面，输出替代料清单并通知采购。', nodes:[['trigger','库存巡检'],['data','读取BOM与库存'],['condition','缺料判定'],['ai','成均AI 缺料影响评估'],['notify','采购群组告警'],['data','写入替代料清单']]},
+  {id:'t3', name:'工单智能分派', cat:'售后', desc:'按工单语义分类与工程师技能画像匹配派单人。', nodes:[['trigger','工单创建'],['ai','成均AI 语义分类'],['condition','是否紧急'],['ai','成均AI 技能匹配'],['notify','派单通知工程师']]},
+  {id:'t4', name:'合同到期提醒', cat:'法务', desc:'扫描合同到期日，生成摘要与提醒任务并按负责人分发。', nodes:[['trigger','到期日扫描'],['ai','成均AI 条款摘要'],['data','生成提醒任务'],['notify','邮件提醒负责人']]},
+  {id:'t5', name:'设备点检异常上报', cat:'设备', desc:'点检记录写入即比对阈值，异常自动派发设备主管处理。', nodes:[['trigger','点检任务下发'],['data','读取点检记录'],['ai','成均AI 异常识别'],['condition','超阈值判定'],['notify','设备主管告警']]},
+  {id:'t6', name:'询价比价汇总', cat:'采购', desc:'多家供应商报价汇总后统一比价，输出推荐供应商。', nodes:[['trigger','询价单触发'],['data','供应商报价汇总'],['ai','成均AI 比价分析'],['condition','比价结果复核'],['notify','采购经理确认']]},
+  {id:'t7', name:'排产变更影响评估', cat:'生产', desc:'接收排产变更事件，评估影响排程并通知相关车间。', nodes:[['trigger','变更事件监听'],['ai','成均AI 影响排程计算'],['notify','通知车间主任']]},
+  {id:'t8', name:'日报汇总与摘要', cat:'生产', desc:'归集当日生产数据，由成均AI生成异常摘要推送到班组群。', nodes:[['data','日报数据归集'],['ai','成均AI 异常摘要'],['notify','日报推送班长群']]}
+];
+
+/* 工作流清单：前四个手绘坐标，其余按层级生成 */
+function N(type, title, sub, x, y, cfg){ return {id:'n'+(++idSeq), type:type, title:title, sub:sub, x:x, y:y, cfg:cfg||defCfg(type)}; }
+var idSeq = 0;
+function defCfg(type){
+  if(type==='trigger')   return {mode:'事件触发', expr:'order.created', timeout:'30', retry:'1'};
+  if(type==='condition') return {expr:'毛利 >= 12%', timeout:'10', retry:'0'};
+  if(type==='ai')        return {model:'成均AI-推理', prompt:'依据订单明细与历史成交价测算目标成本与建议报价区间。', temp:'0.3', timeout:'90', retry:'2'};
+  if(type==='data')      return {source:'ERP 订单表', op:'查询', timeout:'30', retry:'1'};
+  return {channel:'企业微信', to:'销售一组', timeout:'20', retry:'1'};
+}
+
+function buildGraph(list){
+  var nodes=[], edges=[], row=[150,80,110,70];
+  list.forEach(function(it,i){
+    nodes.push(N(it[0], it[1], it[2]||'', i*248, row[i%4]));
+  });
+  for(var i=0;i<nodes.length-1;i++) edges.push({from:nodes[i].id, to:nodes[i+1].id});
+  return {nodes:nodes, edges:edges};
+}
+
+var WF = [];
+(function(){
+  /* 工作流 1：新订单自动报价流（手绘） */
+  var g1 = {nodes:[
+      N('trigger','订单接入','ERP 事件 · order.created',0,84,{mode:'事件触发',expr:'order.created',timeout:'30',retry:'1'}),
+      N('data','读取订单明细','ERP 订单表 · 查询',248,84),
+      N('ai','成均AI 成本测算','成均AI-推理 · 物料+工时',496,58),
+      N('condition','毛利是否达标','金额条件 · 阈值 12%',744,84,{expr:'毛利 >= 12%',timeout:'10',retry:'0'}),
+      N('ai','成均AI 报价单生成','成均AI-文档 · 输出 PDF',992,18,{model:'成均AI-文档',prompt:'按公司报价模板生成报价单，附带成本构成说明与有效期。',temp:'0.2',timeout:'90',retry:'2'}),
+      N('notify','推送销售负责人','企业微信 · 销售一组',1240,18),
+      N('notify','转人工审核','站内信 · 销售总监',1240,158)
+    ], edges:[]};
+  g1.edges=[{from:g1.nodes[0].id,to:g1.nodes[1].id},{from:g1.nodes[1].id,to:g1.nodes[2].id},
+            {from:g1.nodes[2].id,to:g1.nodes[3].id},{from:g1.nodes[3].id,to:g1.nodes[4].id},
+            {from:g1.nodes[4].id,to:g1.nodes[5].id},{from:g1.nodes[3].id,to:g1.nodes[6].id}];
+  WF.push({id:'w1', name:'新订单自动报价流', status:'已发布', updated:'10-19 14:32', graph:g1});
+
+  /* 工作流 2：缺料预警流（手绘） */
+  var g2 = {nodes:[
+      N('trigger','库存巡检','调度 · 每 15 分钟',0,96,{mode:'定时触发',expr:'*/15 * * * *',timeout:'30',retry:'1'}),
+      N('data','读取BOM与库存','WMS 库存表 · 查询',248,96),
+      N('condition','缺料判定','库存 < 安全库存',496,96,{expr:'可用库存 < 安全库存',timeout:'10',retry:'0'}),
+      N('ai','成均AI 缺料影响评估','成均AI-决策 · 影响面分析',744,34,{model:'成均AI-决策',prompt:'评估缺料对在产工单的交付影响，输出优先级与建议动作。',temp:'0.4',timeout:'120',retry:'2'}),
+      N('notify','采购群组告警','企业微信 · 采购中心',992,34),
+      N('data','写入替代料清单','MES 工单库 · 写入',744,164,{source:'MES 工单库',op:'写入',timeout:'30',retry:'1'}),
+      N('notify','计划员站内信','站内信 · 计划部',992,164)
+    ], edges:[]};
+  g2.edges=[{from:g2.nodes[0].id,to:g2.nodes[1].id},{from:g2.nodes[1].id,to:g2.nodes[2].id},
+            {from:g2.nodes[2].id,to:g2.nodes[3].id},{from:g2.nodes[3].id,to:g2.nodes[4].id},
+            {from:g2.nodes[2].id,to:g2.nodes[5].id},{from:g2.nodes[5].id,to:g2.nodes[6].id}];
+  WF.push({id:'w2', name:'缺料预警流', status:'已发布', updated:'10-19 14:31', graph:g2});
+
+  /* 工作流 3：售后工单分派流（手绘） */
+  var g3 = {nodes:[
+      N('trigger','工单创建','CRM 事件 · ticket.new',0,90,{mode:'事件触发',expr:'ticket.new',timeout:'30',retry:'1'}),
+      N('ai','成均AI 语义分类','成均AI-理解 · 故障归类',248,64,{model:'成均AI-理解',prompt:'读取工单描述，归类故障类型并提取设备型号与故障现象。',temp:'0.2',timeout:'60',retry:'2'}),
+      N('condition','是否紧急','优先级 in 高/紧急',496,90,{expr:'优先级 in [高, 紧急]',timeout:'10',retry:'0'}),
+      N('ai','成均AI 技能匹配','成均AI-决策 · 工程师画像',744,26,{model:'成均AI-决策',prompt:'结合工程师技能标签、当前负载与驻点距离推荐派单人。',temp:'0.35',timeout:'90',retry:'2'}),
+      N('notify','派单通知工程师','企业微信 + 短信',992,26),
+      N('data','写入工单系统','CRM 客户库 · 写入',744,156,{source:'CRM 客户库',op:'写入',timeout:'30',retry:'1'})
+    ], edges:[]};
+  g3.edges=[{from:g3.nodes[0].id,to:g3.nodes[1].id},{from:g3.nodes[1].id,to:g3.nodes[2].id},
+            {from:g3.nodes[2].id,to:g3.nodes[3].id},{from:g3.nodes[3].id,to:g3.nodes[4].id},
+            {from:g3.nodes[2].id,to:g3.nodes[5].id}];
+  WF.push({id:'w3', name:'售后工单分派流', status:'已发布', updated:'10-19 14:30', graph:g3});
+
+  /* 工作流 4：合同到期提醒流（手绘，草稿） */
+  var g4 = {nodes:[
+      N('trigger','到期日扫描','调度 · 每日 07:00',0,88,{mode:'定时触发',expr:'0 7 * * *',timeout:'30',retry:'1'}),
+      N('ai','成均AI 条款摘要','成均AI-文档 · 关键条款',248,88,{model:'成均AI-文档',prompt:'提取合同中的续签方式、违约条款与付款节点，生成 200 字摘要。',temp:'0.25',timeout:'120',retry:'2'}),
+      N('data','生成提醒任务','OA 档案库 · 写入',496,88,{source:'OA 档案库',op:'写入',timeout:'30',retry:'1'}),
+      N('notify','邮件提醒负责人','邮件 · 法务与商务',744,88)
+    ], edges:[]};
+  for(var i=0;i<3;i++) g4.edges.push({from:g4.nodes[i].id,to:g4.nodes[i+1].id});
+  WF.push({id:'w4', name:'合同到期提醒流', status:'草稿', updated:'10-19 14:28', graph:g4});
+
+  /* 其余工作流：按序生成 */
+  var rest = [
+    ['w5','设备点检异常上报流','已发布','10-19 14:26',[['trigger','点检任务下发','MES 事件 · 点检提交'],['data','读取点检记录','MES 工单库 · 查询'],['ai','成均AI 异常识别','成均AI-理解 · 读数判异'],['condition','超阈值判定','偏差 > 15%'],['notify','设备主管告警','企业微信 · 设备部']]],
+    ['w6','采购询价比价流','草稿','10-19 14:14',[['trigger','询价单触发','ERP 事件 · 询价单'],['data','供应商报价汇总','ERP 订单表 · 查询'],['ai','成均AI 比价分析','成均AI-决策 · 综合评分'],['condition','比价结果复核','价差 > 5%'],['notify','采购经理确认','站内信 · 采购部']]],
+    ['w7','排产变更通知流','已发布','10-19 14:25',[['trigger','变更事件监听','MES 事件 · 排产变更'],['ai','成均AI 影响排程计算','成均AI-决策 · 交期推演'],['notify','通知车间主任','企业微信 · 车间群']]],
+    ['w8','质检报告归档流','已停用','10-19 14:10',[['trigger','报告上传触发','事件 · 质检报告上传'],['ai','成均AI 要点提取','成均AI-文档 · 结论抽取'],['data','归档编号生成','OA 档案库 · 写入'],['notify','归档结果留痕','站内信 · 质量部']]],
+    ['w9','客户信用评估流','已发布','10-19 14:22',[['data','征信数据拉取','CRM 客户库 · 查询'],['ai','成均AI 风险打分','成均AI-决策 · 五维评分'],['ai','成均AI 授信建议','成均AI-推理 · 额度测算'],['condition','授信额度审批','额度 > 200 万'],['notify','客户经理通知','企业微信 · 商务部']]],
+    ['w10','能耗异常核查流','草稿','10-18 16:40',[['trigger','能耗采集触发','SCADA 采集库 · 5 分钟'],['condition','能耗基线比对','偏差 > 8%'],['notify','异常工单派发','站内信 · 能源室']]],
+    ['w11','供应商资质年审流','已发布','10-19 13:50',[['trigger','资质到期扫描','调度 · 每周一'],['data','供应商资料校验','ERP 订单表 · 查询'],['ai','成均AI 年审意见','成均AI-文档 · 结论生成'],['data','年审任务生成','OA 档案库 · 写入'],['condition','采购总监审批','等级 in [A, B]']]],
+    ['w12','生产日报汇总流','已发布','10-19 14:19',[['data','日报数据归集','MES 工单库 · 查询'],['ai','成均AI 异常摘要','成均AI-文档 · 摘要'],['notify','日报推送班长群','企业微信 · 生产群']]],
+    ['w13','退换货审批流','草稿','10-18 17:22',[['trigger','退换货申请接入','CRM 事件 · 退货申请'],['ai','成均AI 退货原因归类','成均AI-理解 · 归因'],['condition','质量主管审批','责任方 = 供方'],['notify','退款执行通知','邮件 · 财务部']]]
+  ];
+  rest.forEach(function(r){ WF.push({id:r[0], name:r[1], status:r[2], updated:r[3], graph:buildGraph(r[4])}); });
+})();
+
+/* 运行记录 */
+var RUN_RAW = [
+'10-19 14:32:05|新订单自动报价流|成均AI 成本测算|成功|412',
+'10-19 14:31:22|缺料预警流|缺料判定|成功|88',
+'10-19 14:30:57|售后工单分派流|成均AI 语义分类|成功|356',
+'10-19 14:29:41|新订单自动报价流|读取订单明细|成功|204',
+'10-19 14:28:10|合同到期提醒流|生成提醒任务|失败|2417',
+'10-19 14:26:33|设备点检异常上报流|成均AI 异常识别|成功|731',
+'10-19 14:25:02|排产变更通知流|变更事件监听|成功|95',
+'10-19 14:23:48|缺料预警流|采购群组告警|成功|176',
+'10-19 14:22:19|客户信用评估流|成均AI 风险打分|成功|1284',
+'10-19 14:20:44|售后工单分派流|派单通知工程师|成功|143',
+'10-19 14:19:05|生产日报汇总流|日报数据归集|成功|2660',
+'10-19 14:17:38|供应商资质年审流|资质到期扫描|跳过|0',
+'10-19 14:16:12|新订单自动报价流|成均AI 报价单生成|成功|968',
+'10-19 14:14:50|采购询价比价流|成均AI 比价分析|成功|1520',
+'10-19 14:13:26|缺料预警流|读取BOM与库存|成功|301',
+'10-19 14:11:57|能耗异常核查流|能耗基线比对|失败|3305',
+'10-19 14:10:11|质检报告归档流|归档编号生成|成功|77',
+'10-19 14:08:40|售后工单分派流|是否紧急|成功|41',
+'10-19 14:07:09|合同到期提醒流|成均AI 条款摘要|成功|1188',
+'10-19 14:05:33|新订单自动报价流|毛利是否达标|成功|36',
+'10-19 14:03:58|设备点检异常上报流|设备主管告警|成功|192',
+'10-19 14:02:21|排产变更通知流|通知车间主任|成功|137',
+'10-19 14:00:47|生产日报汇总流|成均AI 异常摘要|成功|864',
+'10-19 13:58:12|缺料预警流|写入替代料清单|成功|254',
+'10-19 13:56:35|客户信用评估流|征信数据拉取|成功|1650',
+'10-19 13:54:58|退换货审批流|审批流发起|跳过|0',
+'10-19 13:53:20|新订单自动报价流|推送销售负责人|成功|118',
+'10-19 13:51:44|售后工单分派流|成均AI 技能匹配|成功|640',
+'10-19 13:50:05|供应商资质年审流|年审任务生成|成功|221',
+'10-19 13:48:31|能耗异常核查流|异常工单派发|成功|309',
+'10-19 13:46:52|缺料预警流|计划员站内信|成功|126',
+'10-19 13:45:18|质检报告归档流|成均AI 要点提取|成功|947',
+'10-19 13:43:40|合同到期提醒流|邮件提醒负责人|失败|2210',
+'10-19 13:41:55|生产日报汇总流|日报推送班长群|成功|165',
+'10-19 13:40:12|新订单自动报价流|订单接入|成功|52',
+'10-19 13:38:36|设备点检异常上报流|超阈值判定|成功|63',
+'10-19 13:36:58|客户信用评估流|成均AI 授信建议|成功|1105',
+'10-19 13:35:20|排产变更通知流|成均AI 影响排程计算|成功|1876',
+'10-19 13:33:41|缺料预警流|库存巡检|成功|48',
+'10-19 13:32:03|售后工单分派流|写入工单系统|成功|233',
+'10-19 13:30:22|采购询价比价流|供应商报价汇总|成功|412',
+'10-19 13:28:44|合同到期提醒流|到期日扫描|成功|71',
+'10-19 13:27:05|新订单自动报价流|转人工审核|成功|199',
+'10-19 11:52:18|生产日报汇总流|日报数据归集|成功|2704',
+'10-19 11:48:36|能耗异常核查流|能耗基线比对|成功|1611',
+'10-19 11:44:12|缺料预警流|缺料判定|成功|81',
+'10-19 11:40:29|售后工单分派流|工单创建|成功|39',
+'10-19 11:36:50|供应商资质年审流|资质到期扫描|成功|145',
+'10-19 11:32:07|客户信用评估流|征信数据拉取|成功|1588',
+'10-19 11:28:31|新订单自动报价流|成均AI 成本测算|成功|437',
+'10-18 17:42:15|排产变更通知流|通知车间主任|成功|121',
+'10-18 17:38:44|质检报告归档流|归档编号生成|失败|1902',
+'10-18 17:34:20|缺料预警流|采购群组告警|成功|180',
+'10-18 17:30:05|合同到期提醒流|生成提醒任务|成功|236',
+'10-18 17:26:38|设备点检异常上报流|读取点检记录|成功|187',
+'10-18 17:22:11|退换货审批流|成均AI 退货原因归类|成功|523',
+'10-18 17:18:40|采购询价比价流|询价单触发|成功|44',
+'10-18 17:14:02|生产日报汇总流|成均AI 异常摘要|成功|902'
+];
+var RUNS = RUN_RAW.map(function(s,i){
+  var p = s.split('|');
+  return {id:'R-1029-'+String(4416+i*7).slice(-4), t:p[0], wf:p[1], node:p[2], st:p[3], ms:+(p[4])};
+});
+
+/* =======================================================================
+   二、状态
+   ======================================================================= */
+var S = {
+  wfId:'w1', selNode:null, selEdge:null,
+  zoom:1, pan:{x:36,y:22},
+  sideTab:'lib', btTab:'runs', collapsed:false,
+  savedAt:'10-19 14:26', running:true
+};
+var PW = 178, PH = 62, PORTY = 31;
+
+function cur(){ for(var i=0;i<WF.length;i++) if(WF[i].id===S.wfId) return WF[i]; return WF[0]; }
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function findNode(id){ var g=cur().graph; for(var i=0;i<g.nodes.length;i++) if(g.nodes[i].id===id) return g.nodes[i]; return null; }
+
+/* =======================================================================
+   三、提示与弹层
+   ======================================================================= */
+function toast(msg, kind){
+  var w = $('toastWrap');
+  var d = document.createElement('div');
+  d.className = 'toast' + (kind ? ' '+kind : '');
+  d.innerHTML = (kind==='ok'?'✓ ':kind==='warn'?'! ':'') + esc(msg);
+  w.appendChild(d);
+  setTimeout(function(){ d.style.transition='opacity .3s,transform .3s'; d.style.opacity='0'; d.style.transform='translateY(6px)';
+    setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 320); }, 2100);
+}
+function confirmDlg(title, body, onOk, okText){
+  var host = $('overlayHost');
+  host.innerHTML = '<div class="overlay"><div class="dlg"><div class="dlg-hd">'+esc(title)+'</div>'+
+    '<div class="dlg-bd">'+body+'</div><div class="dlg-ft">'+
+    '<button class="btn sm ghost" id="dlgNo">取消</button>'+
+    '<button class="btn sm primary" id="dlgYes">'+esc(okText||'确认')+'</button></div></div></div>';
+  function close(){ host.innerHTML=''; }
+  $('dlgNo').onclick = close;
+  host.querySelector('.overlay').onclick = function(e){ if(e.target.classList.contains('overlay')) close(); };
+  $('dlgYes').onclick = function(){ close(); onOk(); };
+}
+
+/* =======================================================================
+   四、顶部与工作流条
+   ======================================================================= */
+function renderTop(){
+  var w = cur();
+  $('topWfName').textContent = w.name;
+  var cls = w.status==='已发布' ? 'pub' : w.status==='草稿' ? 'draft' : 'off';
+  $('topWfStatus').className = 'pill '+cls;
+  $('topWfStatus').innerHTML = '<i class="dt"></i>'+w.status;
+  $('topWfMeta').textContent = w.graph.nodes.length+' 个节点 · '+w.graph.edges.length+' 条连线 · 最近运行 '+w.updated;
+  $('btnPublish').textContent = w.status==='已发布' ? '已发布' : '发布';
+  $('btnPublish').disabled = (w.status==='已发布');
+  $('drMeta').textContent = '最近编辑 秦朗 · 开发 · '+S.savedAt;
+}
+function renderStrip(){
+  var s = $('wfStrip'); s.innerHTML='';
+  WF.forEach(function(w){
+    var b = document.createElement('button');
+    b.className = 'wf-tab' + (w.id===S.wfId ? ' on':'');
+    var st = w.status==='已发布' ? 'pub' : w.status==='草稿' ? 'draft' : 'off';
+    b.innerHTML = '<i class="st '+st+'"></i>'+esc(w.name);
+    b.title = w.name+' · '+w.status+' · '+w.graph.nodes.length+' 节点';
+    b.onclick = function(){ switchWf(w.id); };
+    s.appendChild(b);
+  });
+}
+function switchWf(id){
+  if(id===S.wfId){ return; }
+  S.wfId = id; S.selNode = null; S.selEdge = null;
+  renderStrip(); renderTop(); renderCanvas(); renderDrawer();
+  fitView();
+  toast('已切换到「'+cur().name+'」');
+}
+
+/* =======================================================================
+   五、画布渲染
+   ======================================================================= */
+function applyTransform(){
+  $('world').style.transform = 'translate('+S.pan.x+'px,'+S.pan.y+'px) scale('+S.zoom+')';
+  var g = 22*S.zoom;
+  var cv = $('canvas');
+  cv.style.backgroundSize = g+'px '+g+'px';
+  cv.style.backgroundPosition = S.pan.x+'px '+S.pan.y+'px';
+  $('zoomLab').textContent = Math.round(S.zoom*100)+'%';
+}
+function edgePath(a, b){
+  var x1 = a.x+PW, y1 = a.y+PORTY, x2 = b.x, y2 = b.y+PORTY;
+  var dx = Math.max(52, Math.abs(x2-x1)*0.46);
+  return 'M'+x1+','+y1+' C'+(x1+dx)+','+y1+' '+(x2-dx)+','+y2+' '+x2+','+y2;
+}
+function renderEdges(){
+  var g = cur().graph, layer = $('edgeLayer');
+  var out = '';
+  g.edges.forEach(function(e, i){
+    var a = findNode(e.from), b = findNode(e.to);
+    if(!a || !b) return;
+    var d = edgePath(a,b);
+    var key = e.from+'>'+e.to;
+    var sel = (S.selEdge===key) ? ' sel' : '';
+    out += '<path class="edge-hit" data-edge="'+key+'" d="'+d+'"/>';
+    out += '<path class="edge'+sel+'" d="'+d+'" marker-end="url(#arrow)"/>';
+  });
+  layer.innerHTML = '<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">'+
+    '<path d="M0,0 L10,5 L0,10 z" fill="#8b95a6"/></marker>'+
+    '<marker id="arrowS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">'+
+    '<path d="M0,0 L10,5 L0,10 z" fill="#4f46e5"/></marker></defs>' + out;
+  /* 选中连线的箭头改色 */
+  layer.querySelectorAll('path.edge.sel').forEach(function(p){ p.setAttribute('marker-end','url(#arrowS)'); });
+  layer.querySelectorAll('path.edge-hit').forEach(function(p){
+    p.addEventListener('mousedown', function(ev){
+      ev.stopPropagation();
+      S.selEdge = p.getAttribute('data-edge'); S.selNode = null;
+      renderEdges(); renderNodesSel(); renderDrawer();
+    });
+  });
+}
+function nodeHTML(n){
+  var k = NK[n.type];
+  var cls = 'node' + (S.selNode===n.id ? ' sel' : '');
+  return '<div class="'+cls+'" data-id="'+n.id+'" style="left:'+n.x+'px;top:'+n.y+'px;border-left-color:'+k.color+'">'+
+    '<span class="port pin"></span><span class="port pout" data-out="'+n.id+'" title="拖动此端口连线"></span>'+
+    '<div class="node-hd"><i class="kdot" style="background:'+k.color+'"></i>'+k.label+
+      '<span class="nid">'+n.id.toUpperCase()+'</span></div>'+
+    '<div class="node-ti" title="'+esc(n.title)+'">'+esc(n.title)+'</div>'+
+    '<div class="node-sub" title="'+esc(n.sub)+'">'+esc(n.sub)+'</div>'+
+  '</div>';
+}
+function renderCanvas(){
+  var g = cur().graph, world = $('world');
+  var keep = world.querySelector('#edgeLayer');
+  world.innerHTML = '';
+  world.appendChild(keep);
+  g.nodes.forEach(function(n){
+    var wrap = document.createElement('div');
+    wrap.innerHTML = nodeHTML(n);
+    world.appendChild(wrap.firstChild);
+  });
+  renderEdges(); bindNodes();
+  $('emptyCanvas').style.display = g.nodes.length ? 'none' : 'block';
+  applyTransform();
+  renderTop();
+}
+function renderNodesSel(){
+  var world = $('world');
+  world.querySelectorAll('.node').forEach(function(el){
+    el.classList.toggle('sel', el.getAttribute('data-id')===S.selNode);
+  });
+}
+function bindNodes(){
+  var world = $('world');
+  world.querySelectorAll('.node').forEach(function(el){
+    var id = el.getAttribute('data-id');
+    el.addEventListener('mousedown', function(ev){
+      if(ev.target.classList.contains('pout')) return;
+      ev.stopPropagation();
+      S.selNode = id; S.selEdge = null;
+      renderNodesSel(); renderEdges(); renderDrawer();
+      var n = findNode(id); if(!n) return;
+      var sx = ev.clientX, sy = ev.clientY, ox = n.x, oy = n.y, moved = false;
+      el.classList.add('dragging');
+      function mv(e2){
+        var dx = (e2.clientX - sx)/S.zoom, dy = (e2.clientY - sy)/S.zoom;
+        if(Math.abs(dx)>1 || Math.abs(dy)>1) moved = true;
+        n.x = Math.round(ox+dx); n.y = Math.round(oy+dy);
+        el.style.left = n.x+'px'; el.style.top = n.y+'px';
+        renderEdges();
+      }
+      function up(){ document.removeEventListener('mousemove',mv); document.removeEventListener('mouseup',up);
+        el.classList.remove('dragging');
+        if(moved){ cur().updated = nowStr(); renderTop(); }
+      }
+      document.addEventListener('mousemove',mv); document.addEventListener('mouseup',up);
+    });
+    /* 端口连线 */
+    var out = el.querySelector('.pout');
+    out.addEventListener('mousedown', function(ev){
+      ev.stopPropagation(); ev.preventDefault();
+      startLink(id, ev);
+    });
+  });
+}
+function startLink(fromId, ev){
+  var layer = $('edgeLayer');
+  var a = findNode(fromId); if(!a) return;
+  var rect = $('canvas').getBoundingClientRect();
+  var temp = document.createElementNS('http://www.w3.org/2000/svg','path');
+  temp.setAttribute('class','temp');
+  layer.appendChild(temp);
+  var x1 = a.x+PW, y1 = a.y+PORTY;
+  function mv(e2){
+    var mx = (e2.clientX - rect.left - S.pan.x)/S.zoom;
+    var my = (e2.clientY - rect.top - S.pan.y)/S.zoom;
+    var dx = Math.max(52, Math.abs(mx-x1)*0.46);
+    temp.setAttribute('d','M'+x1+','+y1+' C'+(x1+dx)+','+y1+' '+(mx-dx)+','+my+' '+mx+','+my);
+  }
+  function up(e2){
+    document.removeEventListener('mousemove',mv); document.removeEventListener('mouseup',up);
+    if(temp.parentNode) temp.parentNode.removeChild(temp);
+    var el = document.elementFromPoint(e2.clientX, e2.clientY);
+    var tgt = el ? el.closest('.node') : null;
+    if(!tgt){ return; }
+    var toId = tgt.getAttribute('data-id');
+    if(toId===fromId){ toast('不能连接到自身节点','warn'); return; }
+    var g = cur().graph;
+    if(g.edges.some(function(e){ return e.from===fromId && e.to===toId; })){
+      toast('这两个节点之间已有连线','warn'); return;
+    }
+    g.edges.push({from:fromId, to:toId});
+    cur().updated = nowStr(); renderEdges(); renderTop();
+    toast('已建立连线：'+a.title+' → '+findNode(toId).title, 'ok');
+  }
+  document.addEventListener('mousemove',mv); document.addEventListener('mouseup',up);
+}
+
+/* 画布平移 / 缩放 */
+(function(){
+  var cv = $('canvas');
+  cv.addEventListener('mousedown', function(e){
+    if(e.target !== cv && !e.target.classList.contains('world') && e.target.id!=='edgeLayer') return;
+    S.selNode = null; S.selEdge = null; renderNodesSel(); renderEdges(); renderDrawer();
+    var sx = e.clientX, sy = e.clientY, ox = S.pan.x, oy = S.pan.y;
+    cv.classList.add('panning');
+    function mv(e2){ S.pan.x = ox + (e2.clientX-sx); S.pan.y = oy + (e2.clientY-sy); applyTransform(); }
+    function up(){ document.removeEventListener('mousemove',mv); document.removeEventListener('mouseup',up); cv.classList.remove('panning'); }
+    document.addEventListener('mousemove',mv); document.addEventListener('mouseup',up);
+  });
+  cv.addEventListener('wheel', function(e){
+    e.preventDefault();
+    var rect = cv.getBoundingClientRect();
+    var mx = e.clientX-rect.left, my = e.clientY-rect.top;
+    var old = S.zoom;
+    var z = old * (e.deltaY < 0 ? 1.1 : 0.9);
+    z = Math.max(0.4, Math.min(1.6, z));
+    S.pan.x = mx - (mx - S.pan.x) * (z/old);
+    S.pan.y = my - (my - S.pan.y) * (z/old);
+    S.zoom = z; applyTransform();
+  }, {passive:false});
+  /* 拖拽放置 */
+  cv.addEventListener('dragover', function(e){ e.preventDefault(); e.dataTransfer.dropEffect='copy'; });
+  cv.addEventListener('drop', function(e){
+    e.preventDefault();
+    var raw = e.dataTransfer.getData('text/plain');
+    if(!raw) return;
+    var p = raw.split('|'), type = p[0], title = p[1], sub = p[2]||'';
+    if(!NK[type]) return;
+    var rect = cv.getBoundingClientRect();
+    var wx = (e.clientX - rect.left - S.pan.x)/S.zoom - PW/2;
+    var wy = (e.clientY - rect.top - S.pan.y)/S.zoom - PH/2;
+    addNode(type, title, sub, wx, wy);
+  });
+})();
+
+function nowStr(){
+  var d = new Date();
+  function z(n){ return n<10?'0'+n:''+n; }
+  return z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());
+}
+function addNode(type, title, sub, x, y){
+  var g = cur().graph;
+  var n = {id:'n'+WF.length+'_'+(++idSeq), type:type, title:title, sub:sub, x:Math.round(x), y:Math.round(y), cfg:defCfg(type)};
+  if(type==='ai') n.sub = n.sub || '成均AI-推理 · 待配置';
+  g.nodes.push(n);
+  S.selNode = n.id; S.selEdge = null;
+  cur().updated = nowStr();
+  renderCanvas(); renderDrawer();
+  toast('已添加节点「'+title+'」','ok');
+}
+
+/* 自动布局 */
+function autoLayout(){
+  var g = cur().graph;
+  if(!g.nodes.length){ toast('画布为空，先拖入节点','warn'); return; }
+  var indeg = {}, adj = {};
+  g.nodes.forEach(function(n){ indeg[n.id]=0; adj[n.id]=[]; });
+  g.edges.forEach(function(e){ if(indeg[e.to]!==undefined){ indeg[e.to]++; adj[e.from] && adj[e.from].push(e.to); } });
+  var layerOf = {}, q = [], visited = {};
+  g.nodes.forEach(function(n){ if(indeg[n.id]===0){ layerOf[n.id]=0; q.push(n.id); visited[n.id]=true; } });
+  if(!q.length){ g.nodes.forEach(function(n){ layerOf[n.id]=0; q.push(n.id); visited[n.id]=true; }); }
+  while(q.length){
+    var id = q.shift();
+    (adj[id]||[]).forEach(function(nx){
+      var cand = layerOf[id]+1;
+      if(layerOf[nx]===undefined || cand>layerOf[nx]) layerOf[nx] = cand;
+      indeg[nx]--;
+      if(indeg[nx]<=0 && !visited[nx]){ visited[nx]=true; q.push(nx); }
+    });
+  }
+  var cols = {};
+  g.nodes.forEach(function(n){
+    var L = layerOf[n.id]===undefined ? 0 : layerOf[n.id];
+    cols[L] = cols[L] || []; cols[L].push(n);
+  });
+  var world = $('world');
+  world.classList.add('smooth');
+  var maxRows = 0;
+  Object.keys(cols).forEach(function(k){ maxRows = Math.max(maxRows, cols[k].length); });
+  Object.keys(cols).forEach(function(k){
+    var L = +k, arr = cols[k], h = arr.length*96;
+    arr.forEach(function(n,i){
+      n.x = 40 + L*268;
+      n.y = Math.round(60 + (maxRows*96 - h)/2 + i*96);
+      var el = world.querySelector('.node[data-id="'+n.id+'"]');
+      if(el){ el.style.left = n.x+'px'; el.style.top = n.y+'px'; }
+    });
+  });
+  renderEdges();
+  setTimeout(function(){ world.classList.remove('smooth'); }, 400);
+  cur().updated = nowStr(); renderTop();
+  toast('已按层级重新排列 '+g.nodes.length+' 个节点','ok');
+}
+
+/* =======================================================================
+   六、属性抽屉
+   ======================================================================= */
+var FIELDS = {
+  trigger:  [['mode','触发方式','select',['定时触发','事件触发','手动触发','Webhook']],['expr','触发条件或表达式','text']],
+  condition:[['expr','判断表达式','text']],
+  ai:       [['model','调用引擎','select',['成均AI-推理','成均AI-理解','成均AI-决策','成均AI-文档']],['prompt','提示词','textarea'],['temp','温度','text']],
+  data:     [['source','数据源','select',['ERP 订单表','MES 工单库','WMS 库存表','CRM 客户库','SCADA 采集库','OA 档案库']],['op','操作类型','select',['查询','写入','转换','合并']]],
+  notify:   [['channel','通知渠道','select',['企业微信','邮件','短信','站内信','电话外呼']],['to','接收对象','text']]
+};
+function renderDrawer(){
+  var n = S.selNode ? findNode(S.selNode) : null;
+  var body = $('drBody'), foot = $('drFoot');
+  if(!n){
+    var g = cur().graph;
+    var gk = {}; g.nodes.forEach(function(x){ gk[x.type]=(gk[x.type]||0)+1; });
+    var rows = Object.keys(NK).map(function(k){
+      return '<div class="st-row"><span>'+NK[k].label+'</span><span>'+(gk[k]||0)+'</span></div>';
+    }).join('');
+    body.innerHTML = '<div class="dr-empty"><div class="ico">⌗</div>未选中节点<br>点击画布节点查看并可编辑属性'+
+      '<div class="dr-stat">'+
+        '<div class="st-row"><span>工作流</span><span>'+esc(cur().name)+'</span></div>'+
+        '<div class="st-row"><span>状态</span><span>'+cur().status+'</span></div>'+
+        '<div class="st-row"><span>节点总数</span><span>'+g.nodes.length+'</span></div>'+
+        '<div class="st-row"><span>连线总数</span><span>'+g.edges.length+'</span></div>'+
+      rows+'</div></div>';
+    foot.style.display = 'none';
+    $('drTitle').innerHTML = '<b>节点属性</b>';
+    $('drKicker').textContent = '未选中节点';
+    return;
+  }
+  var k = NK[n.type];
+  $('drTitle').innerHTML = '<b>节点属性</b><span class="pill" style="background:'+k.color+'1a;color:'+k.color+'">'+k.label+'</span>';
+  $('drKicker').textContent = '编号 '+n.id.toUpperCase()+' · 坐标 '+n.x+', '+n.y;
+  var h = '<div class="fld"><label>节点标题</label><input type="text" id="fTitle" value="'+esc(n.title)+'"></div>';
+  h += '<div class="fld"><label>节点说明</label><input type="text" id="fSub" value="'+esc(n.sub)+'"></div>';
+  (FIELDS[n.type]||[]).forEach(function(f){
+    var val = n.cfg[f[0]]===undefined ? '' : String(n.cfg[f[0]]);
+    h += '<div class="fld"><label>'+f[1]+'</label>';
+    if(f[2]==='select'){
+      h += '<select data-cfg="'+f[0]+'">'+f[3].map(function(o){
+        return '<option'+(o===val?' selected':'')+'>'+esc(o)+'</option>';
+      }).join('')+'</select>';
+    } else if(f[2]==='textarea'){
+      h += '<textarea data-cfg="'+f[0]+'">'+esc(val)+'</textarea>';
+    } else {
+      h += '<input type="text" data-cfg="'+f[0]+'" value="'+esc(val)+'">';
+    }
+    h += '</div>';
+  });
+  h += '<div class="fld"><div class="row2">'+
+    '<div><label>超时（秒）</label><input type="text" data-cfg="timeout" value="'+esc(n.cfg.timeout||'')+'"></div>'+
+    '<div><label>失败重试</label><input type="text" data-cfg="retry" value="'+esc(n.cfg.retry||'')+'"></div>'+
+  '</div></div>';
+  var inc = cur().graph.edges.filter(function(e){ return e.to===n.id; }).length;
+  var outg = cur().graph.edges.filter(function(e){ return e.from===n.id; }).length;
+  h += '<div class="dr-stat"><div class="st-row"><span>上游连线</span><span>'+inc+'</span></div>'+
+       '<div class="st-row"><span>下游连线</span><span>'+outg+'</span></div></div>';
+  body.innerHTML = h;
+  foot.style.display = 'flex';
+}
+
+/* =======================================================================
+   七、运行记录
+   ======================================================================= */
+function filteredRuns(){
+  var st = $('fStatus').value, wf = $('fWf').value, key = $('fKey').value.trim();
+  return RUNS.filter(function(r){
+    if(st && r.st!==st) return false;
+    if(wf && r.wf!==wf) return false;
+    if(key && r.node.indexOf(key)<0 && r.wf.indexOf(key)<0) return false;
+    return true;
+  });
+}
+function renderRuns(flashTop){
+  var rows = filteredRuns();
+  var tb = $('runBody');
+  var html = '';
+  rows.forEach(function(r,i){
+    var cls = r.st==='成功' ? 'ok' : r.st==='失败' ? 'fail' : 'skip';
+    html += '<tr data-id="'+r.id+'"'+(flashTop && i===0 ? ' class="flash"' : '')+'>'+
+      '<td class="mono">'+esc(r.t)+'</td>'+
+      '<td class="wfname">'+esc(r.wf)+'</td>'+
+      '<td>'+esc(r.node)+'</td>'+
+      '<td><span class="sp '+cls+'"><i class="d"></i>'+r.st+'</span></td>'+
+      '<td class="mono">'+(r.ms?r.ms+' ms':'—')+'</td>'+
+      '<td class="mono">'+esc(r.id)+'</td></tr>';
+  });
+  tb.innerHTML = html;
+  $('runCount').textContent = '共 '+rows.length+' 条';
+  tb.querySelectorAll('tr').forEach(function(tr){
+    tr.onclick = function(){ openRun(tr.getAttribute('data-id')); };
+  });
+}
+function openRun(id){
+  var r = null;
+  for(var i=0;i<RUNS.length;i++) if(RUNS[i].id===id){ r = RUNS[i]; break; }
+  if(!r) return;
+  var wf = null;
+  for(var j=0;j<WF.length;j++) if(WF[j].name===r.wf){ wf = WF[j]; break; }
+  var nodes = wf ? wf.graph.nodes : [{title:r.node}];
+  var failIdx = -1;
+  if(r.st==='失败') failIdx = Math.max(0, Math.min(nodes.length-1, Math.floor(r.ms % nodes.length)));
+  var trace = '';
+  nodes.forEach(function(n, i){
+    var st = '成功', cls='ok', ms = 40 + ((i*137 + r.ms) % 900);
+    if(r.st==='失败' && i===failIdx){ st='失败'; cls='fail'; ms = r.ms; }
+    else if(r.st==='失败' && i>failIdx){ st='跳过'; cls='skip'; ms = 0; }
+    else if(r.st==='跳过' && i===nodes.length-1){ st='跳过'; cls='skip'; ms = 0; }
+    trace += '<div class="trace-row"><span class="no">'+(i+1)+'</span>'+
+      '<span class="nm">'+esc(n.title)+'</span>'+
+      '<span class="sp '+cls+'"><i class="d"></i>'+st+'</span>'+
+      '<span class="ms">'+(ms?ms+' ms':'—')+'</span></div>';
+  });
+  var cls2 = r.st==='成功' ? 'ok' : r.st==='失败' ? 'fail' : 'skip';
+  var host = $('overlayHost');
+  host.innerHTML = '<div class="overlay"><div class="dlg wide">'+
+    '<div class="dlg-hd">运行详情 '+esc(r.id)+'</div>'+
+    '<div class="dlg-bd">'+
+      '<div class="kvlist">'+
+        '工作流：<b>'+esc(r.wf)+'</b> · 触发节点：<b>'+esc(r.node)+'</b><br>'+
+        '开始时间：<b>'+esc(r.t)+'</b> · 状态：<span class="sp '+cls2+'"><i class="d"></i>'+r.st+'</span> · 总耗时 <b>'+r.ms+' ms</b>'+
+      '</div>'+
+      '<div class="trace">'+trace+'</div>'+
+      '<div style="font-size:11px;color:#a8b3c4;margin-top:6px">节点执行轨迹按工作流顺序展开，耗时含成均AI引擎调用时间。</div>'+
+    '</div>'+
+    '<div class="dlg-ft"><button class="btn sm ghost" id="dlgNo">关闭</button>'+
+    '<button class="btn sm primary" id="dlgGo">查看该工作流画布</button></div>'+
+    '</div></div>';
+  $('dlgNo').onclick = function(){ host.innerHTML=''; };
+  host.querySelector('.overlay').onclick = function(e){ if(e.target.classList.contains('overlay')) host.innerHTML=''; };
+  $('dlgGo').onclick = function(){
+    host.innerHTML='';
+    if(wf){ switchWf(wf.id); setTimeout(function(){ fitView(); }, 60); }
+    else toast('该工作流不在当前编排清单内','warn');
+  };
+}
+function renderOverview(){
+  var ok = RUNS.filter(function(r){ return r.st==='成功'; }).length;
+  var fail = RUNS.filter(function(r){ return r.st==='失败'; }).length;
+  var skip = RUNS.filter(function(r){ return r.st==='跳过'; }).length;
+  var rate = RUNS.length ? (ok/RUNS.length*100).toFixed(1) : '0.0';
+  var avg = Math.round(RUNS.reduce(function(a,b){ return a+b.ms; },0)/RUNS.length);
+  var bars = '';
+  for(var i=0;i<16;i++){
+    var v = 18 + ((i*37 + ok*11) % 82);
+    bars += '<i class="'+(v>72?'hi':'')+'" style="height:'+v+'%"></i>';
+  }
+  $('btBody').innerHTML = '<div class="ovw">'+
+    '<div class="kv">'+
+      '<div><b>'+RUNS.length+'</b><span>运行记录</span></div>'+
+      '<div><b>'+ok+'</b><span>成功</span></div>'+
+      '<div><b>'+fail+'</b><span>失败</span></div>'+
+      '<div><b>'+skip+'</b><span>跳过</span></div>'+
+      '<div><b>'+rate+'%</b><span>成功率</span></div>'+
+      '<div><b>'+avg+'</b><span>平均耗时 ms</span></div>'+
+    '</div>'+
+    '<div style="font-size:11.5px;color:#94a3b8">近 16 个统计区间的运行量分布</div>'+
+    '<div class="bars">'+bars+'</div>'+
+  '</div>';
+}
+
+/* 定时新增运行记录 */
+var LIVE_POOL = [
+  ['新订单自动报价流','成均AI 成本测算'],['新订单自动报价流','毛利是否达标'],
+  ['缺料预警流','缺料判定'],['缺料预警流','采购群组告警'],
+  ['售后工单分派流','成均AI 语义分类'],['售后工单分派流','成均AI 技能匹配'],
+  ['合同到期提醒流','成均AI 条款摘要'],['设备点检异常上报流','成均AI 异常识别'],
+  ['生产日报汇总流','成均AI 异常摘要'],['客户信用评估流','成均AI 风险打分'],
+  ['排产变更通知流','成均AI 影响排程计算'],['供应商资质年审流','年审任务生成']
+];
+setInterval(function(){
+  if(!S.running) return;
+  var p = LIVE_POOL[Math.floor(Math.random()*LIVE_POOL.length)];
+  var roll = Math.random();
+  var st = roll > 0.86 ? '失败' : roll > 0.78 ? '跳过' : '成功';
+  var ms = st==='跳过' ? 0 : 90 + Math.floor(Math.random()*2400);
+  RUNS.unshift({id:'R-1029-'+String(5000+Math.floor(Math.random()*9000)), t:nowFull(), wf:p[0], node:p[1], st:st, ms:ms});
+  if(RUNS.length > 240) RUNS.pop();
+  for(var i=0;i<WF.length;i++) if(WF[i].name===p[0]) WF[i].updated = nowStr();
+  if(S.btTab==='runs') renderRuns(true); else renderOverview();
+  renderTop();
+}, 9000);
+function nowFull(){
+  var d = new Date();
+  function z(n){ return n<10?'0'+n:''+n; }
+  return z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds());
+}
+
+/* =======================================================================
+   八、左侧栏
+   ======================================================================= */
+function renderLib(){
+  var h = '<div class="side-note">拖动节点到右侧画布即可加入流程；已连线节点按端口方向流转。</div>';
+  LIB.forEach(function(g){
+    var k = NK[g.kind];
+    h += '<div class="grp"><div class="grp-hd"><i class="kdot" style="background:'+k.color+'"></i>'+k.label+
+      '<span class="cnt">'+g.items.length+'</span></div>';
+    g.items.forEach(function(it){
+      h += '<div class="drag-item" draggable="true" data-kind="'+g.kind+'" data-title="'+esc(it.t)+'" data-sub="'+esc(it.s)+'" '+
+        'style="border-left-color:'+k.color+'">'+
+        '<div><div class="nm">'+esc(it.t)+'</div><div class="tp">'+esc(it.s)+'</div></div>'+
+        '<span class="grip">⋮⋮</span></div>';
+    });
+    h += '</div>';
+  });
+  $('sideLib').innerHTML = h;
+  $('sideLib').querySelectorAll('.drag-item').forEach(function(el){
+    el.addEventListener('dragstart', function(e){
+      e.dataTransfer.setData('text/plain', el.getAttribute('data-kind')+'|'+el.getAttribute('data-title')+'|'+el.getAttribute('data-sub'));
+      e.dataTransfer.effectAllowed = 'copy';
+    });
+  });
+}
+function renderTpl(){
+  var h = '<div class="side-note">模板自带节点与连线，套用后可在画布继续调整。</div>';
+  TPL.forEach(function(t){
+    h += '<div class="tpl-item"><div class="tpl-name">'+esc(t.name)+'</div>'+
+      '<div class="tpl-desc">'+esc(t.desc)+'</div>'+
+      '<div class="tpl-foot"><span class="tpl-tag">'+esc(t.cat)+'</span>'+
+      '<span class="tpl-tag">'+t.nodes.length+' 节点</span>'+
+      '<button class="btn sm ghost" data-tpl="'+t.id+'">使用</button></div></div>';
+  });
+  $('sideTpl').innerHTML = h;
+  $('sideTpl').querySelectorAll('[data-tpl]').forEach(function(b){
+    b.onclick = function(){ useTpl(b.getAttribute('data-tpl')); };
+  });
+}
+function useTpl(id){
+  var t = null;
+  for(var i=0;i<TPL.length;i++) if(TPL[i].id===id){ t = TPL[i]; break; }
+  if(!t) return;
+  confirmDlg('套用模板：'+t.name,
+    '将把 <b>'+t.nodes.length+'</b> 个节点及其连线载入当前画布「'+esc(cur().name)+'」，画布现有节点会被替换。<br>确认继续？',
+    function(){
+      var nodes = [], edges = [];
+      t.nodes.forEach(function(it, i){
+        var n = {id:'n'+WF.length+'_'+(++idSeq), type:it[0], title:it[1],
+                 sub:NK[it[0]].label+' · 模板载入', x:40+i*268, y:110+(i%2?46:0), cfg:defCfg(it[0])};
+        nodes.push(n);
+      });
+      for(var i=0;i<nodes.length-1;i++) edges.push({from:nodes[i].id, to:nodes[i+1].id});
+      cur().graph = {nodes:nodes, edges:edges};
+      cur().updated = nowStr();
+      S.selNode = null; S.selEdge = null;
+      renderCanvas(); renderDrawer();
+      fitView();
+      toast('模板「'+t.name+'」已载入画布','ok');
+    }, '载入模板');
+}
+
+/* =======================================================================
+   九、视图适配
+   ======================================================================= */
+function fitView(){
+  var g = cur().graph;
+  var cv = $('canvas'), rect = cv.getBoundingClientRect();
+  if(!g.nodes.length){ S.zoom=1; S.pan={x:36,y:22}; applyTransform(); return; }
+  var minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
+  g.nodes.forEach(function(n){
+    minX=Math.min(minX,n.x); minY=Math.min(minY,n.y);
+    maxX=Math.max(maxX,n.x+PW); maxY=Math.max(maxY,n.y+PH);
+  });
+  var pad = 46;
+  var zx = (rect.width - pad*2)/(maxX-minX||1);
+  var zy = (rect.height - pad*2)/(maxY-minY||1);
+  var z = Math.max(0.4, Math.min(1.15, Math.min(zx,zy)));
+  S.zoom = z;
+  S.pan.x = Math.round((rect.width - (maxX-minX)*z)/2 - minX*z);
+  S.pan.y = Math.round((rect.height - (maxY-minY)*z)/2 - minY*z);
+  applyTransform();
+}
+
+/* =======================================================================
+   十、事件绑定
+   ======================================================================= */
+document.querySelectorAll('.side-tab').forEach(function(b){
+  b.onclick = function(){
+    document.querySelectorAll('.side-tab').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    S.sideTab = b.getAttribute('data-side');
+    $('sideLib').style.display = S.sideTab==='lib' ? 'block' : 'none';
+    $('sideTpl').style.display = S.sideTab==='tpl' ? 'block' : 'none';
+  };
+});
+document.querySelectorAll('.bt-tab').forEach(function(b){
+  b.onclick = function(){
+    document.querySelectorAll('.bt-tab').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    S.btTab = b.getAttribute('data-bt');
+    $('btFilters').style.display = S.btTab==='runs' ? 'flex' : 'none';
+    if(S.btTab==='runs') renderRuns(); else renderOverview();
+  };
+});
+$('btnCollapse').onclick = function(){
+  S.collapsed = !S.collapsed;
+  $('bottom').classList.toggle('collapsed', S.collapsed);
+  this.textContent = S.collapsed ? '展开' : '收起';
+};
+$('fStatus').onchange = function(){ renderRuns(); };
+$('fWf').onchange = function(){ renderRuns(); };
+$('fKey').oninput = function(){ renderRuns(); };
+
+$('btnSave').onclick = function(){
+  S.savedAt = nowStr();
+  renderTop();
+  toast('已保存「'+cur().name+'」画布草稿','ok');
+};
+$('btnPublish').onclick = function(){
+  var w = cur();
+  if(w.status==='已发布'){ toast('该工作流已是发布状态','warn'); return; }
+  confirmDlg('发布工作流', '发布后「'+esc(w.name)+'」将按当前画布逻辑在线运行，共 <b>'+w.graph.nodes.length+'</b> 个节点。<br>确认发布？',
+    function(){
+      w.status = '已发布'; w.updated = nowStr();
+      renderStrip(); renderTop(); renderDrawer();
+      toast('已发布「'+w.name+'」，状态更新为已发布','ok');
+    }, '确认发布');
+};
+$('btnLayout').onclick = function(){ autoLayout(); };
+$('btnDel').onclick = function(){ delSelection(); };
+$('btnZoomIn').onclick = function(){ S.zoom = Math.min(1.6, S.zoom*1.15); applyTransform(); };
+$('btnZoomOut').onclick = function(){ S.zoom = Math.max(0.4, S.zoom/1.15); applyTransform(); };
+$('btnFit').onclick = function(){ fitView(); toast('已适配到可视图内'); };
+
+function delSelection(){
+  var g = cur().graph;
+  if(S.selNode){
+    var n = findNode(S.selNode); if(!n) return;
+    var id = S.selNode;
+    g.nodes = g.nodes.filter(function(x){ return x.id!==id; });
+    g.edges = g.edges.filter(function(e){ return e.from!==id && e.to!==id; });
+    S.selNode = null;
+    cur().updated = nowStr();
+    renderCanvas(); renderDrawer();
+    toast('已删除节点「'+n.title+'」及其连线','ok');
+    return;
+  }
+  if(S.selEdge){
+    var key = S.selEdge;
+    g.edges = g.edges.filter(function(e){ return (e.from+'>'+e.to)!==key; });
+    S.selEdge = null;
+    cur().updated = nowStr();
+    renderEdges(); renderTop();
+    toast('已删除选中连线','ok');
+    return;
+  }
+  toast('请先在画布上选中节点或连线','warn');
+}
+$('btnNodeDel').onclick = function(){ delSelection(); };
+$('btnNodeSave').onclick = function(){
+  var n = S.selNode ? findNode(S.selNode) : null;
+  if(!n) return;
+  var t = $('fTitle').value.trim();
+  if(!t){ toast('节点标题不能为空','warn'); return; }
+  n.title = t;
+  n.sub = $('fSub').value.trim();
+  $('drBody').querySelectorAll('[data-cfg]').forEach(function(el){
+    n.cfg[el.getAttribute('data-cfg')] = el.value;
+  });
+  cur().updated = nowStr(); S.savedAt = nowStr();
+  renderCanvas(); renderDrawer();
+  toast('节点属性已保存：'+n.title,'ok');
+};
+
+document.addEventListener('keydown', function(e){
+  var tag = (e.target.tagName||'').toLowerCase();
+  if(tag==='input' || tag==='textarea' || tag==='select') return;
+  if(e.key==='Delete' || e.key==='Backspace'){
+    if(S.selNode || S.selEdge){ e.preventDefault(); delSelection(); }
+  }
+  if(e.key===' '){ e.preventDefault(); }
+});
+
+/* =======================================================================
+   十一、初始化
+   ======================================================================= */
+(function init(){
+  var sel = $('fWf');
+  WF.forEach(function(w){
+    var o = document.createElement('option');
+    o.value = w.name; o.textContent = w.name;
+    sel.appendChild(o);
+  });
+  renderLib(); renderTpl();
+  renderStrip(); renderCanvas(); renderDrawer(); renderRuns();
+  applyTransform();
+  setTimeout(function(){ fitView(); }, 40);
+  setTimeout(function(){ toast('工作台已就绪，共 '+WF.length+' 个工作流','ok'); }, 520);
+})();
+</script>
+</body>
+</html>

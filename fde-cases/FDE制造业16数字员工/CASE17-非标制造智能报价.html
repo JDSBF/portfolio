@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CASE17 · 非标制造智能报价系统</title>
+<style>
+/* ============================================================
+   CASE17 机加工蓝图风：蓝图蓝底 + 白色线框 + 明黄强调
+   ============================================================ */
+:root{
+  --bp-bg:#1E3A5F;          /* 蓝图蓝底 */
+  --bp-deep:#12284280;
+  --bp-panel:rgba(9,24,44,.62);
+  --bp-line:rgba(150,200,255,.34);
+  --bp-line-strong:rgba(190,225,255,.62);
+  --ink:#E8F1FF;
+  --ink-dim:#A8C2E0;
+  --accent:#FFC845;         /* 强调黄 */
+  --ok:#4ADE80;
+  --warn:#FFB020;
+  --bad:#FF6B6B;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Courier New","Microsoft YaHei",monospace;
+  --sans:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--sans);
+  color:var(--ink);
+  background-color:var(--bp-bg);
+  /* 蓝图白线网格 */
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.055) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.055) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.10) 0 1px, transparent 1px 140px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.10) 0 1px, transparent 1px 140px),
+    radial-gradient(1200px 700px at 20% -10%, #2A5384 0%, #1E3A5F 45%, #162F4E 100%);
+  min-height:100vh;
+  font-size:14px;
+  line-height:1.5;
+}
+h1,h2,h3,h4{margin:0;font-weight:700}
+button{font-family:inherit}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:rgba(150,200,255,.28);border-radius:6px}
+::-webkit-scrollbar-track{background:rgba(0,0,0,.18)}
+
+/* ---------- 顶部 ---------- */
+.bp-header{
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  padding:12px 22px;
+  border-bottom:2px solid var(--bp-line-strong);
+  background:linear-gradient(90deg, rgba(9,26,48,.92), rgba(24,52,86,.72));
+  position:sticky;top:0;z-index:60;
+  backdrop-filter:blur(3px);
+}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.logo{
+  width:44px;height:44px;flex:0 0 44px;border:2px solid var(--accent);
+  display:grid;place-items:center;color:var(--accent);font-size:22px;
+  border-radius:4px;font-family:var(--mono);
+  box-shadow:0 0 0 4px rgba(255,200,69,.10) inset;
+}
+.bp-header h1{font-size:19px;letter-spacing:.5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{
+  font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.6px;
+  color:#12283F;background:var(--accent);padding:2px 8px;border-radius:3px;
+}
+.sub{margin:2px 0 0;color:var(--ink-dim);font-size:12px;font-family:var(--mono)}
+.header-actions{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.kpi{
+  border:1px solid var(--bp-line);padding:6px 12px;border-radius:4px;
+  background:rgba(6,18,34,.55);min-width:96px;text-align:center;
+}
+.kpi b{display:block;font-family:var(--mono);font-size:17px;color:var(--ink)}
+.kpi span{font-size:11px;color:var(--ink-dim)}
+.kpi.accent{border-color:var(--accent)}
+.kpi.accent b{color:var(--accent)}
+
+/* ---------- 按钮 ---------- */
+.btn{
+  border:1px solid var(--bp-line-strong);background:rgba(11,30,54,.8);color:var(--ink);
+  padding:7px 13px;border-radius:4px;cursor:pointer;font-size:13px;
+  transition:.15s;white-space:nowrap;
+}
+.btn:hover{background:rgba(46,92,146,.7);border-color:#9CCBFF}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);color:#12283F;border-color:var(--accent);font-weight:700}
+.btn.primary:hover{background:#FFD86B}
+.btn.ghost{background:transparent}
+.btn.small{padding:4px 9px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.yellow-line{border-color:var(--accent);color:var(--accent)}
+
+/* ---------- Tab ---------- */
+.tabs{display:flex;gap:2px;padding:0 18px;border-bottom:1px solid var(--bp-line);background:rgba(8,22,40,.6);overflow-x:auto}
+.tab{
+  background:transparent;border:1px solid transparent;border-bottom:none;
+  color:var(--ink-dim);padding:9px 15px;cursor:pointer;font-size:13px;
+  border-radius:4px 4px 0 0;font-family:var(--mono);white-space:nowrap;
+}
+.tab:hover{color:var(--ink);background:rgba(255,255,255,.04)}
+.tab.active{color:var(--accent);background:rgba(255,200,69,.10);border-color:var(--bp-line);border-bottom:2px solid var(--accent)}
+.tab .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-left:6px;vertical-align:middle}
+
+main{padding:16px 18px 90px;max-width:1560px;margin:0 auto}
+.view{display:none}
+.view.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- 通用面板 ---------- */
+.panel{
+  border:1px solid var(--bp-line);background:var(--bp-panel);border-radius:5px;
+  padding:14px;position:relative;
+}
+.panel::before,.panel::after{content:"";position:absolute;width:12px;height:12px;border:2px solid var(--accent);opacity:.8}
+.panel::before{left:-1px;top:-1px;border-right:none;border-bottom:none}
+.panel::after{right:-1px;bottom:-1px;border-left:none;border-top:none}
+.panel h3{font-size:14px;font-family:var(--mono);letter-spacing:.6px;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.panel h3 .lhs{display:flex;align-items:center;gap:8px}
+.panel h3 .idx{font-size:11px;background:var(--accent);color:#12283F;padding:1px 6px;border-radius:2px}
+.grid-2{display:grid;grid-template-columns:minmax(360px,1.05fr) minmax(420px,1.4fr);gap:14px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:1180px){.grid-2{grid-template-columns:1fr}.grid-3{grid-template-columns:1fr 1fr}}
+
+/* ---------- 图纸区 ---------- */
+.thumb-row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.thumb{
+  width:92px;border:1px solid var(--bp-line);border-radius:4px;padding:4px;
+  cursor:pointer;background:rgba(6,18,34,.6);text-align:center;transition:.15s;
+}
+.thumb img{width:100%;height:58px;object-fit:cover;display:block;border-radius:2px}
+.thumb span{font-size:10px;font-family:var(--mono);color:var(--ink-dim);display:block;margin-top:3px}
+.thumb:hover{border-color:#9CCBFF}
+.thumb.active{border-color:var(--accent);box-shadow:0 0 0 2px rgba(255,200,69,.25)}
+.drawing-stage{
+  border:1px dashed var(--bp-line-strong);border-radius:4px;background:#0F2540;
+  min-height:330px;display:grid;place-items:center;overflow:hidden;position:relative;
+}
+.drawing-stage img{width:100%;display:block}
+.stage-tip{color:var(--ink-dim);font-family:var(--mono);font-size:12px;padding:24px;text-align:center}
+.scanline{
+  position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  box-shadow:0 0 14px 2px rgba(255,200,69,.7);animation:scan 1.25s linear infinite;display:none;
+}
+.drawing-stage.scanning .scanline{display:block}
+@keyframes scan{0%{top:0}100%{top:100%}}
+
+/* ---------- 字段表 ---------- */
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:6px 8px;border-bottom:1px solid rgba(150,200,255,.16);text-align:left;vertical-align:middle}
+th{font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.5px;background:rgba(255,255,255,.03)}
+tbody tr:hover{background:rgba(255,255,255,.035)}
+tr.low-conf td{background:rgba(255,200,69,.13)}
+tr.low-conf td:first-child{border-left:3px solid var(--accent)}
+tr.calibrated td{background:rgba(74,222,128,.12)}
+tr.calibrated td:first-child{border-left:3px solid var(--ok)}
+.mono{font-family:var(--mono)}
+.conf-wrap{display:flex;align-items:center;gap:6px;min-width:96px}
+.conf-bar{flex:1;height:6px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden}
+.conf-bar i{display:block;height:100%;border-radius:3px}
+.conf-txt{font-family:var(--mono);font-size:11px;width:36px;text-align:right}
+.val-edit{background:#0B1F38;border:1px solid var(--accent);color:var(--accent);font-family:var(--mono);font-size:12px;padding:3px 6px;border-radius:3px;width:100%}
+.tag{font-family:var(--mono);font-size:10.5px;padding:1px 6px;border-radius:2px;border:1px solid var(--bp-line);color:var(--ink-dim)}
+.tag.ok{color:var(--ok);border-color:rgba(74,222,128,.5)}
+.tag.warn{color:var(--accent);border-color:rgba(255,200,69,.5)}
+.tag.bad{color:var(--bad);border-color:rgba(255,107,107,.55)}
+
+/* ---------- 进度条 / 步骤 ---------- */
+.steps{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.step{display:flex;align-items:center;gap:9px;font-size:12.5px;font-family:var(--mono);color:var(--ink-dim);opacity:.55}
+.step.active{opacity:1;color:var(--accent)}
+.step.done{opacity:1;color:var(--ink)}
+.step i{width:15px;height:15px;border:1px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:9px;font-style:normal;flex:0 0 15px}
+.step.done i{background:var(--ok);border-color:var(--ok);color:#0B1F38}
+.progress{height:5px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden;margin-top:10px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#FFE9A8);transition:width .35s}
+
+/* ---------- KPI 卡 ---------- */
+.mini{display:flex;justify-content:space-between;align-items:baseline;padding:8px 10px;border:1px solid var(--bp-line);border-radius:4px;background:rgba(6,18,34,.5)}
+.mini b{font-family:var(--mono);font-size:16px;color:var(--accent)}
+.mini span{font-size:11.5px;color:var(--ink-dim)}
+.mini.g b{color:var(--ok)}
+.mini.r b{color:var(--bad)}
+
+/* ---------- 阶梯报价 ---------- */
+.tier-card{
+  border:1px solid var(--bp-line);border-radius:4px;padding:10px;background:rgba(6,18,34,.55);
+  cursor:pointer;transition:.15s;text-align:center;
+}
+.tier-card:hover{border-color:#9CCBFF;transform:translateY(-2px)}
+.tier-card.best{border-color:var(--accent);background:rgba(255,200,69,.10)}
+.tier-card b{display:block;font-family:var(--mono);font-size:17px;margin:4px 0}
+.tier-card .q{font-size:11.5px;color:var(--ink-dim);font-family:var(--mono)}
+
+/* ---------- 历史 / 过滤 ---------- */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+input[type=text],input[type=number],select{
+  background:#0B1F38;border:1px solid var(--bp-line);color:var(--ink);
+  padding:6px 9px;border-radius:4px;font-family:var(--mono);font-size:12.5px;outline:none;
+}
+input[type=text]:focus,input[type=number]:focus,select:focus{border-color:var(--accent)}
+textarea{background:#0B1F38;border:1px solid var(--bp-line);color:var(--ink);border-radius:4px;padding:8px;font-family:var(--mono);font-size:12px;width:100%;resize:vertical}
+label.chk{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;color:var(--ink-dim);cursor:pointer}
+
+/* ---------- 提示 ---------- */
+#toast-wrap{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast{
+  background:#0C2340;border:1px solid var(--accent);color:var(--ink);
+  padding:10px 16px;border-radius:4px;font-size:13px;box-shadow:0 8px 30px rgba(0,0,0,.5);
+  animation:pop .25s ease;max-width:560px;
+}
+.toast.ok{border-color:var(--ok)}
+.toast.err{border-color:var(--bad)}
+.toast b{color:var(--accent)}
+@keyframes pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ---------- 风险灯 ---------- */
+.risk-line{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(150,200,255,.2);font-size:13px}
+.risk-line .lb{width:82px;color:var(--ink-dim);font-family:var(--mono);font-size:12px}
+.bar{flex:1;height:9px;background:rgba(255,255,255,.12);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%}
+.led{width:11px;height:11px;border-radius:50%;display:inline-block;flex:0 0 11px}
+.led.g{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.led.y{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.led.r{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+
+/* ---------- 飞轮 ---------- */
+.flywheel-note{font-size:12.5px;color:var(--ink-dim);line-height:1.7}
+.fly-chain{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;margin-top:8px}
+.fly-chain span{border:1px solid var(--bp-line);padding:4px 8px;border-radius:3px;background:rgba(6,18,34,.5)}
+.fly-chain span.hot{border-color:var(--accent);color:var(--accent);background:rgba(255,200,69,.10)}
+.fly-chain em{color:var(--accent);font-style:normal}
+
+/* ---------- MCP ---------- */
+#mcp-fab{
+  position:fixed;right:22px;bottom:22px;width:62px;height:62px;border-radius:50%;
+  background:var(--accent);color:#12283F;border:3px solid #0B1F38;cursor:pointer;
+  font-family:var(--mono);font-weight:800;font-size:15px;z-index:120;
+  box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 6px rgba(255,200,69,.15);
+}
+#mcp-fab:hover{transform:scale(1.06)}
+#mcp-drawer{
+  position:fixed;right:0;top:0;height:100%;width:520px;max-width:96vw;z-index:130;
+  background:linear-gradient(180deg,#0B1F38,#08182C);border-left:2px solid var(--accent);
+  transform:translateX(102%);transition:transform .28s ease;display:flex;flex-direction:column;
+  box-shadow:-20px 0 50px rgba(0,0,0,.5);
+}
+#mcp-drawer.open{transform:none}
+.mcp-head{padding:12px 16px;border-bottom:1px solid var(--bp-line);display:flex;justify-content:space-between;align-items:center}
+.mcp-head h3{color:var(--accent);font-family:var(--mono);font-size:14px}
+.mcp-head p{margin:2px 0 0;font-size:11.5px;color:var(--ink-dim);font-family:var(--mono)}
+.mcp-body{flex:1;overflow:auto;padding:12px 14px}
+.mcp-tool{border:1px solid var(--bp-line);border-radius:4px;margin-bottom:9px;background:rgba(6,18,34,.55);overflow:hidden}
+.mcp-tool-h{padding:9px 11px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mcp-tool-h:hover{background:rgba(255,255,255,.04)}
+.mcp-tool-h code{font-family:var(--mono);font-size:12.5px;color:var(--accent)}
+.mcp-tool-h small{color:var(--ink-dim);font-size:11px;display:block;margin-top:2px;font-family:var(--sans)}
+.mcp-tool-b{display:none;padding:0 11px 11px;border-top:1px dashed rgba(150,200,255,.2)}
+.mcp-tool.open .mcp-tool-b{display:block}
+.mcp-tool-b h5{margin:9px 0 4px;font-size:11px;color:var(--ink-dim);font-family:var(--mono);letter-spacing:.5px}
+pre{
+  background:#061423;border:1px solid rgba(150,200,255,.2);border-radius:4px;
+  padding:9px;font-family:var(--mono);font-size:11.5px;color:#BFE3FF;
+  overflow:auto;max-height:230px;margin:0;white-space:pre-wrap;word-break:break-word;
+}
+footer{padding:14px 20px 24px;text-align:center;color:var(--ink-dim);font-size:11.5px;font-family:var(--mono);border-top:1px solid var(--bp-line);margin-top:26px}
+.muted{color:var(--ink-dim)}
+.hint{font-size:11.5px;color:var(--ink-dim);font-family:var(--mono);margin-top:6px}
+.flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.scroll-y{max-height:420px;overflow:auto}
+</style>
+</head>
+<body>
+
+<!-- ================= 顶部 ================= -->
+<header class="bp-header">
+  <div class="brand">
+    <div class="logo">⌬</div>
+    <div>
+      <h1>非标智报 QuotationAI <span class="badge">CASE 17 · 柔性制造 · 智能报价</span></h1>
+      <p class="sub">DRAWING PARSE → REQUIREMENT STRUCT → BOM MATCH → PROCESS ROUTE → COST → QUOTE</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <div class="kpi"><b>4.5h</b><span>人工报价耗时</span></div>
+    <div class="kpi accent"><b id="kpiTimeAI">18min</b><span>AI辅助耗时</span></div>
+    <div class="kpi"><b id="kpiAcc">92.4%</b><span>字段识别准确率</span></div>
+    <div class="kpi"><b id="kpiSample">0</b><span>飞轮回填样本</span></div>
+    <a href="index.html" title="返回数字员工首页" style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:3px 11px;text-decoration:none" onmouseover="this.style.color='var(--accent)';this.style.borderColor='var(--accent)'" onmouseout="this.style.color='var(--ink)';this.style.borderColor='rgba(255,255,255,.22)'">⌂ 数字员工首页</a>
+  </div>
+</header>
+
+<!-- ================= Tab ================= -->
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-view="v-parse">① 图纸解析 / 需求结构化</button>
+  <button class="tab" data-view="v-bom">② 物料BOM匹配</button>
+  <button class="tab" data-view="v-route">③ 工艺路线推荐</button>
+  <button class="tab" data-view="v-quote">④ 成本核算与阶梯报价</button>
+  <button class="tab" data-view="v-risk">⑤ 接单风险预估</button>
+  <button class="tab" data-view="v-history">⑥ 历史报价检索</button>
+  <button class="tab" data-view="v-fly">⑦ 数据飞轮看板</button>
+</nav>
+
+<main>
+  <!-- ========== 视图1：图纸解析 + 需求结构化 ========== -->
+  <section class="view active" id="v-parse">
+    <div class="grid-2">
+      <!-- 左：图纸 -->
+      <div class="panel">
+        <h3><span class="lhs"><span class="idx">01</span>图纸接入（PDF / CAD / 扫描件）</span>
+          <span class="tag" id="drawTag">待上传</span></h3>
+        <div class="thumb-row" id="thumbRow"></div>
+        <div class="drawing-stage" id="stage">
+          <div class="scanline"></div>
+          <div class="stage-tip" id="stageTip">// 尚未接入图纸<br>请选择上方样例，或上传本地图纸文件</div>
+        </div>
+        <div class="flex" style="margin-top:10px">
+          <label class="btn ghost" for="fileInput" style="cursor:pointer">📎 上传图纸（PDF/CAD/图片）</label>
+          <input type="file" id="fileInput" accept="image/*,.pdf,.dwg,.dxf" style="display:none">
+          <button class="btn" id="btnSample">加载样例</button>
+          <button class="btn primary" id="btnParse">AI 解析图纸</button>
+        </div>
+        <div class="progress"><i id="parseBar"></i></div>
+        <div class="steps" id="parseSteps"></div>
+      </div>
+
+      <!-- 右：结构化字段 -->
+      <div class="panel">
+        <h3><span class="lhs"><span class="idx">02</span>需求结构化字段（材料 / 尺寸 / 结构 / 性能）</span>
+          <span class="tag" id="fieldTag">未解析</span></h3>
+        <div class="toolbar">
+          <button class="btn small" id="btnCalibMode">开启人工校准</button>
+          <button class="btn small primary" id="btnWriteback">回填数据飞轮</button>
+          <span class="spacer"></span>
+          <span class="hint" id="calibTip">低置信度字段以黄色高亮，点击数值即可修改</span>
+        </div>
+        <div class="scroll-y">
+          <table>
+            <thead><tr><th style="width:24%">字段</th><th style="width:34%">识别值</th><th style="width:20%">置信度</th><th style="width:22%">来源</th></tr></thead>
+            <tbody id="fieldBody">
+              <tr><td colspan="4" class="muted mono" style="text-align:center;padding:26px">尚未解析，暂无结构化字段</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="grid-4" style="margin-top:10px">
+          <div class="mini"><span>识别字段数</span><b id="mFields">0</b></div>
+          <div class="mini"><span>低置信字段</span><b id="mLow">0</b></div>
+          <div class="mini g"><span>平均置信度</span><b id="mAvg">--</b></div>
+          <div class="mini"><span>已校准</span><b id="mCal">0</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 视图2：物料BOM ========== -->
+  <section class="view" id="v-bom">
+    <div class="panel">
+      <h3><span class="lhs"><span class="idx">03</span>物料BOM匹配（企业物料库 / 供应商库）</span>
+        <span><button class="btn small" id="btnBom">执行物料匹配</button></span></h3>
+      <div class="toolbar">
+        <input type="text" id="bomSearch" placeholder="搜索物料编码 / 名称 / 材质" style="width:280px">
+        <label class="chk"><input type="checkbox" id="bomLowOnly"> 仅看低匹配度</label>
+        <span class="spacer"></span>
+        <span class="hint" id="bomSummary">物料库共 100 条 · 供应商 12 家</span>
+      </div>
+      <div class="scroll-y">
+        <table>
+          <thead><tr><th>物料编码</th><th>名称</th><th>材质</th><th>需求量</th><th>单价(元)</th><th>金额(元)</th><th>匹配度</th><th>供应商</th></tr></thead>
+          <tbody id="bomBody"><tr><td colspan="8" class="muted mono" style="text-align:center;padding:26px">尚未执行物料匹配</td></tr></tbody>
+        </table>
+      </div>
+      <div class="grid-4" style="margin-top:12px">
+        <div class="mini"><span>BOM 行数</span><b id="bRows">0</b></div>
+        <div class="mini"><span>材料费合计</span><b id="bCost">¥0</b></div>
+        <div class="mini g"><span>匹配成功</span><b id="bHit">0</b></div>
+        <div class="mini r"><span>需人工确认</span><b id="bMiss">0</b></div>
+      </div>
+      <div style="margin-top:12px">
+        <h4 style="font-size:12.5px;color:var(--accent);font-family:var(--mono);margin-bottom:6px">供应商库（12 家 · 按交期排序）</h4>
+        <div class="grid-4" id="supplierGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 视图3：工艺路线 ========== -->
+  <section class="view" id="v-route">
+    <div class="panel">
+      <h3><span class="lhs"><span class="idx">04</span>工艺路线推荐（基于工艺路线库 + 历史同类件）</span>
+        <span><button class="btn small" id="btnRoute">生成工艺路线</button></span></h3>
+      <div id="routeArea">
+        <p class="muted mono" style="padding:22px;text-align:center">尚未生成工艺路线</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 视图4：成本与报价 ========== -->
+  <section class="view" id="v-quote">
+    <div class="panel">
+      <h3><span class="lhs"><span class="idx">05</span>成本核算与阶梯报价</span>
+        <span class="flex">
+          <input type="number" id="qtyInput" value="50" min="1" style="width:88px" title="数量">
+          <button class="btn small primary" id="btnQuote">生成报价</button>
+        </span></h3>
+      <div id="quoteArea"><p class="muted mono" style="padding:22px;text-align:center">尚未生成报价，请先完成解析与物料匹配</p></div>
+    </div>
+  </section>
+
+  <!-- ========== 视图5：接单风险 ========== -->
+  <section class="view" id="v-risk">
+    <div class="grid-2">
+      <div class="panel">
+        <h3><span class="lhs"><span class="idx">06</span>接单风险预估</span>
+          <span><button class="btn small" id="btnRisk">重新评估</button></span></h3>
+        <div id="riskArea"><p class="muted mono" style="padding:22px;text-align:center">尚无评估结果</p></div>
+      </div>
+      <div class="panel">
+        <h3><span class="lhs"><span class="idx">07</span>试点推广机制</span><span class="tag">3 阶段</span></h3>
+        <div id="pilotArea"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 视图6：历史报价 ========== -->
+  <section class="view" id="v-history">
+    <div class="panel">
+      <h3><span class="lhs"><span class="idx">08</span>历史报价检索</span><span class="tag">8 份历史报价单</span></h3>
+      <div class="toolbar">
+        <input type="text" id="hisSearch" placeholder="搜索客户 / 图号 / 产品" style="width:260px">
+        <select id="hisFilter">
+          <option value="">全部状态</option>
+          <option value="已成交">已成交</option>
+          <option value="议价中">议价中</option>
+          <option value="已流失">已流失</option>
+        </select>
+        <label class="chk"><input type="checkbox" id="hisHighOnly"> 仅看毛利率 ≥ 25%</label>
+        <span class="spacer"></span>
+        <span class="hint" id="hisCount"></span>
+      </div>
+      <div class="scroll-y">
+        <table>
+          <thead><tr><th>报价单号</th><th>客户</th><th>产品/图号</th><th>数量</th><th>报价(元)</th><th>成本(元)</th><th>毛利率</th><th>状态</th><th>日期</th></tr></thead>
+          <tbody id="hisBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 视图7：数据飞轮 ========== -->
+  <section class="view" id="v-fly">
+    <div class="grid-2">
+      <div class="panel">
+        <h3><span class="lhs"><span class="idx">09</span>数据飞轮：校准次数 → 识别准确率</span><span class="tag" id="flyTag">6 个采样点</span></h3>
+        <div id="flyChart" style="background:#0B1F38;border:1px solid var(--bp-line);border-radius:4px;padding:8px"></div>
+        <div class="fly-chain">
+          <span>图纸解析</span><em>→</em><span class="hot">人工校准</span><em>→</em><span>回填知识库</span><em>→</em><span>模型/规则复用</span><em>→</em><span class="hot">识别更准</span><em>→</em><span>报价更快</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h3><span class="lhs"><span class="idx">10</span>飞轮运营指标</span></h3>
+        <div class="grid-2" style="gap:10px">
+          <div class="mini"><span>累计校准样本</span><b id="fSamples">0</b></div>
+          <div class="mini g"><span>当前识别准确率</span><b id="fAcc">92.4%</b></div>
+          <div class="mini"><span>单均报价耗时</span><b id="fTime">18 min</b></div>
+          <div class="mini"><span>报价复用率</span><b id="fReuse">41%</b></div>
+        </div>
+        <div class="flywheel-note" style="margin-top:12px">
+          <b style="color:var(--accent)">飞轮机制：</b>销售/工艺在报价过程中的人工修正（材料牌号、公差等级、工艺步骤、工时），
+          会以「图纸特征 → 正确结论」的样本对写入企业知识库；
+          下一次遇到同类图纸时，解析与匹配优先召回这些样本，低置信度字段持续减少。
+        </div>
+        <div style="margin-top:12px">
+          <h4 style="font-size:12.5px;color:var(--accent);font-family:var(--mono);margin-bottom:6px">最近回填记录</h4>
+          <div class="scroll-y" style="max-height:230px"><table><thead><tr><th>时间</th><th>字段</th><th>人工修正值</th><th>来源图纸</th></tr></thead><tbody id="flyLog"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>FDE 企业AI落地案例集 · CASE17 非标制造智能报价系统</footer>
+
+<!-- ================= Toast ================= -->
+<div id="toast-wrap"></div>
+
+<!-- ================= MCP 面板 ================= -->
+<button id="mcp-fab" title="打开 MCP 工具面板">MCP</button>
+<aside id="mcp-drawer" aria-label="MCP工具面板">
+  <div class="mcp-head">
+    <div>
+      <h3>MCP TOOL PANEL · quote-server</h3>
+      <p>非标报价智能体工具接口清单 · 8 tools</p>
+    </div>
+    <button class="btn small ghost" id="mcpClose">关闭 ✕</button>
+  </div>
+  <div class="mcp-body" id="mcpBody"></div>
+</aside>
+
+<script>
+(function(){
+'use strict';
+
+/* ==================================================================
+   0. 基础工具
+   ================================================================== */
+var $ = function(s,r){ return (r||document).querySelector(s); };
+var $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+function yuan(n){ return '¥' + Number(n).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function yuan0(n){ return '¥' + Math.round(Number(n)).toLocaleString('zh-CN'); }
+function fmtPct(n){ return (n*100).toFixed(1) + '%'; }
+function toast(msg,type){
+  var w = $('#toast-wrap');
+  var d = document.createElement('div');
+  d.className = 'toast ' + (type||'');
+  d.innerHTML = msg;
+  w.appendChild(d);
+  setTimeout(function(){ d.style.transition='opacity .3s'; d.style.opacity='0'; setTimeout(function(){ d.remove(); },320); }, 2600);
+}
+
+/* ==================================================================
+   1. 模拟数据
+   ================================================================== */
+
+/* --- 1.1 工艺图纸：用内嵌 SVG dataURI 模拟工程图纸 --- */
+var DWG_STYLE = 'font-family="Consolas,monospace"';
+function svgURI(svg){ return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }
+
+/* 轴类零件 */
+function svgShaft(){
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 620" width="900" height="620">'
+  + '<rect width="900" height="620" fill="#102A47"/>'
+  + '<g stroke="#E8F1FF" fill="none" stroke-width="2">'
+  + '<rect x="150" y="220" width="120" height="60"/>'
+  + '<rect x="270" y="200" width="180" height="100"/>'
+  + '<rect x="450" y="220" width="120" height="60"/>'
+  + '<rect x="330" y="215" width="60" height="8"/>'
+  + '</g>'
+  + '<g stroke="#7FB2E8" stroke-width="1" stroke-dasharray="14,5,3,5"><line x1="110" y1="250" x2="600" y2="250"/></g>'
+  /* 尺寸线 */
+  + '<g stroke="#FFC845" stroke-width="1.2" fill="none">'
+  + '<line x1="150" y1="165" x2="270" y2="165"/><line x1="150" y1="158" x2="150" y2="172"/><line x1="270" y1="158" x2="270" y2="172"/>'
+  + '<line x1="270" y1="140" x2="450" y2="140"/><line x1="270" y1="133" x2="270" y2="147"/><line x1="450" y1="133" x2="450" y2="147"/>'
+  + '<line x1="450" y1="165" x2="570" y2="165"/><line x1="450" y1="158" x2="450" y2="172"/><line x1="570" y1="158" x2="570" y2="172"/>'
+  + '<line x1="150" y1="112" x2="570" y2="112"/><line x1="150" y1="104" x2="150" y2="120"/><line x1="570" y1="104" x2="570" y2="120"/>'
+  /* 引线 */
+  + '<line x1="500" y1="230" x2="700" y2="150"/><line x1="700" y1="150" x2="790" y2="150"/>'
+  + '<line x1="210" y1="222" x2="150" y2="80"/><line x1="150" y1="80" x2="60" y2="80"/>'
+  + '<line x1="360" y1="218" x2="700" y2="196"/><line x1="700" y1="196" x2="800" y2="196"/>'
+  + '</g>'
+  + '<g fill="#FFC845" ' + DWG_STYLE + ' font-size="19">'
+  + '<text x="192" y="159" text-anchor="middle">120</text>'
+  + '<text x="360" y="134" text-anchor="middle">180</text>'
+  + '<text x="510" y="159" text-anchor="middle">120</text>'
+  + '<text x="360" y="106" text-anchor="middle">420</text>'
+  + '<text x="795" y="156">Φ80 -0.02/-0.05</text>'
+  + '<text x="20" y="76">Ra1.6 磨削</text>'
+  + '<text x="805" y="202">键槽 18x11x60 GB/T1095</text>'
+  + '</g>'
+  + '<g fill="#E8F1FF" ' + DWG_STYLE + ' font-size="17">'
+  + '<text x="305" y="290">Φ60h6</text><text x="480" y="290">Φ60h6</text>'
+  + '</g>'
+  /* 公差标注 */
+  + '<g fill="#BFE3FF" ' + DWG_STYLE + ' font-size="15">'
+  + '<text x="150" y="340">技术要求：</text>'
+  + '<text x="150" y="364">1. 调质处理 HRC28-32，硬度均匀性≤3HRC</text>'
+  + '<text x="150" y="386">2. 未注圆角 R2，未注倒角 C1.5</text>'
+  + '<text x="150" y="408">3. 同轴度 Φ0.02 A-B</text>'
+  + '</g>'
+  /* 标题栏 */
+  + '<g stroke="#E8F1FF" stroke-width="1.6" fill="none"><rect x="560" y="450" width="320" height="140"/>'
+  + '<line x1="560" y1="486" x2="880" y2="486"/><line x1="560" y1="522" x2="880" y2="522"/>'
+  + '<line x1="560" y1="558" x2="880" y2="558"/><line x1="740" y1="450" x2="740" y2="590"/></g>'
+  + '<g fill="#E8F1FF" ' + DWG_STYLE + ' font-size="15">'
+  + '<text x="572" y="474">图号 FDE-SH-2024-0171</text>'
+  + '<text x="572" y="510">名称 传动主轴</text><text x="752" y="510">材料 45#钢</text>'
+  + '<text x="572" y="546">比例 1:2</text><text x="752" y="546">数量 1</text>'
+  + '<text x="572" y="582">设计 张工</text><text x="752" y="582">版次 A</text>'
+  + '</g>'
+  + '<text x="700" y="60" fill="#FFC845" ' + DWG_STYLE + ' font-size="16">扫描件 · OCR置信 96%</text>'
+  + '</svg>';
+}
+
+/* 法兰盘 */
+function svgFlange(){
+  var holes = '', i, a, cx, cy;
+  for (i=0;i<8;i++){
+    a = i * Math.PI/4;
+    cx = (230 + 110*Math.cos(a)).toFixed(1);
+    cy = (280 + 110*Math.sin(a)).toFixed(1);
+    holes += '<circle cx="'+cx+'" cy="'+cy+'" r="15"/>';
+  }
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 620" width="900" height="620">'
+  + '<rect width="900" height="620" fill="#102A47"/>'
+  + '<g stroke="#7FB2E8" stroke-width="1" stroke-dasharray="14,5,3,5">'
+  + '<line x1="60" y1="280" x2="400" y2="280"/><line x1="230" y1="110" x2="230" y2="450"/>'
+  + '<circle cx="230" cy="280" r="110"/></g>'
+  + '<g stroke="#E8F1FF" stroke-width="2" fill="none">'
+  + '<circle cx="230" cy="280" r="150"/><circle cx="230" cy="280" r="48"/>' + holes
+  + '<rect x="212" y="232" width="10" height="14"/>'
+  + '</g>'
+  /* 剖视：厚度 */
+  + '<g stroke="#E8F1FF" stroke-width="2" fill="none"><rect x="470" y="200" width="52" height="160"/>'
+  + '<line x1="470" y1="200" x2="522" y2="360"/></g>'
+  + '<g stroke="#7FB2E8" stroke-width="1">'
+  + '<line x1="474" y1="204" x2="484" y2="222"/><line x1="482" y1="204" x2="492" y2="222"/>'
+  + '<line x1="490" y1="204" x2="500" y2="222"/><line x1="498" y1="204" x2="508" y2="222"/>'
+  + '<line x1="506" y1="204" x2="516" y2="222"/><line x1="514" y1="204" x2="520" y2="216"/></g>'
+  /* 尺寸线 */
+  + '<g stroke="#FFC845" stroke-width="1.2" fill="none">'
+  + '<line x1="80" y1="280" x2="380" y2="280"/><line x1="80" y1="272" x2="80" y2="288"/><line x1="380" y1="272" x2="380" y2="288"/>'
+  + '<line x1="182" y1="280" x2="278" y2="280"/><line x1="182" y1="272" x2="182" y2="288"/><line x1="278" y1="272" x2="278" y2="288"/>'
+  + '<line x1="470" y1="380" x2="522" y2="380"/><line x1="470" y1="372" x2="470" y2="388"/><line x1="522" y1="372" x2="522" y2="388"/>'
+  + '<line x1="380" y1="160" x2="470" y2="140"/>'
+  + '<line x1="330" y1="346" x2="620" y2="420"/><line x1="620" y1="420" x2="760" y2="420"/>'
+  + '<line x1="120" y1="410" x2="40" y2="470"/><line x1="40" y1="470" x2="180" y2="470"/>'
+  + '</g>'
+  + '<g fill="#FFC845" ' + DWG_STYLE + ' font-size="19">'
+  + '<text x="230" y="264" text-anchor="middle">Φ320</text>'
+  + '<text x="230" y="302" text-anchor="middle">Φ90H7</text>'
+  + '<text x="496" y="376" text-anchor="middle">25</text>'
+  + '<text x="765" y="426">8xΦ28 均布 位置度Φ0.1</text>'
+  + '<text x="185" y="476">平面度 Φ0.05</text>'
+  + '</g>'
+  + '<g fill="#BFE3FF" ' + DWG_STYLE + ' font-size="15">'
+  + '<text x="500" y="120">技术要求：</text>'
+  + '<text x="500" y="144">1. 材料 QT450-10，铸后正火</text>'
+  + '<text x="500" y="166">2. 未注铸造公差 GB/T 6414 CT10</text>'
+  + '<text x="60" y="560">密封面 Ra3.2，其余 Ra12.5；未注倒角 C2</text>'
+  + '</g>'
+  + '<g stroke="#E8F1FF" stroke-width="1.6" fill="none"><rect x="560" y="440" width="320" height="150"/>'
+  + '<line x1="560" y1="478" x2="880" y2="478"/><line x1="560" y1="516" x2="880" y2="516"/><line x1="560" y1="554" x2="880" y2="554"/><line x1="740" y1="440" x2="740" y2="590"/></g>'
+  + '<g fill="#E8F1FF" ' + DWG_STYLE + ' font-size="15">'
+  + '<text x="572" y="468">图号 FDE-FL-2024-0233</text>'
+  + '<text x="572" y="506">名称 泵用连接法兰</text><text x="752" y="506">材料 QT450-10</text>'
+  + '<text x="572" y="544">比例 1:4</text><text x="752" y="544">数量 2</text>'
+  + '<text x="572" y="580">设计 李工</text><text x="752" y="580">版次 B</text>'
+  + '</g>'
+  + '<text x="640" y="60" fill="#FFC845" ' + DWG_STYLE + ' font-size="16">CAD · DXF 图层已识别</text>'
+  + '</svg>';
+}
+
+/* 齿轮箱壳体 */
+function svgGearbox(){
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 620" width="900" height="620">'
+  + '<rect width="900" height="620" fill="#102A47"/>'
+  + '<g stroke="#E8F1FF" stroke-width="2.4" fill="none">'
+  + '<path d="M120,150 Q120,120 150,120 L560,120 Q600,120 600,160 L600,420 Q600,460 560,460 L150,460 Q120,460 120,430 Z"/>'
+  + '<circle cx="255" cy="300" r="70"/><circle cx="470" cy="245" r="52"/>'
+  + '<circle cx="150" cy="150" r="11"/><circle cx="570" cy="150" r="11"/><circle cx="150" cy="430" r="11"/><circle cx="570" cy="430" r="11"/>'
+  /* 加强筋 */
+  + '<path d="M360,140 L360,440"/><path d="M140,200 L330,200"/><path d="M140,400 L330,400"/>'
+  + '<path d="M420,180 L560,180"/><path d="M420,340 L560,340"/>'
+  + '</g>'
+  + '<g stroke="#7FB2E8" stroke-width="1" stroke-dasharray="10,4,3,4" fill="none">'
+  + '<line x1="180" y1="300" x2="330" y2="300"/><line x1="255" y1="225" x2="255" y2="375"/>'
+  + '<line x1="400" y1="245" x2="540" y2="245"/></g>'
+  + '<g stroke="#FFC845" stroke-width="1.2" fill="none">'
+  + '<line x1="120" y1="510" x2="600" y2="510"/><line x1="120" y1="502" x2="120" y2="518"/><line x1="600" y1="502" x2="600" y2="518"/>'
+  + '<line x1="255" y1="300" x2="300" y2="300"/>'
+  + '<line x1="325" y1="330" x2="700" y2="380"/><line x1="700" y1="380" x2="800" y2="380"/>'
+  + '<line x1="470" y1="245" x2="660" y2="180"/><line x1="660" y1="180" x2="800" y2="180"/>'
+  + '<line x1="600" y1="150" x2="700" y2="270"/><line x1="700" y1="270" x2="800" y2="270"/>'
+  + '</g>'
+  + '<g fill="#FFC845" ' + DWG_STYLE + ' font-size="19">'
+  + '<text x="360" y="534" text-anchor="middle">480</text>'
+  + '<text x="805" y="386">Φ140H7 +0.040/0 同轴Φ0.03</text>'
+  + '<text x="805" y="186">Φ104H7 轴承孔 Ra1.6</text>'
+  + '<text x="805" y="276">M16x1.5 深24 6处</text>'
+  + '</g>'
+  + '<g fill="#BFE3FF" ' + DWG_STYLE + ' font-size="15">'
+  + '<text x="120" y="60">技术要求：</text>'
+  + '<text x="120" y="82">1. 材料 HT250，铸件须时效处理，不得有砂眼气孔</text>'
+  + '<text x="640" y="440">2. 结合面 Ra1.6，涂密封胶装配</text>'
+  + '<text x="640" y="462">3. 未注铸造公差 GB/T 6414 CT10</text>'
+  + '</g>'
+  + '<g stroke="#E8F1FF" stroke-width="1.6" fill="none"><rect x="560" y="490" width="320" height="110"/>'
+  + '<line x1="560" y1="526" x2="880" y2="526"/><line x1="560" y1="562" x2="880" y2="562"/><line x1="740" y1="490" x2="740" y2="600"/></g>'
+  + '<g fill="#E8F1FF" ' + DWG_STYLE + ' font-size="15">'
+  + '<text x="572" y="516">图号 FDE-GB-2024-0456</text>'
+  + '<text x="572" y="552">名称 齿轮箱壳体</text><text x="752" y="552">材料 HT250</text>'
+  + '<text x="572" y="588">比例 1:2</text><text x="752" y="588">数量 6</text>'
+  + '</g>'
+  + '<text x="330" y="570" fill="#FFC845" ' + DWG_STYLE + ' font-size="16">PDF矢量 · 含剖视</text>'
+  + '</svg>';
+}
+
+/* --- 1.2 三张样例图纸（含 AI 应识别的字段，供解析回填） --- */
+var DRAWINGS = [
+  {
+    id:'DWG-A', name:'传动主轴', code:'FDE-SH-2024-0171', type:'扫描件 PDF', svg:svgShaft,
+    summary:'阶梯轴，三段轴颈，中部带键槽，调质处理',
+    fields:[
+      {k:'material', label:'材料牌号', v:'45#优质碳素钢', conf:0.97, src:'标题栏 OCR'},
+      {k:'blank',    label:'毛坯形式', v:'圆钢 Φ90 × 460',  conf:0.91, src:'工艺知识库推断'},
+      {k:'weight',   label:'单件净重', v:'11.6 kg',          conf:0.88, src:'体积×密度计算'},
+      {k:'dims',     label:'关键尺寸', v:'Φ60h6 / Φ80 / 总长420', conf:0.95, src:'尺寸线 OCR'},
+      {k:'tol',      label:'公差等级', v:'IT6（h6，-0.019/0）', conf:0.79, src:'公差标注解析'},
+      {k:'rough',    label:'表面粗糙度', v:'Ra1.6（轴颈磨削）', conf:0.93, src:'技术要求段落'},
+      {k:'heat',     label:'热处理', v:'调质 HRC28-32',        conf:0.90, src:'技术要求段落'},
+      {k:'feature',  label:'结构特征', v:'键槽 18×11×60、两处台阶、中心孔', conf:0.86, src:'图元识别'},
+      {k:'perf',     label:'性能要求', v:'同轴度 Φ0.02、硬度均匀性 ≤3HRC', conf:0.74, src:'技术要求推断'},
+      {k:'qty',      label:'需求数量', v:'50 件 / 批',          conf:0.82, src:'邮件正文提取'},
+      {k:'due',      label:'交期要求', v:'订单后 18 天交付',    conf:0.68, src:'销售邮件正文'}
+    ]
+  },
+  {
+    id:'DWG-B', name:'泵用连接法兰', code:'FDE-FL-2024-0233', type:'CAD DXF', svg:svgFlange,
+    summary:'8孔均布法兰，含中心密封面与剖视厚度标注',
+    fields:[
+      {k:'material', label:'材料牌号', v:'QT450-10 球墨铸铁', conf:0.96, src:'标题栏 DXF属性'},
+      {k:'blank',    label:'毛坯形式', v:'铸件毛坯（含浇冒口）', conf:0.94, src:'工艺知识库推断'},
+      {k:'weight',   label:'单件净重', v:'14.2 kg',            conf:0.87, src:'体积×密度计算'},
+      {k:'dims',     label:'关键尺寸', v:'Φ320 × Φ90H7，厚25', conf:0.94, src:'几何尺寸标注'},
+      {k:'tol',      label:'公差等级', v:'H7（+0.035/0）',      conf:0.92, src:'公差标注解析'},
+      {k:'rough',    label:'表面粗糙度', v:'密封面 Ra3.2，其余 Ra12.5', conf:0.85, src:'技术要求段落'},
+      {k:'heat',     label:'热处理', v:'铸后正火处理',          conf:0.81, src:'技术要求段落'},
+      {k:'feature',  label:'结构特征', v:'8×Φ28 均布孔、中心台阶孔、键槽', conf:0.90, src:'图元识别'},
+      {k:'perf',     label:'性能要求', v:'平面度 Φ0.05、位置度 Φ0.1', conf:0.77, src:'形位公差标注'},
+      {k:'qty',      label:'需求数量', v:'120 件 / 批',         conf:0.84, src:'销售订单系统'},
+      {k:'due',      label:'交期要求', v:'订单后 25 天交付',    conf:0.71, src:'销售订单系统'}
+    ]
+  },
+  {
+    id:'DWG-C', name:'齿轮箱壳体', code:'FDE-GB-2024-0456', type:'PDF矢量图', svg:svgGearbox,
+    summary:'双轴承孔壳体，铸件时效，结合面精加工，共6处螺纹孔',
+    fields:[
+      {k:'material', label:'材料牌号', v:'HT250 灰铸铁',       conf:0.95, src:'标题栏 OCR'},
+      {k:'blank',    label:'毛坯形式', v:'树脂砂铸件毛坯',      conf:0.89, src:'工艺知识库推断'},
+      {k:'weight',   label:'单件净重', v:'38.5 kg',            conf:0.83, src:'体积×密度计算'},
+      {k:'dims',     label:'关键尺寸', v:'480 × 340，双孔 Φ140H7 / Φ104H7', conf:0.92, src:'几何尺寸标注'},
+      {k:'tol',      label:'公差等级', v:'H7（+0.040/0）',      conf:0.88, src:'公差标注解析'},
+      {k:'rough',    label:'表面粗糙度', v:'结合面 Ra1.6，轴承孔 Ra1.6', conf:0.90, src:'技术要求段落'},
+      {k:'heat',     label:'热处理', v:'铸件时效处理（无淬火）', conf:0.66, src:'技术要求推断'},
+      {k:'feature',  label:'结构特征', v:'双轴承孔、6处M16螺纹、4处加强筋', conf:0.84, src:'图元识别'},
+      {k:'perf',     label:'性能要求', v:'同轴度 Φ0.03、无砂眼气孔', conf:0.72, src:'技术要求段落'},
+      {k:'qty',      label:'需求数量', v:'6 件 / 批',           conf:0.80, src:'邮件正文提取'},
+      {k:'due',      label:'交期要求', v:'订单后 32 天交付（含铸造）', conf:0.64, src:'销售邮件正文'}
+    ]
+  }
+];
+
+/* --- 1.3 企业物料库：100 条 --- */
+var MAT_RAW = [
+['M1001','45#钢棒料 Φ30','45#','kg',6.8,'江苏沙钢'],
+['M1002','45#钢棒料 Φ60','45#','kg',6.6,'江苏沙钢'],
+['M1003','45#钢棒料 Φ90','45#','kg',6.5,'江苏沙钢'],
+['M1004','45#钢板料 20mm','45#','kg',6.2,'山东钢铁'],
+['M1005','45#钢锻件毛坯','45#','kg',9.4,'无锡锻造'],
+['M1006','40Cr棒料 Φ40','40Cr','kg',8.9,'江苏沙钢'],
+['M1007','40Cr棒料 Φ80','40Cr','kg',8.7,'江苏沙钢'],
+['M1008','40Cr棒料 Φ120','40Cr','kg',8.6,'南京特钢'],
+['M1009','40Cr锻件毛坯','40Cr','kg',11.2,'无锡锻造'],
+['M1010','40Cr调质棒料 Φ60','40Cr','kg',10.4,'南京特钢'],
+['M1011','42CrMo棒料 Φ50','42CrMo','kg',12.4,'南京特钢'],
+['M1012','42CrMo棒料 Φ110','42CrMo','kg',12.1,'南京特钢'],
+['M1013','42CrMo锻件毛坯','42CrMo','kg',14.8,'无锡锻造'],
+['M1014','20CrMnTi棒料 Φ60','20CrMnTi','kg',11.6,'南京特钢'],
+['M1015','20CrMnTi锻件毛坯','20CrMnTi','kg',13.9,'无锡锻造'],
+['M1016','40CrNiMoA棒料 Φ80','40CrNiMoA','kg',21.5,'南京特钢'],
+['M1017','65Mn弹簧钢板 3mm','65Mn','kg',9.2,'山东钢铁'],
+['M1018','65Mn圆钢 Φ20','65Mn','kg',8.4,'山东钢铁'],
+['M1019','Q235B钢板 10mm','Q235B','kg',4.6,'山东钢铁'],
+['M1020','Q235B方钢 40×40','Q235B','kg',4.9,'山东钢铁'],
+['M1021','Q235B角钢 50×5','Q235B','kg',4.8,'山东钢铁'],
+['M1022','Q345B钢板 16mm','Q345B','kg',5.4,'山东钢铁'],
+['M1023','Q345B钢板 25mm','Q345B','kg',5.6,'山东钢铁'],
+['M1024','Q345B圆钢 Φ100','Q345B','kg',5.9,'山东钢铁'],
+['M1025','Q355B钢板 30mm','Q355B','kg',6.1,'山东钢铁'],
+['M1026','304不锈钢棒料 Φ30','304','kg',26.8,'浙江久立'],
+['M1027','304不锈钢棒料 Φ60','304','kg',26.2,'浙江久立'],
+['M1028','304不锈钢板 5mm','304','kg',25.4,'浙江久立'],
+['M1029','304不锈钢管 Φ89×6','304','kg',28.6,'浙江久立'],
+['M1030','304不锈钢管 Φ114×8','304','kg',28.1,'浙江久立'],
+['M1031','316L不锈钢棒料 Φ50','316L','kg',38.6,'浙江久立'],
+['M1032','316L不锈钢板 8mm','316L','kg',37.2,'浙江久立'],
+['M1033','316L不锈钢管 Φ89×6','316L','kg',41.5,'浙江久立'],
+['M1034','2205双相钢管 Φ108×8','2205','kg',62.4,'宝钢特材'],
+['M1035','321不锈钢棒料 Φ70','321','kg',34.2,'宝钢特材'],
+['M1036','6061铝合金板 12mm','6061-T6','kg',24.6,'忠旺铝业'],
+['M1037','6061铝合金棒料 Φ60','6061-T6','kg',25.2,'忠旺铝业'],
+['M1038','6061铝合金棒料 Φ150','6061-T6','kg',24.8,'忠旺铝业'],
+['M1039','7075铝合金板 20mm','7075-T651','kg',42.6,'忠旺铝业'],
+['M1040','7075铝合金棒料 Φ80','7075-T651','kg',43.8,'忠旺铝业'],
+['M1041','2024铝合金板 10mm','2024-T4','kg',38.4,'忠旺铝业'],
+['M1042','5052铝合金板 3mm','5052','kg',21.6,'忠旺铝业'],
+['M1043','HT200灰铸铁毛坯','HT200','kg',7.2,'宁波铸造'],
+['M1044','HT250灰铸铁毛坯','HT250','kg',7.6,'宁波铸造'],
+['M1045','HT300灰铸铁毛坯','HT300','kg',8.4,'宁波铸造'],
+['M1046','QT450-10球铁毛坯','QT450-10','kg',9.1,'宁波铸造'],
+['M1047','QT500-7球铁毛坯','QT500-7','kg',9.6,'宁波铸造'],
+['M1048','QT600-3球铁毛坯','QT600-3','kg',10.8,'宁波铸造'],
+['M1049','ZG270-500铸钢毛坯','ZG270-500','kg',12.4,'宁波铸造'],
+['M1050','ZG310-570铸钢毛坯','ZG310-570','kg',13.2,'宁波铸造'],
+['M1051','ZL104铸铝毛坯','ZL104','kg',31.5,'宁波铸造'],
+['M1052','锡青铜棒料 Φ50','ZQSn6-6-3','kg',68.4,'洛阳铜业'],
+['M1053','铝青铜棒料 Φ80','ZQAl9-4','kg',72.6,'洛阳铜业'],
+['M1054','黄铜棒料 Φ30','H62','kg',52.8,'洛阳铜业'],
+['M1055','紫铜板 5mm','T2','kg',74.2,'洛阳铜业'],
+['M1056','尼龙PA6棒料 Φ60','PA6','kg',32.4,'工程塑料商'],
+['M1057','尼龙PA66板 20mm','PA66','kg',46.8,'工程塑料商'],
+['M1058','POM棒料 Φ50','POM','kg',28.6,'工程塑料商'],
+['M1059','PEEK棒料 Φ40','PEEK','kg',486.0,'工程塑料商'],
+['M1060','PTFE板 10mm','PTFE','kg',86.4,'工程塑料商'],
+['M1061','聚氨酯板 15mm','PU','kg',38.2,'工程塑料商'],
+['M1062','轴承 6208-2RS','GCr15','件',46.5,'哈轴代理'],
+['M1063','轴承 6212-2RS','GCr15','件',82.4,'哈轴代理'],
+['M1064','轴承 30210圆锥','GCr15','件',68.6,'哈轴代理'],
+['M1065','轴承 7314角接触','GCr15','件',186.0,'哈轴代理'],
+['M1066','轴承 6205-2RS','GCr15','件',21.6,'哈轴代理'],
+['M1067','骨架油封 60×85×10','NBR','件',12.4,'密封件商'],
+['M1068','O型圈 Φ90×3.5','NBR','件',2.6,'密封件商'],
+['M1069','O型圈 Φ140×5','NBR','件',5.8,'密封件商'],
+['M1070','密封垫片 1mm','石棉橡胶','件',3.4,'密封件商'],
+['M1071','内六角螺钉 M8×25','8.8级','件',0.62,'标准件商'],
+['M1072','内六角螺钉 M10×35','8.8级','件',0.94,'标准件商'],
+['M1073','内六角螺钉 M16×60','10.9级','件',3.86,'标准件商'],
+['M1074','六角螺栓 M20×80','8.8级','件',4.62,'标准件商'],
+['M1075','弹簧垫圈 Φ10','65Mn','件',0.12,'标准件商'],
+['M1076','平垫圈 Φ16','Q235','件',0.18,'标准件商'],
+['M1077','圆柱销 Φ8×30','45#','件',0.86,'标准件商'],
+['M1078','弹性挡圈 Φ60','65Mn','件',0.74,'标准件商'],
+['M1079','平键 18×11×60','45#','件',5.2,'标准件商'],
+['M1080','平键 14×9×50','45#','件',3.8,'标准件商'],
+['M1081','机床切削液 半合成','-','L',18.6,'辅料商'],
+['M1082','淬火油 快速光亮','-','L',24.8,'辅料商'],
+['M1083','防锈油 薄层','-','L',16.2,'辅料商'],
+['M1084','打磨砂轮 250×25','棕刚玉','片',46.4,'辅料商'],
+['M1085','铣刀片 APMT1135','硬质合金','片',21.8,'刀具商'],
+['M1086','车刀片 CNMG120408','硬质合金','片',26.4,'刀具商'],
+['M1087','立铣刀 Φ16 四刃','硬质合金','支',128.0,'刀具商'],
+['M1088','钻头 Φ12 含钴','M35','支',36.8,'刀具商'],
+['M1089','丝锥 M16×1.5','HSS-E','支',86.4,'刀具商'],
+['M1090','喷砂石英砂 40目','-','kg',2.4,'辅料商'],
+['M1091','环氧底漆 灰色','-','kg',32.6,'涂料商'],
+['M1092','聚氨酯面漆 蓝','-','kg',42.8,'涂料商'],
+['M1093','发黑剂 常温','-','kg',18.4,'辅料商'],
+['M1094','镀锌加工料（外协）','-','kg',3.6,'外协厂'],
+['M1095','氮化加工料（外协）','-','kg',12.8,'外协厂'],
+['M1096','深孔钻加工料（外协）','-','kg',24.6,'外协厂'],
+['M1097','激光切割料（外协）','-','m',8.6,'外协厂'],
+['M1098','线切割料（外协）','-','mm²',0.02,'外协厂'],
+['M1099','包装木箱 1200×800','松木','只',186.0,'包装商'],
+['M1100','防锈纸 卷装','-','kg',15.4,'包装商']
+];
+var MATERIALS = MAT_RAW.map(function(r){
+  return {code:r[0], name:r[1], mat:r[2], unit:r[3], price:r[4], supplier:r[5]};
+});
+
+/* --- 1.4 供应商库 12 家 --- */
+var SUPPLIERS = [
+  {name:'江苏沙钢',cat:'钢材',lead:7,score:96,price:1.00,region:'江苏张家港'},
+  {name:'南京特钢',cat:'合金钢',lead:10,score:94,price:1.06,region:'江苏南京'},
+  {name:'山东钢铁',cat:'板材',lead:6,score:92,price:0.96,region:'山东济南'},
+  {name:'无锡锻造',cat:'锻件',lead:14,score:90,price:1.15,region:'江苏无锡'},
+  {name:'宁波铸造',cat:'铸件',lead:20,score:89,price:1.08,region:'浙江宁波'},
+  {name:'浙江久立',cat:'不锈钢',lead:12,score:95,price:1.12,region:'浙江湖州'},
+  {name:'宝钢特材',cat:'特种钢',lead:18,score:93,price:1.28,region:'上海宝山'},
+  {name:'忠旺铝业',cat:'铝材',lead:11,score:91,price:1.05,region:'辽宁辽阳'},
+  {name:'洛阳铜业',cat:'铜材',lead:15,score:88,price:1.18,region:'河南洛阳'},
+  {name:'哈轴代理',cat:'标准件',lead:5,score:97,price:1.02,region:'黑龙江哈尔滨'},
+  {name:'密封件商',cat:'密封件',lead:4,score:90,price:0.98,region:'江苏常州'},
+  {name:'外协厂（镀锌/氮化）',cat:'表面处理',lead:9,score:86,price:1.10,region:'江苏苏州'}
+];
+
+/* --- 1.5 历史报价单 8 份 --- */
+var HISTORY = [
+  {no:'Q-2024-0412',cust:'华东重工',prod:'传动主轴 Φ60',code:'FDE-SH-2024-0171',qty:50,quote:486500,cost:362400,margin:0.255,status:'已成交',date:'2024-04-12'},
+  {no:'Q-2024-0398',cust:'江苏泵业',prod:'泵用连接法兰 Φ320',code:'FDE-FL-2024-0233',qty:120,quote:398400,cost:301200,margin:0.244,status:'已成交',date:'2024-03-28'},
+  {no:'Q-2024-0455',cust:'常州减速机',prod:'齿轮箱壳体 HT250',code:'FDE-GB-2024-0456',qty:6,quote:74820,cost:61200,margin:0.182,status:'议价中',date:'2024-05-06'},
+  {no:'Q-2024-0361',cust:'浙江传动',prod:'输出轴 Φ80 调质',code:'FDE-SH-2023-0912',qty:200,quote:1264000,cost:948000,margin:0.250,status:'已成交',date:'2024-02-19'},
+  {no:'Q-2024-0470',cust:'苏州精密',prod:'铝合金端盖',code:'FDE-AL-2024-0511',qty:800,quote:268800,cost:215040,margin:0.200,status:'议价中',date:'2024-05-21'},
+  {no:'Q-2024-0322',cust:'无锡环保',prod:'不锈钢法兰 Φ250',code:'FDE-FL-2024-0188',qty:60,quote:412800,cost:297600,margin:0.279,status:'已成交',date:'2024-01-30'},
+  {no:'Q-2024-0488',cust:'上海重装',prod:'大型壳体焊接件',code:'FDE-WD-2024-0602',qty:4,quote:196000,cost:168400,margin:0.141,status:'已流失',date:'2024-06-03'},
+  {no:'Q-2024-0433',cust:'合肥通用',prod:'齿轮轴 20CrMnTi',code:'FDE-SH-2024-0330',qty:150,quote:735000,cost:529200,margin:0.280,status:'已成交',date:'2024-04-25'}
+];
+
+/* --- 1.6 工艺路线库 --- */
+var ROUTE_LIB = {
+  '轴类':[
+    {step:'下料',     equip:'带锯床 GZ4232',   hour:0.4, rate:120, note:'留加工余量单边3mm'},
+    {step:'粗车',     equip:'数控车 CK6150',   hour:1.6, rate:180, note:'三爪卡盘，两端面见光'},
+    {step:'调质热处理',equip:'箱式炉 + 淬火槽', hour:1.2, rate:150, note:'HRC28-32，外协或自有热处理'},
+    {step:'半精车',   equip:'数控车 CK6150',   hour:1.1, rate:180, note:'留磨量 0.3mm'},
+    {step:'铣键槽',   equip:'立式加工中心 VMC850', hour:0.6, rate:220, note:'键槽 18×11×60 GB/T1095'},
+    {step:'外圆磨',   equip:'外圆磨床 M1432',  hour:1.3, rate:260, note:'轴颈 Φ60h6 Ra1.6'},
+    {step:'检验包装', equip:'三坐标 + 包装台', hour:0.4, rate:90,  note:'关键尺寸全检'}
+  ],
+  '盘套类':[
+    {step:'铸造/下料', equip:'树脂砂造型线',  hour:0.8, rate:160, note:'含浇冒口，CT10'},
+    {step:'正火处理',  equip:'台车式炉',      hour:1.0, rate:140, note:'QT450-10 铸后正火'},
+    {step:'粗车端面',  equip:'数控立车 C5112', hour:1.2, rate:200, note:'双端面留量 1.5mm'},
+    {step:'精车',      equip:'数控立车 C5112', hour:1.0, rate:200, note:'密封面 Ra3.2'},
+    {step:'钻孔',      equip:'摇臂钻 Z3050',   hour:1.4, rate:140, note:'8×Φ28 均布，用钻模'},
+    {step:'钳工去毛刺',equip:'钳工台',         hour:0.5, rate:80,  note:'倒角 C2'},
+    {step:'检验包装',  equip:'三坐标 + 包装台', hour:0.4, rate:90,  note:'位置度抽检'}
+  ],
+  '箱体类':[
+    {step:'铸造',      equip:'树脂砂造型线',   hour:2.4, rate:180, note:'HT250，壁厚≥8mm'},
+    {step:'时效处理',  equip:'时效炉',         hour:2.0, rate:130, note:'消除内应力，72h'},
+    {step:'粗铣结合面',equip:'龙门加工中心 GMC2040', hour:2.2, rate:320, note:'留量 0.8mm'},
+    {step:'粗镗轴承孔',equip:'卧式加工中心 HMC63',  hour:1.8, rate:340, note:'留量 0.5mm'},
+    {step:'精铣结合面',equip:'龙门加工中心 GMC2040', hour:1.4, rate:320, note:'Ra1.6'},
+    {step:'精镗轴承孔',equip:'卧式加工中心 HMC63',  hour:1.6, rate:340, note:'Φ140H7 同轴 Φ0.03'},
+    {step:'攻螺纹',    equip:'加工中心 + 丝锥', hour:0.9, rate:220, note:'6×M16×1.5 深24'},
+    {step:'清洗检验',  equip:'清洗机 + 三坐标', hour:0.8, rate:120, note:'内腔无铁屑'}
+  ]
+};
+
+/* --- 1.7 试点推广机制 --- */
+var PILOT = [
+  {phase:'Phase 1 · 单点试点（第1-4周）',scope:'1 个销售组 + 3 名工艺工程师',target:'非标件报价 20 单',metric:'AI 初稿采纳率 ≥ 60%，人工校准样本 ≥ 200 条',status:'已完成',pct:100},
+  {phase:'Phase 2 · 扩面推广（第5-12周）',scope:'全部 6 个销售组 + 工艺科 12 人',target:'非标件报价 150 单',metric:'单均耗时 ≤ 45 分钟，字段识别准确率 ≥ 88%',status:'进行中',pct:68},
+  {phase:'Phase 3 · 全量运营（第13周起）',scope:'销售 + 工艺 + 采购 + 财务联动',target:'全量非标订单',metric:'报价效率提升 ≥ 50%，飞轮样本 ≥ 2000 条',status:'待启动',pct:0}
+];
+
+/* --- 1.8 飞轮初始数据 --- */
+var FLY_HISTORY = [
+  {x:0,   acc:0.712, label:'基线'},
+  {x:120, acc:0.784, label:'第1轮'},
+  {x:340, acc:0.836, label:'第2轮'},
+  {x:620, acc:0.874, label:'第3轮'},
+  {x:980, acc:0.901, label:'第4轮'},
+  {x:1420,acc:0.924, label:'当前'}
+];
+
+/* ==================================================================
+   2. 全局状态
+   ================================================================== */
+var state = {
+  dwgIdx:-1,
+  parsed:false,
+  useSample:false,
+  fields:[],
+  overrides:{},        /* 人工校准结果 */
+  calibratedKeys:{},
+  sampleCount:0,
+  bom:[],
+  route:null,
+  quote:null,
+  risk:null,
+  accuracy:0.924,
+  flyLog:[
+    {t:'2024-05-28 15:22', f:'热处理', v:'调质 HRC28-32', d:'FDE-SH-2024-0171'},
+    {t:'2024-05-29 09:41', f:'公差等级', v:'H7（+0.035/0）', d:'FDE-FL-2024-0233'},
+    {t:'2024-05-30 14:08', f:'表面粗糙度', v:'密封面 Ra3.2', d:'FDE-FL-2024-0233'},
+    {t:'2024-06-01 10:15', f:'毛坯形式', v:'树脂砂铸件毛坯', d:'FDE-GB-2024-0456'}
+  ]
+};
+
+/* ==================================================================
+   3. 视图：图纸与解析
+   ================================================================== */
+function renderThumbs(){
+  var row = $('#thumbRow');
+  row.innerHTML = '';
+  DRAWINGS.forEach(function(d,i){
+    var el = document.createElement('div');
+    el.className = 'thumb' + (state.dwgIdx===i ? ' active' : '');
+    el.innerHTML = '<img alt="'+d.name+'" src="'+svgURI(d.svg())+'"><span>'+d.id+' · '+d.name+'</span>';
+    el.addEventListener('click', function(){ selectDrawing(i); });
+    row.appendChild(el);
+  });
+}
+function selectDrawing(i){
+  state.dwgIdx = i;
+  state.parsed = false;
+  state.fields = [];
+  state.overrides = {};
+  state.calibratedKeys = {};
+  state.bom = []; state.route = null; state.quote = null; state.risk = null;
+  renderThumbs();
+  var d = DRAWINGS[i];
+  $('#stage').innerHTML = '<div class="scanline"></div><img alt="'+d.name+'" src="'+svgURI(d.svg())+'">';
+  $('#drawTag').textContent = d.type;
+  $('#fieldTag').textContent = '未解析';
+  renderFields();
+  renderBOM(); renderRoute(); renderQuote(); renderRisk();
+  toast('已接入图纸 <b>'+d.code+'</b>（'+d.summary+'）');
+}
+
+function loadSample(){
+  state.useSample = true;
+  selectDrawing(0);
+  toast('已加载模拟样例：<b>FDE-SH-2024-0171 传动主轴</b>（扫描件）','ok');
+}
+
+/* 上传本地图纸：FileReader 读图并模拟识别 */
+function onUpload(file){
+  if(!file){ return; }
+  var reader = new FileReader();
+  reader.onload = function(e){
+    state.dwgIdx = 0;
+    state.useSample = false;
+    renderThumbs();
+    $('#stage').innerHTML = '<div class="scanline"></div><img alt="uploaded" src="'+e.target.result+'">';
+    /* 取文件名推断图纸 */
+    var nm = file.name || '';
+    var guess = nm.indexOf('法兰')>=0 ? 1 : (nm.indexOf('箱')>=0 || nm.indexOf('壳')>=0 ? 2 : 0);
+    state.dwgIdx = guess;
+    renderThumbs();
+    $('#drawTag').textContent = '本地上传 · ' + (nm.length>18? nm.slice(0,16)+'…' : nm);
+    $('#fieldTag').textContent = '待解析';
+    state.parsed = false; state.fields = [];
+    renderFields();
+    toast('已读取本地文件 <b>'+nm+'</b>（'+(file.size/1024).toFixed(1)+' KB）<br>系统判定相似图纸：'+DRAWINGS[guess].code,'ok');
+  };
+  reader.readAsDataURL(file);
+}
+
+/* AI 解析动画 */
+var PARSE_STEPS = [
+  '图像预处理 · 去噪 / 纠偏 / 增强',
+  'OCR + 图元识别 · 标题栏 / 尺寸线 / 技术要求',
+  '多模态大模型字段抽取（材料/尺寸/结构/性能）',
+  '公差与粗糙度语义解析',
+  '企业知识库召回比对 · 置信度打分'
+];
+function aiParse(){
+  if(state.dwgIdx < 0){ toast('请先选择或上传一张图纸','err'); return; }
+  var d = DRAWINGS[state.dwgIdx];
+  var stage = $('#stage');
+  stage.classList.add('scanning');
+  var stepsBox = $('#parseSteps');
+  stepsBox.innerHTML = PARSE_STEPS.map(function(s,i){
+    return '<div class="step" data-i="'+i+'"><i>'+ (i+1) +'</i><span>'+s+'</span></div>';
+  }).join('');
+  var bar = $('#parseBar');
+  bar.style.width = '0%';
+  $('#fieldTag').textContent = '解析中…';
+  $$('#parseSteps .step').forEach(function(el,i){
+    setTimeout(function(){ el.classList.add('active'); }, i*380);
+    setTimeout(function(){ el.classList.remove('active'); el.classList.add('done'); el.querySelector('i').textContent='✓'; }, i*380+360);
+  });
+  var total = PARSE_STEPS.length*380 + 260;
+  var t0 = Date.now();
+  var timer = setInterval(function(){
+    var p = Math.min(100, (Date.now()-t0)/total*100);
+    bar.style.width = p.toFixed(0)+'%';
+    if(p>=100){
+      clearInterval(timer);
+      stage.classList.remove('scanning');
+      state.parsed = true;
+      state.fields = d.fields.map(function(f){ return JSON.parse(JSON.stringify(f)); });
+      state.overrides = {};
+      state.calibratedKeys = {};
+      renderFields();
+      $('#fieldTag').textContent = '解析完成 · ' + d.fields.length + ' 字段';
+      toast('AI 解析完成：抽取 <b>'+d.fields.length+'</b> 个结构化字段，其中低置信度 <b>'+lowConfCount()+'</b> 项待人工校准','ok');
+    }
+  }, 40);
+}
+function lowConfCount(){ return state.fields.filter(function(f){ return f.conf < 0.85; }).length; }
+
+/* 需求结构化字段表 */
+function confColor(c){ return c>=0.9 ? '#4ADE80' : (c>=0.85 ? '#8FD6A8' : (c>=0.75 ? '#FFC845' : '#FF6B6B')); }
+var calibMode = false;
+function renderFields(){
+  var tb = $('#fieldBody');
+  if(!state.fields.length){
+    tb.innerHTML = '<tr><td colspan="4" class="muted mono" style="text-align:center;padding:26px">尚未解析，暂无结构化字段</td></tr>';
+    $('#mFields').textContent = '0'; $('#mLow').textContent='0'; $('#mAvg').textContent='--'; $('#mCal').textContent='0';
+    return;
+  }
+  tb.innerHTML = state.fields.map(function(f,i){
+    var edited = Object.prototype.hasOwnProperty.call(state.overrides, f.k);
+    var val = edited ? state.overrides[f.k] : f.v;
+    var cls = edited ? 'calibrated' : (f.conf < 0.85 ? 'low-conf' : '');
+    var conf = edited ? 1 : f.conf;
+    var tag = edited ? '<span class="tag ok">已校准</span>' : (f.conf<0.85 ? '<span class="tag warn">待校准</span>' : '<span class="tag">自动</span>');
+    return '<tr class="'+cls+'" data-k="'+f.k+'" data-i="'+i+'">'
+      + '<td>'+f.label+'<div class="tag" style="margin-top:3px">'+f.k+'</div></td>'
+      + '<td class="mono cell-val" data-k="'+f.k+'" title="点击可人工校准">'+val+'</td>'
+      + '<td><div class="conf-wrap"><div class="conf-bar"><i style="width:'+(conf*100).toFixed(0)+'%;background:'+confColor(conf)+'"></i></div><span class="conf-txt" style="color:'+confColor(conf)+'">'+(conf*100).toFixed(0)+'%</span></div>'+tag+'</td>'
+      + '<td class="muted" style="font-size:11.5px">'+f.src+'</td>'
+      + '</tr>';
+  }).join('');
+  var avg = state.fields.reduce(function(s,f){ return s + (Object.prototype.hasOwnProperty.call(state.overrides,f.k)?1:f.conf); },0)/state.fields.length;
+  $('#mFields').textContent = state.fields.length;
+  $('#mLow').textContent = lowConfCount();
+  $('#mAvg').textContent = (avg*100).toFixed(1)+'%';
+  $('#mCal').textContent = Object.keys(state.overrides).length;
+}
+
+/* 点击字段值 → 人工校准输入 */
+function startEditCell(td){
+  if(td.querySelector('input')) return;
+  var k = td.getAttribute('data-k');
+  var cur = td.textContent;
+  td.innerHTML = '<input class="val-edit" type="text" value="'+cur.replace(/"/g,'&quot;')+'">';
+  var inp = td.querySelector('input');
+  inp.focus(); inp.select();
+  function commit(){
+    var nv = inp.value.trim();
+    if(nv && nv !== cur){
+      state.overrides[k] = nv;
+      state.calibratedKeys[k] = true;
+      toast('已记录校准：字段 <b>'+k+'</b> → <b>'+nv+'</b><br>点击「回填数据飞轮」写入企业知识库');
+    }
+    renderFields();
+  }
+  inp.addEventListener('blur', commit);
+  inp.addEventListener('keydown', function(e){ if(e.key==='Enter'){ inp.blur(); } if(e.key==='Escape'){ renderFields(); } });
+}
+
+/* 回填数据飞轮 */
+function writeback(){
+  var keys = Object.keys(state.overrides);
+  if(!keys.length){ toast('暂无可回填的校准数据，请先修改字段值','err'); return; }
+  var d = DRAWINGS[state.dwgIdx] || DRAWINGS[0];
+  keys.forEach(function(k){
+    state.flyLog.unshift({t:nowStr(), f:k, v:state.overrides[k], d:d.code});
+  });
+  state.sampleCount += keys.length;
+  state.accuracy = Math.min(0.985, state.accuracy + 0.006*keys.length);
+  var last = FLY_HISTORY[FLY_HISTORY.length-1];
+  if(state.sampleCount > 0 && state.sampleCount % 10 < keys.length){
+    FLY_HISTORY.push({x:last.x+60+keys.length*12, acc:state.accuracy, label:'回填+'+(keys.length)});
+  } else {
+    last.acc = state.accuracy;
+  }
+  $('#kpiSample').textContent = 1420 + state.sampleCount;
+  $('#kpiAcc').textContent = (state.accuracy*100).toFixed(1)+'%';
+  $('#fSamples').textContent = 1420 + state.sampleCount;
+  $('#fAcc').textContent = (state.accuracy*100).toFixed(1)+'%';
+  renderFlyChart(); renderFlyLog();
+  state.overrides = {};
+  renderFields();
+  toast('✅ 已回填 <b>'+keys.length+'</b> 条校准样本至企业知识库<br>识别准确率提升至 <b>'+(state.accuracy*100).toFixed(1)+'%</b>（下次同类图纸优先召回）','ok');
+}
+function nowStr(){
+  var d = new Date();
+  function p(n){ return n<10?'0'+n:''+n; }
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+
+/* ==================================================================
+   4. 视图：物料 BOM 匹配
+   ================================================================== */
+var BOM_PLAN = {
+  'DWG-A':[
+    {q:'棒料', kw:'45#钢棒料 Φ90', qty:11.6*1.28, note:'毛坯含加工余量'},
+    {q:'平键', kw:'平键 18×11×60', qty:1},
+    {q:'车刀片', kw:'车刀片 CNMG120408', qty:0.6},
+    {q:'铣刀片', kw:'铣刀片 APMT1135', qty:0.4},
+    {q:'切削液', kw:'机床切削液 半合成', qty:0.8},
+    {q:'淬火油', kw:'淬火油 快速光亮', qty:0.5},
+    {q:'防锈油', kw:'防锈油 薄层', qty:0.2},
+    {q:'木箱', kw:'包装木箱 1200×800', qty:0.34}
+  ],
+  'DWG-B':[
+    {q:'球铁毛坯', kw:'QT450-10球铁毛坯', qty:14.2*1.35, note:'铸件含浇冒口'},
+    {q:'内六角螺钉', kw:'内六角螺钉 M10×35', qty:8},
+    {q:'O型圈', kw:'O型圈 Φ140×5', qty:1},
+    {q:'密封垫片', kw:'密封垫片 1mm', qty:1},
+    {q:'车刀片', kw:'车刀片 CNMG120408', qty:0.9},
+    {q:'钻头', kw:'钻头 Φ12 含钴', qty:0.25},
+    {q:'面漆', kw:'聚氨酯面漆 蓝', qty:0.6}
+  ],
+  'DWG-C':[
+    {q:'灰铁毛坯', kw:'HT250灰铸铁毛坯', qty:38.5*1.30, note:'含浇冒口与工艺余量'},
+    {q:'内六角螺钉', kw:'内六角螺钉 M16×60', qty:6},
+    {q:'O型圈', kw:'O型圈 Φ90×3.5', qty:2},
+    {q:'深孔钻加工', kw:'深孔钻加工料（外协）', qty:12},
+    {q:'底漆', kw:'环氧底漆 灰色', qty:1.2},
+    {q:'面漆', kw:'聚氨酯面漆 蓝', qty:0.9},
+    {q:'包装木箱', kw:'包装木箱 1200×800', qty:1}
+  ]
+};
+function findMat(kw){
+  var i, m;
+  for(i=0;i<MATERIALS.length;i++){
+    m = MATERIALS[i];
+    if(m.name === kw) return {m:m, score:0.99};
+  }
+  for(i=0;i<MATERIALS.length;i++){
+    m = MATERIALS[i];
+    if(m.name.indexOf(kw) >= 0 || kw.indexOf(m.name) >= 0) return {m:m, score:0.94};
+  }
+  var key = kw.replace(/[Φ×\s]/g,'').slice(0,3);
+  for(i=0;i<MATERIALS.length;i++){
+    m = MATERIALS[i];
+    if(m.name.replace(/[Φ×\s]/g,'').indexOf(key) >= 0) return {m:m, score:0.81};
+  }
+  return {m:MATERIALS[0], score:0.62};
+}
+function bomMatch(){
+  if(state.dwgIdx < 0){ toast('请先选择图纸','err'); return; }
+  var d = DRAWINGS[state.dwgIdx];
+  var plan = BOM_PLAN[d.id] || BOM_PLAN['DWG-A'];
+  state.bom = plan.map(function(p){
+    var r = findMat(p.kw);
+    var qty = Math.round(p.qty*100)/100;
+    return {
+      code:r.m.code, name:r.m.name, mat:r.m.mat, qty:qty, unit:r.m.unit,
+      price:r.m.price, amount:Math.round(qty*r.m.price*100)/100,
+      score:r.score, supplier:r.m.supplier, note:p.note||''
+    };
+  });
+  renderBOM();
+  var total = state.bom.reduce(function(s,b){ return s + b.amount; },0);
+  toast('物料匹配完成：<b>'+state.bom.length+'</b> 行 BOM，材料费合计 <b>'+yuan0(total)+'</b>','ok');
+  switchView('v-bom');
+}
+function renderBOM(){
+  var tb = $('#bomBody');
+  var kw = ($('#bomSearch').value||'').trim().toLowerCase();
+  var lowOnly = $('#bomLowOnly').checked;
+  if(!state.bom.length){
+    tb.innerHTML = '<tr><td colspan="8" class="muted mono" style="text-align:center;padding:26px">尚未执行物料匹配</td></tr>';
+    $('#bRows').textContent='0'; $('#bCost').textContent='¥0'; $('#bHit').textContent='0'; $('#bMiss').textContent='0';
+    return;
+  }
+  var rows = state.bom.filter(function(b){
+    if(lowOnly && b.score >= 0.9) return false;
+    if(!kw) return true;
+    return (b.code+' '+b.name+' '+b.mat+' '+b.supplier).toLowerCase().indexOf(kw) >= 0;
+  });
+  tb.innerHTML = rows.map(function(b){
+    var cls = b.score < 0.9 ? 'low-conf' : '';
+    var sc = (b.score*100).toFixed(0);
+    var tag = b.score>=0.9 ? '<span class="tag ok">'+sc+'%</span>' : '<span class="tag warn">'+sc+'%</span>';
+    return '<tr class="'+cls+'"><td class="mono">'+b.code+'</td><td>'+b.name+(b.note?'<div class="hint">'+b.note+'</div>':'')+'</td>'
+      + '<td class="mono">'+b.mat+'</td><td class="mono">'+b.qty+' '+b.unit+'</td>'
+      + '<td class="mono">'+b.price.toFixed(2)+'</td><td class="mono">'+b.amount.toFixed(2)+'</td>'
+      + '<td>'+tag+'</td><td class="muted">'+b.supplier+'</td></tr>';
+  }).join('') || '<tr><td colspan="8" class="muted mono" style="text-align:center;padding:20px">无匹配结果</td></tr>';
+  var total = state.bom.reduce(function(s,b){ return s+b.amount; },0);
+  var hit = state.bom.filter(function(b){ return b.score>=0.9; }).length;
+  $('#bRows').textContent = state.bom.length;
+  $('#bCost').textContent = yuan0(total);
+  $('#bHit').textContent = hit;
+  $('#bMiss').textContent = state.bom.length - hit;
+  $('#bomSummary').textContent = '物料库共 '+MATERIALS.length+' 条 · 供应商 '+SUPPLIERS.length+' 家 · 显示 '+rows.length+' 行';
+}
+function renderSuppliers(){
+  $('#supplierGrid').innerHTML = SUPPLIERS.map(function(s){
+    return '<div class="mini" title="'+s.region+'"><span>'+s.name+'<div class="hint">'+s.cat+' · '+s.lead+'天 · 评分'+s.score+'</div></span><b>'+(s.price).toFixed(2)+'×</b></div>';
+  }).join('');
+}
+
+/* ==================================================================
+   5. 视图：工艺路线
+   ================================================================== */
+var ROUTE_KEY = {'DWG-A':'轴类','DWG-B':'盘套类','DWG-C':'箱体类'};
+function genRoute(){
+  if(state.dwgIdx < 0){ toast('请先选择图纸','err'); return; }
+  var d = DRAWINGS[state.dwgIdx];
+  var key = ROUTE_KEY[d.id];
+  var steps = ROUTE_LIB[key].map(function(s){ return Object.assign({}, s); });
+  var totalHour = steps.reduce(function(a,s){ return a + s.hour; },0);
+  var totalCost = steps.reduce(function(a,s){ return a + s.hour*s.rate; },0);
+  state.route = {key:key, steps:steps, hours:totalHour, cost:totalCost};
+  renderRoute();
+  toast('已推荐 <b>'+key+'</b> 工艺路线，共 '+steps.length+' 道工序，工时 <b>'+totalHour.toFixed(1)+' h</b>','ok');
+  switchView('v-route');
+}
+function renderRoute(){
+  var box = $('#routeArea');
+  if(!state.route){ box.innerHTML = '<p class="muted mono" style="padding:22px;text-align:center">尚未生成工艺路线</p>'; return; }
+  var r = state.route;
+  var maxH = Math.max.apply(null, r.steps.map(function(s){ return s.hour; }));
+  box.innerHTML = '<div class="toolbar"><span class="tag ok">路线库：'+r.key+'（历史同类件 42 单）</span>'
+    + '<span class="tag">总工时 '+r.hours.toFixed(1)+' h</span>'
+    + '<span class="tag">加工费 '+yuan0(r.cost)+'</span>'
+    + '<span class="tag warn">瓶颈工序：'+r.steps.slice().sort(function(a,b){return b.hour-a.hour;})[0].step+'</span></div>'
+    + '<table><thead><tr><th>序</th><th>工序</th><th>设备</th><th>工时(h)</th><th>工时占比</th><th>费率(元/h)</th><th>工序成本</th><th>工艺要点</th></tr></thead><tbody>'
+    + r.steps.map(function(s,i){
+        var pct = (s.hour/maxH*100).toFixed(0);
+        return '<tr><td class="mono">'+(i+1)+'</td><td><b>'+s.step+'</b></td><td class="mono">'+s.equip+'</td>'
+          + '<td class="mono">'+s.hour.toFixed(1)+'</td>'
+          + '<td><div class="bar"><i style="width:'+pct+'%;background:linear-gradient(90deg,#FFC845,#FFE9A8)"></i></div></td>'
+          + '<td class="mono">'+s.rate+'</td><td class="mono">'+yuan0(s.hour*s.rate)+'</td>'
+          + '<td class="muted" style="font-size:11.5px">'+s.note+'</td></tr>';
+      }).join('')
+    + '</tbody></table>';
+}
+
+/* ==================================================================
+   6. 视图：成本与阶梯报价
+   ================================================================== */
+var RATE = {labor:85, overhead:0.12, profit:0.22};
+function genQuote(){
+  if(state.dwgIdx < 0){ toast('请先选择图纸','err'); return; }
+  if(!state.bom.length){ bomMatch(); }
+  if(!state.route){ genRoute(); }
+  var d = DRAWINGS[state.dwgIdx];
+  var qty = Math.max(1, parseInt($('#qtyInput').value||'50',10));
+  var matCost = state.bom.reduce(function(s,b){ return s + b.amount; },0);
+  var procCost = state.route.cost * qty;
+  var hours = state.route.hours * qty;
+  var laborCost = hours * RATE.labor;
+  var setupCost = 1800 + (d.id==='DWG-C' ? 4200 : 0);   /* 工装/编程准备费 */
+  var subTotal = matCost + procCost + laborCost + setupCost;
+  var overhead = subTotal * RATE.overhead;
+  var totalCost = subTotal + overhead;
+  var tiers = [1,10,50,100,500].map(function(q){
+    var disc = q<=1 ? 1.30 : (q<=10 ? 1.12 : (q<=50 ? 1.00 : (q<=100 ? 0.94 : 0.88)));
+    var unit = totalCost/q * disc;
+    return {qty:q, unit:Math.round(unit*100)/100, total:Math.round(unit*q*100)/100, disc:disc, margin:RATE.profit};
+  });
+  state.quote = {
+    d:d, qty:qty, matCost:matCost, procCost:procCost, laborCost:laborCost,
+    setupCost:setupCost, overhead:overhead, totalCost:totalCost,
+    unit:totalCost/qty, quotePrice:totalCost/qty*(1+RATE.profit), tiers:tiers
+  };
+  renderQuote();
+  toast('报价已生成：数量 <b>'+qty+'</b> 件，单件成本 <b>'+yuan0(totalCost/qty)+'</b>，建议报价 <b>'+yuan0(totalCost/qty*(1+RATE.profit))+'</b>','ok');
+  switchView('v-quote');
+}
+function renderQuote(){
+  var box = $('#quoteArea');
+  if(!state.quote){ box.innerHTML = '<p class="muted mono" style="padding:22px;text-align:center">尚未生成报价，请先完成解析与物料匹配</p>'; return; }
+  var q = state.quote;
+  var rows = [
+    {n:'材料费（BOM 汇总）', v:q.matCost, t:'text'},
+    {n:'加工费（'+state.route.hours.toFixed(1)+'h/件 × '+q.qty+' 件）', v:q.procCost, t:'text'},
+    {n:'人工费（'+ (state.route.hours*q.qty).toFixed(1) +'h × '+RATE.labor+' 元/h）', v:q.laborCost, t:'text'},
+    {n:'工装/编程准备费', v:q.setupCost, t:'text'},
+    {n:'管理费（'+(RATE.overhead*100)+'%）', v:q.overhead, t:'text'},
+    {n:'合计成本', v:q.totalCost, t:'sum'},
+    {n:'建议报价（含 '+(RATE.profit*100)+'% 目标毛利）', v:q.totalCost*(1+RATE.profit), t:'quote'}
+  ];
+  box.innerHTML =
+    '<div class="grid-4" style="margin-bottom:12px">'
+    + '<div class="mini"><span>单件成本</span><b>'+yuan0(q.unit)+'</b></div>'
+    + '<div class="mini"><span>单件建议报价</span><b>'+yuan0(q.quotePrice)+'</b></div>'
+    + '<div class="mini g"><span>数量</span><b>'+q.qty+' 件</b></div>'
+    + '<div class="mini"><span>'+(q.qty)+'件订单额</span><b>'+yuan0(q.quotePrice*q.qty)+'</b></div>'
+    + '</div>'
+    + '<div class="grid-2" style="align-items:start">'
+    + '<div><table><thead><tr><th>成本明细</th><th style="text-align:right">金额</th><th>占比</th></tr></thead><tbody>'
+    + rows.map(function(r){
+        var pct = r.t==='text' ? (r.v/q.totalCost*100) : 0;
+        var style = r.t==='sum' ? 'style="font-weight:700;color:var(--accent)"' : (r.t==='quote' ? 'style="font-weight:700;color:var(--ok);background:rgba(74,222,128,.08)"' : '');
+        return '<tr '+style+'><td>'+r.n+'</td><td class="mono" style="text-align:right">'+yuan(r.v)+'</td>'
+          + '<td>'+(r.t==='text' ? '<div class="bar"><i style="width:'+pct.toFixed(0)+'%;background:#7FB2E8"></i></div>' : '')+'</td></tr>';
+      }).join('')
+    + '</tbody></table></div>'
+    + '<div><h4 style="font-size:12.5px;color:var(--accent);font-family:var(--mono);margin:0 0 8px">阶梯报价单（点击选择档位）</h4>'
+    + '<div class="grid-3" id="tierGrid">'
+    + q.tiers.map(function(t,i){
+        return '<div class="tier-card'+(t.qty===q.qty?' best':'')+'" data-q="'+t.qty+'">'
+          + '<div class="q">'+t.qty+' 件起</div><b>'+yuan0(t.unit)+'</b>'
+          + '<div class="q">总价 '+yuan0(t.total)+'</div>'
+          + '<div class="tag '+(t.disc<1?'ok':'')+'" style="margin-top:6px">系数 '+t.disc.toFixed(2)+'</div></div>';
+      }).join('')
+    + '</div>'
+    + '<div class="hint" style="margin-top:10px">档位折扣基于企业历史成交价拟合：批量越大，工装与准备费摊薄，单件价格下降；'
+    + '同时提示「低于 0.88 系数将进入亏损区」。</div></div></div>';
+  $$('#tierGrid .tier-card').forEach(function(el){
+    el.addEventListener('click', function(){
+      $('#qtyInput').value = el.getAttribute('data-q');
+      $$('#tierGrid .tier-card').forEach(function(x){ x.classList.remove('best'); });
+      el.classList.add('best');
+      toast('已选择 <b>'+el.getAttribute('data-q')+' 件</b> 档位，可在上方重新生成报价单');
+    });
+  });
+}
+
+/* ==================================================================
+   7. 视图：接单风险预估
+   ================================================================== */
+function assessRisk(){
+  if(state.dwgIdx < 0){ toast('请先选择图纸','err'); return; }
+  var d = DRAWINGS[state.dwgIdx];
+  var load = {0:0.72, 1:0.81, 2:0.94}[state.dwgIdx];
+  var leadNeed = d.id==='DWG-C' ? 32 : (d.id==='DWG-B' ? 25 : 18);
+  var leadCap = {0:21, 1:26, 2:28}[state.dwgIdx];
+  var risk = {
+    due: {need:leadNeed, cap:leadCap, level: leadNeed>leadCap ? 'r' : (leadNeed>leadCap-4 ? 'y':'g')},
+    cap: {v:load, level: load>0.9 ? 'r' : (load>0.8 ? 'y':'g')},
+    profit:{v: RATE.profit, level: RATE.profit<0.15 ? 'r' : (RATE.profit<0.20 ? 'y':'g')},
+    tech:{v: d.id==='DWG-C' ? 0.68 : 0.28, level: d.id==='DWG-C' ? 'y':'g'},
+    quality:{v: d.id==='DWG-B' ? 0.34 : 0.19, level:'g'}
+  };
+  var score = (risk.due.level==='r'?40:risk.due.level==='y'?22:6)
+            + (risk.cap.level==='r'?32:risk.cap.level==='y'?16:5)
+            + (risk.profit.level==='r'?22:risk.profit.level==='y'?10:4)
+            + (risk.tech.level==='y'?12:5);
+  risk.score = score;
+  risk.grade = score>=60 ? '高风险 · 建议评审后接单' : (score>=36 ? '中风险 · 建议锁定产能后接单' : '低风险 · 可正常接单');
+  risk.advice = [
+    '交期：客户要求 ' + leadNeed + ' 天，当前同类产能最早可交付 ' + leadCap + ' 天' + (leadNeed>leadCap? '，存在 <b>'+ (leadNeed-leadCap) +' 天</b>缺口，建议外协磨削工序或与客户协商分批交付。' : '，交期可满足。'),
+    '产能：本月同类设备负荷 ' + (load*100).toFixed(0) + '%，' + (load>0.9 ? '接近满负荷，需提前锁定机台排程。' : '尚有余量。'),
+    '利润：按当前报价毛利 ' + (RATE.profit*100).toFixed(0) + '%，' + (RATE.profit<0.2 ? '低于企业 22% 的红线，建议上调材料损耗系数。' : '处于健康区间。'),
+    '技术：' + (d.id==='DWG-C' ? '箱体类同轴度要求高，需三坐标全检，建议安排有经验的镗工。' : '常规结构，工艺成熟度高。')
+  ];
+  state.risk = risk;
+  renderRisk();
+  toast('风险预估完成：综合评分 <b>'+score+'</b> · '+risk.grade,'ok');
+}
+function renderRisk(){
+  var box = $('#riskArea');
+  if(!state.risk){ box.innerHTML = '<p class="muted mono" style="padding:22px;text-align:center">尚无评估结果</p>'; return; }
+  var r = state.risk;
+  function line(lb, led, txt, pct, color){
+    return '<div class="risk-line"><span class="lb">'+lb+'</span><span class="led '+led+'"></span>'
+      + '<div class="bar"><i style="width:'+(pct*100).toFixed(0)+'%;background:'+color+'"></i></div>'
+      + '<span style="width:180px;text-align:right;font-size:12px">'+txt+'</span></div>';
+  }
+  var c = {'g':'#4ADE80','y':'#FFC845','r':'#FF6B6B'};
+  box.innerHTML =
+    '<div class="grid-3" style="margin-bottom:12px">'
+    + '<div class="mini"><span>风险评分</span><b>'+r.score+'</b></div>'
+    + '<div class="mini '+(r.due.level==='r'?'r':'g')+'"><span>交期缺口</span><b>'+(r.due.need-r.due.cap>0? (r.due.need-r.due.cap)+' 天':'无')+'</b></div>'
+    + '<div class="mini '+(r.cap.level==='r'?'r':'g')+'"><span>产能负荷</span><b>'+(r.cap.v*100).toFixed(0)+'%</b></div>'
+    + '</div>'
+    + '<p class="mono" style="color:var(--accent);margin:0 0 8px">判定：'+r.grade+'</p>'
+    + line('交期', r.due.level, r.due.need+' 天 / 能力 '+r.due.cap+' 天', r.due.need/40, c[r.due.level])
+    + line('产能', r.cap.level, (r.cap.v*100).toFixed(0)+'%', r.cap.v, c[r.cap.level])
+    + line('利润空间', r.profit.level, (r.profit.v*100).toFixed(0)+'%', r.profit.v, c[r.profit.level])
+    + line('技术难度', r.tech.level, (r.tech.v*100).toFixed(0)+'%', r.tech.v, c[r.tech.level])
+    + line('质量风险', r.quality.level, (r.quality.v*100).toFixed(0)+'%', r.quality.v, c[r.quality.level])
+    + '<div style="margin-top:12px">' + r.advice.map(function(a){ return '<div class="flywheel-note">· '+a+'</div>'; }).join('') + '</div>';
+}
+function renderPilot(){
+  $('#pilotArea').innerHTML = PILOT.map(function(p,i){
+    var color = p.pct===100 ? '#4ADE80' : (p.pct>0 ? '#FFC845' : '#7FB2E8');
+    return '<div style="border:1px solid var(--bp-line);border-radius:4px;padding:10px;margin-bottom:9px;background:rgba(6,18,34,.5)">'
+      + '<div class="flex"><b style="font-family:var(--mono);font-size:12.5px;color:'+color+'">'+p.phase+'</b>'
+      + '<span class="spacer"></span><span class="tag '+(p.pct===100?'ok':'warn')+'">'+p.status+'</span></div>'
+      + '<div class="hint">范围：'+p.scope+' ｜ 目标：'+p.target+'</div>'
+      + '<div class="hint">指标：'+p.metric+'</div>'
+      + '<div class="bar" style="margin-top:7px"><i style="width:'+p.pct+'%;background:'+color+'"></i></div>'
+      + '<div class="hint" style="margin-top:4px">进度 '+p.pct+'%</div>'
+      + '</div>';
+  }).join('');
+}
+
+/* ==================================================================
+   8. 视图：历史报价检索
+   ================================================================== */
+function renderHistory(){
+  var kw = ($('#hisSearch').value||'').trim().toLowerCase();
+  var st = $('#hisFilter').value;
+  var hi = $('#hisHighOnly').checked;
+  var rows = HISTORY.filter(function(h){
+    if(st && h.status !== st) return false;
+    if(hi && h.margin < 0.25) return false;
+    if(!kw) return true;
+    return (h.no+' '+h.cust+' '+h.prod+' '+h.code).toLowerCase().indexOf(kw) >= 0;
+  });
+  var tb = $('#hisBody');
+  tb.innerHTML = rows.map(function(h){
+    var cls = h.margin < 0.18 ? 'low-conf' : '';
+    var tag = h.status==='已成交' ? 'ok' : (h.status==='议价中' ? 'warn' : 'bad');
+    return '<tr class="'+cls+'" data-code="'+h.code+'"><td class="mono">'+h.no+'</td><td>'+h.cust+'</td>'
+      + '<td>'+h.prod+'<div class="hint">'+h.code+'</div></td><td class="mono">'+h.qty+'</td>'
+      + '<td class="mono">'+yuan0(h.quote)+'</td><td class="mono">'+yuan0(h.cost)+'</td>'
+      + '<td class="mono">'+(h.margin*100).toFixed(1)+'%</td>'
+      + '<td><span class="tag '+tag+'">'+h.status+'</span></td><td class="mono">'+h.date+'</td></tr>';
+  }).join('') || '<tr><td colspan="9" class="muted mono" style="text-align:center;padding:20px">无匹配记录</td></tr>';
+  $('#hisCount').textContent = '匹配 '+rows.length+' / '+HISTORY.length+' 份历史报价';
+  $$('#hisBody tr[data-code]').forEach(function(tr){
+    tr.style.cursor = 'pointer';
+    tr.addEventListener('click', function(){
+      var code = tr.getAttribute('data-code');
+      var h = HISTORY.filter(function(x){ return x.code===code; })[0];
+      toast('历史报价 <b>'+h.no+'</b>（'+h.cust+' · '+h.prod+'）<br>报价 '+yuan0(h.quote)+' ｜ 成本 '+yuan0(h.cost)+' ｜ 毛利 '+(h.margin*100).toFixed(1)+'% ｜ '+h.status);
+      /* 若命中当前图纸，则自动回填为参考价 */
+      if(state.dwgIdx>=0 && DRAWINGS[state.dwgIdx].code===code){
+        toast('该历史报价与当前图纸同图号，已作为<b>参考价基准</b>加载');
+      }
+    });
+  });
+}
+
+/* ==================================================================
+   9. 视图：数据飞轮
+   ================================================================== */
+function renderFlyChart(){
+  var W = 640, H = 260, pad = 44;
+  var maxX = FLY_HISTORY[FLY_HISTORY.length-1].x || 1500;
+  var minY = 0.65, maxY = 1.0;
+  function px(x){ return pad + (x/maxX)*(W-pad*2); }
+  function py(y){ return H-pad - ((y-minY)/(maxY-minY))*(H-pad*2); }
+  var pts = FLY_HISTORY.map(function(p){ return px(p.x).toFixed(1)+','+py(p.acc).toFixed(1); }).join(' ');
+  var area = pad+','+(H-pad)+' ' + pts + ' ' + px(maxX)+','+(H-pad);
+  var grid = '', i, y;
+  for(i=0;i<=5;i++){
+    y = H-pad - i*(H-pad*2)/5;
+    grid += '<line x1="'+pad+'" y1="'+y+'" x2="'+(W-pad)+'" y2="'+y+'" stroke="rgba(150,200,255,.18)"/>';
+    grid += '<text x="'+(pad-6)+'" y="'+(y+4)+'" fill="#A8C2E0" font-size="10" text-anchor="end" font-family="Consolas,monospace">'+((minY+i*(maxY-minY)/5)*100).toFixed(0)+'%</text>';
+  }
+  var dots = FLY_HISTORY.map(function(p,j){
+    return '<circle cx="'+px(p.x).toFixed(1)+'" cy="'+py(p.acc).toFixed(1)+'" r="'+(j===FLY_HISTORY.length-1?5:3.5)+'" fill="#FFC845"/>'
+      + '<text x="'+px(p.x).toFixed(1)+'" y="'+(py(p.acc)-11).toFixed(1)+'" fill="#FFC845" font-size="10" text-anchor="middle" font-family="Consolas,monospace">'+(p.acc*100).toFixed(1)+'%</text>'
+      + '<text x="'+px(p.x).toFixed(1)+'" y="'+(H-pad+16)+'" fill="#A8C2E0" font-size="10" text-anchor="middle" font-family="Consolas,monospace">'+p.x+'</text>';
+  }).join('');
+  $('#flyChart').innerHTML = '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:270px">'
+    + '<rect width="'+W+'" height="'+H+'" fill="#0B1F38"/>' + grid
+    + '<polygon points="'+area+'" fill="rgba(255,200,69,.12)"/>'
+    + '<polyline points="'+pts+'" fill="none" stroke="#FFC845" stroke-width="2.5"/>'
+    + dots
+    + '<text x="'+pad+'" y="20" fill="#A8C2E0" font-size="11" font-family="Consolas,monospace">X = 累计人工校准样本数 ｜ Y = 字段识别准确率</text>'
+    + '</svg>';
+  $('#flyTag').textContent = FLY_HISTORY.length + ' 个采样点';
+}
+function renderFlyLog(){
+  $('#flyLog').innerHTML = state.flyLog.slice(0,20).map(function(l){
+    return '<tr><td class="mono" style="font-size:11.5px">'+l.t+'</td><td class="mono">'+l.f+'</td>'
+      + '<td class="mono" style="color:var(--accent)">'+l.v+'</td><td class="muted" style="font-size:11.5px">'+l.d+'</td></tr>';
+  }).join('') || '<tr><td colspan="4" class="muted mono" style="text-align:center;padding:16px">暂无回填记录</td></tr>';
+}
+
+/* ==================================================================
+   10. Tab 切换
+   ================================================================== */
+function switchView(id){
+  $$('.tab').forEach(function(t){ t.classList.toggle('active', t.getAttribute('data-view')===id); });
+  $$('.view').forEach(function(v){ v.classList.toggle('active', v.id===id); });
+  if(id==='v-fly'){ renderFlyChart(); renderFlyLog(); }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$$('.tab').forEach(function(t){
+  t.addEventListener('click', function(){ switchView(t.getAttribute('data-view')); });
+});
+
+/* ==================================================================
+   11. MCP 工具面板
+   ================================================================== */
+var MCP_TOOLS = [
+  {
+    name:'drawing_parse',
+    desc:'多模态图纸解析：支持 PDF / CAD(DXF,DWG) / 扫描件，抽取标题栏、尺寸线、公差、技术要求等字段，并给出置信度。',
+    params:{
+      type:'object',
+      properties:{
+        file_id:{type:'string',description:'图纸文件ID或dataURI'},
+        file_type:{type:'string',enum:['pdf','dxf','dwg','png','jpg'],description:'文件类型'},
+        extract:{type:'array',items:{type:'string'},description:'需要抽取的字段类别'},
+        min_confidence:{type:'number',default:0.6,description:'低于该置信度的字段会标记待校准'}
+      },
+      required:['file_id','file_type']
+    },
+    sample:function(){ return {
+      code:0, msg:'ok',
+      data:{
+        drawing_no:'FDE-SH-2024-0171', name:'传动主轴', page:1,
+        fields:[
+          {key:'material', value:'45#优质碳素钢', confidence:0.97, source:'标题栏OCR'},
+          {key:'heat_treatment', value:'调质 HRC28-32', confidence:0.90, source:'技术要求段落'},
+          {key:'tolerance', value:'IT6 (h6)', confidence:0.79, source:'公差标注解析'},
+          {key:'due_date', value:'订单后18天', confidence:0.68, source:'邮件正文提取'}
+        ],
+        low_confidence:['tolerance','due_date'],
+        elapsed_ms:4210
+      }
+    }; }
+  },
+  {
+    name:'requirement_struct',
+    desc:'把图纸解析结果结构化为可报价的需求对象：材料 / 毛坯 / 尺寸 / 结构特征 / 性能 / 数量交期。',
+    params:{
+      type:'object',
+      properties:{
+        drawing_no:{type:'string'},
+        parse_result:{type:'object',description:'drawing_parse 的输出'},
+        schema:{type:'string',enum:['standard','casting','welding'],default:'standard'}
+      },
+      required:['drawing_no','parse_result']
+    },
+    sample:function(){ return {
+      code:0, msg:'ok',
+      data:{
+        requirement_id:'REQ-2024-0171-01',
+        material:{grade:'45#', blank_type:'圆钢', blank_size:'Φ90×460', net_weight_kg:11.6},
+        dimensions:{key_dims:['Φ60h6','Φ80','L420'], tolerance_grade:'IT6', roughness:'Ra1.6'},
+        features:['键槽18×11×60','台阶轴x2','中心孔'],
+        performance:{coaxiality:'Φ0.02', hardness:'HRC28-32'},
+        qty:50, due_days:18,
+        completeness:0.91
+      }
+    }; }
+  },
+  {
+    name:'bom_match',
+    desc:'按需求结构在企业物料库/供应商库中匹配物料，返回编码、单价、供应商与匹配度；低匹配度会提示人工确认。',
+    params:{
+      type:'object',
+      properties:{
+        requirement_id:{type:'string'},
+        material_grade:{type:'string'},
+        blank_weight_kg:{type:'number'},
+        include_consumables:{type:'boolean',default:true,description:'是否包含刀具/切削液等辅料'}
+      },
+      required:['requirement_id']
+    },
+    sample:function(){ return {
+      code:0, msg:'ok',
+      data:{
+        bom:[
+          {code:'M1003', name:'45#钢棒料 Φ90', qty:14.85, unit:'kg', price:6.50, amount:96.53, supplier:'江苏沙钢', match:0.99},
+          {code:'M1079', name:'平键 18×11×60', qty:1, unit:'件', price:5.20, amount:5.20, supplier:'标准件商', match:0.99},
+          {code:'M1086', name:'车刀片 CNMG120408', qty:0.6, unit:'片', price:26.40, amount:15.84, supplier:'刀具商', match:0.94}
+        ],
+        material_cost:117.57, rows:8, need_review:1
+      }
+    }; }
+  },
+  {
+    name:'process_route',
+    desc:'基于工艺路线库与历史同类件，推荐工序序列、设备、工时与费率，并标出瓶颈工序。',
+    params:{
+      type:'object',
+      properties:{
+        requirement_id:{type:'string'},
+        route_family:{type:'string',enum:['轴类','盘套类','箱体类','焊接件'],description:'工艺族'},
+        batch_qty:{type:'integer',minimum:1},
+        prefer_outsource:{type:'boolean',default:false,description:'是否优先外协以压缩交期'}
+      },
+      required:['requirement_id','route_family']
+    },
+    sample:function(){ return {
+      code:0, msg:'ok',
+      data:{
+        route_family:'轴类', total_hours:6.6, unit_process_cost:1162,
+        steps:[
+          {seq:1, name:'下料', equip:'带锯床 GZ4232', hour:0.4, rate:120},
+          {seq:2, name:'粗车', equip:'数控车 CK6150', hour:1.6, rate:180},
+          {seq:3, name:'调质热处理', equip:'箱式炉', hour:1.2, rate:150},
+          {seq:4, name:'外圆磨', equip:'外圆磨床 M1432', hour:1.3, rate:260}
+        ],
+        bottleneck:{step:'粗车', hour:1.6, util:0.88},
+        similar_orders:42
+      }
+    }; }
+  },
+  {
+    name:'cost_quote',
+    desc:'成本核算与阶梯报价：材料+工艺+人工+管理费汇总，按数量档位生成阶梯报价单。',
+    params:{
+      type:'object',
+      properties:{
+        requirement_id:{type:'string'},
+        bom:{type:'array',description:'bom_match 的输出数组'},
+        route:{type:'object',description:'process_route 的输出'},
+        qty:{type:'integer'},
+        labor_rate:{type:'number',default:85},
+        overhead_rate:{type:'number',default:0.12},
+        target_margin:{type:'number',default:0.22}
+      },
+      required:['requirement_id','qty']
+    },
+    sample:function(){ return {
+      code:0, msg:'ok',
+      data:{
+        qty:50,
+        cost:{material:117.57, process:1162.00, labor:561.00, setup:36.00, overhead:225.20, total:2101.77},
+        unit_cost:42.04, suggested_unit_price:51.28,
+        tiers:[
+          {qty:1, unit_price:66.73, total:66.73},
+          {qty:10, unit_price:57.49, total:574.90},
+          {qty:50, unit_price:51.28, total:2564.00},
+          {qty:100, unit_price:48.23, total:4823.00},
+          {qty:500, unit_price:45.13, total:22565.00}
+        ],
+        margin:0.22, currency:'CNY'
+      }
+    }; }
+  },
+  {
+    name:'calibrate_feedback',
+    desc:'人工校准回填：把人工修正的字段值写成「图纸特征→正确结论」样本对，进入企业知识库供后续召回。',
+    params:{
+      type:'object',
+      properties:{
+        drawing_no:{type:'string'},
+        field_key:{type:'string',description:'被修正的字段名'},
+        ai_value:{type:'string',description:'AI 原始识别值'},
+        human_value:{type:'string',description:'人工修正后的值'},
+        operator:{type:'string'},
+        reason:{type:'string',description:'修正原因，用于后续规则挖掘'}
+      },
+      required:['drawing_no','field_key','human_value']
+    },
+    sample:function(){ return {
+      code:0, msg:'ok',
+      data:{
+        sample_id:'FB-2024-0531-0042',
+        applied:true,
+        knowledge_base:{collection:'nonstandard_quote_kb', new_samples:3, total_samples:1423},
+        accuracy_before:0.924, accuracy_after:0.942,
+        next_recall_hint:'同类阶梯轴图纸将优先召回该样本'
+      }
+    }; }
+  },
+  {
+    name:'risk_assess',
+    desc:'接单风险预估：综合交期、产能负荷、利润空间、技术难度与质量风险，输出评分与接单建议。',
+    params:{
+      type:'object',
+      properties:{
+        requirement_id:{type:'string'},
+        required_lead_days:{type:'integer'},
+        machine_load:{type:'number',description:'目标设备组当前负荷 0~1'},
+        margin:{type:'number'},
+        tolerance_grade:{type:'string'}
+      },
+      required:['requirement_id']
+    },
+    sample:function(){ return {
+      code:0, msg:'ok',
+      data:{
+        score:38, grade:'中风险',
+        items:{due:{need:18, capacity:21, level:'green'}, capacity:{load:0.72, level:'green'},
+               profit:{margin:0.22, level:'green'}, tech:{difficulty:0.28, level:'green'}},
+        advice:['交期可满足，建议提前锁定外圆磨机台','原材料涨价敏感，报价有效期建议 7 天']
+      }
+    }; }
+  },
+  {
+    name:'quote_history_search',
+    desc:'历史报价检索：按客户 / 图号 / 产品 / 状态 / 毛利率检索相似报价，用于参考定价与议价策略。',
+    params:{
+      type:'object',
+      properties:{
+        keyword:{type:'string',description:'客户名、图号或产品关键词'},
+        status:{type:'string',enum:['已成交','议价中','已流失']},
+        min_margin:{type:'number',default:0},
+        limit:{type:'integer',default:10}
+      }
+    },
+    sample:function(){ return {
+      code:0, msg:'ok',
+      data:{
+        total:2,
+        quotes:[
+          {no:'Q-2024-0412', cust:'华东重工', code:'FDE-SH-2024-0171', qty:50, quote:486500, margin:0.255, status:'已成交'},
+          {no:'Q-2024-0361', cust:'浙江传动', code:'FDE-SH-2023-0912', qty:200, quote:1264000, margin:0.250, status:'已成交'}
+        ],
+        benchmark_unit_price:9730.00
+      }
+    }; }
+  }
+];
+
+function renderMcp(){
+  $('#mcpBody').innerHTML = MCP_TOOLS.map(function(t,i){
+    return '<div class="mcp-tool" data-i="'+i+'">'
+      + '<div class="mcp-tool-h"><div><code>'+t.name+'</code><small>'+t.desc+'</small></div>'
+      + '<span class="tag">params</span></div>'
+      + '<div class="mcp-tool-b">'
+      + '<h5>PARAMETERS · JSON SCHEMA</h5><pre>'+escapeHtml(JSON.stringify(t.params,null,2))+'</pre>'
+      + '<h5>返回示例</h5><pre>'+escapeHtml(JSON.stringify(t.sample(),null,2))+'</pre>'
+      + '<div class="flex" style="margin-top:9px"><button class="btn small primary mcp-call" data-i="'+i+'">模拟调用</button>'
+      + '<span class="hint">点击返回本次调用结果</span></div>'
+      + '<h5>本次调用结果</h5><pre class="mcp-result" style="max-height:160px">// 尚未调用</pre>'
+      + '</div></div>';
+  }).join('');
+  $$('#mcpBody .mcp-tool-h').forEach(function(h){
+    h.addEventListener('click', function(){ h.parentNode.classList.toggle('open'); });
+  });
+  $$('#mcpBody .mcp-call').forEach(function(b){
+    b.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      var i = parseInt(b.getAttribute('data-i'),10);
+      var tool = MCP_TOOLS[i];
+      var pre = b.closest('.mcp-tool-b').querySelector('.mcp-result');
+      pre.textContent = '// calling MCP tool: ' + tool.name + ' ...';
+      setTimeout(function(){
+        var res = {
+          jsonrpc:'2.0', id:'call-'+Date.now().toString().slice(-6),
+          tool:tool.name, transport:'stdio', server:'quote-server',
+          result:tool.sample()
+        };
+        pre.textContent = JSON.stringify(res,null,2);
+        toast('MCP 调用成功：<b>'+tool.name+'</b> · transport=stdio · code=0','ok');
+      }, 420);
+    });
+  });
+}
+function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+$('#mcp-fab').addEventListener('click', function(){ $('#mcp-drawer').classList.toggle('open'); });
+$('#mcpClose').addEventListener('click', function(){ $('#mcp-drawer').classList.remove('open'); });
+
+/* ==================================================================
+   12. 事件绑定
+   ================================================================== */
+$('#fileInput').addEventListener('change', function(e){ if(e.target.files[0]) onUpload(e.target.files[0]); });
+$('#btnSample').addEventListener('click', loadSample);
+$('#btnParse').addEventListener('click', aiParse);
+$('#btnCalibMode').addEventListener('click', function(){
+  calibMode = !calibMode;
+  this.textContent = calibMode ? '校准中（点击数值修改）' : '开启人工校准';
+  this.classList.toggle('primary', calibMode);
+  if(!state.fields.length){ toast('请先执行 AI 解析，再进入人工校准','err'); calibMode=false; this.textContent='开启人工校准'; this.classList.remove('primary'); return; }
+  toast(calibMode ? '已开启人工校准：点击任意字段数值即可修改并回填' : '已退出校准模式');
+});
+$('#btnWriteback').addEventListener('click', writeback);
+$('#fieldBody').addEventListener('click', function(e){
+  var td = e.target.closest('.cell-val');
+  if(!td) return;
+  if(!calibMode){ toast('请先点击「开启人工校准」再进行修改','err'); return; }
+  if(!state.parsed){ toast('请先执行 AI 解析','err'); return; }
+  startEditCell(td);
+});
+$('#btnBom').addEventListener('click', bomMatch);
+$('#bomSearch').addEventListener('input', renderBOM);
+$('#bomLowOnly').addEventListener('change', renderBOM);
+$('#btnRoute').addEventListener('click', genRoute);
+$('#btnQuote').addEventListener('click', genQuote);
+$('#btnRisk').addEventListener('click', assessRisk);
+$('#hisSearch').addEventListener('input', renderHistory);
+$('#hisFilter').addEventListener('change', renderHistory);
+$('#hisHighOnly').addEventListener('change', renderHistory);
+document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ $('#mcp-drawer').classList.remove('open'); } });
+
+/* ==================================================================
+   13. 初始化
+   ================================================================== */
+function init(){
+  renderThumbs();
+  renderFields();
+  renderBOM();
+  renderSuppliers();
+  renderRoute();
+  renderQuote();
+  renderRisk();
+  renderPilot();
+  renderHistory();
+  renderFlyChart();
+  renderFlyLog();
+  renderMcp();
+  $('#kpiSample').textContent = 1420;
+}
+init();
+
+/* 首屏自动加载一个样例，保证页面打开即有内容（无需任何输入） */
+setTimeout(function(){ loadSample(); }, 260);
+
+})();
+</script>
+</body>
+</html>

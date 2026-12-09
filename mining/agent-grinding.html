@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>磨矿工况优化智能体 · 选矿厂AI智能体管控平台</title>
+<link rel="stylesheet" href="css/common.css">
+<style>
+.gauge-grid { position: absolute; inset: 8px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; }
+.gauge-cell { position: relative; border: 1px solid var(--line); border-radius: 5px; background: rgba(9, 22, 42, .5); overflow: hidden; }
+.gauge-cell .gc-t { position: absolute; left: 10px; top: 6px; font-size: 12px; color: var(--txt2); z-index: 3; }
+.gauge-cell .gc-t b { color: var(--cyan); margin-left: 5px; font-variant-numeric: tabular-nums; }
+.gauge-cell .chart { position: absolute; inset: 0; top: 8px; }
+.grind-svg text { font-family: "Microsoft YaHei", sans-serif; }
+.svg-flow { stroke-dasharray: 7 5; animation: svgFlow 1s linear infinite; }
+@keyframes svgFlow { to { stroke-dashoffset: -12; } }
+.svg-flow.warn { stroke: var(--yellow); }
+.pump-impeller { transform-origin: center; animation: spin 1.6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.node-hot { cursor: pointer; }
+.node-hot:hover { filter: brightness(1.35); }
+.eq-val { font-size: 12px; fill: #8fb0d6; }
+.eq-val b { fill: #29c5ff; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="screen">
+
+  <!-- 顶部栏 -->
+  <div class="topbar">
+    <div class="tb-left">
+      <a class="btn-back" href="index.html"><span data-ic="back"></span>返回首页</a>
+      <div style="margin-left:10px">
+        <div class="tb-title" style="font-size:19px"><span data-ic="mill" style="color:var(--cyan);font-size:20px;margin-right:8px"></span>磨矿工况优化智能体</div>
+        <div class="tb-sub">磨矿工段 · 细度稳定控制 / 节能降耗 / 胀肚预警</div>
+      </div>
+    </div>
+    <div class="tb-center"><span class="page-tag">2#系列 球磨—旋流器分级 在线优化</span></div>
+    <div class="tb-right">
+      <div class="mode-sw" style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--txt2)">控制模式
+        <label class="switch"><input type="checkbox" id="swMode" checked><span class="sw-sl"></span></label>
+        <b style="color:var(--cyan)" id="modeLabel">AI控制</b>
+      </div>
+      <span class="tb-status ok" id="tbStatus"><span class="dot ok pulse-cyan"></span>运行正常</span>
+      <div class="tb-item"><span data-ic="clock" style="font-size:16px;color:var(--cyan)"></span><span class="tb-time" data-clock>--:--:--</span></div>
+      <div class="dd" id="ddRefresh">
+        <button class="dd-btn"><span data-ic="refresh"></span><span class="dd-label">刷新 5s</span><span>▾</span></button>
+        <div class="dd-menu">
+          <div class="dd-item" data-dd-val="5s" data-act="setRefresh"><span class="dd-lb">刷新 5s</span></div>
+          <div class="dd-item" data-dd-val="10s" data-act="setRefresh"><span class="dd-lb">刷新 10s</span></div>
+          <div class="dd-item" data-dd-val="30s" data-act="setRefresh"><span class="dd-lb">刷新 30s</span></div>
+        </div>
+      </div>
+      <div class="dd" id="ddDrill">
+        <button class="dd-btn btn-warn" style="border-color:rgba(255,176,32,.5);color:var(--yellow)"><span data-ic="fire"></span><span class="dd-label">场景演练</span><span>▾</span></button>
+        <div class="dd-menu">
+          <div class="dd-item" data-dd-val="swell" data-act="doDrill"><span class="dd-lb">胀肚前兆演练</span></div>
+          <div class="dd-item" data-dd-val="ball" data-act="showBall"><span class="dd-lb">钢球补加建议</span></div>
+          <div class="dd-sep"></div>
+          <div class="dd-item" data-dd-val="liner" data-act="showLiner"><span class="dd-lb">衬板磨损评估</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="body">
+    <!-- 左侧功能标签 -->
+    <div class="fn-tabs" data-tabs="panels">
+      <div class="fn-item active" data-tab="monitor"><span class="fn-ic" data-ic="monitor"></span><span class="fn-name">实时监测</span><span class="fn-en">REALTIME</span></div>
+      <div class="fn-item" data-tab="trend"><span class="fn-ic" data-ic="chart"></span><span class="fn-name">趋势分析</span><span class="fn-en">TREND</span></div>
+      <div class="fn-item" data-tab="alarms"><span class="fn-ic" data-ic="bell"></span><span class="fn-name">告警记录</span><span class="fn-en">ALARM</span></div>
+      <div class="fn-item" data-tab="config"><span class="fn-ic" data-ic="gear"></span><span class="fn-name">参数配置</span><span class="fn-en">CONFIG</span></div>
+      <div class="fn-card fn-foot">
+        <div style="font-weight:700;color:var(--cyan);margin-bottom:5px"><span data-ic="chip" style="margin-right:6px"></span>智能体状态</div>
+        <div class="fc-row"><span>推理引擎</span><b class="hl-green">在线</b></div>
+        <div class="fc-row"><span>细度控制精度</span><b>96.1%</b></div>
+        <div class="fc-row"><span>数据链路</span><b class="hl-green">正常</b></div>
+        <div class="fc-row"><span>本次会话</span><b>5.6 h</b></div>
+      </div>
+    </div>
+
+    <!-- 中部主区 -->
+    <div class="main" id="panels">
+      <!-- ===== 实时监测 ===== -->
+      <div class="tab-panel active" data-panel="monitor">
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <div class="kpi-label">磨矿细度 -200目 <span class="kpi-unit">目标 65±2%</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kFineness">65.8</span><span class="unit">%</span></div>
+            <div class="kpi-foot"><span class="delta up">▲ 在目标区间</span><span class="kpi-sub">AI控制合格率 94%</span></div>
+          </div>
+          <div class="kpi-card c-green">
+            <div class="kpi-label">台时处理量 <span class="kpi-unit">目标 ≥450 t/h</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kThroughput">456</span><span class="unit">t/h</span></div>
+            <div class="kpi-foot"><span class="delta up">▲ +1.3%</span><span class="kpi-sub">较人工操作期均值</span></div>
+          </div>
+          <div class="kpi-card c-purple">
+            <div class="kpi-label">吨矿电耗 <span class="kpi-unit">基准 24.8 kWh/t</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kPower">23.2</span><span class="unit">kWh/t</span></div>
+            <div class="kpi-foot"><span class="delta up">▼ -6.3%</span><span class="kpi-sub">当日节电约 7,400 kWh</span></div>
+          </div>
+          <div class="kpi-card c-warn">
+            <div class="kpi-label">钢球单耗 <span class="kpi-unit">目标 ≤0.65 kg/t</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kBall">0.62</span><span class="unit">kg/t</span></div>
+            <div class="kpi-foot"><span class="delta up">▼ -4.6%</span><span class="kpi-sub">补加策略优化后</span></div>
+          </div>
+        </div>
+
+        <div class="viz-row" style="flex:none;height:46%;gap:12px;display:flex">
+          <div class="panel" style="flex:5">
+            <div class="panel-hd"><div class="ph-t">磨机运行仪表盘</div><div class="ph-r"><span class="tag info">Φ5.03×6.4m 溢流型球磨机 · 2#系列</span><span class="tag ok">振动监测 在线</span></div></div>
+            <div class="panel-bd">
+              <div class="gauge-grid">
+                <div class="gauge-cell"><div class="gc-t">磨机电流 <b id="gCur">198 A</b></div><div class="chart" id="g1"></div></div>
+                <div class="gauge-cell"><div class="gc-t">主轴承温度 <b id="gTemp">52.6 ℃</b></div><div class="chart" id="g2"></div></div>
+                <div class="gauge-cell"><div class="gc-t">振动烈度 <b id="gVib">2.1 mm/s</b></div><div class="chart" id="g3"></div></div>
+                <div class="gauge-cell"><div class="gc-t">磨音强度 <b id="gSound">78 dB</b></div><div class="chart" id="g4"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel" style="flex:5">
+            <div class="panel-hd"><div class="ph-t">磨矿分级工艺流程</div><div class="ph-r"><span class="mut">点击设备查看实时参数</span></div></div>
+            <div class="panel-bd">
+              <svg class="grind-svg" viewBox="0 0 620 330" style="width:100%;height:100%" preserveAspectRatio="xMidYMid meet">
+                <defs>
+                  <linearGradient id="mg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123a63"/><stop offset="1" stop-color="#0a2038"/></linearGradient>
+                </defs>
+                <!-- 球磨机 -->
+                <g class="node-hot" data-eq="mill">
+                  <rect x="40" y="130" width="170" height="86" rx="43" fill="url(#mg1)" stroke="#2ea8ff" stroke-width="2"/>
+                  <rect x="40" y="130" width="170" height="86" rx="43" fill="none" stroke="rgba(41,197,255,.25)" stroke-width="9" opacity=".4"/>
+                  <line x1="56" y1="146" x2="56" y2="200" stroke="#1d4a7d" stroke-width="4"/>
+                  <line x1="70" y1="146" x2="70" y2="200" stroke="#1d4a7d" stroke-width="4"/>
+                  <circle cx="124" cy="173" r="30" fill="none" stroke="rgba(41,197,255,.6)" stroke-width="2" stroke-dasharray="4 6">
+                    <animateTransform attributeName="transform" type="rotate" from="0 124 173" to="360 124 173" dur="6s" repeatCount="indefinite"/>
+                  </circle>
+                  <circle cx="124" cy="173" r="6" fill="#29c5ff"/>
+                  <text x="124" y="112" text-anchor="middle" fill="#d9e7ff" font-size="15" font-weight="700">球磨机</text>
+                  <text class="eq-val" x="124" y="238" text-anchor="middle">给矿量 <b>456 t/h</b> · 充填率 <b>36.8%</b></text>
+                </g>
+                <!-- 泵池 -->
+                <g class="node-hot" data-eq="pool">
+                  <rect x="330" y="212" width="110" height="66" rx="8" fill="url(#mg1)" stroke="#2ea8ff" stroke-width="2"/>
+                  <path d="M352 212 Q 384 202 418 212" fill="none" stroke="#29c5ff" stroke-width="2">
+                    <animate attributeName="d" values="M352 212 Q 384 202 418 212;M352 212 Q 384 210 418 212;M352 212 Q 384 202 418 212" dur="2.2s" repeatCount="indefinite"/>
+                  </path>
+                  <text x="385" y="264" text-anchor="middle" fill="#d9e7ff" font-size="14" font-weight="700">泵池</text>
+                  <text class="eq-val" x="385" y="298" text-anchor="middle">液位 <b>2.4 m</b> · 浓度 <b>68%</b></text>
+                </g>
+                <!-- 渣浆泵 -->
+                <g class="node-hot" data-eq="pump">
+                  <circle cx="490" cy="252" r="22" fill="url(#mg1)" stroke="#2ea8ff" stroke-width="2"/>
+                  <g class="pump-impeller"><path d="M490 234 A18 18 0 0 1 508 252 A18 18 0 0 1 490 270 A18 18 0 0 1 472 252 A18 18 0 0 1 490 234" fill="none" stroke="#29c5ff" stroke-width="2"/><path d="M490 252 L490 237" stroke="#29c5ff" stroke-width="2"/></g>
+                  <text x="490" y="300" text-anchor="middle" fill="#d9e7ff" font-size="14" font-weight="700">渣浆泵</text>
+                  <text class="eq-val" x="490" y="316" text-anchor="middle">出口压力 <b>0.16 MPa</b></text>
+                </g>
+                <!-- 旋流器 -->
+                <g class="node-hot" data-eq="cyclone">
+                  <path d="M250 78 L310 78 L326 118 L294 190 L266 190 L234 118 Z" fill="url(#mg1)" stroke="#2ea8ff" stroke-width="2"/>
+                  <rect x="256" y="62" width="48" height="16" rx="3" fill="url(#mg1)" stroke="#2ea8ff" stroke-width="2"/>
+                  <path d="M310 78 L336 78" stroke="#29c5ff" stroke-width="2"/>
+                  <line x1="336" y1="78" x2="336" y2="40" stroke="#29c5ff" stroke-width="2" stroke-dasharray="7 5" class="svg-flow"/>
+                  <text x="332" y="32" fill="#2ee6a8" font-size="12">溢流→浮选</text>
+                  <text x="280" y="220" text-anchor="middle" fill="#d9e7ff" font-size="14" font-weight="700">旋流器组</text>
+                  <text class="eq-val" x="280" y="238" text-anchor="middle">给矿压力 <b>0.16 MPa</b></text>
+                </g>
+                <!-- 管线 -->
+                <path d="M210 173 L330 230" fill="none" stroke="#29c5ff" stroke-width="3" class="svg-flow"/>
+                <path d="M440 232 L472 246" fill="none" stroke="#29c5ff" stroke-width="3" class="svg-flow"/>
+                <path d="M512 250 L560 250 L560 100 L336 100 L336 78" fill="none" stroke="#29c5ff" stroke-width="3" class="svg-flow"/>
+                <path d="M266 190 L210 173" fill="none" stroke="#ff8a3d" stroke-width="3" stroke-dasharray="7 5" class="svg-flow"/>
+                <text x="196" y="196" fill="#ff8a3d" font-size="12">沉砂返回</text>
+                <text class="eq-val" x="560" y="160" text-anchor="middle" transform="rotate(-90 560 160)">给矿压力 <b>0.16 MPa</b></text>
+                <!-- 流向标注 -->
+                <text x="124" y="256" text-anchor="middle" class="eq-val">排矿浓度 <b>78%</b></text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="viz-row" style="flex:1;min-height:0;gap:12px;display:flex">
+          <div class="panel">
+            <div class="panel-hd">
+              <div class="ph-t">磨矿细度趋势对比（近1小时）</div>
+              <div class="ph-r"><span class="tag info">AI控制</span><span class="tag gray">人工操作</span><span class="mut">绿色区间 = 目标 65±2%</span></div>
+            </div>
+            <div class="panel-bd"><div class="chart" id="chFineness"></div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-hd"><div class="ph-t">AI参数调整记录</div><div class="ph-r"><span class="tag info">今日 11 次</span></div></div>
+            <div class="panel-bd tbl-scroll"><div id="tblAdjust"></div></div>
+          </div>
+        </div>
+
+        <div class="detail-strip">
+          <div class="panel">
+            <div class="panel-hd"><div class="ph-t">磨矿关键参数实时数据</div><div class="ph-r"><span class="mut" data-hd-update>更新于 刚刚</span></div></div>
+            <div class="panel-bd tbl-scroll"><div id="tblRealtime"></div></div>
+          </div>
+          <div class="panel" style="max-width:420px">
+            <div class="panel-hd"><div class="ph-t">智能体操作日志</div><div class="ph-r"><span class="tag info">全量记录</span></div></div>
+            <div class="panel-bd" style="overflow-y:auto"><div id="logPanel" style="padding:8px 10px"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 趋势分析 ===== -->
+      <div class="tab-panel" data-panel="trend">
+        <div class="viz">
+          <div class="viz-col c1">
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">磨矿细度 · 24小时趋势</div><div class="ph-r"><span class="mut">目标区间 63~67%</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendFin"></div></div>
+            </div>
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">吨矿电耗 · 近7日</div><div class="ph-r"><span class="tag ok">AI控制后 -6.3%</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendPower"></div></div>
+            </div>
+          </div>
+          <div class="viz-col c1">
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">磨机电流 / 主轴承温度 · 24小时</div><div class="ph-r"><span class="mut">双轴</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendCur"></div></div>
+            </div>
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">细度合格率 · 近7日（AI vs 人工）</div><div class="ph-r"><span class="tag ok">AI平均 94%</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendQual"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 告警记录 ===== -->
+      <div class="tab-panel" data-panel="alarms">
+        <div class="panel" style="flex:1">
+          <div class="panel-hd"><div class="ph-t">磨矿工段告警记录（近7日）</div><div class="ph-r"><span class="tag err">未处置 0</span><span class="tag gray">已处置 16</span></div></div>
+          <div class="panel-bd tbl-scroll"><div id="tblAlarms"></div></div>
+        </div>
+      </div>
+
+      <!-- ===== 参数配置 ===== -->
+      <div class="tab-panel" data-panel="config">
+        <div class="panel" style="flex:1">
+          <div class="panel-hd"><div class="ph-t">磨矿优化控制参数</div><div class="ph-r"><span class="tag info">修改需工艺主管权限</span></div></div>
+          <div class="panel-bd pad" style="overflow:auto">
+            <div class="frm" style="max-width:760px;margin:6px auto">
+              <div class="frm-row"><div class="frm-label">目标磨矿细度（-200目）</div><div class="frm-ctrl"><input class="inp" value="65"><div class="inp-hint">允许波动 ±2%，超出后智能体自动调节给矿与水量</div></div></div>
+              <div class="frm-row"><div class="frm-label">给矿量控制上限</div><div class="frm-ctrl"><input class="inp" value="480"><div class="inp-hint">t/h · 防止过负荷导致胀肚</div></div></div>
+              <div class="frm-row"><div class="frm-label">补加水控制上限</div><div class="frm-ctrl"><input class="inp" value="140"><div class="inp-hint">m³/h · 当前实际 128 m³/h</div></div></div>
+              <div class="frm-row"><div class="frm-label">胀肚预警逻辑</div><div class="frm-ctrl"><select class="sel"><option>电流下降 &gt;15% 且 磨音下降 &gt;20%</option><option>电流下降 &gt;10% 且 磨音下降 &gt;15%</option><option>仅磨音下降 &gt;25%</option></select></div></div>
+              <div class="frm-row"><div class="frm-label">控制周期</div><div class="frm-ctrl"><select class="sel"><option>30 秒</option><option>60 秒</option><option>120 秒</option></select></div></div>
+              <div class="frm-row"><div class="frm-label">钢球补加策略</div><div class="frm-ctrl"><select class="sel"><option>AI按磨损模型自动补加</option><option>AI建议 + 人工确认</option><option>人工补加</option></select></div></div>
+              <div class="frm-row"><div class="frm-label">衬板磨损预警阈值</div><div class="frm-ctrl"><input class="inp" value="65"><div class="inp-hint">剩余厚度 % · 低于阈值生成检修工单</div></div></div>
+              <div class="frm-row"><div class="frm-label"></div><div class="frm-ctrl flex gap8">
+                <button class="btn btn-primary" id="btnSaveCfg"><span data-ic="check"></span>保存配置</button>
+                <button class="btn btn-ghost" id="btnResetCfg"><span data-ic="refresh"></span>恢复默认</button>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧信息面板 -->
+    <div class="side">
+      <div class="sec">
+        <div class="sec-hd"><div class="sh-t">工况异常预警</div><span class="tag ok" style="font-size:11px">当前无异常</span></div>
+        <div class="sec-bd" id="alertList"></div>
+      </div>
+      <div class="sec" style="flex:1.1">
+        <div class="sec-hd"><div class="sh-t">AI优化建议</div><span class="mut" style="font-size:11px">基于实时工况</span></div>
+        <div class="sec-bd" id="advicePanel">
+          <div class="advice-card">
+            <div class="ac-h">当前工况最优参数 <span class="tag ok">执行中</span></div>
+            <div class="ac-body">给矿量 <b>456 t/h</b> · 补加水 <b>128 m³/h</b><br>钢球充填率 <b>36.8%</b> · 旋流器压力 <b>0.16 MPa</b><br>细度稳定于 <b>65.8%</b>，电耗较基准 <b>-6.3%</b></div>
+            <div class="ac-foot"><button class="btn btn-sm btn-primary" id="btnExecOpt"><span data-ic="play"></span>一键执行</button></div>
+          </div>
+          <div class="advice-card" id="acBall">
+            <div class="ac-h">钢球补加 <span class="tag info">待确认</span></div>
+            <div class="ac-body">按磨损模型测算：本轮补加 <b>4.2 t</b>，配比 Φ100:Φ80:Φ60 = 25:45:30，预计台时 <b>+1.5%</b>。</div>
+            <div class="ac-foot"><button class="btn btn-sm btn-warn" id="btnBallAdv"><span data-ic="mill"></span>查看补加方案</button></div>
+          </div>
+          <div class="advice-card green">
+            <div class="ac-h">衬板磨损 <span class="tag ok">正常</span></div>
+            <div class="ac-body">筒体衬板剩余厚度 <b>72%</b>，预计剩余寿命 <b>5.8 个月</b>，无需检修干预。</div>
+          </div>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-hd"><div class="sh-t">AI控制效益</div><button class="btn btn-sm btn-ghost" id="btnBenefit">核算依据</button></div>
+        <div class="sec-bd">
+          <div class="sum-row"><span class="sr-k">细度合格率</span><span class="sr-v cyan" id="benQual">94%</span><span class="kpi-sub">（人工期 82%）</span></div>
+          <div class="sum-row"><span class="sr-k">吨矿电耗下降</span><span class="sr-v down">-1.6 kWh/t</span></div>
+          <div class="sum-row"><span class="sr-k">当日节电效益</span><span class="sr-v down">-4,180 元</span></div>
+          <div class="sum-row"><span class="sr-k">钢球节省</span><span class="sr-v down">-620 元/日</span></div>
+          <div class="sum-total"><span class="st-k">当日合计降本</span><span class="st-v">0.48 万元</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/echarts.min.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  var MODE = 'ai';
+
+  /* ================= 仪表盘 ================= */
+  function gaugeOpt(max, name, unit, warn) {
+    return {
+      series: [{
+        type: 'gauge', min: 0, max: max, radius: '86%', center: ['50%', '58%'],
+        startAngle: 205, endAngle: -25,
+        axisLine: { lineStyle: { width: 10, color: [[warn / max, '#1d4a7d'], [Math.min(0.95, warn / max + 0.1), '#29c5ff'], [1, '#ff4d5e']] } },
+        pointer: { length: '58%', width: 3, itemStyle: { color: '#d9e7ff' } },
+        axisTick: { show: false }, splitLine: { length: 6, lineStyle: { color: '#1d4a7d' } },
+        axisLabel: { distance: -30, fontSize: 8, color: '#5d7fa6' },
+        title: { show: false },
+        detail: { valueAnimation: true, offsetCenter: [0, '32%'], fontSize: 13, fontWeight: 700, color: '#fff', formatter: '{value} ' + unit },
+        data: [{ value: 0, name: name }]
+      }]
+    };
+  }
+  var gauges = {
+    g1: { chart: XK.chart('g1', gaugeOpt(400, '磨机电流', 'A', 240)), warn: 240, cur: 198 },
+    g2: { chart: XK.chart('g2', gaugeOpt(100, '主轴承温度', '℃', 70)), warn: 70, cur: 52.6 },
+    g3: { chart: XK.chart('g3', gaugeOpt(8, '振动烈度', 'mm/s', 4.5)), warn: 4.5, cur: 2.1 },
+    g4: { chart: XK.chart('g4', gaugeOpt(120, '磨音强度', 'dB', 96)), warn: 96, cur: 78 }
+  };
+  function setGauge(key, v) {
+    var g = gauges[key];
+    g.cur = v;
+    g.chart.setOption({ series: [{ data: [{ value: v }] }] });
+  }
+  setGauge('g1', 198); setGauge('g2', 52.6); setGauge('g3', 2.1); setGauge('g4', 78);
+
+  /* ================= 磨矿分级工艺图交互 ================= */
+  var EQ = {
+    mill: { t: '球磨机（Φ5.03×6.4m）', rows: [['给矿量', '456 t/h'], ['排矿浓度', '78%'], ['钢球充填率', '36.8%'], ['衬板剩余厚度', '72%']] },
+    pool: { t: '泵池', rows: [['液位', '2.4 m'], ['矿浆浓度', '68%'], ['温度', '31.2℃']] },
+    pump: { t: '渣浆泵（2#系列）', rows: [['出口压力', '0.16 MPa'], ['电流', '86 A'], ['振动', '1.8 mm/s']] },
+    cyclone: { t: '旋流器组', rows: [['给矿压力', '0.16 MPa'], ['溢流浓度', '32%'], ['沉砂浓度', '75%'], ['溢流细度 -200目', '65.8%']] }
+  };
+  document.querySelectorAll('.node-hot').forEach(function (g) {
+    g.addEventListener('click', function () {
+      var d = EQ[g.getAttribute('data-eq')];
+      XK.modal('<div class="m-block"><div class="mb-t"><span data-ic="mill"></span>' + d.t + '</div>' +
+        d.rows.map(function (r) { return '<div class="sum-row"><span class="sr-k">' + r[0] + '</span><span class="sr-v cyan">' + r[1] + '</span></div>'; }).join('') +
+        '</div><div class="m-block"><div class="mb-t"><span data-ic="check"></span>智能体评价</div><div class="mb-txt">运行参数处于优化区间，AI 控制持续跟踪，无人工干预需求。</div></div>',
+        { title: '设备实时参数', icon: 'mill', buttons: [{ key: 'c', label: '关闭', cls: 'btn-primary', onclick: XK.closeModal }] });
+    });
+  });
+
+  /* ================= 细度趋势对比 ================= */
+  var finTimes = [];
+  for (var i = 60; i >= 0; i--) finTimes.push(XK.hmOffset(-i));
+  function genAI() { var arr = [], v = 65.8; for (var i = 0; i < finTimes.length; i++) { v += XK.rnd(-0.25, 0.25); v = Math.max(64.6, Math.min(66.6, v)); arr.push(+v.toFixed(1)); } return arr; }
+  function genManual() { var arr = [], v = 65.2; for (var i = 0; i < finTimes.length; i++) { v += XK.rnd(-0.9, 0.9); v = Math.max(61.5, Math.min(69, v)); arr.push(+v.toFixed(1)); } return arr; }
+  var aiSeries = genAI(), manSeries = genManual();
+  var chFin = XK.chart('chFineness', {
+    tooltip: { trigger: 'axis' }, legend: { data: ['AI控制', '人工操作'], top: 0 },
+    grid: { left: 10, right: 12, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: finTimes, boundaryGap: false },
+    yAxis: { type: 'value', name: '-200目 %', min: 60, max: 70 },
+    series: [
+      { name: 'AI控制', type: 'line', data: aiSeries, smooth: true, symbol: 'none', lineStyle: { width: 2.5, color: '#29c5ff' }, areaStyle: { color: 'rgba(41,197,255,.1)' },
+        markArea: { silent: true, itemStyle: { color: 'rgba(46,230,168,.07)' }, label: { show: true, position: 'insideTop', fontSize: 9, color: '#2ee6a8' }, data: [[{ yAxis: 63 }, { yAxis: 67 }]] } },
+      { name: '人工操作', type: 'line', data: manSeries, smooth: true, symbol: 'none', lineStyle: { width: 1.5, color: '#5d7fa6', type: 'dashed' } }
+    ]
+  });
+  function tickFin() {
+    finTimes.shift(); finTimes.push(XK.now().slice(0, 5));
+    aiSeries.shift(); manSeries.shift();
+    var a, m;
+    if (drillSwell) { a = aiSeries[aiSeries.length - 1] - XK.rnd(0.15, 0.3); m = manSeries[manSeries.length - 1]; }
+    else if (MODE === 'ai') { a = 65.8 + XK.rnd(-0.2, 0.2); m = 65.2 + XK.rnd(-0.9, 0.9); }
+    else { a = 65.8 + XK.rnd(-0.3, 0.3); m = 65.2 + XK.rnd(-1.2, 1.2); }
+    aiSeries.push(+a.toFixed(1)); manSeries.push(+m.toFixed(1));
+    chFin.setOption({ xAxis: { data: finTimes }, series: [{ data: aiSeries }, { data: manSeries }] });
+  }
+  var finTimer = setInterval(tickFin, 5000);
+
+  /* ================= 参数调整记录 ================= */
+  var ADJ = [
+    ['15:36', '给矿量', '462 → 456 t/h', '-6', '粒度偏粗，防过磨'],
+    ['14:12', '补加水', '122 → 128 m³/h', '+6', '泵池浓度升高预调'],
+    ['12:47', '旋流器压力', '0.155 → 0.16 MPa', '+0.005', '溢流细度微调'],
+    ['11:05', '给矿量', '448 → 462 t/h', '+14', '细度富余，提台时'],
+    ['09:30', '补加水', '128 → 122 m³/h', '-6', '浓度下降修正'],
+    ['08:14', '给矿量', '460 → 448 t/h', '-12', '胀肚前兆预防'],
+    ['06:52', '钢球补加', '补加 2.1 t', '-', '按磨损模型定期补加'],
+    ['03:40', '补加水', '118 → 128 m³/h', '+10', '夜班浓度高'],
+    ['01:22', '给矿量', '452 → 460 t/h', '+8', '矿石硬度下降，提产']
+  ];
+  XK.renderTable(document.getElementById('tblAdjust'), {
+    head: [{ t: '时间' }, { t: '参数' }, { t: '调整值' }, { t: '幅度' }, { t: '原因' }],
+    rows: ADJ.map(function (r) {
+      return [{ v: r[0], c: 'mut' }, { v: r[1], c: 'cyan' }, { v: r[2], bold: true }, { v: r[3], c: r[3].indexOf('-') === 0 && r[3] !== '-' ? 'green' : 'yellow' }, r[4]];
+    })
+  });
+
+  /* ================= 实时数据表 ================= */
+  var RT = [
+    ['球磨机 · 电流互感器', '磨机电流', '198 A', '180~220', '正常'],
+    ['球磨机 · 轴承测温', '主轴承温度', '52.6 ℃', '≤ 70', '正常'],
+    ['球磨机 · 振动传感器', '振动烈度', '2.1 mm/s', '≤ 4.5', '正常'],
+    ['球磨机 · 磨音频谱', '磨音强度', '78 dB', '70~96', '正常'],
+    ['泵池 · 液位计', '泵池液位', '2.4 m', '2.0~2.8', '正常'],
+    ['泵池 · 浓度计', '矿浆浓度', '68 %', '62~72', '正常'],
+    ['旋流器 · 压力变送器', '给矿压力', '0.16 MPa', '0.14~0.18', '正常'],
+    ['旋流器 · 溢流粒度仪', '溢流细度 -200目', '65.8 %', '63~67', '正常'],
+    ['给矿皮带 · 电子秤', '给矿量', '456 t/h', '420~480', '正常'],
+    ['补加水 · 流量计', '补加水量', '128 m³/h', '100~140', '正常']
+  ];
+  XK.renderTable(document.getElementById('tblRealtime'), {
+    head: [{ t: '监测点位' }, { t: '参数' }, { t: '当前值' }, { t: '目标区间' }, { t: '状态', center: true }],
+    rows: RT.map(function (r) {
+      return [r[0], r[1], { v: r[2], c: 'cyan', bold: true }, r[3], { v: '<span class="tag ok">' + r[4] + '</span>', center: true }];
+    })
+  });
+
+  /* ================= 日志 ================= */
+  var logEl = document.getElementById('logPanel');
+  [
+    { time: '15:36', tag: 'AI执行', cls: 'ok', txt: '给矿量 462→456 t/h，粒度偏粗防过磨' },
+    { time: '14:12', tag: 'AI执行', cls: 'ok', txt: '补加水 122→128 m³/h，泵池浓度预调' },
+    { time: '12:47', tag: 'AI执行', cls: 'ok', txt: '旋流器压力 0.155→0.160 MPa，溢流细度微调' },
+    { time: '11:05', tag: 'AI执行', cls: 'ok', txt: '给矿量 448→462 t/h，细度富余提台时' },
+    { time: '08:14', tag: 'AI执行', cls: 'ok', txt: '给矿量 460→448 t/h，胀肚前兆预防性调整' }
+  ].forEach(function (l) { XK.pushLog(logEl, { time: l.time, tag: l.tag, txt: '<b>' + l.txt + '</b>', tagCls: 'tag ' + l.cls }); });
+
+  /* ================= 告警 ================= */
+  var ALERTS = [
+    { lvl: 4, title: '衬板磨损提示', tag: '正常', tagCls: 'ok', time: '10:20', desc: '筒体衬板剩余厚度 72%，处于正常磨损区间，剩余寿命约 5.8 个月。' },
+    { lvl: 4, title: '磨音轻微波动', tag: '已处置', tagCls: 'gray', time: '06:40', desc: '磨音 76→81dB 短时波动，给矿粒度变化所致，AI 微调给矿量后恢复。' }
+  ];
+  function renderAlerts() {
+    XK.renderAlerts(document.getElementById('alertList'), ALERTS, function (it) {
+      XK.modal('<div class="m-block"><div class="mb-t"><span data-ic="bell"></span>' + it.title + '</div><div class="mb-txt">' + it.desc + '</div></div>',
+        { title: '预警详情', icon: 'bell', buttons: [{ key: 'c', label: '关闭', cls: 'btn-primary', onclick: XK.closeModal }] });
+    });
+  }
+  renderAlerts();
+
+  /* ================= 胀肚前兆演练 ================= */
+  var drillSwell = false;
+  function doDrillSwell() {
+    if (drillSwell) return;
+    drillSwell = true;
+    XK.toast('检测到胀肚前兆：电流下降 + 磨音减弱', 'err', 4200);
+    XK.setStatus(document.getElementById('tbStatus'), 'err');
+    ALERTS.unshift({ lvl: 1, title: '胀肚前兆预警', tag: '应急处置中', tagCls: 'err', alerting: true, time: XK.now(), desc: '磨机电流 198→168A（-15.2%），磨音 78→62dB（-20.5%），置信度 91%，AI 已启动防胀肚联动。' });
+    renderAlerts();
+    XK.pushLog(logEl, { time: XK.now(), tag: '一级预警', txt: '<b>胀肚前兆触发，自动减给矿 + 增补加水</b>', tagCls: 'tag err' });
+    // 电流、音强渐变
+    var step = 0;
+    var gTimer = setInterval(function () {
+      step++;
+      setGauge('g1', Math.max(168, 198 - step * 4));
+      setGauge('g4', Math.max(62, 78 - step * 2.2));
+      document.getElementById('gCur').textContent = Math.round(gauges.g1.cur) + ' A';
+      document.getElementById('gSound').textContent = Math.round(gauges.g4.cur) + ' dB';
+      if (step >= 8) {
+        clearInterval(gTimer);
+        XK.toast('AI联动：给矿量 -15 t/h，补加水 +8 m³/h 已执行', 'info', 4000);
+        XK.pushLog(logEl, { time: XK.now(), tag: 'AI执行', txt: '<b>给矿量 456→441 t/h，补加水 128→136 m³/h</b>', tagCls: 'tag ok' });
+        setTimeout(function () {
+          var s2 = 0;
+          var rTimer = setInterval(function () {
+            s2++;
+            setGauge('g1', Math.min(198, 168 + s2 * 4));
+            setGauge('g4', Math.min(78, 62 + s2 * 2.2));
+            document.getElementById('gCur').textContent = Math.round(gauges.g1.cur) + ' A';
+            document.getElementById('gSound').textContent = Math.round(gauges.g4.cur) + ' dB';
+            if (s2 >= 8) {
+              clearInterval(rTimer);
+              setGauge('g1', 198); setGauge('g4', 78);
+              document.getElementById('gCur').textContent = '198 A';
+              document.getElementById('gSound').textContent = '78 dB';
+              XK.setStatus(document.getElementById('tbStatus'), 'ok');
+              ALERTS[0] = { lvl: 1, title: '胀肚前兆预警', tag: '已处置', tagCls: 'gray', time: XK.now(), desc: 'AI 联动减给矿增补水后工况恢复，处置闭环，未发展为胀肚事故。' };
+              renderAlerts();
+              XK.pushLog(logEl, { time: XK.now(), tag: '处置完成', txt: '<b>工况恢复，细度 65.8% 回归目标区间</b>', tagCls: 'tag ok' });
+              drillSwell = false;
+            }
+          }, 300);
+        }, 4000);
+      }
+    }, 300);
+  }
+
+  /* ================= 钢球补加方案弹窗 ================= */
+  function showBall() {
+    XK.modal(
+      '<div class="m-block"><div class="mb-t"><span data-ic="mill"></span>钢球补加量计算</div>' +
+      '<table class="tbl"><tr><th>计算项</th><th>数值</th></tr>' +
+      '<tr><td>近7日平均单耗</td><td class="c-cyan num">0.62 kg/t</td></tr>' +
+      '<tr><td>当前充填率</td><td class="c-cyan num">36.8 %</td></tr>' +
+      '<tr><td>目标充填率</td><td class="c-green num">38.0 %</td></tr>' +
+      '<tr><td>本轮建议补加量</td><td class="c-green num" style="font-weight:700">4.2 t</td></tr></table></div>' +
+      '<div class="m-block"><div class="mb-t"><span data-ic="chart"></span>补加配比方案</div>' +
+      '<table class="tbl"><tr><th>钢球规格</th><th>配比</th><th>补加量</th></tr>' +
+      '<tr><td>Φ100 mm</td><td class="num">25%</td><td class="c-cyan num">1.05 t</td></tr>' +
+      '<tr><td>Φ80 mm</td><td class="num">45%</td><td class="c-cyan num">1.89 t</td></tr>' +
+      '<tr><td>Φ60 mm</td><td class="num">30%</td><td class="c-cyan num">1.26 t</td></tr></table></div>' +
+      '<div class="m-block"><div class="mb-t"><span data-ic="bolt"></span>预期效果</div><div class="mb-txt">补加后充填率恢复 38%，预计台时处理量 <b>+1.5%</b>（456→463 t/h），细度波动进一步收窄，单耗维持 ≤0.65 kg/t。</div></div>',
+      { title: '钢球补加建议方案', icon: 'mill', buttons: [
+        { key: 'exec', label: '生成补加工单', cls: 'btn-primary', onclick: function () { XK.closeModal(); XK.toast('钢球补加工单已生成并推送备件库', 'ok', 3200); XK.pushLog(logEl, { time: XK.now(), tag: '工单生成', txt: '<b>钢球补加工单 GD-2025-0930-018（4.2t）</b>', tagCls: 'tag info' }); } },
+        { key: 'c', label: '关闭', cls: 'btn-ghost', onclick: XK.closeModal }
+      ] }
+    );
+  }
+  function showLiner() {
+    XK.modal(
+      '<div class="m-block"><div class="mb-t"><span data-ic="gear"></span>衬板磨损评估（超声波测厚）</div>' +
+      '<table class="tbl"><tr><th>部位</th><th>剩余厚度</th><th>磨损速率</th><th>剩余寿命</th></tr>' +
+      '<tr><td>筒体衬板</td><td class="c-cyan num">72%</td><td class="num">0.16%/日</td><td class="c-green num">5.8 个月</td></tr>' +
+      '<tr><td>端盖衬板</td><td class="c-cyan num">68%</td><td class="num">0.15%/日</td><td class="c-green num">6.1 个月</td></tr>' +
+      '<tr><td>格子板</td><td class="c-yellow num">58%</td><td class="num">0.21%/日</td><td class="c-yellow num">3.2 个月</td></tr></table></div>' +
+      '<div class="m-block"><div class="mb-t"><span data-ic="hand"></span>建议</div><div class="mb-txt">格子板磨损速率偏高，建议纳入下月检修计划；筒体及端盖衬板当前无需干预，AI 继续跟踪磨损趋势。</div></div>',
+      { title: '衬板磨损评估报告', icon: 'gear', buttons: [{ key: 'c', label: '关闭', cls: 'btn-primary', onclick: XK.closeModal }] }
+    );
+  }
+
+  /* ================= 一键执行 ================= */
+  document.getElementById('btnExecOpt').addEventListener('click', function () {
+    XK.toast('已执行：当前最优参数组合下发至磨矿DCS', 'ok', 3000);
+    XK.pushLog(logEl, { time: XK.now(), tag: 'AI执行', txt: '<b>最优参数组合执行确认（给矿 456 / 补水 128）</b>', tagCls: 'tag ok' });
+  });
+  document.getElementById('btnBallAdv').addEventListener('click', showBall);
+
+  /* ================= 人工/AI 切换 ================= */
+  document.getElementById('swMode').addEventListener('change', function (e) {
+    MODE = e.target.checked ? 'ai' : 'manual';
+    document.getElementById('modeLabel').textContent = MODE === 'ai' ? 'AI控制' : '人工操作';
+    document.getElementById('benQual').textContent = MODE === 'ai' ? '94%' : '82%';
+    if (MODE === 'ai') {
+      XK.toast('已切换至 AI 控制模式，细度稳定策略生效', 'ok', 3000);
+    } else {
+      XK.toast('已切换人工操作模式：细度曲线波动将明显增大', 'warn', 3400);
+      XK.pushLog(logEl, { time: XK.now(), tag: '模式切换', txt: '<b>控制模式切换为人工操作（对比视图）</b>', tagCls: 'tag warn' });
+    }
+  });
+
+  /* ================= 效益核算 ================= */
+  document.getElementById('btnBenefit').addEventListener('click', function () {
+    XK.modal(
+      '<div class="m-block"><div class="mb-t"><span data-ic="chart"></span>磨矿AI降本核算（当日）</div>' +
+      '<table class="tbl"><tr><th>项目</th><th>计算口径</th><th>金额</th></tr>' +
+      '<tr><td>节电</td><td>1.6 kWh/t × 1.1万t × 0.58 元/kWh × 41%</td><td class="c-green num">4,180 元</td></tr>' +
+      '<tr><td>钢球节省</td><td>0.03 kg/t × 1.1万t × 1.88 元/kg</td><td class="c-green num">620 元</td></tr>' +
+      '<tr><td style="font-weight:700">合计</td><td>磨矿工段当日降本</td><td class="c-green num" style="font-weight:700">4,800 元</td></tr></table></div>' +
+      '<div class="m-block"><div class="mb-t"><span data-ic="bolt"></span>累计成效</div><div class="mb-txt">AI 控制上线以来：细度合格率 <b>82%→94%</b>，吨矿电耗下降 <b>6.3%</b>，年化节省电费约 <b>152 万元</b>。</div></div>',
+      { title: '磨矿工段效益核算', icon: 'chart', buttons: [{ key: 'c', label: '关闭', cls: 'btn-primary', onclick: XK.closeModal }] }
+    );
+  });
+
+  /* ================= 告警记录 Tab ================= */
+  var ALARM_ROWS = [
+    ['2025-09-30 10:20', '四级', '衬板磨损提示', '筒体衬板剩余 72%，正常区间', '正常'],
+    ['2025-09-30 06:40', '四级', '磨音轻微波动', '磨音 76→81dB，粒度变化所致', '已处置'],
+    ['2025-09-29 23:12', '三级', '泵池液位偏高', '液位 2.82m 超上限，增补水稀释', '已处置'],
+    ['2025-09-29 16:45', '二级', '主轴承温度上升', '温度 62.8℃，加强润滑后回落', '已处置'],
+    ['2025-09-28 20:33', '三级', '细度偏低', '-200目 62.4%，低于下限 63%', '已处置'],
+    ['2025-09-28 09:20', '三级', '给矿量波动', '给矿量 15min 内波动 ±9%', '已处置'],
+    ['2025-09-27 18:02', '二级', '旋流器压力波动', '压力 0.13~0.19MPa 波动超限', '已处置'],
+    ['2025-09-27 08:55', '三级', '磨音增强', '磨音升至 92dB，减给矿后恢复', '已处置'],
+    ['2025-09-26 22:40', '三级', '振动瞬时升高', '振动 4.1mm/s，检查后为传感器异常', '已处置'],
+    ['2025-09-26 14:15', '三级', '细度偏高', '-200目 67.6%，超上限 67%', '已处置']
+  ];
+  XK.renderTable(document.getElementById('tblAlarms'), {
+    head: [{ t: '时间' }, { t: '等级', center: true }, { t: '类型' }, { t: '内容' }, { t: '状态', center: true }],
+    rows: ALARM_ROWS.map(function (r) {
+      var lvlCls = r[1] === '一级' ? 'lvl-1' : r[1] === '二级' ? 'lvl-2' : r[1] === '三级' ? 'lvl-3' : 'lvl-4';
+      var stCls = r[4] === '已处置' ? 'gray' : 'ok';
+      return [{ v: r[0], c: 'mut' }, { v: '<span class="lvl ' + lvlCls + '">' + r[1] + '</span>', center: true }, r[2], r[3], { v: '<span class="tag ' + stCls + '">' + r[4] + '</span>', center: true }];
+    })
+  });
+
+  /* ================= 趋势 Tab 图表 ================= */
+  function h24() { var arr = []; for (var i = 24 * 12; i >= 0; i--) arr.push(XK.hmOffset(-i * 5)); return arr; }
+  var tt = h24();
+  function w(base, amp) { var arr = [], v = base; for (var i = 0; i < tt.length; i++) { v += XK.rnd(-amp, amp); arr.push(+v.toFixed(1)); } return arr; }
+  XK.chart('chTrendFin', {
+    tooltip: { trigger: 'axis' }, legend: { data: ['-200目细度'], top: 0 },
+    grid: { left: 10, right: 12, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: tt, boundaryGap: false },
+    yAxis: { type: 'value', name: '%', min: 60, max: 70 },
+    series: [{ name: '-200目细度', type: 'line', data: w(65.8, 0.4), smooth: true, symbol: 'none', lineStyle: { width: 2, color: '#29c5ff' }, areaStyle: { color: 'rgba(41,197,255,.12)' },
+      markArea: { silent: true, itemStyle: { color: 'rgba(46,230,168,.07)' }, data: [[{ yAxis: 63 }, { yAxis: 67 }]] } }]
+  });
+  XK.chart('chTrendPower', {
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { data: ['吨矿电耗'], top: 0 },
+    grid: { left: 10, right: 12, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: ['09-24', '09-25', '09-26', '09-27', '09-28', '09-29', '09-30'] },
+    yAxis: { type: 'value', name: 'kWh/t', min: 20, max: 26 },
+    series: [{ name: '吨矿电耗', type: 'bar', barWidth: 22, data: [24.6, 24.2, 23.8, 23.5, 23.4, 23.3, 23.2],
+      itemStyle: { color: function (p) { return p.dataIndex === 6 ? 'rgba(46,230,168,.9)' : 'rgba(41,197,255,.55)'; }, borderRadius: [3, 3, 0, 0] },
+      label: { show: true, position: 'top', fontSize: 11, color: '#8fb0d6' } }]
+  });
+  XK.chart('chTrendCur', {
+    tooltip: { trigger: 'axis' }, legend: { data: ['磨机电流', '主轴承温度'], top: 0 },
+    grid: { left: 10, right: 14, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: tt, boundaryGap: false },
+    yAxis: [{ type: 'value', name: 'A', min: 150, max: 240 }, { type: 'value', name: '℃', min: 30, max: 80, splitLine: { show: false } }],
+    series: [
+      { name: '磨机电流', type: 'line', data: w(198, 6), smooth: true, symbol: 'none', lineStyle: { width: 2, color: '#29c5ff' } },
+      { name: '主轴承温度', type: 'line', yAxisIndex: 1, data: w(52, 2), smooth: true, symbol: 'none', lineStyle: { width: 1.5, color: '#ff8a3d' } }
+    ]
+  });
+  XK.chart('chTrendQual', {
+    tooltip: { trigger: 'axis' }, legend: { data: ['AI控制', '人工操作'], top: 0 },
+    grid: { left: 10, right: 12, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: ['09-24', '09-25', '09-26', '09-27', '09-28', '09-29', '09-30'] },
+    yAxis: { type: 'value', name: '合格率 %', min: 60, max: 100 },
+    series: [
+      { name: 'AI控制', type: 'line', data: [92, 93, 94, 95, 93, 94, 94], smooth: true, symbol: 'circle', symbolSize: 7, lineStyle: { width: 2.5, color: '#29c5ff' }, itemStyle: { color: '#29c5ff' }, areaStyle: { color: 'rgba(41,197,255,.1)' } },
+      { name: '人工操作', type: 'line', data: [83, 81, 84, 82, 83, 81, 82], smooth: true, symbol: 'circle', symbolSize: 6, lineStyle: { width: 1.5, color: '#5d7fa6', type: 'dashed' }, itemStyle: { color: '#5d7fa6' } }
+    ]
+  });
+
+  /* ================= 配置 ================= */
+  document.getElementById('btnSaveCfg').addEventListener('click', function () {
+    XK.toast('配置已保存并下发至磨矿DCS控制站', 'ok', 3000);
+    XK.pushLog(logEl, { time: XK.now(), tag: '配置变更', txt: '<b>磨矿优化控制参数已更新（操作人：工艺主管）</b>', tagCls: 'tag info' });
+  });
+  document.getElementById('btnResetCfg').addEventListener('click', function () { XK.toast('已恢复默认参数', 'info', 2400); });
+
+  /* ================= 动作注册 ================= */
+  XK.actions.setRefresh = function (val) {
+    var ms = val === '5s' ? 5000 : val === '10s' ? 10000 : 30000;
+    clearInterval(finTimer); finTimer = setInterval(tickFin, ms);
+    XK.toast('数据刷新频率已切换为 ' + val, 'info', 2200);
+  };
+  XK.actions.doDrill = function (val) { if (val === 'swell') doDrillSwell(); };
+  XK.actions.showBall = showBall;
+  XK.actions.showLiner = showLiner;
+
+  XK.startJitter(5000, function () {
+    document.querySelector('[data-hd-update]').textContent = '更新于 ' + XK.now();
+    setGauge('g2', Math.min(58, Math.max(48, gauges.g2.cur + XK.rnd(-0.4, 0.4))));
+    document.getElementById('gTemp').textContent = gauges.g2.cur.toFixed(1) + ' ℃';
+    setGauge('g3', Math.min(3, Math.max(1.4, gauges.g3.cur + XK.rnd(-0.1, 0.1))));
+    document.getElementById('gVib').textContent = gauges.g3.cur.toFixed(1) + ' mm/s';
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+/* ============================================================
+   成均AI · AI-FDE 驻场工场 — 专属样式（工坊 · 暖橙）
+   ============================================================ */
+:root{
+  --accent:#fb923c; --accent-deep:#f97316; --cyan:#fb923c;
+}
+body{
+  background-image:
+    radial-gradient(1200px 500px at 85% -10%, rgba(251,146,60,.10), transparent 60%),
+    radial-gradient(900px 420px at -10% 110%, rgba(249,115,22,.06), transparent 60%);
+}
+.brand .mark{background:linear-gradient(135deg,#f97316,#fb923c);box-shadow:0 0 18px rgba(251,146,60,.4)}
+.nav-item.active{
+  background:linear-gradient(90deg,rgba(249,115,22,.18),rgba(249,115,22,.05));
+  color:#fff1e6;border-color:rgba(251,146,60,.28);
+}
+.nav-item.active::before{background:linear-gradient(180deg,#fb923c,#f97316);box-shadow:0 0 8px rgba(251,146,60,.6)}
+.btn.primary{background:linear-gradient(135deg,#ea580c,#f97316);border-color:rgba(251,146,60,.4);color:#fff7ed;box-shadow:0 2px 10px rgba(249,115,22,.28)}
+.btn.primary:hover{background:linear-gradient(135deg,#c2410c,#ea580c)}
+.filter-chip.on{background:rgba(249,115,22,.15);border-color:rgba(251,146,60,.45);color:#fff1e6}
+.kpi::after{background:radial-gradient(circle,rgba(251,146,60,.1),transparent 70%)}
+.page-title .tag{color:#fb923c;border-color:rgba(251,146,60,.35);background:rgba(251,146,60,.08)}
+.tab.on{color:#fff1e6;border-bottom-color:#fb923c}
+.input:focus,.select:focus{border-color:#f97316;box-shadow:0 0 0 3px rgba(249,115,22,.12)}
+.pager .pg.on{background:rgba(249,115,22,.16);border-color:rgba(251,146,60,.4);color:#fff1e6}
+.tbl tbody tr.sel{background:rgba(249,115,22,.07)}
+
+/* ---------- 看板列 ---------- */
+#kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kanban-col{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:320px}
+.kanban-col .kc-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.kanban-col .kc-head .cnt{font-size:10px;color:var(--text3)}
+.kanban-col .kc-head .dot{width:8px;height:8px;border-radius:50%;background:#fb923c}
+.kan-card{
+  background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:9px;cursor:pointer;transition:all .14s;
+}
+.kan-card:hover{border-color:rgba(251,146,60,.45);transform:translateY(-1px)}
+.kan-card .pj-id{font-family:var(--mono);font-size:10px;color:#fdba74}
+.kan-card .pj-t{font-size:13px;font-weight:600;margin-top:3px}
+.kan-card .pj-meta{font-size:10.5px;color:var(--text3);margin-top:5px;display:flex;justify-content:space-between}
+.kan-card .adv-btn{margin-top:9px;width:100%}
+
+/* ---------- 作业法卡片 ---------- */
+.method-card{
+  background:linear-gradient(150deg,rgba(251,146,60,.08),transparent 55%),var(--panel);
+  border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;transition:all .15s;
+}
+.method-card:hover{border-color:rgba(251,146,60,.45);transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.32)}
+.method-card .m-no{font-family:var(--mono);font-size:11px;color:#fdba74}
+.method-card .m-t{font-size:14px;font-weight:700;margin-top:4px}
+.method-card .m-d{font-size:11px;color:var(--text2);margin-top:6px;min-height:34px;line-height:1.6}
+.method-card .m-tags{margin-top:9px;display:flex;flex-wrap:wrap;gap:4px}
+.method-card .m-tag{font-size:9.5px;padding:1px 7px;border-radius:5px;background:rgba(251,146,60,.08);border:1px solid rgba(251,146,60,.2);color:#fdba74}
+
+/* ---------- 交付物清单 ---------- */
+.deliverable-row{display:flex;align-items:center;gap:10px;padding:10px 11px;border:1px solid var(--line);border-radius:9px;margin-bottom:8px;background:var(--panel2);cursor:pointer;transition:all .13s}
+.deliverable-row:hover{border-color:rgba(251,146,60,.4)}
+.deliverable-row .d-ic{width:30px;height:30px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(251,146,60,.12);color:#fb923c;border:1px solid rgba(251,146,60,.25)}
+
+/* ---------- 倒计时 ---------- */
+.countdown{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:15px;font-weight:700}
+.cd-warn{color:var(--amber)} .cd-err{color:var(--red);animation:perr 1.2s infinite} .cd-ok{color:var(--green)}
+@keyframes perr{0%,100%{opacity:1}50%{opacity:.45}}
+
+/* ---------- 动态流 ---------- */
+.act-item{display:flex;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);font-size:12px}
+.act-item:last-child{border-bottom:none}
+.act-item .tm{color:var(--text3);font-size:11px;flex:none;width:44px;font-variant-numeric:tabular-nums}
+.act-item .who{color:#fdba74}
+
+/* ---------- 编排画布 ---------- */
+#orch-canvas{position:relative;background:radial-gradient(600px 300px at 50% 0%,rgba(249,115,22,.06),transparent 70%),var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;min-height:300px}
+.agent-node{
+  position:absolute;background:var(--panel2);border:1px solid rgba(251,146,60,.35);border-radius:10px;padding:10px 14px;
+  cursor:pointer;transition:all .14s;font-size:12px;
+}
+.agent-node:hover{border-color:rgba(251,146,60,.7);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.agent-node .an-name{font-weight:600}
+.agent-node .an-st{font-size:10px;color:var(--text3)}
+.orch-edge{stroke:#3a2a1a;stroke-width:1.4}
+.orch-edge.hl{stroke:#fb923c;stroke-width:2.4}
+
+/* ---------- 指标对比 ---------- */
+.compare-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.compare-row .ck{width:120px;font-size:12px;color:var(--text2)}
+.compare-row .before,.compare-row .after{flex:1;height:20px;border-radius:5px;background:var(--panel3);overflow:hidden}
+.compare-row .before i{display:block;height:100%;background:linear-gradient(90deg,#57534e,#78716c)}
+.compare-row .after i{display:block;height:100%;background:linear-gradient(90deg,#ea580c,#fb923c)}
+
+/* ---------- 审计行 ---------- */
+.audit-row{display:flex;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line);font-size:12px;align-items:baseline}
+.audit-row .at{color:var(--text3);font-size:11px;flex:none;width:74px;font-variant-numeric:tabular-nums}
+.audit-row .am{color:var(--text3);flex:none;width:82px;font-size:11px}
+.audit-row .aa{flex:1}
+
+.nav-item .badge.flash{animation:perr 1.6s infinite}

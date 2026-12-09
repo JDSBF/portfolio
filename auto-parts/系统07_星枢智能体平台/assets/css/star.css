@@ -1,0 +1,133 @@
+/* ============================================================
+   成均AI · 星枢智能体平台 — 专属样式（品红 #e879f9 · AI 编排霓虹）
+   ============================================================ */
+:root{
+  --accent:#e879f9; --accent-deep:#d946ef; --cyan:#e879f9;
+  --violet:#c084fc;
+  --bg:#0d0610; --bg2:#120812; --panel:#170a18; --panel2:#1d0e1f; --panel3:#231127;
+  --line:#2a1430; --line2:#3a1c42;
+  --text:#efe3f1; --text2:#b59ab8; --text3:#7a617c;
+  --green:#4ade80; --green-bg:rgba(74,222,128,.12);
+  --amber:#f5b03c; --amber-bg:rgba(245,176,60,.12);
+  --red:#f87171; --red-bg:rgba(248,113,113,.12);
+  --blue:#60a5fa; --blue-bg:rgba(96,165,250,.12);
+}
+body{
+  background-image:
+    radial-gradient(1100px 520px at 82% -8%, rgba(232,121,249,.10), transparent 60%),
+    radial-gradient(900px 460px at -8% 108%, rgba(192,132,252,.07), transparent 60%),
+    linear-gradient(rgba(232,121,249,.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(232,121,249,.028) 1px, transparent 1px);
+  background-size:auto,auto,44px 44px,44px 44px;
+}
+.brand .mark{background:linear-gradient(135deg,#d946ef,#e879f9);box-shadow:0 0 18px rgba(232,121,249,.45)}
+.avatar{background:linear-gradient(135deg,#f0abfc,#e879f9);color:#1d0615}
+.btn.primary{
+  background:linear-gradient(135deg,#c026d3,#e879f9);border-color:rgba(232,121,249,.45);color:#fff5ff;
+  box-shadow:0 2px 10px rgba(232,121,249,.28);
+}
+.btn.primary:hover{background:linear-gradient(135deg,#a21caf,#d946ef);box-shadow:0 2px 16px rgba(232,121,249,.45)}
+.nav-item.active{
+  background:linear-gradient(90deg,rgba(232,121,249,.17),rgba(232,121,249,.04));
+  color:#fdf0ff;border-color:rgba(232,121,249,.28);
+}
+.nav-item.active::before{background:linear-gradient(180deg,#e879f9,#d946ef);box-shadow:0 0 8px rgba(232,121,249,.7)}
+.filter-chip.on{background:rgba(232,121,249,.15);border-color:rgba(232,121,249,.45);color:#fdf0ff}
+.kpi::after{background:radial-gradient(circle,rgba(232,121,249,.1),transparent 70%)}
+.tab.on{color:#fdf0ff;border-bottom-color:var(--accent)}
+.top-search input:focus{border-color:var(--accent-deep);box-shadow:0 0 0 3px rgba(232,121,249,.14)}
+.input:focus,.select:focus{border-color:var(--accent-deep);box-shadow:0 0 0 3px rgba(232,121,249,.12)}
+
+/* ---------- 智能体卡片 ---------- */
+.agent-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.agent-card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;position:relative;overflow:hidden}
+.agent-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--accent),transparent)}
+.agent-card .ac-head{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.agent-card .ac-ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(232,121,249,.12);color:var(--accent);border:1px solid rgba(232,121,249,.3);box-shadow:0 0 14px rgba(232,121,249,.25)}
+.agent-card .ac-name{font-weight:700;font-size:13px}
+.agent-card .ac-domain{font-size:10.5px;color:var(--text3);font-family:var(--mono);letter-spacing:.5px}
+.agent-card .ac-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;margin:10px 0}
+.agent-card .ac-stats .v{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.agent-card .ac-stats .k{font-size:9.5px;color:var(--text3)}
+.agent-card .ac-ver{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:var(--text3);font-family:var(--mono)}
+.agent-card.gray{opacity:.62}
+
+/* ---------- 编排画布 ---------- */
+#canvas-wrap{position:relative;background:
+  radial-gradient(700px 360px at 50% 0%, rgba(232,121,249,.08), transparent 70%),var(--panel);
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;height:calc(100vh - 250px);min-height:520px}
+#canvas-svg{width:100%;height:100%;display:block}
+.c-node{cursor:pointer}
+.c-node circle{transition:all .15s}
+.c-node text{font-size:10.5px;fill:#c9b3cc;pointer-events:none}
+.c-node:hover circle{filter:brightness(1.4)}
+.c-node.on circle{stroke:#fdf0ff;stroke-width:2.4;filter:drop-shadow(0 0 8px rgba(232,121,249,.9))}
+.c-edge{stroke:#3a1c42;stroke-width:1.3;pointer-events:none}
+.c-edge.hl{stroke:var(--accent);stroke-width:2.4;filter:drop-shadow(0 0 4px rgba(232,121,249,.8))}
+.c-edge.flow{stroke-dasharray:4 5;animation:edgeflow 1.4s linear infinite}
+@keyframes edgeflow{to{stroke-dashoffset:-18}}
+.c-node .glow{opacity:0;transition:opacity .15s}
+.c-node.on .glow{opacity:1}
+.canvas-legend{position:absolute;left:12px;top:12px;z-index:5;background:rgba(23,10,24,.92);border:1px solid var(--line2);border-radius:10px;padding:9px 12px;display:flex;flex-direction:column;gap:6px;backdrop-filter:blur(6px)}
+.canvas-legend .lg{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text2)}
+.canvas-legend .sw{width:16px;height:5px;border-radius:3px}
+.canvas-tip{position:absolute;left:12px;bottom:12px;z-index:5;font-size:10.5px;color:var(--text3)}
+
+/* ---------- 路由日志实时流 ---------- */
+#route-stream{max-height:300px;overflow-y:auto;font-family:var(--mono);font-size:11px}
+.route-line{display:flex;gap:10px;padding:7px 9px;border-bottom:1px solid var(--line);border-radius:6px;align-items:center}
+.route-line:hover{background:var(--panel2)}
+.route-line .rt-t{color:var(--text3);flex:none;width:44px;font-variant-numeric:tabular-nums}
+.route-line .rt-a{color:var(--accent);flex:none;min-width:76px}
+.route-line .rt-m{flex:1;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.route-line .rt-s{flex:none}
+.route-line.flash{background:rgba(232,121,249,.08);animation:fadein .5s}
+
+/* ---------- 路由规则流量条 ---------- */
+.wbar-row{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.wbar-row .wk{width:150px;font-size:11px;color:var(--text2);flex:none}
+.wbar-row .wb{flex:1;height:16px;border-radius:5px;background:var(--panel3);overflow:hidden}
+.wbar-row .wb i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#c026d3,#e879f9);transition:width .4s}
+.wbar-row .wv{width:56px;text-align:right;font-size:11px;font-variant-numeric:tabular-nums;flex:none}
+
+/* ---------- 数据主权矩阵 ---------- */
+.sov-matrix{width:100%;border-collapse:collapse;font-size:12px}
+.sov-matrix th{font-size:10.5px;color:var(--text3);font-weight:600;padding:8px 8px;border-bottom:1px solid var(--line2);text-align:center;letter-spacing:.5px}
+.sov-matrix td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:center}
+.sov-matrix td.name{text-align:left;font-size:12px}
+.sov-cell{cursor:pointer;border:1px solid var(--line2);border-radius:7px;padding:4px 7px;font-size:10.5px;display:inline-block;min-width:52px;transition:all .12s;color:var(--text2)}
+.sov-cell.on-private{background:rgba(96,165,250,.15);border-color:rgba(96,165,250,.5);color:#cfe3ff}
+.sov-cell.on-shared{background:rgba(74,222,128,.15);border-color:rgba(74,222,128,.5);color:#cffbe0}
+.sov-cell.on-egress{background:rgba(245,176,60,.15);border-color:rgba(245,176,60,.5);color:#fde6c0}
+.sov-cell.on-block{background:rgba(248,113,113,.15);border-color:rgba(248,113,113,.5);color:#fcd3d3}
+.sov-lock{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--amber);margin-left:6px}
+
+/* ---------- 评测 / 发布 ---------- */
+.score-ring{display:flex;align-items:center;gap:10px}
+.gate-row{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:8px}
+.gate-row .gk{width:120px;color:var(--text2);flex:none}
+.release-bar{display:flex;align-items:center;gap:8px}
+.release-bar .rb-track{flex:1;height:14px;border-radius:7px;background:var(--panel3);overflow:hidden;position:relative}
+.release-bar .rb-track .rb-gray{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#d946ef,#e879f9)}
+.release-bar .rb-track .rb-stable{position:absolute;right:0;top:0;bottom:0;background:linear-gradient(90deg,#22d3ee,#38bdf8)}
+
+/* ---------- 审计行 ---------- */
+.audit-row{display:flex;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line);font-size:12px;align-items:baseline}
+.audit-row .at{color:var(--text3);font-size:11px;flex:none;width:72px;font-variant-numeric:tabular-nums}
+.audit-row .am{color:var(--text3);flex:none;width:78px;font-size:11px}
+.audit-row .aa{flex:1}
+
+/* ---------- 代码/等宽块 ---------- */
+.code-box{font-family:var(--mono);font-size:12px;background:#120812;border:1px solid var(--line2);border-radius:9px;padding:11px 13px;white-space:pre-wrap;line-height:1.6;color:#e9d5ec}
+.code-box .kw{color:var(--accent)}
+.code-box .cm{color:#7a617c}
+.cmdb{background:#0d0610;border:1px solid var(--line2);border-radius:9px;overflow:hidden}
+.cmdb .cmdb-t{display:flex;align-items:center;gap:8px;padding:7px 11px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:10.5px;color:var(--text3);background:var(--panel2)}
+.cmdb .cmdb-t .dot{width:9px;height:9px;border-radius:50%}
+.cmdb .cmdb-b{padding:11px 13px;font-family:var(--mono);font-size:12px;white-space:pre-wrap;line-height:1.65;color:#e9d5ec;overflow-x:auto}
+
+/* 角标闪烁 */
+.nav-item .badge.flash{animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+
+@media (max-width:1280px){ .agent-grid{grid-template-columns:repeat(2,1fr)} }

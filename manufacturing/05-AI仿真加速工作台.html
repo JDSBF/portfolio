@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>成均AI · AI仿真加速工作台</title>
+<style>
+:root{--paper:#f4f6f9;--line:#d9e1ed;--line2:#c2cfe2;--line3:#eaeff7;--blue:#1d4ed8;--blue-d:#16379b;--blue-s:#e8effc;--blue-s2:#f2f6fd;--ink:#0e1b31;--ink2:#3d4f6b;--ink3:#7b8aa2;--ok:#0d7a52;--ok-s:#e5f5ee;--warn:#9a6200;--bad:#ac1f1a;--bad-s:#fbeceb;--mono:ui-monospace,Consolas,"Courier New",monospace;--r:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI","Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-size:13px;line-height:1.5;color:var(--ink);background-color:var(--paper);background-image:linear-gradient(to right,rgba(29,78,216,.055) 1px,transparent 1px),linear-gradient(to bottom,rgba(29,78,216,.055) 1px,transparent 1px),linear-gradient(to right,rgba(29,78,216,.1) 1px,transparent 1px),linear-gradient(to bottom,rgba(29,78,216,.1) 1px,transparent 1px);background-size:9px 9px,9px 9px,45px 45px,45px 45px;-webkit-font-smoothing:antialiased}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input,select{font:inherit;color:inherit}
+svg{display:block}
+::selection{background:#c9d9fb}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#eef2f8}
+::-webkit-scrollbar-thumb{background:#c3cfe2;border-radius:6px}
+.top{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:12px;padding:0 14px;height:52px;background:linear-gradient(180deg,#fff,#f8fbff);border-bottom:1px solid var(--line2);box-shadow:0 4px 14px -10px rgba(14,27,49,.5)}
+.brand{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.mark{width:26px;height:26px;border:1px solid var(--line2);border-radius:6px;background:#fff;display:flex;align-items:center;justify-content:center}
+.mark svg{width:16px;height:16px;stroke:var(--blue);fill:none;stroke-width:1.6;stroke-linecap:round}
+.bname{font-weight:700;font-size:14px;letter-spacing:.3px}
+.bsep{color:var(--line2);font-size:12px}
+.bsub{font-size:12px;color:var(--ink2)}
+.nav{display:flex;align-items:center;gap:2px;margin-left:8px;flex:1 1 auto;overflow:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nv{display:flex;align-items:center;gap:6px;padding:7px 11px;border-radius:6px;font-size:12.5px;color:var(--ink2);white-space:nowrap;border:1px solid transparent}
+.nv svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nv:hover{background:var(--blue-s2);color:var(--blue-d)}
+.nv.on{background:var(--blue-s);color:var(--blue-d);border-color:#c8d8f7;font-weight:600}
+.nv .cnt{font-family:var(--mono);font-size:11px;line-height:1;padding:2px 4px;border-radius:4px;background:#eaf0fb;color:var(--blue-d);border:1px solid #cfdcf4}
+.topright{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.engstat{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ok);background:var(--ok-s);border:1px solid #c7e8da;padding:3px 7px;border-radius:20px}
+.engstat i{width:5px;height:5px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(13,122,82,.14)}
+.clock{font-size:12.5px;color:var(--ink2)}
+.who{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);border-left:1px solid var(--line3);padding-left:10px}
+.ava{width:22px;height:22px;border-radius:50%;background:var(--blue-s);border:1px solid #c8d8f7;color:var(--blue-d);font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:600}
+.wrap{max-width:1320px;margin:0 auto;padding:14px 14px 40px}
+.view{display:none}
+.view.on{display:block}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.h1{font-size:14px;font-weight:700}
+.h1 span{font-weight:400;color:var(--ink3);font-size:12px;margin-left:7px}
+.sp{flex:1 1 auto}
+.note{font-size:11.5px;color:var(--ink3)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:0 1px 2px rgba(14,27,49,.04)}
+.ph{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line3);font-size:12.5px;font-weight:600;color:var(--ink2)}
+.ph .dot{width:6px;height:6px;border-radius:50%;background:var(--blue)}
+.ph .dot.g{background:var(--ok)}
+.ph .dot.a{background:var(--warn)}
+.pb{padding:12px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:6px;border:1px solid var(--line2);background:#fff;font-size:12.5px;color:var(--ink2)}
+.btn:hover{border-color:#a9bcd9;background:var(--blue-s2);color:var(--blue-d)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.btn.pri:hover{background:var(--blue-d);border-color:var(--blue-d);color:#fff}
+.btn.gh{padding:5px 9px;font-size:12px;border-color:var(--line);background:#fbfcfe}
+.btn.gh:hover{background:var(--blue-s2)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.col{display:flex;flex-direction:column;min-height:200px}
+.col .ph .n{font-family:var(--mono);font-size:11.5px;color:var(--ink3);font-weight:400}
+.cbody{padding:9px;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.task{border:1px solid var(--line);border-radius:7px;background:#fdfdff;padding:9px 10px;cursor:pointer;position:relative;overflow:hidden}
+.task:before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--line2)}
+.task:hover{border-color:#adc2e6;box-shadow:0 3px 10px -6px rgba(14,27,49,.4)}
+.task.run:before{background:var(--blue)}
+.task.queue:before{background:var(--warn)}
+.task.done:before{background:var(--ok)}
+.thd{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.tid{font-family:var(--mono);font-size:12px;color:var(--blue-d);font-weight:600}
+.tag{font-size:10.5px;padding:1px 5px;border-radius:3px;border:1px solid;letter-spacing:.3px}
+.tag.t-aero{color:var(--blue-d);background:var(--blue-s);border-color:#c8d8f7}
+.tag.t-crash{color:#8a2b1c;background:#fdeeea;border-color:#f3cfc6}
+.tag.t-nvh{color:#4b2a83;background:#f1ebfd;border-color:#dcd0f5}
+.tpart{font-size:12.5px;margin-bottom:3px;line-height:1.35}
+.tmeta{font-family:var(--mono);font-size:11px;color:var(--ink3);line-height:1.45}
+.tpg{height:4px;border-radius:3px;background:#e9eef7;margin:7px 0 5px;overflow:hidden}
+.tpg i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#3b82f6,#1d4ed8);transition:width .95s linear}
+.task.done .tpg i{background:linear-gradient(90deg,#12a06b,#0d7a52)}
+.tft{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--ink2)}
+.tft .q{color:var(--warn)}
+.tft .ok{color:var(--ok)}
+.skelhint{padding:14px 10px;text-align:center;font-size:11.5px;color:var(--ink3);border:1px dashed var(--line2);border-radius:7px;background:#fbfcfe}
+.steps{display:flex;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.step{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink3);padding:6px 14px 6px 2px}
+.step .num{width:20px;height:20px;border-radius:50%;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:11px;background:#fff;font-family:var(--mono)}
+.step.on{color:var(--blue-d);font-weight:600}
+.step.on .num{background:var(--blue);border-color:var(--blue);color:#fff}
+.step.ok .num{background:var(--ok-s);border-color:#c7e8da;color:var(--ok)}
+.step .ln{width:28px;height:1px;background:var(--line2);margin-right:14px}
+.wz{padding:14px}
+.wz-title{font-size:13px;font-weight:600;margin-bottom:3px}
+.wz-sub{font-size:11.5px;color:var(--ink3);margin-bottom:12px}
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pick{border:1px solid var(--line);border-radius:7px;padding:11px;background:#fdfdff;text-align:left;cursor:pointer;display:block;width:100%}
+.pick:hover{border-color:#adc2e6;background:var(--blue-s2)}
+.pick.on{border-color:var(--blue);background:var(--blue-s);box-shadow:0 0 0 2px rgba(29,78,216,.12)}
+.pick .pn{font-size:12.5px;font-weight:600;margin-bottom:2px;display:block}
+.pick .pd{font-size:11px;color:var(--ink3);line-height:1.5;display:block}
+.pick .pi{width:22px;height:22px;border-radius:5px;background:#fff;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;margin-bottom:7px}
+.pick .pi svg{width:13px;height:13px;stroke:var(--blue);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:11.5px;color:var(--ink2);font-weight:600;display:flex;align-items:center;gap:4px}
+.fld label .u{font-weight:400;color:var(--ink3);font-family:var(--mono);font-size:10.5px}
+.fld input,.fld select{width:100%;padding:6px 8px;border:1px solid var(--line2);border-radius:5px;background:#fff;font-size:12.5px;font-family:var(--mono);outline:none}
+.fld select{font-family:inherit}
+.fld input:focus,.fld select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,78,216,.12)}
+.fld input.bad,.fld select.bad{border-color:#d1615a;background:#fdf4f3}
+.fld .hint{font-size:10.5px;color:var(--ink3)}
+.fld .err{font-size:10.5px;color:var(--bad);min-height:14px}
+.wzf{display:flex;align-items:center;gap:9px;padding:11px 14px;border-top:1px solid var(--line3);background:#fbfcfe;border-radius:0 0 var(--r) var(--r)}
+.summary{border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.srow{display:grid;grid-template-columns:110px 1fr;gap:8px;padding:6px 10px;font-size:12px;border-bottom:1px solid var(--line3)}
+.srow:last-child{border-bottom:none}
+.srow:nth-child(odd){background:#fbfcfe}
+.srow b{font-weight:600;color:var(--ink2);font-size:11.5px}
+.srow span{font-family:var(--mono);color:var(--ink)}
+.srow span.txt{font-family:inherit}
+.rgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:12px}
+.rhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line3);background:linear-gradient(180deg,#fff,#fafcff)}
+.rhead .rid{font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--blue-d)}
+.rhead .rp{font-size:12.5px}
+.chartbox{padding:6px 8px 2px}
+svg.curve{width:100%;height:auto}
+.curve text{font-family:var(--mono);font-size:8.5px;fill:#7b8aa2}
+.curve .ax{stroke:#c2cfe2;stroke-width:1}
+.curve .gr{stroke:#e8eef8;stroke-width:1}
+.curve .s1{fill:none;stroke:#1d4ed8;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.curve .s2{fill:none;stroke:#0d9488;stroke-width:1.4;stroke-dasharray:4 3;stroke-linejoin:round}
+.legend2{display:flex;gap:12px;padding:0 12px 10px;font-size:11px;color:var(--ink2);flex-wrap:wrap}
+.legend2 i{display:inline-block;width:12px;height:2px;vertical-align:middle;margin-right:5px;border-radius:2px}
+.cloudbox{padding:8px 10px 10px}
+svg.cloud{width:100%;height:auto;border:1px solid var(--line3);border-radius:6px;background:#f7fafd}
+.scalebar{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:var(--ink2)}
+.scalebar .grad{flex:1;height:9px;border-radius:3px;border:1px solid var(--line);overflow:hidden}
+.scalebar .grad div{width:100%;height:100%}
+.scalebar .tick{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--ink3);margin-top:2px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:6px;overflow:hidden;background:#fff}
+.seg button{padding:4px 9px;font-size:11.5px;color:var(--ink2);border-right:1px solid var(--line)}
+.seg button:last-child{border-right:none}
+.seg button:hover{background:var(--blue-s2)}
+.seg button.on{background:var(--blue);color:#fff;font-weight:600}
+.cmp-toggle{display:flex;align-items:center;gap:7px;cursor:pointer;padding:9px 12px;font-size:12.5px;font-weight:600;color:var(--ink2);border-bottom:1px solid var(--line3);width:100%;text-align:left}
+.cmp-toggle:hover{background:var(--blue-s2)}
+.cmp-toggle .ar{margin-left:auto;font-size:10px;color:var(--ink3);transition:transform .2s}
+.cmp-toggle.open .ar{transform:rotate(180deg)}
+.cmpwrap{max-height:0;overflow:hidden;transition:max-height .3s ease}
+.cmpwrap.open{max-height:420px}
+table.tb{width:100%;border-collapse:collapse;font-size:12px}
+table.tb th{text-align:left;font-size:11px;font-weight:600;color:var(--ink2);padding:7px 9px;background:#fbfcfe;border-bottom:1px solid var(--line2);white-space:nowrap}
+table.tb td{padding:7px 9px;border-bottom:1px solid var(--line3);vertical-align:middle}
+table.tb tr:last-child td{border-bottom:none}
+table.tb td.m,table.tb th.m{font-family:var(--mono)}
+table.tb td.hi{color:var(--blue-d);font-weight:700}
+table.tb td.gd{color:var(--ok);font-weight:600}
+.detail{font-size:11.5px;color:var(--ink2);line-height:1.75}
+.detail b{color:var(--ink);font-weight:600}
+.dl{display:grid;grid-template-columns:78px 1fr;gap:4px 8px;font-size:11.5px}
+.dl dt{color:var(--ink3)}
+.dl dd{color:var(--ink);font-family:var(--mono)}
+.dl dd.t{font-family:inherit}
+.tpls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.tpl{border:1px solid var(--line);border-radius:7px;background:#fdfdff;padding:11px;display:flex;flex-direction:column;gap:7px}
+.tpl:hover{border-color:#adc2e6}
+.tpl .tp-h{display:flex;align-items:center;gap:7px}
+.tpl .tp-n{font-size:12.5px;font-weight:600;flex:1}
+.tpl .tp-d{font-size:11px;color:var(--ink3);line-height:1.55;min-height:34px}
+.tpl .tp-p{font-family:var(--mono);font-size:10.5px;color:var(--ink2);background:#f6f9fe;border:1px solid var(--line3);border-radius:5px;padding:6px 7px;line-height:1.6}
+.tpl .tp-f{display:flex;align-items:center;gap:7px}
+.tpl .tp-f .use{font-size:11px;color:var(--ink3);font-family:var(--mono)}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.toolbar select,.toolbar input{padding:6px 9px;border:1px solid var(--line2);border-radius:5px;background:#fff;font-size:12px;outline:none}
+.toolbar select:focus,.toolbar input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,78,216,.12)}
+.toolbar .cin{position:relative;display:flex;align-items:center}
+.toolbar .cin svg{position:absolute;left:8px;width:13px;height:13px;stroke:var(--ink3);fill:none;stroke-width:1.9;stroke-linecap:round}
+.toolbar .cin input{padding-left:26px;min-width:190px}
+.scroll{max-height:calc(100vh - 250px);overflow:auto}
+table.ht{width:100%;border-collapse:collapse;font-size:12px}
+table.ht th{position:sticky;top:0;z-index:2;text-align:left;font-size:11px;font-weight:600;color:var(--ink2);padding:8px 10px;background:#f6f9fe;border-bottom:1px solid var(--line2);white-space:nowrap}
+table.ht td{padding:7px 10px;border-bottom:1px solid var(--line3);white-space:nowrap}
+table.ht tbody tr:hover{background:var(--blue-s2);cursor:pointer}
+table.ht td.m{font-family:var(--mono)}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:1px 6px;border-radius:20px;border:1px solid}
+.st i{width:5px;height:5px;border-radius:50%}
+.st.s-done{color:var(--ok);background:var(--ok-s);border-color:#c7e8da}.st.s-done i{background:var(--ok)}
+.st.s-fail{color:var(--bad);background:var(--bad-s);border-color:#f3cfc6}.st.s-fail i{background:var(--bad)}
+.empty{padding:26px;text-align:center;font-size:12px;color:var(--ink3)}
+.mask{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(14,27,49,.34);padding:18px}
+.mask.on{display:flex}
+.modal{width:100%;max-width:520px;background:#fff;border:1px solid var(--line2);border-radius:10px;box-shadow:0 24px 60px -24px rgba(14,27,49,.7);overflow:hidden;max-height:86vh;display:flex;flex-direction:column}
+.mh{display:flex;align-items:center;gap:8px;padding:11px 13px;border-bottom:1px solid var(--line3);font-size:13px;font-weight:700}
+.mh .x{margin-left:auto;width:24px;height:24px;border-radius:5px;display:flex;align-items:center;justify-content:center;color:var(--ink3)}
+.mh .x:hover{background:var(--bad-s);color:var(--bad)}
+.mb{padding:13px;overflow:auto;font-size:12px;color:var(--ink2);line-height:1.8}
+.mb h4{font-size:12.5px;color:var(--ink);margin:0 0 5px;font-weight:700}
+.mb ul{margin:0 0 10px;padding-left:16px}
+.mb li{margin-bottom:4px}
+.mb .kv{display:grid;grid-template-columns:96px 1fr;gap:4px 10px}
+.mb .kv em{font-style:normal;color:var(--ink3)}
+.mb .kv b{font-weight:600;color:var(--ink);font-family:var(--mono)}
+.mf{padding:10px 13px;border-top:1px solid var(--line3);background:#fbfcfe;display:flex;justify-content:flex-end;gap:8px}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:120;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.toast{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line2);border-left:3px solid var(--blue);border-radius:7px;padding:8px 12px;font-size:12px;box-shadow:0 10px 24px -14px rgba(14,27,49,.7)}
+.toast.ok{border-left-color:var(--ok)}
+.toast.warn{border-left-color:var(--warn)}
+.toast svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;color:var(--blue)}
+.toast.ok svg{color:var(--ok)}.toast.warn svg{color:var(--warn)}
+@media(max-width:1000px){.rgrid{grid-template-columns:1fr}}
+@media(max-width:900px){.cols,.tpls{grid-template-columns:1fr}.cards3,.fields{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <span class="mark"><svg viewBox="0 0 24 24"><path d="M4 16.5 9 9l4.2 5.2L17 7l3 5.5"/><path d="M3 20h18"/></svg></span>
+    <span class="bname">成均AI</span><span class="bsep">/</span><span class="bsub">仿真作业工作台</span>
+  </div>
+  <a class="gohome" href="index.html" title="返回首页" style="display:inline-flex;align-items:center;gap:5px;margin-left:14px;padding:3px 10px;border:1px solid currentColor;border-radius:999px;font-size:11.5px;color:inherit;text-decoration:none;opacity:.75;white-space:nowrap">← 返回首页</a>
+  <nav class="nav" id="nav">
+    <button class="nv on" data-go="queue"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h14"/></svg>任务队列<span class="cnt mono" id="navRun">0</span></button>
+    <button class="nv" data-go="new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>新建作业</button>
+    <button class="nv" data-go="result"><svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M7 16V9M12 16V5M17 16v-4"/></svg>结果查看</button>
+    <button class="nv" data-go="tpl"><svg viewBox="0 0 24 24"><path d="M4 7h7v7H4zM13 7h7v4h-7zM13 15h7v3h-7zM4 17h7v3H4z"/></svg>模板库</button>
+    <button class="nv" data-go="hist"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>历史记录</button>
+  </nav>
+  <div class="topright">
+    <span class="engstat"><i></i>预测引擎在线</span>
+    <span class="clock mono" id="clock">--:--:--</span>
+    <span class="who"><span class="ava">韩</span>韩东</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="view on" id="view-queue">
+    <div class="bar">
+      <span class="h1">任务队列<span>按提交顺序调度，运行中的作业可点开查看结果</span></span>
+      <span class="sp"></span>
+      <span class="note">队列每秒刷新进度</span>
+      <button class="btn gh" id="btnRefresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.6"/><path d="M20 5v6h-6"/></svg>刷新</button>
+      <button class="btn pri" id="btnGoNew"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>提交新作业</button>
+    </div>
+    <div class="cols">
+      <div class="col panel">
+        <div class="ph"><span class="dot"></span>运行中<span class="n mono" id="cntRun">0</span><span class="sp"></span><span class="n">成均AI 预测</span></div>
+        <div class="cbody" id="body-run"></div>
+      </div>
+      <div class="col panel">
+        <div class="ph"><span class="dot a"></span>排队中<span class="n mono" id="cntQueue">0</span><span class="sp"></span><span class="n">等待算力</span></div>
+        <div class="cbody" id="body-queue"></div>
+      </div>
+      <div class="col panel">
+        <div class="ph"><span class="dot g"></span>已完成<span class="n mono" id="cntDone">0</span><span class="sp"></span><span class="n">点开查看结果</span></div>
+        <div class="cbody" id="body-done"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-new">
+    <div class="bar">
+      <span class="h1">新建作业<span>三步提交一条仿真作业，成均AI 预测引擎直接给出结果</span></span>
+    </div>
+    <div class="panel">
+      <div class="wz">
+        <div class="steps" id="steps">
+          <div class="step on" data-s="1"><span class="num">1</span>工况选择</div><span class="ln"></span>
+          <div class="step" data-s="2"><span class="num">2</span>参数配置</div><span class="ln"></span>
+          <div class="step" data-s="3"><span class="num">3</span>确认提交</div>
+        </div>
+
+        <div class="wzpage" id="wp1">
+          <div class="wz-title">选择作业所在的工况类别</div>
+          <div class="wz-sub">工况类别决定参数模板与预测引擎的模型分支。</div>
+          <div class="cards3" id="typeCards">
+            <button class="pick" data-t="aero">
+              <span class="pi"><svg viewBox="0 0 24 24"><path d="M3 14h13l4-4H7z"/><path d="M3 17h11"/></svg></span>
+              <span class="pn">空气动力学</span><span class="pd">整车外流场、风阻系数、气动升力与冷却流量求解。</span>
+            </button>
+            <button class="pick" data-t="crash">
+              <span class="pi"><svg viewBox="0 0 24 24"><path d="M4 12h7l3-4 3 8 3-4"/><path d="M20 18H4"/></svg></span>
+              <span class="pn">碰撞冲击</span><span class="pd">正面、侧面与柱碰的侵入量、加速度峰值与吸能评估。</span>
+            </button>
+            <button class="pick" data-t="nvh">
+              <span class="pi"><svg viewBox="0 0 24 24"><path d="M3 12c2-6 4-6 6 0s4 6 6 0 4-6 6 0"/></svg></span>
+              <span class="pn">NVH</span><span class="pd">结构模态、声腔耦合与关键板件的振动噪声响应。</span>
+            </button>
+          </div>
+          <div class="fields" style="margin-top:13px">
+            <div class="fld">
+              <label>部件 / 项目名称</label>
+              <input id="fPart" type="text" placeholder="如：整车外流场 · 风阻寻优" style="font-family:inherit">
+              <span class="err" id="ePart"></span>
+            </div>
+            <div class="fld">
+              <label>责任工程师</label>
+              <select id="fEng"><option>韩东</option><option>方雨桐</option></select>
+              <span class="err"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="wzpage" id="wp2" style="display:none">
+          <div class="wz-title">参数配置 · <span id="p2type" class="mono"></span></div>
+          <div class="wz-sub">网格尺寸变更时单元数会按规则联动估算，可手动覆盖。</div>
+          <div class="fields" id="paramFields"></div>
+        </div>
+
+        <div class="wzpage" id="wp3" style="display:none">
+          <div class="wz-title">确认信息并提交</div>
+          <div class="wz-sub">提交后作业进入队列，预测结束后自动出现在「已完成」列。</div>
+          <div class="summary" id="sumBox"></div>
+          <div class="detail" style="margin-top:11px;padding:9px 11px;border:1px dashed var(--line2);border-radius:6px;background:#fbfcfe">
+            <b>提交说明</b>：本次作业消耗 1 个算力单元；同规格作业在成均AI 预测引擎上通常数十秒内返回，费用口径见「计费说明」。
+          </div>
+        </div>
+      </div>
+      <div class="wzf">
+        <button class="btn" id="wPrev">上一步</button>
+        <span class="sp"></span>
+        <span class="note" id="wTip">选择工况类别后继续</span>
+        <button class="btn pri" id="wNext">下一步</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-result">
+    <div class="bar">
+      <span class="h1">结果查看<span id="rHeadSub">选择队列或历史记录中的作业</span></span>
+      <span class="sp"></span>
+      <button class="btn gh" id="btnBill"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>计费说明</button>
+      <button class="btn gh" id="btnDetail"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/></svg>作业详情</button>
+    </div>
+    <div class="rgrid">
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="panel">
+          <div class="ph"><span class="dot"></span>收敛曲线<span class="sp"></span>
+            <button class="btn gh" id="btnReplay"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.6"/><path d="M20 5v6h-6"/></svg>重播</button>
+          </div>
+          <div class="chartbox"><svg class="curve" id="curveSvg" viewBox="0 0 640 250" preserveAspectRatio="xMidYMid meet"></svg></div>
+          <div class="legend2">
+            <span><i style="background:#1d4ed8"></i>残差（连续方程）</span>
+            <span><i style="background:#0d9488"></i>残差（动量方程）</span>
+            <span id="curveNote" style="color:#7b8aa2"></span>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="ph"><span class="dot"></span>结果云图<span class="sp"></span>
+            <span class="seg" id="scaleSeg">
+              <button data-k="temp" class="on">温度</button>
+              <button data-k="press">压力</button>
+              <button data-k="disp">位移</button>
+            </span>
+          </div>
+          <div class="cloudbox">
+            <svg class="cloud" id="cloudSvg" viewBox="0 0 640 320" preserveAspectRatio="xMidYMid meet"></svg>
+            <div class="scalebar">
+              <span id="scMin" class="mono">0</span>
+              <div style="flex:1">
+                <div class="grad"><div id="scGrad"></div></div>
+                <div class="tick"><span id="t0"></span><span id="t1"></span><span id="t2"></span><span id="t3"></span><span id="t4"></span></div>
+              </div>
+              <span id="scMax" class="mono">0</span>
+            </div>
+            <div class="note" style="margin-top:6px" id="scNote"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="panel">
+          <div class="ph"><span class="dot g"></span>作业概要</div>
+          <div class="pb" id="sumSide"></div>
+        </div>
+        <div class="panel">
+          <button class="cmp-toggle" id="cmpToggle"><svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8"><path d="M4 19h16"/><path d="M7 16V9M12 16V5M17 16v-4"/></svg>传统求解与成均AI 对比表<span class="ar">▼</span></button>
+          <div class="cmpwrap" id="cmpWrap">
+            <table class="tb" id="cmpTable"></table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="ph"><span class="dot"></span>作业详情</div>
+          <div class="pb detail" id="detailBox"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-tpl">
+    <div class="bar">
+      <span class="h1">模板库<span>团队沉淀的常用工况模板，套用后自动带入参数</span></span>
+      <span class="sp"></span>
+      <span class="note" id="tplCount"></span>
+    </div>
+    <div class="tpls" id="tplList"></div>
+  </section>
+
+  <section class="view" id="view-hist">
+    <div class="bar">
+      <span class="h1">历史记录<span>全部已归档作业，可筛选与检索</span></span>
+      <span class="sp"></span>
+      <button class="btn gh" id="btnReset"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>重置筛选</button>
+    </div>
+    <div class="toolbar">
+      <select id="fltType">
+        <option value="">全部工况</option>
+        <option value="aero">空气动力学</option>
+        <option value="crash">碰撞冲击</option>
+        <option value="nvh">NVH</option>
+      </select>
+      <select id="fltSt">
+        <option value="">全部状态</option>
+        <option value="done">已完成</option>
+        <option value="fail">已中断</option>
+      </select>
+      <select id="fltEng">
+        <option value="">全部工程师</option>
+        <option value="韩东">韩东</option>
+        <option value="方雨桐">方雨桐</option>
+      </select>
+      <label class="cin">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>
+        <input id="fltKw" type="search" placeholder="搜索作业号 / 部件 / 工程师">
+      </label>
+      <span class="sp"></span>
+      <span class="note" id="histCount"></span>
+    </div>
+    <div class="panel">
+      <div class="scroll">
+        <table class="ht">
+          <thead><tr><th>作业号</th><th>时间</th><th>工况</th><th>部件 / 项目</th><th>工程师</th><th>状态</th><th>耗时</th><th>操作</th></tr></thead>
+          <tbody id="histBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="mask" id="mask">
+  <div class="modal">
+    <div class="mh"><span id="mTitle">标题</span><button class="x" id="mClose"><svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="mb" id="mBody"></div>
+    <div class="mf"><button class="btn" id="mOk">知道了</button></div>
+  </div>
+</div>
+<div id="toasts"></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+
+var TYPES={
+  aero:{name:'空气动力学',code:'CFD',tag:'t-aero',params:[
+    {k:'mesh',label:'网格尺寸',unit:'mm',def:8,min:1,max:60,step:0.5,hint:'整车外流场建议 4 ~ 12 mm'},
+    {k:'cells',label:'网格单元数',unit:'万',def:1200,min:5,max:6000,step:10,hint:'随网格尺寸联动估算'},
+    {k:'speed',label:'来流速度',unit:'km/h',def:120,min:20,max:320,step:5,hint:'常规风阻工况 100 ~ 160'},
+    {k:'yaw',label:'偏航角',unit:'°',def:0,min:-20,max:20,step:1,hint:'侧风工况一般 -5 ~ 5'},
+    {k:'iter',label:'迭代步数',unit:'步',def:3000,min:200,max:20000,step:100,hint:'收敛较差时建议提高'},
+    {k:'turb',label:'湍流模型',type:'select',def:'k-ω SST',options:['k-ω SST','Realizable k-ε','Spalart-Allmaras','LES WALE']}]},
+  crash:{name:'碰撞冲击',code:'CRASH',tag:'t-crash',params:[
+    {k:'mesh',label:'网格尺寸',unit:'mm',def:6,min:1,max:40,step:0.5,hint:'薄壁件建议 4 ~ 8 mm'},
+    {k:'cells',label:'网格单元数',unit:'万',def:340,min:5,max:3000,step:10,hint:'随网格尺寸联动估算'},
+    {k:'v0',label:'初始冲击速度',unit:'km/h',def:50,min:10,max:120,step:1,hint:'正面 100% 重叠常用 50'},
+    {k:'dt',label:'时间步长',unit:'ms',def:0.9,min:0.1,max:5,step:0.1,hint:'需满足显式稳定条件'},
+    {k:'dur',label:'求解总时长',unit:'ms',def:120,min:20,max:400,step:5,hint:'碰撞过程一般 100 ~ 150'},
+    {k:'mat',label:'材料模型',type:'select',def:'弹塑性 + 应变率',options:['弹塑性 + 应变率','刚塑性','超弹性','复合材料层合']}]},
+  nvh:{name:'NVH',code:'NVH',tag:'t-nvh',params:[
+    {k:'mesh',label:'网格尺寸',unit:'mm',def:10,min:2,max:50,step:1,hint:'板件模态建议 8 ~ 15 mm'},
+    {k:'cells',label:'网格单元数',unit:'万',def:186,min:3,max:2000,step:5,hint:'随网格尺寸联动估算'},
+    {k:'f1',label:'频率下限',unit:'Hz',def:20,min:1,max:200,step:1,hint:'关注低频结构响应'},
+    {k:'f2',label:'频率上限',unit:'Hz',def:400,min:50,max:2000,step:10,hint:'需高于频率下限'},
+    {k:'damp',label:'阻尼比',unit:'%',def:1.5,min:0,max:20,step:0.1,hint:'车身结构常用 1 ~ 3'},
+    {k:'mode',label:'加载方式',type:'select',def:'多点激励',options:['多点激励','单点锤击','声腔耦合','路面谱激励']}]}
+};
+
+var TPL=[
+  {type:'aero',name:'整车风阻寻优（基准）',desc:'整车外流场稳态求解，用于风阻系数趋势对比与优化排序。',p:{mesh:8,cells:1200,speed:120,yaw:0,iter:3000,turb:'k-ω SST'},use:126},
+  {type:'aero',name:'侧风稳定性校核',desc:'带偏航角的外流场工况，关注侧向力与升力波动。',p:{mesh:9,cells:980,speed:100,yaw:5,iter:2600,turb:'Realizable k-ε'},use:64},
+  {type:'crash',name:'正面 100% 重叠刚性墙',desc:'整车正面碰撞基准工况，评估前部吸能结构与乘员舱侵入量。',p:{mesh:6,cells:340,v0:50,dt:0.9,dur:120,mat:'弹塑性 + 应变率'},use:98},
+  {type:'crash',name:'侧面柱碰（B 柱）',desc:'侧围与门槛梁的局部侵入评估，关注电池包区域变形。',p:{mesh:5,cells:412,v0:32,dt:0.7,dur:100,mat:'弹塑性 + 应变率'},use:71},
+  {type:'nvh',name:'前围板声腔模态',desc:'结构 — 声腔耦合模态求解，识别低频轰鸣风险频段。',p:{mesh:10,cells:186,f1:20,f2:400,damp:1.5,mode:'声腔耦合'},use:57},
+  {type:'nvh',name:'地板总成结构模态',desc:'地板与座椅安装点的模态与振型，支撑路面激励响应评估。',p:{mesh:12,cells:142,f1:15,f2:260,damp:1.2,mode:'路面谱激励'},use:43}
+];
+
+var HIST_RAW=[
+ ['SJ-24098','2024-06-11 18:22','aero','前保总成 · 风阻贡献拆分','韩东','done','2 分 51 秒'],
+ ['SJ-24097','2024-06-11 17:40','crash','前防撞梁 · 正面 100% 重叠','方雨桐','done','2 分 34 秒'],
+ ['SJ-24096','2024-06-11 16:05','nvh','前围板 · 声腔模态','方雨桐','done','1 分 47 秒'],
+ ['SJ-24095','2024-06-11 15:12','aero','后视镜总成 · 风噪源定位','韩东','done','2 分 58 秒'],
+ ['SJ-24094','2024-06-11 14:33','aero','底盘护板 · 气动升力','韩东','fail','中断 0 分 41 秒'],
+ ['SJ-24093','2024-06-11 11:58','crash','B 柱加强板 · 侧碰','方雨桐','done','2 分 22 秒'],
+ ['SJ-24092','2024-06-11 10:26','nvh','地板总成 · 结构模态','方雨桐','done','1 分 39 秒'],
+ ['SJ-24091','2024-06-11 09:14','aero','冷却模块 · 进气流量','韩东','done','3 分 06 秒'],
+ ['SJ-24090','2024-06-10 19:47','crash','门槛梁 · 柱碰','方雨桐','done','2 分 40 秒'],
+ ['SJ-24089','2024-06-10 18:11','aero','整车外流场 · 风阻寻优','韩东','done','3 分 12 秒'],
+ ['SJ-24088','2024-06-10 16:38','nvh','A 柱内饰板 · 风振响应','方雨桐','done','1 分 44 秒'],
+ ['SJ-24087','2024-06-10 15:09','aero','侧风稳定性校核','韩东','done','2 分 47 秒'],
+ ['SJ-24086','2024-06-10 13:55','crash','前副车架 · 正面 40% 重叠','方雨桐','done','2 分 36 秒'],
+ ['SJ-24085','2024-06-10 11:22','nvh','后地板 · 路面激励响应','方雨桐','fail','中断 0 分 33 秒'],
+ ['SJ-24084','2024-06-10 10:03','aero','尾翼支架 · 局部分离','韩东','done','2 分 29 秒'],
+ ['SJ-24083','2024-06-09 17:46','crash','电池包下壳体 · 底部刮擦','方雨桐','done','2 分 55 秒'],
+ ['SJ-24082','2024-06-09 16:12','nvh','方向盘系统 · 怠速振动','方雨桐','done','1 分 41 秒'],
+ ['SJ-24081','2024-06-09 14:37','aero','轮罩内流场 · 制动冷却','韩东','done','2 分 44 秒'],
+ ['SJ-24080','2024-06-09 11:15','crash','车门防撞杆 · 侧向压溃','方雨桐','done','2 分 18 秒'],
+ ['SJ-24079','2024-06-09 09:48','aero','整车外流场 · 网格敏感性','韩东','done','3 分 21 秒'],
+ ['SJ-24078','2024-06-08 18:30','nvh','前副车架 · 模态贡献','方雨桐','done','1 分 36 秒'],
+ ['SJ-24077','2024-06-08 16:44','aero','车顶行李架 · 附加风阻','韩东','done','2 分 38 秒'],
+ ['SJ-24076','2024-06-08 15:02','crash','前围板 · 侵入量评估','方雨桐','done','2 分 43 秒'],
+ ['SJ-24075','2024-06-08 11:26','aero','轮辋造型 · 气动对比','韩东','done','2 分 33 秒'],
+ ['SJ-24074','2024-06-08 10:11','nvh','声学包 · 隔声量评估','方雨桐','done','1 分 52 秒'],
+ ['SJ-24073','2024-06-07 17:55','crash','后防撞梁 · 低速追尾','方雨桐','done','2 分 27 秒'],
+ ['SJ-24072','2024-06-07 16:20','aero','前格栅开度 · 进气均匀性','韩东','done','2 分 49 秒'],
+ ['SJ-24071','2024-06-07 14:05','nvh','悬置系统 · 传递率','方雨桐','fail','中断 0 分 52 秒'],
+ ['SJ-24070','2024-06-07 11:41','aero','后扩散器 · 尾部抬升','韩东','done','2 分 56 秒'],
+ ['SJ-24069','2024-06-07 09:33','crash','座椅骨架 · 靠背强度','方雨桐','done','2 分 12 秒'],
+ ['SJ-24068','2024-06-06 18:19','aero','雨刮器 · 局部涡流','韩东','done','2 分 41 秒'],
+ ['SJ-24067','2024-06-06 16:47','nvh','仪表板 · 异响风险频段','方雨桐','done','1 分 49 秒'],
+ ['SJ-24066','2024-06-06 14:22','crash','前纵梁 · 压溃形态','方雨桐','done','2 分 31 秒'],
+ ['SJ-24065','2024-06-06 11:08','aero','整车外流场 · 偏航 3 度','韩东','done','3 分 04 秒'],
+ ['SJ-24064','2024-06-05 17:36','nvh','后视镜底座 · 风振模态','方雨桐','done','1 分 43 秒'],
+ ['SJ-24063','2024-06-05 15:14','aero','前轮导流板 · 气动平衡','韩东','done','2 分 37 秒'],
+ ['SJ-24062','2024-06-05 11:52','crash','油箱支架 · 冲击响应','方雨桐','done','2 分 24 秒'],
+ ['SJ-24061','2024-06-05 09:26','aero','车身接缝 · 泄漏阻力','韩东','done','2 分 46 秒'],
+ ['SJ-24060','2024-06-04 18:04','nvh','顶棚 · 低频共振','方雨桐','done','1 分 38 秒'],
+ ['SJ-24059','2024-06-04 16:31','crash','侧围外板 · 柱碰侵入','方雨桐','done','2 分 39 秒'],
+ ['SJ-24058','2024-06-04 14:09','aero','冷却风扇 · 流量分配','韩东','done','2 分 42 秒'],
+ ['SJ-24057','2024-06-04 10:47','nvh','后桥总成 · 结构噪声','方雨桐','done','1 分 55 秒'],
+ ['SJ-24056','2024-06-03 17:22','aero','整车外流场 · 基准风阻','韩东','done','3 分 09 秒'],
+ ['SJ-24055','2024-06-03 15:40','crash','前门内饰 · 侧碰接触','方雨桐','done','2 分 20 秒'],
+ ['SJ-24054','2024-06-03 11:18','nvh','座椅导轨 · 模态复核','方雨桐','done','1 分 45 秒'],
+ ['SJ-24053','2024-06-03 09:05','aero','前端模块 · 进气口位置','韩东','done','2 分 52 秒']
+];
+var HIST=HIST_RAW.map(function(r){return{id:r[0],t:r[1],type:r[2],part:r[3],eng:r[4],st:r[5],dur:r[6]}});
+
+var seq=24119;
+var wiz={step:1,type:null,part:'',eng:'韩东',params:{}};
+var cur=null,curScale='temp';
+var pool=[
+  {type:'aero',part:'前保总成 · 导流结构优化',eng:'韩东'},
+  {type:'crash',part:'后纵梁 · 追尾吸能',eng:'方雨桐'},
+  {type:'nvh',part:'门护板 · 共振频段',eng:'方雨桐'},
+  {type:'aero',part:'整车外流场 · 尾部涡系',eng:'韩东'},
+  {type:'crash',part:'B 柱 · 侧碰侵入复核',eng:'方雨桐'},
+  {type:'nvh',part:'地板 · 路面激励复核',eng:'方雨桐'}
+];
+var TASKS=[
+  {id:'SJ-24118',type:'aero',part:'整车外流场 · 风阻寻优',eng:'韩东',p:38,status:'run',params:{mesh:8,cells:1200,speed:120,yaw:0,iter:3000,turb:'k-ω SST'}},
+  {id:'SJ-24117',type:'crash',part:'前防撞梁 · 正面 100% 重叠',eng:'方雨桐',p:64,status:'run',params:{mesh:6,cells:340,v0:50,dt:0.9,dur:120,mat:'弹塑性 + 应变率'}},
+  {id:'SJ-24116',type:'nvh',part:'前围板 · 声腔模态',eng:'方雨桐',p:12,status:'run',params:{mesh:10,cells:186,f1:20,f2:400,damp:1.5,mode:'声腔耦合'}},
+  {id:'SJ-24115',type:'aero',part:'后视镜总成 · 风噪源定位',eng:'韩东',p:0,status:'queue',params:{mesh:9,cells:960,speed:110,yaw:0,iter:2600,turb:'Realizable k-ε'}},
+  {id:'SJ-24114',type:'crash',part:'门槛梁 · 柱碰',eng:'方雨桐',p:0,status:'queue',params:{mesh:5,cells:412,v0:32,dt:0.7,dur:100,mat:'弹塑性 + 应变率'}},
+  {id:'SJ-24113',type:'aero',part:'底盘护板 · 气动升力',eng:'韩东',p:100,status:'done',dur:'19 秒',params:{mesh:8,cells:1180,speed:120,yaw:0,iter:3000,turb:'k-ω SST'}},
+  {id:'SJ-24112',type:'nvh',part:'地板总成 · 结构模态',eng:'方雨桐',p:100,status:'done',dur:'24 秒',params:{mesh:12,cells:142,f1:15,f2:260,damp:1.2,mode:'路面谱激励'}},
+  {id:'SJ-24111',type:'crash',part:'侧围外板 · 柱碰侵入',eng:'方雨桐',p:100,status:'done',dur:'31 秒',params:{mesh:6,cells:352,v0:32,dt:0.8,dur:110,mat:'弹塑性 + 应变率'}},
+  {id:'SJ-24110',type:'aero',part:'冷却模块 · 进气流量',eng:'韩东',p:100,status:'done',dur:'27 秒',params:{mesh:7,cells:1420,speed:100,yaw:0,iter:2800,turb:'k-ω SST'}}
+];
+
+function toast(msg,kind){
+  var t=document.createElement('div');
+  t.className='toast '+(kind||'');
+  t.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span></span>';
+  t.lastChild.textContent=msg;
+  $('#toasts').appendChild(t);
+  setTimeout(function(){
+    t.style.transition='opacity .25s,transform .25s';t.style.opacity='0';
+    setTimeout(function(){t.remove()},260);
+  },2300);
+}
+function defaults(type){
+  var o={};
+  TYPES[type].params.forEach(function(f){o[f.k]=f.def});
+  return o;
+}
+function byId(id){
+  var i;
+  for(i=0;i<TASKS.length;i++){if(TASKS[i].id===id)return TASKS[i]}
+  for(i=0;i<HIST.length;i++){if(HIST[i].id===id)return histAsTask(HIST[i])}
+  return null;
+}
+function histAsTask(h){
+  return {id:h.id,type:h.type,part:h.part,eng:h.eng,p:100,status:'done',hist:true,dur:h.dur,params:defaults(h.type)};
+}
+function fmtRemain(p){
+  var s=Math.max(0,Math.round((100-p)*0.36));
+  if(s<=0)return '即将完成';
+  var m=Math.floor(s/60);
+  return m>0?(m+' 分 '+(s%60)+' 秒'):(s+' 秒');
+}
+function pad2(n){return n<10?'0'+n:''+n}
+
+function go(name){
+  $$('.nv').forEach(function(b){b.classList.toggle('on',b.dataset.go===name)});
+  $$('.view').forEach(function(v){v.classList.toggle('on',v.id==='view-'+name)});
+  if(name==='hist')renderHist();
+  if(name==='queue')renderQueue();
+}
+$$('.nv').forEach(function(b){b.addEventListener('click',function(){go(b.dataset.go)})});
+$('#btnGoNew').addEventListener('click',function(){resetWiz();go('new')});
+$('#btnRefresh').addEventListener('click',function(){renderQueue();toast('队列已刷新')});
+
+function typeTag(t){return '<span class="tag '+TYPES[t].tag+'">'+TYPES[t].code+'</span>'}
+function paramLine(t){
+  var p=t.params||defaults(t.type);
+  if(t.type==='aero')return '网格 '+p.mesh+' mm · 单元 '+p.cells+' 万 · '+p.speed+' km/h';
+  if(t.type==='crash')return '网格 '+p.mesh+' mm · 单元 '+p.cells+' 万 · '+p.v0+' km/h';
+  return '网格 '+p.mesh+' mm · 单元 '+p.cells+' 万 · '+p.f1+'~'+p.f2+' Hz';
+}
+function buildCard(t){
+  var d=document.createElement('article');
+  d.className='task '+t.status;
+  d.dataset.id=t.id;
+  d.innerHTML='<div class="thd"><span class="tid">'+t.id+'</span>'+typeTag(t.type)+'</div>'+
+    '<div class="tpart"></div><div class="tmeta"></div>'+
+    '<div class="tpg"><i style="width:0%"></i></div>'+
+    '<div class="tft"><span class="lft"></span><span class="rgt"></span></div>';
+  d.addEventListener('click',function(){openResult(t.id)});
+  return d;
+}
+function updateCard(card,t){
+  $('.tpart',card).textContent=t.part;
+  $('.tmeta',card).textContent=paramLine(t)+' · '+t.eng;
+  $('.tpg i',card).style.width=(t.status==='queue'?0:t.p)+'%';
+  var lft=$('.lft',card),rgt=$('.rgt',card);
+  if(t.status==='run'){
+    lft.textContent=t.p+'%';rgt.textContent='剩余 '+fmtRemain(t.p);
+    lft.className='lft';rgt.className='rgt';
+  }else if(t.status==='queue'){
+    var idx=TASKS.filter(function(x){return x.status==='queue'}).indexOf(t)+1;
+    lft.textContent='队列第 '+idx+' 位';rgt.textContent='等待算力';
+    lft.className='lft q';rgt.className='rgt';
+  }else{
+    lft.textContent='已完成';rgt.textContent=t.dur?('耗时 '+t.dur):'已归档';
+    lft.className='lft ok';rgt.className='rgt';
+  }
+}
+function renderQueue(){
+  ['run','queue','done'].forEach(function(st){
+    var body=$('#body-'+st);
+    var list=TASKS.filter(function(t){return t.status===st});
+    var keep={};
+    list.forEach(function(t){
+      keep[t.id]=1;
+      var card=body.querySelector('[data-id="'+t.id+'"]');
+      if(!card){card=buildCard(t);body.appendChild(card)}
+      card.className='task '+st;
+      updateCard(card,t);
+    });
+    $$('[data-id]',body).forEach(function(c){if(!keep[c.dataset.id])c.remove()});
+    var hint=body.querySelector('.skelhint');
+    if(!list.length){
+      if(!hint){hint=document.createElement('div');hint.className='skelhint';body.appendChild(hint)}
+      hint.textContent=st==='run'?'当前没有运行中的作业':(st==='queue'?'队列空闲，可直接提交新作业':'还没有完成的作业');
+    }else if(hint){hint.remove()}
+    var c=$('#cnt'+st.charAt(0).toUpperCase()+st.slice(1));
+    if(c)c.textContent=list.length;
+  });
+  $('#navRun').textContent=TASKS.filter(function(t){return t.status!=='done'}).length;
+}
+var tickCount=0;
+function tick(){
+  tickCount++;
+  var changed=false;
+  TASKS.forEach(function(t){
+    if(t.status!=='run')return;
+    t.p=Math.min(100,t.p+(1.2+Math.random()*2.1));
+    if(t.p>=100){
+      t.p=100;t.status='done';
+      t.dur=Math.round(18+Math.random()*22)+' 秒';
+      changed=true;
+      toast('作业 '+t.id+' 已完成，可查看结果','ok');
+    }
+  });
+  if(TASKS.filter(function(t){return t.status==='run'}).length<3){
+    var q=TASKS.filter(function(t){return t.status==='queue'})[0];
+    if(q){q.status='run';q.p=2;changed=true}
+  }
+  if(tickCount%9===0&&pool.length&&TASKS.filter(function(t){return t.status==='queue'}).length<2){
+    var raw=pool.shift();
+    var nt={id:'SJ-'+(++seq),type:raw.type,part:raw.part,eng:raw.eng,p:0,status:'queue',params:defaults(raw.type)};
+    TASKS.unshift(nt);
+    toast('新作业 '+nt.id+' 已进入队列','');
+    changed=true;
+  }
+  if(changed)renderQueue();
+  else{
+    var body=$('#body-run');
+    TASKS.filter(function(t){return t.status==='run'}).forEach(function(t){
+      var card=body.querySelector('[data-id="'+t.id+'"]');
+      if(!card)return;
+      $('.tpg i',card).style.width=t.p+'%';
+      $('.lft',card).textContent=t.p+'%';
+      $('.rgt',card).textContent='剩余 '+fmtRemain(t.p);
+    });
+  }
+}
+setInterval(tick,1000);
+function clock(){
+  var d=new Date();
+  var w=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][d.getDay()];
+  $('#clock').textContent=w+' '+pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds());
+}
+setInterval(clock,1000);clock();
+
+function resetWiz(){
+  wiz={step:1,type:null,part:'',eng:'韩东',params:{}};
+  $$('#typeCards .pick').forEach(function(b){b.classList.remove('on')});
+  $('#fPart').value='';$('#fPart').classList.remove('bad');$('#ePart').textContent='';
+  $('#fEng').value='韩东';
+  paintWiz();
+}
+function paintWiz(){
+  [1,2,3].forEach(function(i){
+    $('#wp'+i).style.display=(wiz.step===i)?'':'none';
+    var s=$('.step[data-s="'+i+'"]');
+    s.classList.toggle('on',wiz.step===i);
+    s.classList.toggle('ok',wiz.step>i);
+  });
+  $('#wPrev').disabled=(wiz.step===1);
+  $('#wNext').textContent=(wiz.step===3?'提交作业':'下一步');
+  $('#wTip').textContent=wiz.step===1?'选择工况类别后继续':(wiz.step===2?'填写参数，带 * 的为必填':'核对信息后提交');
+  if(wiz.step===2)buildParams();
+  if(wiz.step===3)buildSummary();
+}
+$$('#typeCards .pick').forEach(function(b){
+  b.addEventListener('click',function(){
+    $$('#typeCards .pick').forEach(function(x){x.classList.remove('on')});
+    b.classList.add('on');
+    wiz.type=b.dataset.t;
+    wiz.params=defaults(wiz.type);
+    if(!$('#fPart').value)$('#fPart').value=guessPart(wiz.type);
+    $('#p2type').textContent=TYPES[wiz.type].name;
+    $('#wTip').textContent='已选择「'+TYPES[wiz.type].name+'」，可继续下一步';
+  });
+});
+function guessPart(t){
+  if(t==='aero')return '整车外流场 · 风阻寻优';
+  if(t==='crash')return '前防撞梁 · 正面 100% 重叠';
+  return '前围板 · 声腔模态';
+}
+function fieldOf(k){
+  return $$('.fld',$('#paramFields')).filter(function(x){
+    var c=$('[data-k]',x);return c&&c.dataset.k===k;
+  })[0];
+}
+function buildParams(){
+  var wrap=$('#paramFields');wrap.innerHTML='';
+  $('#p2type').textContent=TYPES[wiz.type].name;
+  TYPES[wiz.type].params.forEach(function(f){
+    var d=document.createElement('div');d.className='fld';
+    var ctl;
+    if(f.type==='select'){
+      ctl='<select data-k="'+f.k+'">'+f.options.map(function(o){
+        return '<option'+(o===wiz.params[f.k]?' selected':'')+'>'+o+'</option>';
+      }).join('')+'</select>';
+    }else{
+      ctl='<input data-k="'+f.k+'" type="number" step="'+f.step+'" min="'+f.min+'" max="'+f.max+'" value="'+wiz.params[f.k]+'">';
+    }
+    d.innerHTML='<label>'+f.label+(f.type==='select'?'':' *')+' <span class="u">'+(f.unit||'')+'</span></label>'+ctl+
+      '<span class="hint">'+f.hint+'</span><span class="err"></span>';
+    wrap.appendChild(d);
+    var el=$('[data-k]',d);
+    el.addEventListener('change',function(){wiz.params[f.k]=el.tagName==='SELECT'?el.value:parseFloat(el.value)});
+    el.addEventListener('input',function(){
+      if(el.tagName==='SELECT'){wiz.params[f.k]=el.value;return}
+      var v=parseFloat(el.value);
+      wiz.params[f.k]=isNaN(v)?'':v;
+      el.classList.remove('bad');$('.err',d).textContent='';
+      if(f.k==='mesh'&&v>0){
+        var cells=Math.max(5,Math.min(6000,Math.round(76800/(v*v)/10)*10));
+        wiz.params.cells=cells;
+        var ci=fieldOf('cells');
+        if(ci)$('[data-k="cells"]',ci).value=cells;
+      }
+    });
+  });
+}
+function buildSummary(){
+  var rows=[
+    ['作业类别','t',TYPES[wiz.type].name+'（'+TYPES[wiz.type].code+'）'],
+    ['部件 / 项目','t',wiz.part||'—'],
+    ['责任工程师','t',wiz.eng],
+    ['网格规模','m',wiz.params.mesh+' mm / '+wiz.params.cells+' 万单元']
+  ];
+  var p=wiz.params;
+  if(wiz.type==='aero'){
+    rows.push(['来流条件','m',p.speed+' km/h · 偏航 '+p.yaw+'°']);
+    rows.push(['求解设置','t',p.turb+' · '+p.iter+' 步']);
+  }else if(wiz.type==='crash'){
+    rows.push(['冲击条件','m',p.v0+' km/h · 时长 '+p.dur+' ms']);
+    rows.push(['求解设置','t',p.mat+' · 步长 '+p.dt+' ms']);
+  }else{
+    rows.push(['频率范围','m',p.f1+' ~ '+p.f2+' Hz']);
+    rows.push(['求解设置','t',p.mode+' · 阻尼 '+p.damp+'%']);
+  }
+  rows.push(['提交时间','m',new Date().toLocaleString('zh-CN',{hour12:false})]);
+  $('#sumBox').innerHTML=rows.map(function(r){
+    return '<div class="srow"><b>'+r[0]+'</b><span class="'+(r[1]==='m'?'':'txt')+'">'+r[2]+'</span></div>';
+  }).join('');
+}
+$('#fEng').addEventListener('change',function(){wiz.eng=this.value});
+$('#fPart').addEventListener('input',function(){
+  wiz.part=this.value.trim();
+  this.classList.remove('bad');$('#ePart').textContent='';
+});
+$('#wPrev').addEventListener('click',function(){
+  if(wiz.step>1){wiz.step--;paintWiz()}
+});
+$('#wNext').addEventListener('click',function(){
+  if(wiz.step===1){
+    if(!wiz.type){toast('请先选择工况类别','warn');return}
+    wiz.part=$('#fPart').value.trim();
+    if(wiz.part.length<2){
+      $('#fPart').classList.add('bad');
+      $('#ePart').textContent='请填写部件或项目名称（不少于 2 个字）';
+      toast('部件名称未填写','warn');return;
+    }
+    wiz.step=2;paintWiz();return;
+  }
+  if(wiz.step===2){
+    if(!validateParams()){toast('参数校验未通过','warn');return}
+    wiz.step=3;paintWiz();return;
+  }
+  submitJob();
+});
+function validateParams(){
+  var ok=true;
+  TYPES[wiz.type].params.forEach(function(f){
+    if(f.type==='select')return;
+    var d=fieldOf(f.k);
+    if(!d)return;
+    var el=$('[data-k]',d),err=$('.err',d);
+    err.textContent='';el.classList.remove('bad');
+    var v=parseFloat(el.value);
+    if(el.value===''||isNaN(v)){
+      el.classList.add('bad');err.textContent=f.label+'不能为空';ok=false;return;
+    }
+    if(v<f.min||v>f.max){
+      el.classList.add('bad');
+      err.textContent=f.label+'应在 '+f.min+' ~ '+f.max+(f.unit||'')+' 之间';
+      ok=false;
+    }
+  });
+  if(wiz.type==='nvh'&&ok&&Number(wiz.params.f2)<=Number(wiz.params.f1)){
+    var d=fieldOf('f2');
+    if(d){$('[data-k]',d).classList.add('bad');$('.err',d).textContent='频率上限需大于下限'}
+    ok=false;
+  }
+  return ok;
+}
+function submitJob(){
+  var t={id:'SJ-'+(++seq),type:wiz.type,part:wiz.part,eng:wiz.eng,p:0,status:'queue',
+    params:JSON.parse(JSON.stringify(wiz.params))};
+  TASKS.unshift(t);
+  renderQueue();
+  toast('作业 '+t.id+' 已提交，进入队列','ok');
+  setTimeout(function(){toast('预测引擎空闲，作业 '+t.id+' 开始运行','')},900);
+  go('queue');
+  resetWiz();
+}
+
+function renderTpl(){
+  $('#tplCount').textContent='共 '+TPL.length+' 个模板';
+  var wrap=$('#tplList');wrap.innerHTML='';
+  TPL.forEach(function(tp){
+    var p=tp.p,summary;
+    if(tp.type==='aero')summary='网格 '+p.mesh+' mm · 单元 '+p.cells+' 万 · '+p.speed+' km/h · '+p.turb;
+    else if(tp.type==='crash')summary='网格 '+p.mesh+' mm · 单元 '+p.cells+' 万 · '+p.v0+' km/h · 时长 '+p.dur+' ms';
+    else summary='网格 '+p.mesh+' mm · 单元 '+p.cells+' 万 · '+p.f1+'~'+p.f2+' Hz · '+p.mode;
+    var d=document.createElement('div');d.className='tpl';
+    d.innerHTML='<div class="tp-h"><span class="tag '+TYPES[tp.type].tag+'">'+TYPES[tp.type].code+'</span>'+
+      '<span class="tp-n">'+tp.name+'</span></div><div class="tp-d">'+tp.desc+'</div>'+
+      '<div class="tp-p">'+summary+'</div>'+
+      '<div class="tp-f"><button class="btn gh">套用到向导</button><span class="sp"></span>'+
+      '<span class="use">调用 '+tp.use+' 次</span></div>';
+    $('.btn',d).addEventListener('click',function(){applyTpl(tp)});
+    wrap.appendChild(d);
+  });
+}
+function applyTpl(tp){
+  resetWiz();
+  wiz.type=tp.type;
+  wiz.params=JSON.parse(JSON.stringify(tp.p));
+  wiz.part=tp.name.replace(/（.*?）/,'').trim();
+  $$('#typeCards .pick').forEach(function(x){x.classList.toggle('on',x.dataset.t===tp.type)});
+  $('#fPart').value=wiz.part;
+  $('#p2type').textContent=TYPES[tp.type].name;
+  wiz.step=2;
+  paintWiz();
+  go('new');
+  toast('已套用模板：'+tp.name,'ok');
+}
+
+function histTag(t){return '<span class="tag '+TYPES[t].tag+'">'+TYPES[t].code+'</span>'}
+function renderHist(){
+  var ft=$('#fltType').value,fs=$('#fltSt').value,fe=$('#fltEng').value,kw=$('#fltKw').value.trim().toLowerCase();
+  var rows=HIST.filter(function(h){
+    if(ft&&h.type!==ft)return false;
+    if(fs&&h.st!==fs)return false;
+    if(fe&&h.eng!==fe)return false;
+    if(kw&&(h.id+' '+h.part+' '+h.eng).toLowerCase().indexOf(kw)<0)return false;
+    return true;
+  });
+  $('#histCount').textContent='共 '+rows.length+' 条记录';
+  var body=$('#histBody');
+  if(!rows.length){
+    body.innerHTML='<tr><td colspan="8"><div class="empty">没有符合条件的记录，试着放宽筛选条件</div></td></tr>';
+    return;
+  }
+  body.innerHTML=rows.map(function(h){
+    var st=h.st==='done'?'<span class="st s-done"><i></i>已完成</span>':'<span class="st s-fail"><i></i>已中断</span>';
+    return '<tr data-id="'+h.id+'"><td class="m" style="color:#16379b;font-weight:600">'+h.id+'</td>'+
+      '<td class="m">'+h.t+'</td><td>'+histTag(h.type)+'</td><td>'+h.part+'</td><td>'+h.eng+'</td>'+
+      '<td>'+st+'</td><td class="m">'+h.dur+'</td>'+
+      '<td><button class="btn gh" style="padding:3px 7px;font-size:11px">查看</button></td></tr>';
+  }).join('');
+}
+$('#histBody').addEventListener('click',function(e){
+  var tr=e.target.closest('tr[data-id]');
+  if(!tr)return;
+  var h=HIST.filter(function(x){return x.id===tr.dataset.id})[0];
+  if(!h)return;
+  if(h.st==='fail'){toast('该作业已中断，没有生成结果','warn');return}
+  openResult(h.id);
+});
+$('#fltType').addEventListener('change',renderHist);
+$('#fltSt').addEventListener('change',renderHist);
+$('#fltEng').addEventListener('change',renderHist);
+$('#fltKw').addEventListener('input',renderHist);
+$('#btnReset').addEventListener('click',function(){
+  $('#fltType').value='';$('#fltSt').value='';$('#fltEng').value='';$('#fltKw').value='';
+  renderHist();toast('筛选条件已重置');
+});
+
+function rnd(seed){
+  var s=seed>>>0;
+  return function(){s=(s*1103515245+12345)>>>0;return s/4294967296};
+}
+function seedOf(str){
+  var h=2166136261;
+  for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}
+  return h>>>0;
+}
+function fmtHours(t){return t==='crash'?'9 小时 20 分':(t==='nvh'?'6 小时 15 分':'12 小时 40 分')}
+function fmtAI(t){return t==='crash'?'2 分 40 秒':(t==='nvh'?'1 分 50 秒':'3 分 10 秒')}
+function buildCurve(job){
+  var W=640,H=250,L=46,R=16,T=16,B=30,n=56;
+  var r=rnd(seedOf(job.id)),a=[],b=[],i,v1=3.2e-2,v2=5.5e-2;
+  for(i=0;i<n;i++){
+    v1*=0.865+r()*0.055;v2*=0.885+r()*0.045;
+    a.push(Math.max(2e-6,v1));b.push(Math.max(4e-6,v2));
+  }
+  function px(k){return L+k*(W-L-R)/(n-1)}
+  function py(v){
+    var t=(Math.log10(v)+6)/5;
+    t=Math.max(0,Math.min(1,t));
+    return T+t*(H-T-B);
+  }
+  function path(arr){
+    var d='';
+    for(var k=0;k<arr.length;k++){d+=(k?'L':'M')+px(k).toFixed(1)+' '+py(arr[k]).toFixed(1)}
+    return d;
+  }
+  var grid='';
+  for(i=0;i<=4;i++){
+    var y=T+i*(H-T-B)/4;
+    grid+='<line class="gr" x1="'+L+'" y1="'+y.toFixed(1)+'" x2="'+(W-R)+'" y2="'+y.toFixed(1)+'"/>'+
+      '<text x="'+(L-6)+'" y="'+(y+3).toFixed(1)+'" text-anchor="end">1e'+(-1-i)+'</text>';
+    var x=L+i*(W-L-R)/4;
+    grid+='<text x="'+x.toFixed(1)+'" y="'+(H-10)+'" text-anchor="middle">'+Math.round(i*(n-1)/4*20)+'</text>';
+  }
+  $('#curveSvg').innerHTML='<g>'+grid+'</g>'+
+    '<line class="ax" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+(H-B)+'"/>'+
+    '<line class="ax" x1="'+L+'" y1="'+(H-B)+'" x2="'+(W-R)+'" y2="'+(H-B)+'"/>'+
+    '<text x="'+(L-6)+'" y="'+(T-4)+'" text-anchor="end">残差</text>'+
+    '<path class="s2" id="cv2" d="'+path(b)+'"/>'+
+    '<path class="s1" id="cv1" d="'+path(a)+'"/>';
+  $('#curveNote').textContent='换算工况：'+fmtHours(job.type)+' 已降至 '+fmtAI(job.type);
+}
+function replayCurve(){
+  var p=$('#cv1');
+  if(p){
+    var len=p.getTotalLength();
+    p.style.transition='none';
+    p.style.strokeDasharray=len;
+    p.style.strokeDashoffset=len;
+    void p.getBoundingClientRect();
+    p.style.transition='stroke-dashoffset 1.5s linear';
+    p.style.strokeDashoffset='0';
+  }
+  var q=$('#cv2');
+  if(q){
+    q.style.transition='none';q.style.opacity='0';
+    void q.getBoundingClientRect();
+    q.style.transition='opacity .9s linear .4s';q.style.opacity='1';
+  }
+  toast('收敛曲线重播中','');
+}
+$('#btnReplay').addEventListener('click',replayCurve);
+
+var SCALES={
+  temp:{name:'温度',unit:'°C',lo:22,hi:186,note:'取整车外表面稳态温度分布，高值区集中在前端进气与制动盘附近。',
+    stops:[['#1e3a8a',0],['#2563eb',.22],['#22c1b0',.46],['#f6c243',.68],['#e2513a',.86],['#7f1d1d',1]]},
+  press:{name:'压力',unit:'kPa',lo:-1.2,hi:2.8,note:'表压分布，正压出现在迎风面，负压集中在车顶与尾部涡流区。',
+    stops:[['#0b1b3a',0],['#1d4ed8',.25],['#3aa0e0',.5],['#8fd3e8',.72],['#f2e9c9',.9],['#fff',1]]},
+  disp:{name:'位移',unit:'mm',lo:0,hi:6.4,note:'结构变形量分布，关注安装点与薄壁过渡区的局部变形。',
+    stops:[['#122248',0],['#4338ca',.24],['#7c3aed',.46],['#db2777',.68],['#f97316',.87],['#fde68a',1]]}
+};
+function hex2rgb(h){
+  if(h.length===4)h='#'+h[1]+h[1]+h[2]+h[2]+h[3]+h[3];
+  return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)];
+}
+function palAt(sc,t){
+  var st=sc.stops,i;
+  t=Math.max(0,Math.min(1,t));
+  for(i=0;i<st.length-1;i++){
+    if(t>=st[i][1]&&t<=st[i+1][1]){
+      var f=(t-st[i][1])/((st[i+1][1]-st[i][1])||1);
+      var c1=hex2rgb(st[i][0]),c2=hex2rgb(st[i+1][0]);
+      return 'rgb('+Math.round(c1[0]+(c2[0]-c1[0])*f)+','+Math.round(c1[1]+(c2[1]-c1[1])*f)+','+Math.round(c1[2]+(c2[2]-c1[2])*f)+')';
+    }
+  }
+  return st[st.length-1][0];
+}
+var GEO={
+  aero:{outline:'M64 214 L152 208 Q184 152 300 147 L470 150 Q522 154 548 178 L564 208 L564 230 L64 230 Z',
+    marker:[[110,205,'迎风驻点'],[352,144,'车顶负压区'],[560,186,'尾部涡流区']],
+    blobs:[[112,204,60,42],[352,142,116,50],[556,184,104,74],[250,220,86,32],[452,128,62,28]]},
+  crash:{outline:'M118 148 h364 a12 12 0 0 1 12 12 v64 a12 12 0 0 1 -12 12 h-364 a12 12 0 0 1 -12 -12 v-64 a12 12 0 0 1 12 -12 z',
+    marker:[[132,182,'撞击端'],[306,180,'弯折区'],[478,190,'远端约束']],
+    blobs:[[140,182,88,66],[306,178,126,76],[474,186,72,52]]},
+  nvh:{outline:'M112 96 h416 v168 h-416 z',
+    marker:[[188,262,'约束边'],[322,180,'主振型'],[452,148,'次高阶']],
+    blobs:[[322,182,152,98],[204,142,72,56],[444,152,78,60]]}
+};
+function renderCloud(type,scaleKey){
+  var sc=SCALES[scaleKey],geo=GEO[type]||GEO.aero,i,defs='',body='',tex='';
+  geo.blobs.forEach(function(b,k){
+    defs+='<radialGradient id="cg'+k+'" cx="50%" cy="50%" r="50%">'+
+      '<stop offset="0%" stop-color="'+palAt(sc,.99)+'" stop-opacity=".95"/>'+
+      '<stop offset="30%" stop-color="'+palAt(sc,.76)+'" stop-opacity=".82"/>'+
+      '<stop offset="62%" stop-color="'+palAt(sc,.46)+'" stop-opacity=".58"/>'+
+      '<stop offset="86%" stop-color="'+palAt(sc,.2)+'" stop-opacity=".24"/>'+
+      '<stop offset="100%" stop-color="'+palAt(sc,.05)+'" stop-opacity="0"/></radialGradient>';
+    body+='<ellipse cx="'+b[0]+'" cy="'+b[1]+'" rx="'+b[2]+'" ry="'+b[3]+'" fill="url(#cg'+k+')"/>';
+    tex+='<ellipse cx="'+b[0]+'" cy="'+b[1]+'" rx="'+(b[2]*0.62).toFixed(1)+'" ry="'+(b[3]*0.62).toFixed(1)+'" fill="none" stroke="rgba(255,255,255,.55)"/>'+
+      '<ellipse cx="'+b[0]+'" cy="'+b[1]+'" rx="'+(b[2]*0.84).toFixed(1)+'" ry="'+(b[3]*0.84).toFixed(1)+'" fill="none" stroke="rgba(255,255,255,.32)"/>';
+  });
+  var grid='';
+  for(i=0;i<=8;i++){grid+='<line x1="0" y1="'+(i*40)+'" x2="640" y2="'+(i*40)+'" stroke="rgba(29,78,216,.09)"/>'}
+  for(i=0;i<=16;i++){grid+='<line x1="'+(i*40)+'" y1="0" x2="'+(i*40)+'" y2="320" stroke="rgba(29,78,216,.09)"/>'}
+  var marks=geo.marker.map(function(m){
+    return '<circle cx="'+m[0]+'" cy="'+m[1]+'" r="2.6" fill="#0e1b31"/>'+
+      '<text x="'+(m[0]+6)+'" y="'+(m[1]-5)+'" style="font-size:9px;fill:#0e1b31;font-family:inherit">'+m[2]+'</text>';
+  }).join('');
+  $('#cloudSvg').innerHTML='<defs>'+defs+'</defs>'+
+    '<rect width="640" height="320" fill="#f7fafd"/>'+grid+
+    '<g>'+body+'</g><g>'+tex+'</g>'+
+    '<path d="'+geo.outline+'" fill="none" stroke="#16379b" stroke-width="1.6"/>'+marks+
+    '<text x="16" y="24" style="font-size:10px;fill:#3d4f6b;font-family:inherit">'+
+    TYPES[type].name+' · '+sc.name+'分布（'+sc.unit+'）</text>';
+  $('#scGrad').style.background='linear-gradient(90deg,'+sc.stops.map(function(s){
+    return s[0]+' '+(s[1]*100).toFixed(0)+'%';
+  }).join(',')+')';
+  $('#scMin').textContent=sc.lo;
+  $('#scMax').textContent=sc.hi+' '+sc.unit;
+  for(i=0;i<5;i++){
+    var v=sc.lo+(sc.hi-sc.lo)*i/4;
+    $('#t'+i).textContent=Math.abs(v)>=100?Math.round(v):Math.round(v*10)/10;
+  }
+  $('#scNote').textContent=sc.note;
+}
+$$('#scaleSeg button').forEach(function(b){
+  b.addEventListener('click',function(){
+    $$('#scaleSeg button').forEach(function(x){x.classList.remove('on')});
+    b.classList.add('on');
+    curScale=b.dataset.k;
+    renderCloud(cur?cur.type:(wiz.type||'aero'),curScale);
+    toast('云图色阶已切换为'+SCALES[curScale].name,'');
+  });
+});
+
+function cmpRows(type){
+  if(type==='crash')return [['求解耗时','9 小时 20 分','2 分 40 秒','约 210 倍'],
+    ['加速倍数','1.0（基准）','210 倍','—'],
+    ['工时节省','6.5 工时 / 次','0.2 工时 / 次','单次省 6.3 工时'],
+    ['人工介入','建模 + 求解 + 后处理','参数提交 + 结果确认','人工环节减少']];
+  if(type==='nvh')return [['求解耗时','6 小时 15 分','1 分 50 秒','约 204 倍'],
+    ['加速倍数','1.0（基准）','204 倍','—'],
+    ['工时节省','4.5 工时 / 次','0.2 工时 / 次','单次省 4.3 工时'],
+    ['人工介入','建模 + 求解 + 后处理','参数提交 + 结果确认','人工环节减少']];
+  return [['求解耗时','12 小时 40 分','3 分 10 秒','约 240 倍'],
+    ['加速倍数','1.0（基准）','240 倍','—'],
+    ['工时节省','9.5 工时 / 次','0.3 工时 / 次','单次省 9.2 工时'],
+    ['人工介入','建模 + 求解 + 后处理','参数提交 + 结果确认','人工环节减少']];
+}
+function renderCompare(type){
+  $('#cmpTable').innerHTML='<thead><tr><th>指标</th><th>传统求解</th><th>成均AI 预测引擎</th><th>提升</th></tr></thead><tbody>'+
+    cmpRows(type).map(function(r){
+      return '<tr><td>'+r[0]+'</td><td class="m">'+r[1]+'</td><td class="m hi">'+r[2]+'</td><td class="gd">'+r[3]+'</td></tr>';
+    }).join('')+'</tbody>';
+}
+$('#cmpToggle').addEventListener('click',function(){
+  var on=$('#cmpWrap').classList.toggle('open');
+  this.classList.toggle('open',on);
+  this.lastChild.textContent=on?'▲':'▼';
+  if(on)toast('已展开对比表','');
+});
+
+function showJob(job){
+  cur=job;
+  var t=job.type,p=job.params||defaults(t);
+  $('#rHeadSub').textContent=TYPES[t].name+' · '+job.part;
+  var kv=[['作业号',job.id],['工况类别',TYPES[t].name+'（'+TYPES[t].code+'）'],
+    ['部件 / 项目',job.part],['责任工程师',job.eng],
+    ['网格规模',p.mesh+' mm / '+p.cells+' 万单元']];
+  if(t==='aero')kv.push(['来流条件',p.speed+' km/h · 偏航 '+p.yaw+'°'],['求解设置',p.turb+' · '+p.iter+' 步']);
+  else if(t==='crash')kv.push(['冲击条件',p.v0+' km/h · 时长 '+p.dur+' ms'],['求解设置',p.mat+' · 步长 '+p.dt+' ms']);
+  else kv.push(['频率范围',p.f1+' ~ '+p.f2+' Hz'],['求解设置',p.mode+' · 阻尼 '+p.damp+'%']);
+  kv.push(['状态',job.status==='done'?'已完成':'运行中（结果预览）']);
+  kv.push(['完成耗时',job.dur||'—']);
+  $('#sumSide').innerHTML='<div class="rhead" style="border:none;padding:0 0 9px"><span class="rid">'+job.id+'</span>'+
+    typeTag(t)+'<span class="rp">'+job.part+'</span></div><dl class="dl">'+
+    kv.map(function(r){
+      var mono=(r[0]==='部件 / 项目'||r[0]==='工况类别'||r[0]==='责任工程师'||r[0]==='状态');
+      return '<dt>'+r[0]+'</dt><dd class="'+(mono?'t':'')+'">'+r[1]+'</dd>';
+    }).join('')+'</dl>';
+  $('#detailBox').innerHTML='<b>作业详情</b><br>'+
+    '本作业在同一网格与工况条件下，传统求解需 <span class="mono">'+fmtHours(t)+'</span>，'+
+    '成均AI 预测引擎返回结果为 <span class="mono">'+fmtAI(t)+'</span>，约 <span class="mono">'+
+    (t==='crash'?'210':(t==='nvh'?'204':'240'))+' 倍</span> 加速；单次作业约节省 <span class="mono">'+
+    (t==='aero'?'8 ~ 10':(t==='crash'?'6 ~ 7':'4 ~ 5'))+' 工时</span>。<br>'+
+    '<span style="color:#7b8aa2">费用口径与年度收益测算见「计费说明」。</span>';
+  buildCurve(job);
+  renderCompare(t);
+  renderCloud(t,curScale);
+}
+function openResult(id){
+  var job=byId(id);
+  if(!job){toast('未找到该作业','warn');return}
+  if(job.status==='queue'){toast('作业 '+job.id+' 还在排队，完成后可查看结果','warn');return}
+  showJob(job);
+  go('result');
+  setTimeout(replayCurve,120);
+}
+
+function openModal(title,html){
+  $('#mTitle').textContent=title;
+  $('#mBody').innerHTML=html;
+  $('#mask').classList.add('on');
+}
+$('#mClose').addEventListener('click',function(){$('#mask').classList.remove('on')});
+$('#mOk').addEventListener('click',function(){$('#mask').classList.remove('on')});
+$('#mask').addEventListener('click',function(e){if(e.target===this)this.classList.remove('on')});
+$('#btnBill').addEventListener('click',function(){
+  openModal('计费说明 · 成均AI 仿真加速平台',
+    '<h4>许可与计价口径</h4>'+
+    '<div class="kv"><em>许可方式</em><b>按工作站位年许可</b></div>'+
+    '<div class="kv"><em>年许可费用</em><b>20 ~ 50 万</b></div>'+
+    '<div class="kv"><em>计价口径</em><b>按网格规模与工况类别折算算力单元</b></div>'+
+    '<h4 style="margin-top:10px">收益参考</h4><ul>'+
+    '<li>单条作业相对传统 CAE 求解，约节省 <b>8 ~ 10 工时</b>。</li>'+
+    '<li>按年度作业量与在岗工程师规模折算，年节省约 <b>200 ~ 500 万</b>。</li>'+
+    '<li>按上述节省口径，投入回本周期约 <b>2 ~ 4 个月</b>。</li></ul>'+
+    '<h4>说明</h4><ul>'+
+    '<li>同类工况下 CFD 求解由 <b>12 小时以上</b> 缩短到 <b>3 分钟</b> 量级，约 <b>240 倍</b>。</li>'+
+    '<li>费用与收益均按年度口径核算，不含硬件与实施费用。</li></ul>');
+});
+$('#btnDetail').addEventListener('click',function(){
+  if(!cur){openModal('作业详情','<div class="empty">请先在队列或历史记录中打开一条作业</div>');return}
+  var p=cur.params||defaults(cur.type);
+  openModal('作业详情 · '+cur.id,
+    '<div class="kv"><em>作业号</em><b>'+cur.id+'</b></div>'+
+    '<div class="kv"><em>工况类别</em><b>'+TYPES[cur.type].name+'</b></div>'+
+    '<div class="kv"><em>部件 / 项目</em><b style="font-family:inherit">'+cur.part+'</b></div>'+
+    '<div class="kv"><em>责任工程师</em><b style="font-family:inherit">'+cur.eng+'</b></div>'+
+    '<div class="kv"><em>网格规模</em><b>'+p.mesh+' mm / '+p.cells+' 万单元</b></div>'+
+    '<div class="kv"><em>传统求解</em><b>'+fmtHours(cur.type)+'</b></div>'+
+    '<div class="kv"><em>成均AI 结果</em><b>'+fmtAI(cur.type)+'</b></div>'+
+    '<div class="kv"><em>作业状态</em><b style="font-family:inherit">'+(cur.status==='done'?'已完成':'运行中')+'</b></div>'+
+    '<div style="margin-top:9px;color:#7b8aa2">参数快照：'+JSON.stringify(p).replace(/[{}"]/g,'').replace(/,/g,' · ')+'</div>');
+});
+
+renderQueue();
+renderTpl();
+renderHist();
+paintWiz();
+cur=TASKS.filter(function(t){return t.status==='done'})[0];
+showJob(cur);
+go('queue');
+})();
+</script>
+</body>
+</html>

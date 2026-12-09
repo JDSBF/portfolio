@@ -1,0 +1,208 @@
+/* ============================================================
+   成均AI · 后市场 AI 交易助手 — 专属样式（活力橙 覆盖层）
+   ============================================================ */
+
+/* ---------- 主色变量覆盖 ---------- */
+:root{
+  --accent:#fbbf24;
+  --accent-deep:#d97706;
+  --cyan:#fbbf24;
+  --amber:#fbbf24;
+  --amber-bg:rgba(251,191,36,.12);
+}
+
+/* ---------- 页背景底纹（深色 + 橙色 radial） ---------- */
+body{
+  background-image:
+    radial-gradient(1200px 520px at 85% -10%, rgba(251,191,36,.08), transparent 60%),
+    radial-gradient(900px 440px at -10% 110%, rgba(217,119,6,.06), transparent 60%);
+}
+
+/* ---------- brand mark 渐变 ---------- */
+.brand .mark{
+  background:linear-gradient(135deg,#f59e0b,#fbbf24);
+  box-shadow:0 0 18px rgba(251,191,36,.4);
+}
+
+/* ---------- 顶栏用户头像 ---------- */
+.avatar{
+  background:linear-gradient(135deg,#fcd34d,#fbbf24);
+}
+
+/* ---------- 导航激活 ---------- */
+.nav-item.active{
+  background:linear-gradient(90deg,rgba(217,119,6,.18),rgba(217,119,6,.04));
+  color:#fff7e0;border-color:rgba(251,191,36,.28);
+}
+.nav-item.active::before{
+  background:linear-gradient(180deg,#fbbf24,#d97706);
+  box-shadow:0 0 8px rgba(251,191,36,.6);
+}
+.nav-item .badge{background:var(--amber-bg);color:var(--amber)}
+.nav-item .badge.flash{animation:txpulse 1.6s infinite}
+@keyframes txpulse{0%,100%{opacity:1}50%{opacity:.45}}
+
+/* ---------- 主按钮 ---------- */
+.btn.primary{
+  background:linear-gradient(135deg,#d97706,#f59e0b);border-color:rgba(251,191,36,.45);color:#1a1000;
+  box-shadow:0 2px 10px rgba(217,119,6,.3);
+}
+.btn.primary:hover{background:linear-gradient(135deg,#b45309,#d97706);box-shadow:0 2px 14px rgba(217,119,6,.45)}
+
+/* ---------- 筛选 chip 激活 ---------- */
+.filter-chip.on{background:rgba(217,119,6,.16);border-color:rgba(251,191,36,.45);color:#fff7e0}
+.pager .pg.on{background:rgba(217,119,6,.18);border-color:rgba(251,191,36,.45);color:#fff7e0}
+
+/* ---------- KPI 高亮 ---------- */
+.kpi{background:linear-gradient(160deg,rgba(251,191,36,.05),transparent 55%),var(--panel);border-color:rgba(251,191,36,.18)}
+.kpi::after{background:radial-gradient(circle,rgba(251,191,36,.12),transparent 70%)}
+.kpi .v{color:#fff}
+.kpi .k .ico{color:var(--accent)}
+
+/* ---------- 标签 / 页签 ---------- */
+.page-title .tag{color:var(--accent);border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.08)}
+.tab.on{color:#fff7e0;border-bottom-color:var(--accent)}
+.input:focus,.select:focus{border-color:var(--accent-deep);box-shadow:0 0 0 3px rgba(217,119,6,.12)}
+.top-search input:focus{border-color:var(--accent-deep);box-shadow:0 0 0 3px rgba(217,119,6,.14)}
+.oem-tag{background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.2);color:var(--accent)}
+
+/* ---------- 识别扫描线（复用，改橙） ---------- */
+.scan-line{
+  height:2px;background:linear-gradient(90deg,transparent,#fbbf24,transparent);
+  box-shadow:0 0 12px rgba(251,191,36,.85);width:62%;margin:0 auto;animation:txscan 1.1s linear infinite;border-radius:2px;
+}
+@keyframes txscan{from{transform:translateX(-120%)}to{transform:translateX(180%)}}
+
+/* ============================================================
+   专属视觉组件
+   ============================================================ */
+
+/* 金额高亮 */
+.amt{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent)}
+.amt.big{font-size:19px}
+.amt.green{color:var(--green)}
+.amt.red{color:var(--red)}
+
+/* 订单卡 */
+.order-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px;
+  position:relative;overflow:hidden;cursor:pointer;transition:all .15s;
+}
+.order-card:hover{border-color:rgba(251,191,36,.4);transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.order-card::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,#fbbf24,#d97706);opacity:.85;
+}
+.order-card .oc-id{font-family:var(--mono);font-size:11px;color:var(--text3)}
+.order-card .oc-title{font-size:13px;font-weight:600;margin:3px 0}
+.order-card .oc-meta{font-size:11px;color:var(--text3);display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+
+/* 交易流条目（实时询价流） */
+.tx-stream-item{
+  display:flex;align-items:center;gap:10px;padding:10px 10px;border-bottom:1px solid var(--line);
+  border-radius:8px;cursor:pointer;transition:background .12s;
+}
+.tx-stream-item:hover{background:var(--panel2)}
+.tx-stream-item:last-child{border-bottom:none}
+.tx-stream-item.new{background:rgba(251,191,36,.05)}
+.tx-stream-item .pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px rgba(251,191,36,.8);flex:none;animation:txpulse 1.6s infinite}
+
+/* 识别结果卡 */
+.ident-result{
+  background:linear-gradient(150deg,rgba(251,191,36,.06),transparent 55%),var(--panel);
+  border:1px solid rgba(251,191,36,.3);border-radius:var(--radius);padding:16px;position:relative;overflow:hidden;
+}
+.ident-result .conf-ring{position:absolute;right:14px;top:14px;text-align:center}
+.ident-result .conf-num{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--accent)}
+
+/* 识别上传占位框 */
+.ident-drop{
+  border:1.5px dashed var(--line2);border-radius:var(--radius);padding:40px 20px;text-align:center;cursor:pointer;
+  transition:all .15s;background:var(--panel);position:relative;overflow:hidden;
+}
+.ident-drop:hover{border-color:rgba(251,191,36,.5);background:var(--panel2)}
+.ident-drop .big-ic{font-size:34px;color:var(--accent);margin-bottom:8px}
+.ident-drop .scan-line{position:absolute;left:0;right:0;top:50%;display:none}
+.ident-drop.scanning .scan-line{display:block}
+
+/* 比价矩阵 */
+.matrix-wrap{overflow-x:auto}
+.matrix{width:100%;border-collapse:collapse;font-size:12px}
+.matrix th{font-size:10.5px;color:var(--text3);padding:8px 8px;border-bottom:1px solid var(--line2);white-space:nowrap;text-align:left}
+.matrix td{padding:7px 8px;border-bottom:1px solid var(--line)}
+.matrix .cell{
+  display:inline-flex;flex-direction:column;gap:1px;cursor:pointer;border-radius:7px;padding:5px 9px;
+  border:1px solid var(--line2);background:var(--panel2);transition:all .12s;min-width:74px;
+}
+.matrix .cell:hover{border-color:rgba(251,191,36,.5);background:var(--panel3)}
+.matrix .cell .cp{font-family:var(--mono);font-weight:700;color:var(--text)}
+.matrix .cell .cd{font-size:9.5px;color:var(--text3)}
+.matrix .cell.on{border-color:var(--accent);background:rgba(217,119,6,.14);box-shadow:0 0 0 2px rgba(251,191,36,.25)}
+.matrix .cell.on .cp{color:var(--accent)}
+.matrix .cell.best{box-shadow:0 0 0 1px rgba(52,211,153,.5)}
+.matrix .cell.best::after{content:"最优";font-size:8.5px;color:var(--green);display:block;margin-top:1px}
+
+/* 信用等级点 */
+.credit-bar{display:flex;align-items:center;gap:5px}
+.credit-bar i{width:9px;height:9px;border-radius:50%;background:var(--panel3);display:inline-block}
+.credit-bar i.on{background:var(--accent);box-shadow:0 0 5px rgba(251,191,36,.6)}
+.credit-bar .cval{font-family:var(--mono);font-size:11px;color:var(--text2)}
+
+/* 库存预警高亮 */
+.stock-warn{background:rgba(248,113,113,.07);border-left:2px solid var(--red)}
+.stock-low{background:rgba(251,191,36,.06);border-left:2px solid var(--amber)}
+.stock-bar{height:5px;border-radius:3px;background:var(--panel3);overflow:hidden}
+.stock-bar i{display:block;height:100%;border-radius:3px}
+
+/* 开关 toggle */
+.toggle{width:36px;height:20px;border-radius:11px;background:var(--panel3);border:1px solid var(--line2);cursor:pointer;position:relative;transition:all .18s;flex:none}
+.toggle::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:var(--text3);transition:all .18s}
+.toggle.on{background:rgba(217,119,6,.3);border-color:rgba(251,191,36,.5)}
+.toggle.on::after{left:18px;background:var(--accent);box-shadow:0 0 6px rgba(251,191,36,.7)}
+
+/* 审核队列卡 */
+.review-card{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel2);padding:12px 13px;transition:all .12s}
+.review-card:hover{border-color:rgba(251,191,36,.4)}
+.review-card.high{border-left:2px solid var(--red)}
+.review-card.mid{border-left:2px solid var(--amber)}
+.review-card.low{border-left:2px solid var(--green)}
+.review-card .rv-head{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+
+/* 漏斗 */
+.funnel-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.funnel-row .fk{width:66px;font-size:12px;color:var(--text2);flex:none}
+.funnel-row .fbar{flex:1;height:26px;border-radius:7px;background:var(--panel3);overflow:hidden;position:relative}
+.funnel-row .fbar i{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,#d97706,#fbbf24)}
+.funnel-row .fv{font-family:var(--mono);font-size:12px;color:var(--text);flex:none;width:86px;text-align:right}
+
+/* FAQ 卡片 */
+.faq-item{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 14px;margin-bottom:9px;transition:all .12s}
+.faq-item:hover{border-color:rgba(251,191,36,.35)}
+.faq-item .faq-q{font-size:13px;font-weight:600;display:flex;align-items:flex-start;gap:8px;cursor:pointer}
+.faq-item .faq-a{font-size:12.3px;color:var(--text2);margin-top:9px;line-height:1.7;display:none;border-top:1px dashed var(--line);padding-top:9px}
+.faq-item.open .faq-a{display:block}
+.faq-item .faq-q .chev{transition:transform .18s;color:var(--text3);flex:none}
+.faq-item.open .faq-q .chev{transform:rotate(90deg)}
+
+/* 智能体卡片 */
+.agent-card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;transition:all .15s}
+.agent-card:hover{border-color:rgba(251,191,36,.35)}
+.agent-card.off{opacity:.6}
+.agent-card .ac-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.agent-card .ac-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
+.agent-card .ac-stats .v{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+.agent-card .ac-stats .k{font-size:9.5px;color:var(--text3)}
+
+/* 审计日志 */
+.audit-row{display:flex;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line);font-size:12px;align-items:baseline}
+.audit-row .at{color:var(--text3);font-size:11px;flex:none;width:70px;font-variant-numeric:tabular-nums}
+.audit-row .am{color:var(--text3);flex:none;width:78px;font-size:11px}
+.audit-row .aa{flex:1}
+
+/* 会话流（询价聊天） */
+.session-item.on{border-left:2px solid var(--accent)}
+.msg.bot .m-avatar{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#1a1000}
+.prompt-chip:hover{border-color:rgba(251,191,36,.5);color:#fff7e0;background:rgba(217,119,6,.12)}
+
+/* 实时角标闪烁 */
+.badge.live{animation:txpulse 1.6s infinite}

@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成均AI · 还原炉智能体监控中心</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:radial-gradient(820px 420px at 6% -10%,#3b1d07 0,rgba(59,29,7,0) 62%),
+    radial-gradient(700px 380px at 98% -8%,#2a1405 0,rgba(42,20,5,0) 60%),#140a05;
+  color:#f1e2cd;
+  font-family:"Segoe UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  font-size:13px;line-height:1.5;
+  min-width:1140px;display:flex;flex-direction:column;
+  -webkit-font-smoothing:antialiased;
+}
+b,strong{font-weight:600}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#170c04}
+::-webkit-scrollbar-thumb{background:#4a2a10;border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:#6b3c15}
+.mono{font-family:"Consolas","Cascadia Mono",ui-monospace,monospace;letter-spacing:.2px}
+
+/* ================= 顶部栏 ================= */
+.topbar{position:relative;z-index:60;flex:0 0 54px;height:54px;display:flex;align-items:center;gap:14px;
+  padding:0 16px;background:linear-gradient(180deg,#2b1608,#1c0e05);border-bottom:1px solid #4a2a10;
+  box-shadow:0 1px 0 rgba(251,191,36,.12)}
+.brand{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+.mark{width:27px;height:27px}
+.brand-name{font-size:15px;font-weight:700;letter-spacing:.6px;color:#fbbf24;text-shadow:0 0 14px rgba(251,191,36,.4)}
+.brand-sub{font-size:9.5px;color:#9c7d5c;letter-spacing:1.3px;margin-top:-3px}
+.tb-div{width:1px;height:24px;background:#4a2a10;flex:0 0 1px}
+.site{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#d9c3a4;flex:0 0 auto}
+.site b{color:#fde9c0;font-weight:600}
+.tag{font-size:10px;padding:1px 7px;border-radius:20px;background:rgba(251,191,36,.1);
+  color:#fbbf24;border:1px solid rgba(251,191,36,.32);white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:2px 9px;border-radius:20px;
+  border:1px solid #4a2a10;color:#c2a07a;background:#1a0d05;white-space:nowrap}
+.chip .dot{width:6px;height:6px;border-radius:50%;background:#fbbf24;box-shadow:0 0 8px #fbbf24}
+.chip.off{color:#9c7d5c;border-color:#3b2412}
+.chip.off .dot{background:#6b4a26;box-shadow:none}
+
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.search{position:relative}
+.search input{width:186px;height:27px;border-radius:5px;border:1px solid #4a2a10;background:#170c05;
+  color:#f7ead8;font-size:12px;padding:0 26px 0 26px;outline:none;transition:.16s}
+.search input::placeholder{color:#7d6045}
+.search input:focus{border-color:#b45309;box-shadow:0 0 0 2px rgba(180,83,9,.22);width:226px}
+.search .ic{position:absolute;left:7px;top:6px;width:14px;height:14px;stroke:#8a6a48}
+
+.agentbtn{display:inline-flex;align-items:center;gap:6px;height:27px;padding:0 10px;border-radius:5px;
+  border:1px solid #4a2a10;background:#1a0d05;color:#c2a07a;font-size:11.5px;cursor:pointer;transition:.16s}
+.agentbtn:hover{border-color:#b45309;color:#fbbf24}
+.agentbtn.on{color:#fbbf24;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.09)}
+.agentbtn .sw{width:20px;height:11px;border-radius:8px;background:#3b2412;position:relative;transition:.2s}
+.agentbtn.on .sw{background:rgba(251,191,36,.4)}
+.agentbtn .sw::after{content:"";position:absolute;top:1.5px;left:1.5px;width:8px;height:8px;border-radius:50%;
+  background:#7d6045;transition:.2s}
+.agentbtn.on .sw::after{left:10.5px;background:#fbbf24;box-shadow:0 0 7px #fbbf24}
+
+.clock{text-align:right;line-height:1.15;flex:0 0 auto}
+.clock .t{font-size:13px;color:#fde9c0;letter-spacing:.6px}
+.clock .d{font-size:10px;color:#9c7d5c}
+.user{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.avatar{width:25px;height:25px;border-radius:50%;border:1px solid rgba(251,191,36,.45);
+  background:rgba(251,191,36,.1);color:#fbbf24;font-size:11.5px;display:flex;align-items:center;justify-content:center}
+.user .un{font-size:12px;color:#fde9c0;line-height:1.15}
+.user .ur{font-size:10px;color:#9c7d5c}
+
+/* ================= 外壳 ================= */
+.shell{position:relative;z-index:1;flex:1 1 auto;display:flex;min-height:0}
+
+/* ================= 左侧导航 ================= */
+.sidenav{flex:0 0 168px;width:168px;background:linear-gradient(180deg,#1b0d04,#160a04);
+  border-right:1px solid #3b2412;padding:10px 8px;overflow:auto}
+.navsec{font-size:10px;letter-spacing:1.2px;color:#7d6045;padding:8px 8px 5px}
+.nav{display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;margin-bottom:2px;border:0;
+  border-left:2px solid transparent;border-radius:0 5px 5px 0;background:transparent;color:#c2a07a;
+  font-size:12.5px;cursor:pointer;text-align:left;transition:.14s}
+.nav:hover{background:#241505;color:#fbbf24}
+.nav.on{background:linear-gradient(90deg,rgba(251,191,36,.14),rgba(251,191,36,0));border-left-color:#fbbf24;
+  color:#fde9c0;font-weight:600}
+.nav svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;flex:0 0 14px}
+.nav .lbl{flex:1 1 auto}
+.nav .bdg{font-size:10px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:rgba(180,83,9,.32);
+  color:#fbbf24;display:none;align-items:center;justify-content:center;font-weight:600}
+.nav .bdg.on{display:flex}
+.navfoot{margin-top:12px;padding:8px;border-top:1px solid #2e1a09;font-size:10.5px;color:#7d6045;line-height:1.65}
+.navfoot .k{color:#a98a68}
+
+/* ================= 主区 ================= */
+.main{flex:1 1 auto;min-width:0;overflow:auto;padding:12px 14px 0}
+.page{display:none;animation:fade .18s ease-out}
+.page.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+.phead{display:flex;align-items:flex-end;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.phead h1{font-size:15px;font-weight:700;color:#fde9c0;letter-spacing:.4px}
+.phead .desc{font-size:11.5px;color:#9c7d5c}
+.phead .right{margin-left:auto;display:flex;align-items:center;gap:8px}
+
+.panel{background:#221206;border:1px solid #3b2412;border-radius:6px;margin-bottom:12px;
+  box-shadow:0 12px 26px -22px #000,inset 0 1px 0 rgba(251,191,36,.05)}
+.panel-hd{display:flex;align-items:center;gap:9px;padding:8px 11px;border-bottom:1px solid #3b2412;
+  background:linear-gradient(180deg,#2a1708,#221206)}
+.panel-hd .tt{font-size:12.5px;font-weight:600;color:#fde9c0}
+.panel-hd .sub{font-size:10.5px;color:#8a6a48}
+.panel-hd .right{margin-left:auto;display:flex;align-items:center;gap:7px}
+.panel-bd{padding:0}
+
+/* 工具条 */
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 11px;border-bottom:1px solid #33200c;
+  background:#1d0f05}
+.seg{display:flex;border:1px solid #4a2a10;border-radius:5px;overflow:hidden;background:#170c05}
+.seg button{border:0;background:transparent;color:#a98a68;font-size:11.5px;padding:4px 10px;cursor:pointer;
+  border-right:1px solid #33200c;transition:.14s}
+.seg button:last-child{border-right:0}
+.seg button:hover{color:#fbbf24}
+.seg button.on{background:rgba(251,191,36,.14);color:#fde9c0;font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:5px;
+  border:1px solid #4a2a10;background:#241505;color:#d9c3a4;font-size:11.5px;cursor:pointer;transition:.14s}
+.btn:hover{border-color:#b45309;color:#fbbf24;background:#2e1a09}
+.btn.gold{border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.13);color:#fbbf24;font-weight:600}
+.btn.gold:hover{background:rgba(251,191,36,.22)}
+.btn.sm{height:22px;padding:0 8px;font-size:11px}
+.mini{height:21px;padding:0 8px;border-radius:4px;border:1px solid #4a2a10;background:#241505;color:#c2a07a;
+  font-size:11px;cursor:pointer;transition:.14s;margin-right:4px}
+.mini:hover{border-color:#b45309;color:#fbbf24}
+.mini.gold{border-color:rgba(251,191,36,.48);color:#fbbf24;background:rgba(251,191,36,.12)}
+.mini.bad:hover{border-color:#a13a2a;color:#f0a08c}
+.spacer{margin-left:auto}
+.hintline{font-size:10.5px;color:#8a6a48}
+.hintline b{color:#fbbf24;font-weight:600}
+
+/* 表格 */
+.tblwrap{max-height:none;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead th{position:sticky;top:0;z-index:2;text-align:left;white-space:nowrap;padding:6px 9px;
+  font-size:11px;font-weight:600;letter-spacing:.4px;color:#c2a07a;background:#1d0f05;
+  border-bottom:1px solid #4a2a10}
+tbody td{padding:6px 9px;border-bottom:1px solid #2b1a0a;color:#e8d4b8;vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tr.row{cursor:pointer;transition:background .12s}
+tr.row:hover td{background:#2b1608}
+tr.row.hot td:first-child{box-shadow:inset 2px 0 0 #fbbf24}
+td.ops{white-space:nowrap}
+td .muted,.muted{color:#7d6045;font-size:11px}
+td.strong{color:#fde9c0;font-weight:600}
+.empty{text-align:center;color:#7d6045;padding:22px 0!important;font-size:12px}
+
+/* 状态胶囊 */
+.pill{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:20px;border:1px solid;white-space:nowrap;line-height:1.55}
+.pill.wait{color:#fbbf24;border-color:rgba(251,191,36,.42);background:rgba(251,191,36,.1)}
+.pill.ok{color:#8fd6a0;border-color:rgba(120,200,140,.36);background:rgba(120,200,140,.1)}
+.pill.mute{color:#9c7d5c;border-color:#3b2412;background:#1a0d05}
+.pill.bad{color:#f0a08c;border-color:rgba(200,110,90,.4);background:rgba(200,110,90,.1)}
+.pill.warn{color:#f0c07a;border-color:rgba(240,192,122,.36);background:rgba(240,192,122,.08)}
+.conf{display:inline-flex;align-items:center;gap:5px}
+.conf .bar{width:44px;height:4px;border-radius:3px;background:#3b2412;overflow:hidden}
+.conf .bar i{display:block;height:100%;background:linear-gradient(90deg,#b45309,#fbbf24)}
+
+/* ================= 详情抽屉 ================= */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:376px;z-index:90;background:#1c0e05;
+  border-left:1px solid #4a2a10;box-shadow:-22px 0 44px -26px #000;
+  transform:translateX(102%);transition:transform .22s cubic-bezier(.3,.9,.3,1);
+  display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dw-hd{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #3b2412;
+  background:linear-gradient(180deg,#2b1608,#1c0e05)}
+.dw-hd .tt{font-size:13px;font-weight:600;color:#fde9c0}
+.dw-hd .sub{font-size:10.5px;color:#8a6a48}
+.dw-hd .x{margin-left:auto;width:22px;height:22px;border:1px solid #4a2a10;border-radius:4px;background:#241505;
+  color:#c2a07a;cursor:pointer;font-size:13px;line-height:1}
+.dw-hd .x:hover{border-color:#b45309;color:#fbbf24}
+.dw-bd{flex:1 1 auto;overflow:auto;padding:12px}
+.dw-ft{flex:0 0 auto;display:flex;gap:8px;padding:10px 12px;border-top:1px solid #3b2412;background:#1a0d05}
+
+.lensbox{position:relative;border:1px solid #3b2412;border-radius:6px;background:radial-gradient(circle at 50% 45%,#2a1508,#150b04);
+  padding:6px;margin-bottom:10px}
+.lens{width:100%;height:auto;display:block}
+.lensbox .lbl{position:absolute;left:11px;top:10px;font-size:10px;color:#a98a68;letter-spacing:1px}
+.lensbox .rt{position:absolute;right:11px;top:10px;font-size:10px;color:#fbbf24}
+
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.kv .cell{border:1px solid #33200c;border-radius:5px;background:#201005;padding:6px 8px}
+.kv .k{font-size:10px;color:#8a6a48}
+.kv .v{font-size:12.5px;color:#fde9c0}
+.sec-t{font-size:11px;color:#c2a07a;letter-spacing:.6px;margin:10px 0 6px;padding-bottom:4px;border-bottom:1px solid #2e1a09}
+.note{font-size:11.5px;color:#d9c3a4;line-height:1.7;border:1px solid #33200c;border-radius:5px;background:#201005;padding:8px 9px}
+.trace{list-style:none;font-size:11.5px;color:#c2a07a}
+.trace li{position:relative;padding:0 0 8px 14px;line-height:1.5}
+.trace li::before{content:"";position:absolute;left:2px;top:6px;width:5px;height:5px;border-radius:50%;background:#b45309}
+.trace li:last-child{padding-bottom:0}
+.trace li b{color:#fde9c0;font-weight:600}
+
+/* ================= 炉群卡片 ================= */
+.fleet{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:9px;padding:11px}
+.fcard{border:1px solid #3b2412;border-radius:6px;background:linear-gradient(180deg,#26140a,#1e1005);
+  padding:8px 9px;cursor:pointer;transition:.16s;position:relative;overflow:hidden}
+.fcard:hover{border-color:#b45309;transform:translateY(-1px);box-shadow:0 10px 20px -16px #fbbf24}
+.fcard.alert{border-color:rgba(200,110,90,.4)}
+.fcard .hd{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.fcard .no{font-size:13px;font-weight:700;color:#fde9c0;letter-spacing:.4px}
+.fcard .hd .pill{margin-left:auto}
+.fcard .ln{display:flex;justify-content:space-between;font-size:11.5px;padding:1.5px 0;color:#a98a68}
+.fcard .ln b{color:#e8d4b8;font-weight:600}
+.fcard .bar{margin-top:6px;height:3px;border-radius:3px;background:#3b2412;overflow:hidden}
+.fcard .bar i{display:block;height:100%;background:linear-gradient(90deg,#b45309,#fbbf24)}
+
+/* ================= 表单 ================= */
+.form{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;padding:11px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field.full{grid-column:1 / -1}
+.field label{font-size:11px;color:#a98a68}
+.field label .req{color:#f0a08c;margin-left:2px}
+.field input,.field select,.field textarea{width:100%;border:1px solid #4a2a10;border-radius:5px;background:#170c05;
+  color:#f7ead8;font-size:12.5px;padding:6px 8px;outline:none;font-family:inherit;transition:.14s}
+.field textarea{resize:vertical;min-height:58px;line-height:1.6}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#b45309;box-shadow:0 0 0 2px rgba(180,83,9,.2)}
+.field.bad input,.field.bad select,.field.bad textarea{border-color:#a13a2a;box-shadow:0 0 0 2px rgba(161,58,42,.18)}
+.field .err{font-size:10.5px;color:#f0a08c;display:none}
+.field.bad .err{display:block}
+.formft{grid-column:1 / -1;display:flex;align-items:center;gap:9px;padding-top:2px}
+.formft .hintline{margin-left:auto}
+
+/* ================= 页脚与提示 ================= */
+.pgfoot{flex:0 0 auto;padding:2px 16px 10px;font-size:10.5px;color:#6b4a26;display:flex;gap:10px;flex-wrap:wrap}
+.pgfoot .sp{margin-left:auto}
+.toasts{position:fixed;right:14px;bottom:14px;z-index:120;display:flex;flex-direction:column;gap:7px;align-items:flex-end}
+.toast{min-width:212px;max-width:330px;background:#2a1708;border:1px solid #4a2a10;border-left:2px solid #fbbf24;
+  border-radius:5px;padding:7px 10px;font-size:11.5px;color:#f1e2cd;
+  box-shadow:0 14px 30px -18px #000;animation:tin .2s ease-out}
+.toast.bad{border-left-color:#c86e5a}
+.toast.ok{border-left-color:#78c88c}
+@keyframes tin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* 运营说明页 */
+.notes{padding:12px 14px;font-size:12px;color:#d9c3a4;line-height:1.9}
+.notes h3{font-size:12.5px;color:#fde9c0;font-weight:600;margin:12px 0 5px}
+.notes h3:first-child{margin-top:0}
+.notes ul{list-style:none}
+.notes li{padding-left:12px;position:relative}
+.notes li::before{content:"";position:absolute;left:2px;top:11px;width:4px;height:4px;border-radius:50%;background:#b45309}
+.notes b{color:#fbbf24;font-weight:600}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+      <defs><linearGradient id="mkG" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fde9c0"/><stop offset="52%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#b45309"/>
+      </linearGradient></defs>
+      <path d="M16 2.6 28 9v14L16 29.4 4 23V9z" fill="none" stroke="url(#mkG)" stroke-width="1.5" opacity=".9"/>
+      <path d="M11 23V13.5c0-2.8 2.2-5 5-5s5 2.2 5 5V23" fill="none" stroke="url(#mkG)" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M8.4 23h15.2" stroke="url(#mkG)" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="16" cy="15" r="2.4" fill="#fde9c0"/>
+    </svg>
+    <div>
+      <div class="brand-name">成均AI</div>
+      <div class="brand-sub">CHENGJUN INTELLIGENCE</div>
+    </div>
+  </div>
+  <a class="gohome" href="index.html" title="返回首页" style="display:inline-flex;align-items:center;gap:5px;margin-left:14px;padding:3px 10px;border:1px solid currentColor;border-radius:999px;font-size:11.5px;color:inherit;text-decoration:none;opacity:.75;white-space:nowrap">← 返回首页</a>
+  <div class="tb-div"></div>
+  <div class="site">
+    <b>晶华多晶硅基地</b>
+    <span class="tag">还原车间 · 三号厂房</span>
+    <span class="chip" id="agentChip"><span class="dot"></span><span id="agentChipTxt">智能体值守中</span></span>
+  </div>
+
+  <div class="tb-right">
+    <div class="search" id="searchWrap">
+      <svg class="ic" viewBox="0 0 16 16" fill="none" stroke-width="1.6">
+        <circle cx="7" cy="7" r="4.6"/><path d="M10.5 10.5 14 14" stroke-linecap="round"/>
+      </svg>
+      <input id="globalSearch" type="text" placeholder="搜索炉号 / 结论 / 参数" autocomplete="off">
+    </div>
+    <button class="agentbtn on" id="agentBtn" title="开启或停止成均AI 炉况智能体">
+      <span class="sw"></span><span id="agentBtnTxt">智能体运行中</span>
+    </button>
+    <div class="clock">
+      <div class="t mono" id="clockT">--:--:--</div>
+      <div class="d" id="clockD">——</div>
+    </div>
+    <div class="user">
+      <div class="avatar">陈</div>
+      <div>
+        <div class="un">陈志远</div>
+        <div class="ur">值班工程师 · 甲班</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidenav">
+    <div class="navsec">值班作业</div>
+    <button class="nav on" data-page="inspect">
+      <svg viewBox="0 0 16 16"><circle cx="7.4" cy="7.4" r="4.6"/><path d="M10.8 10.8 14 14" stroke-linecap="round"/></svg>
+      <span class="lbl">炉况巡检</span><span class="bdg" id="navBadgeInspect">0</span>
+    </button>
+    <button class="nav" data-page="alarm">
+      <svg viewBox="0 0 16 16"><path d="M8 2.4 14 13H2z" stroke-linejoin="round"/><path d="M8 6.6v3" stroke-linecap="round"/><circle cx="8" cy="11.3" r=".7" fill="currentColor" stroke="none"/></svg>
+      <span class="lbl">告警处理</span><span class="bdg" id="navBadgeAlarm">0</span>
+    </button>
+    <button class="nav" data-page="history">
+      <svg viewBox="0 0 16 16"><rect x="2.4" y="3.2" width="11.2" height="10.4" rx="1.4"/><path d="M2.4 6.4h11.2M5.8 3.2v-1M10.2 3.2v-1" stroke-linecap="round"/></svg>
+      <span class="lbl">巡检记录</span>
+    </button>
+    <button class="nav" data-page="fleet">
+      <svg viewBox="0 0 16 16"><rect x="2.2" y="2.6" width="4.8" height="4.8" rx="1"/><rect x="9" y="2.6" width="4.8" height="4.8" rx="1"/><rect x="2.2" y="8.8" width="4.8" height="4.8" rx="1"/><rect x="9" y="8.8" width="4.8" height="4.8" rx="1"/></svg>
+      <span class="lbl">炉群档案</span>
+    </button>
+    <div class="navsec">班务</div>
+    <button class="nav" data-page="shift">
+      <svg viewBox="0 0 16 16"><path d="M2.6 4.6h5.2v8.8H2.6z"/><path d="M8.6 7h4.8v6.4H8.6z"/><path d="M4.2 7h1.8M4.2 9.2h1.8" stroke-linecap="round"/></svg>
+      <span class="lbl">交接班</span>
+    </button>
+    <button class="nav" data-page="notes">
+      <svg viewBox="0 0 16 16"><path d="M3.4 2.6h9.2v10.8H3.4z"/><path d="M5.6 5.6h4.8M5.6 8h4.8M5.6 10.4h3" stroke-linecap="round"/></svg>
+      <span class="lbl">运营说明</span>
+    </button>
+    <div class="navfoot">
+      <div>班次 <span class="k" id="navShift">甲班 08:00-20:00</span></div>
+      <div>在岗 <span class="k">陈志远 / 孙桂芳</span></div>
+      <div>下一轮巡检 <span class="k mono" id="navNext">--</span></div>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- ① 炉况巡检 -->
+    <section class="page on" id="page-inspect">
+      <div class="phead">
+        <h1>炉况巡检</h1>
+        <span class="desc">成均AI 炉况智能体按小时巡视 12 台还原炉视镜与炉况参数，识别结论需值班工程师确认后入档</span>
+        <div class="right"><span class="hintline" id="inspectHint">—</span></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hd">
+          <span class="tt">巡检任务清单</span>
+          <span class="sub" id="taskSub">—</span>
+          <div class="right">
+            <div class="seg" id="taskSeg">
+              <button data-tf="all" class="on">全部</button>
+              <button data-tf="待确认">待确认</button>
+              <button data-tf="已确认">已确认</button>
+              <button data-tf="已忽略">已忽略</button>
+            </div>
+            <button class="btn sm" id="btnManualPoll">手动补巡一次</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <span class="hintline">点击任意一行查看视镜画面与炉况参数</span>
+          <span class="spacer"></span>
+          <span class="hintline">智能体状态 <b id="inspectAgentTxt">运行中</b></span>
+        </div>
+        <div class="panel-bd tblwrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:74px">时间</th>
+                <th style="width:72px">炉号</th>
+                <th>识别结论</th>
+                <th style="width:96px">置信度</th>
+                <th style="width:112px">建议动作</th>
+                <th style="width:74px">状态</th>
+                <th style="width:126px">操作</th>
+              </tr>
+            </thead>
+            <tbody id="taskBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ② 告警处理 -->
+    <section class="page" id="page-alarm">
+      <div class="phead">
+        <h1>告警处理</h1>
+        <span class="desc">成均AI 给出的自动调参建议以工单形式下发，采纳后直接回写炉参数并记入调整历史</span>
+        <div class="right"><span class="hintline" id="alarmHint">—</span></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hd">
+          <span class="tt">调参告警工单</span>
+          <span class="sub" id="alarmSub">—</span>
+          <div class="right">
+            <div class="seg" id="alarmSeg">
+              <button data-af="all" class="on">全部</button>
+              <button data-af="待处理">待处理</button>
+              <button data-af="已采纳">已采纳</button>
+              <button data-af="已驳回">已驳回</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel-bd tblwrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:70px">炉号</th>
+                <th style="width:96px">参数</th>
+                <th style="width:88px">当前值</th>
+                <th style="width:88px">建议值</th>
+                <th>依据</th>
+                <th style="width:74px">状态</th>
+                <th style="width:132px">操作</th>
+              </tr>
+            </thead>
+            <tbody id="alarmBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hd">
+          <span class="tt">参数调整历史</span>
+          <span class="sub">采纳动作按时间倒序留痕，可追溯到人</span>
+          <div class="right"><span class="hintline" id="adjSub">—</span></div>
+        </div>
+        <div class="panel-bd tblwrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:88px">时间</th>
+                <th style="width:70px">炉号</th>
+                <th style="width:96px">参数</th>
+                <th style="width:88px">调整前</th>
+                <th style="width:88px">调整后</th>
+                <th style="width:88px">操作人</th>
+                <th>备注</th>
+              </tr>
+            </thead>
+            <tbody id="adjBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ③ 巡检记录 -->
+    <section class="page" id="page-history">
+      <div class="phead">
+        <h1>巡检记录</h1>
+        <span class="desc">历史巡检结论与处置结果查询，支持炉号与时间段双重筛选</span>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hd">
+          <span class="tt">记录筛选</span>
+          <div class="right"><span class="hintline" id="histSub">—</span></div>
+        </div>
+        <div class="toolbar">
+          <span class="hintline">炉号</span>
+          <select id="histFurnace" class="btn sm" style="height:26px;padding:0 6px"></select>
+          <span class="hintline" style="margin-left:6px">时间段</span>
+          <select id="histRange" class="btn sm" style="height:26px;padding:0 6px">
+            <option value="today">今日</option>
+            <option value="7">近 7 日</option>
+            <option value="30" selected>近 30 日</option>
+          </select>
+          <span class="hintline" style="margin-left:6px">处置</span>
+          <select id="histResult" class="btn sm" style="height:26px;padding:0 6px">
+            <option value="all">全部</option>
+            <option value="已处置">已处置</option>
+            <option value="已忽略">已忽略</option>
+          </select>
+          <span class="spacer"></span>
+          <button class="btn sm" id="histReset">重置筛选</button>
+        </div>
+        <div class="panel-bd tblwrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:80px">日期</th>
+                <th style="width:70px">时间</th>
+                <th style="width:72px">炉号</th>
+                <th>识别结论</th>
+                <th style="width:96px">置信度</th>
+                <th style="width:112px">建议动作</th>
+                <th style="width:78px">处置</th>
+                <th style="width:88px">工程师</th>
+              </tr>
+            </thead>
+            <tbody id="histBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ④ 炉群档案 -->
+    <section class="page" id="page-fleet">
+      <div class="phead">
+        <h1>炉群档案</h1>
+        <span class="desc">三号厂房 12 台还原炉档案与实时炉况，点击卡片查看生长曲线与巡检摘要</span>
+        <div class="right"><span class="hintline" id="fleetHint">—</span></div>
+      </div>
+      <div class="panel">
+        <div class="panel-hd">
+          <span class="tt">炉群清单</span>
+          <span class="sub">温度 / 压力 / 电流为最近一次采集值</span>
+          <div class="right">
+            <div class="seg" id="fleetSeg">
+              <button data-ff="all" class="on">全部</button>
+              <button data-ff="运行">运行</button>
+              <button data-ff="关注">关注</button>
+              <button data-ff="停炉">停炉</button>
+            </div>
+          </div>
+        </div>
+        <div class="fleet" id="fleetGrid"></div>
+      </div>
+    </section>
+
+    <!-- ⑤ 交接班 -->
+    <section class="page" id="page-shift">
+      <div class="phead">
+        <h1>交接班</h1>
+        <span class="desc">甲班与乙班交接炉况、未闭环告警与巡检遗留事项，交接单入档后不可修改</span>
+        <div class="right"><span class="hintline" id="shiftHint">—</span></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hd">
+          <span class="tt">新建交接单</span>
+          <span class="sub">带 * 为必填，填写完整后方可提交</span>
+        </div>
+        <form class="form" id="shiftForm" novalidate>
+          <div class="field" id="f-class">
+            <label>班次<span class="req">*</span></label>
+            <select id="sfClass">
+              <option value="">请选择班次</option>
+              <option value="甲班 08:00-20:00">甲班 08:00-20:00</option>
+              <option value="乙班 20:00-08:00">乙班 20:00-08:00</option>
+            </select>
+            <span class="err">请选择本班班次</span>
+          </div>
+          <div class="field" id="f-from">
+            <label>交班人<span class="req">*</span></label>
+            <input id="sfFrom" type="text" value="陈志远" autocomplete="off">
+            <span class="err">交班人不能为空</span>
+          </div>
+          <div class="field" id="f-to">
+            <label>接班人<span class="req">*</span></label>
+            <input id="sfTo" type="text" placeholder="填写接班人姓名" autocomplete="off">
+            <span class="err">接班人不能为空，且不能与交班人相同</span>
+          </div>
+          <div class="field" id="f-fleet">
+            <label>炉群总体状态<span class="req">*</span></label>
+            <select id="sfFleet">
+              <option value="">请选择炉群状态</option>
+              <option value="平稳">平稳</option>
+              <option value="轻度过热，已降载">轻度过热，已降载</option>
+              <option value="局部异常待跟进">局部异常待跟进</option>
+            </select>
+            <span class="err">请选择炉群总体状态</span>
+          </div>
+          <div class="field full" id="f-open">
+            <label>未闭环事项<span class="req">*</span></label>
+            <textarea id="sfOpen" placeholder="写明仍需跟进的事项，至少 6 个字"></textarea>
+            <span class="err">未闭环事项不少于 6 个字</span>
+          </div>
+          <div class="field full" id="f-note">
+            <label>备注</label>
+            <textarea id="sfNote" placeholder="选填：工具、备件、交接提醒等"></textarea>
+            <span class="err"></span>
+          </div>
+          <div class="formft">
+            <button class="btn gold" type="submit" id="sfSubmit">提交交接单</button>
+            <button class="btn" type="button" id="sfReset">重置</button>
+            <span class="hintline" id="sfTip">提交后将写入交接班记录，并同步至工艺主任 孙桂芳</span>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hd">
+          <span class="tt">交接班记录</span>
+          <div class="right"><span class="hintline" id="shiftSub">—</span></div>
+        </div>
+        <div class="panel-bd tblwrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:88px">日期</th>
+                <th style="width:150px">班次</th>
+                <th style="width:88px">交班人</th>
+                <th style="width:88px">接班人</th>
+                <th style="width:124px">炉群状态</th>
+                <th>未闭环事项</th>
+              </tr>
+            </thead>
+            <tbody id="shiftBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑥ 运营说明 -->
+    <section class="page" id="page-notes">
+      <div class="phead">
+        <h1>运营说明</h1>
+        <span class="desc">本工作台的运行口径、试点效果与数据来源说明</span>
+      </div>
+      <div class="panel">
+        <div class="panel-hd"><span class="tt">运行口径与试点效果</span></div>
+        <div class="notes">
+          <h3>一、系统定位</h3>
+          <ul>
+            <li>本工作台是晶华多晶硅基地还原车间值班岗位的日常作业界面，服务对象为值班工程师与工艺主任。</li>
+            <li>成均AI 炉况智能体承担 7×24 小时视镜巡检与炉况判读，识别结论与调参建议进入待确认清单，处置权仍在值班工程师。</li>
+            <li>所有动作留痕：巡检结论、告警处置、参数调整、交接单据均可按炉号与时间追溯。</li>
+          </ul>
+          <h3>二、试点效果</h3>
+          <ul>
+            <li>巡检频次由每班 1 次人工巡视提升为 7×24 连续巡检，视镜判读间隔缩短到每小时一轮。</li>
+            <li>炉批仍需人工介入调整的比例为 <b>92.5%</b>，智能体在其中承担的判读与建议环节占比持续上升。</li>
+            <li>异常响应从按天汇总跟进，压缩到分钟级推送与处置。</li>
+            <li>按已投运炉台测算，年度综合效益区间为 <b>200~500 万元</b>，投入回本周期 <b>6~12 个月</b>。</li>
+          </ul>
+          <h3>三、数据口径</h3>
+          <ul>
+            <li>炉温、炉压、电流取自还原炉控制系统采集周期内的最新一帧。</li>
+            <li>置信度为成均AI 视镜识别模型对本次判读结论的自评分，低于 85% 时进入重点关注。</li>
+            <li>巡检记录默认展示近 30 日，可按炉号与时间段组合筛选。</li>
+          </ul>
+          <div class="fine">本页仅说明运行口径与试点统计，数值以车间月度运行报表为准。</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer class="pgfoot">
+  <span>成均AI · 还原炉智能体监控中心</span>
+  <span>晶华多晶硅基地 还原车间 三号厂房</span>
+  <span>本机离线运行</span>
+  <span class="sp" id="footRight">—</span>
+</footer>
+
+<!-- 详情抽屉 -->
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="dw-hd">
+    <div>
+      <div class="tt" id="dwTitle">巡检详情</div>
+      <div class="sub" id="dwSub">—</div>
+    </div>
+    <button class="x" id="dwClose" title="关闭">×</button>
+  </div>
+  <div class="dw-bd" id="dwBody"></div>
+  <div class="dw-ft" id="dwFoot"></div>
+</aside>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+(function(){
+'use strict';
+
+var $ = function(s, r){ return (r || document).querySelector(s); };
+var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
+  return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c];
+}); };
+
+/* ---------- 固定种子伪随机，首屏稳定 ---------- */
+var seed = 20260117;
+function rnd(){ seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+function ri(a, b){ return a + Math.floor(rnd() * (b - a + 1)); }
+function pick(arr){ return arr[Math.floor(rnd() * arr.length)]; }
+function pad(n){ return n < 10 ? '0' + n : '' + n; }
+function hhmm(d){ return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function mmdd(d){ return pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+
+/* ---------- 基础字典 ---------- */
+var CONCLUSIONS = [
+  '视镜辉光均匀，沉积速率正常',
+  '视镜出现雾状沉积，尾部温度偏低',
+  '辉光偏暗，检测到局部过热',
+  '视镜角部结晶，气流分布不均',
+  '视镜流化异常，配比可能偏移',
+  '视镜边缘有挂料，建议降载核查'
+];
+var ACTIONS = ['维持现参数', '降载 5%', '升温 15 ℃', '调整配比', '降压 0.02 MPa'];
+var ENGINEERS = ['陈志远', '孙桂芳'];
+
+/* ---------- 炉群档案 ---------- */
+function makeCurve(base, up){
+  var out = [], v = base;
+  for (var i = 0; i < 24; i++){
+    v = v + up + (rnd() - 0.5) * 3.2;
+    out.push(+v.toFixed(1));
+  }
+  return out;
+}
+
+var FA = [
+  ['R-01','还原',1082,0.36,4280,70,180,'运行'], ['R-02','还原',1076,0.35,4210,68,176,'运行'],
+  ['R-03','升温',1048,0.28,3120,52,120,'运行'], ['R-04','还原',1091,0.37,4315,72,184,'关注'],
+  ['R-05','装棒',212,0.05,0,0,0,'运行'],      ['R-06','还原',1079,0.35,4238,69,178,'运行'],
+  ['R-07','停炉',308,0.08,0,0,0,'停炉'],      ['R-08','还原',1088,0.36,4296,71,182,'关注'],
+  ['R-09','检修',28,0.00,0,0,0,'停炉'],       ['R-10','还原',1074,0.34,4185,67,174,'运行'],
+  ['R-11','升温',1052,0.29,3186,54,124,'运行'], ['R-12','还原',1085,0.36,4266,70,179,'运行']
+];
+var furnaces = FA.map(function(r){
+  var f = { id:r[0], stage:r[1], temp:r[2], press:r[3], cur:r[4], h2:r[5], tcs:r[6], status:r[7] };
+  f.curve = makeCurve(r[1] === '还原' ? 118 + ri(0, 9) : 62 + ri(0, 9), r[1] === '还原' ? 2.4 : 0.9);
+  return f;
+});
+
+var FURNACE_IDS = furnaces.map(function(f){ return f.id; });
+function getFurnace(id){
+  for (var i = 0; i < furnaces.length; i++){ if (furnaces[i].id === id) return furnaces[i]; }
+  return null;
+}
+
+/* ---------- 巡检任务 ---------- */
+var taskSeq = 1000;
+function newTaskId(){ taskSeq += 1; return 'T' + taskSeq; }
+
+function taskTimeAgo(min){
+  var d = new Date(Date.now() - min * 60000);
+  return hhmm(d);
+}
+
+function buildTask(minAgo, status, furnaceId){
+  var f = furnaceId || pick(FURNACE_IDS);
+  var concl = pick(CONCLUSIONS);
+  var conf = ri(72, 99);
+  return {
+    id: newTaskId(),
+    time: taskTimeAgo(minAgo),
+    furnace: f,
+    conclusion: concl,
+    conf: conf,
+    action: pick(ACTIONS),
+    status: status || '待确认',
+    by: ''
+  };
+}
+
+var tasks = [];
+(function seedTasks(){
+  var plan = [
+    [3, '待确认'], [26, '待确认'], [58, '待确认'], [91, '待确认'], [118, '待确认'],
+    [146, '已确认'], [172, '已忽略'], [198, '已确认'], [226, '已确认'], [251, '已忽略'],
+    [277, '已确认'], [303, '已确认'], [331, '已忽略'], [356, '已确认']
+  ];
+  plan.forEach(function(p){
+    var t = buildTask(p[0], p[1]);
+    if (p[1] !== '待确认') t.by = pick(ENGINEERS);
+    tasks.push(t);
+  });
+})();
+
+/* ---------- 调参告警工单 ---------- */
+var alarmSeq = 500;
+var alarms = [
+  { id:'A501', furnace:'R-04', param:'炉温', unit:'℃', cur:1091, sug:1082,
+    basis:'视镜角部出现结晶，辉光偏亮，判读过热倾向', status:'待处理' },
+  { id:'A502', furnace:'R-08', param:'炉压', unit:'MPa', cur:0.36, sug:0.34,
+    basis:'尾部沉积速率高于头部，压差偏离该阶段的稳定区间', status:'待处理' },
+  { id:'A503', furnace:'R-03', param:'电流', unit:'A', cur:3120, sug:3260,
+    basis:'升温段斜率低于计划曲线，硅棒受热不足', status:'待处理' },
+  { id:'A504', furnace:'R-12', param:'氢气流量', unit:'m³/h', cur:70, sug:74,
+    basis:'视镜流化异常，配比判定为偏三氯氢硅', status:'待处理' },
+  { id:'A505', furnace:'R-11', param:'三氯氢硅流量', unit:'kg/h', cur:124, sug:118,
+    basis:'升温中段沉积偏快，需下调进料以守住目标直径', status:'待处理' },
+  { id:'A506', furnace:'R-02', param:'炉温', unit:'℃', cur:1076, sug:1079,
+    basis:'辉光略暗，头部温度低于该阶段下限', status:'已采纳' },
+  { id:'A507', furnace:'R-10', param:'炉压', unit:'MPa', cur:0.34, sug:0.35,
+    basis:'连续两轮巡检压力偏低，沉积均匀性下降', status:'已驳回' },
+  { id:'A508', furnace:'R-06', param:'氢气流量', unit:'m³/h', cur:69, sug:71,
+    basis:'辉光亮度下降，回氢比例需要小幅上调', status:'已采纳' }
+];
+
+/* ---------- 参数调整历史 ---------- */
+var adjustLog = [
+  { time:'08:42', furnace:'R-06', param:'氢气流量', from:'69 m³/h', to:'71 m³/h', by:'陈志远', note:'按成均AI 建议微调，辉光已回稳' },
+  { time:'07:15', furnace:'R-02', param:'炉温', from:'1076 ℃', to:'1079 ℃', by:'孙桂芳', note:'头部温度补齐，后续三轮巡检正常' },
+  { time:'06:03', furnace:'R-10', param:'炉压', from:'0.33 MPa', to:'0.34 MPa', by:'陈志远', note:'压力补至阶段下限，观察沉积均匀性' }
+];
+
+/* ---------- 巡检记录（历史） ---------- */
+var history = [];
+(function seedHistory(){
+  var rows = [
+    [0,'06:20','R-01',0,'已处置'], [0,'05:14','R-02',1,'已处置'], [0,'04:08','R-04',2,'已处置'],
+    [1,'23:40','R-06',3,'已处置'], [1,'22:35','R-08',4,'已忽略'], [1,'21:12','R-10',5,'已处置'],
+    [2,'14:32','R-11',0,'已处置'], [2,'11:07','R-05',1,'已忽略'], [3,'09:44','R-07',2,'已处置'],
+    [4,'20:05','R-01',4,'已处置'], [5,'15:22','R-04',6,'已处置'], [6,'13:11','R-06',7,'已忽略'],
+    [7,'10:48','R-08',0,'已处置'], [9,'21:54','R-11',2,'已处置'], [10,'19:33','R-12',3,'已忽略'],
+    [14,'12:42','R-05',5,'已处置'], [19,'20:21','R-09',7,'已处置'], [25,'14:09','R-04',1,'已处置']
+  ];
+  rows.forEach(function(r, i){
+    var d = new Date(); d.setDate(d.getDate() - r[0]);
+    var act = ACTIONS[r[3] % ACTIONS.length];
+    history.push({
+      id:'H' + (900 - i),
+      day:r[0],
+      date:mmdd(d),
+      time:r[1],
+      furnace:r[2],
+      conclusion:CONCLUSIONS[r[3] % CONCLUSIONS.length],
+      conf:ri(74, 99),
+      action:act,
+      result:r[4],
+      by:ENGINEERS[i % 2]
+    });
+  });
+})();
+
+/* ---------- 交接班记录 ---------- */
+var shifts = [
+  { date:(function(){var d=new Date();return mmdd(d);})(), cls:'乙班 20:00-08:00', from:'孙桂芳', to:'陈志远',
+    fleet:'轻度过热，已降载', open:'R-04 角部结晶，需连续三轮视镜跟踪；R-09 检修备件待领。' },
+  { date:(function(){var d=new Date();d.setDate(d.getDate()-1);return mmdd(d);})(), cls:'甲班 08:00-20:00', from:'陈志远', to:'孙桂芳',
+    fleet:'平稳', open:'R-08 尾部沉积偏快，已按建议下调压差，交接后复核。' },
+  { date:(function(){var d=new Date();d.setDate(d.getDate()-2);return mmdd(d);})(), cls:'乙班 20:00-08:00', from:'孙桂芳', to:'陈志远',
+    fleet:'局部异常待跟进', open:'R-11 升温斜率偏低，已追加电流，观察至下一轮巡检。' }
+];
+
+/* ---------- 全局状态 ---------- */
+var state = {
+  page:'inspect',
+  agentOn:true,
+  tFilter:'all',
+  aFilter:'all',
+  fFilter:'all',
+  q:'',
+  histFurnace:'all',
+  histRange:'30',
+  histResult:'all',
+  countdown:26
+};
+
+/* ---------- 通用渲染片段 ---------- */
+function pillOf(status){
+  var cls = 'mute';
+  if (status === '待确认' || status === '待处理') cls = 'wait';
+  else if (status === '已确认' || status === '已采纳' || status === '已处置') cls = 'ok';
+  else if (status === '已忽略' || status === '已驳回') cls = 'mute';
+  else if (status === '关注') cls = 'warn';
+  else if (status === '停炉' || status === '检修') cls = 'bad';
+  else if (status === '运行') cls = 'ok';
+  return '<span class="pill ' + cls + '">' + esc(status) + '</span>';
+}
+function confCell(v){
+  return '<span class="conf"><span class="mono">' + v + '%</span>'
+    + '<span class="bar"><i style="width:' + v + '%"></i></span></span>';
+}
+function hit(text){
+  return !state.q || String(text).toLowerCase().indexOf(state.q.toLowerCase()) >= 0;
+}
+
+function toast(msg, kind){
+  var box = $('#toasts');
+  var el = document.createElement('div');
+  el.className = 'toast' + (kind ? ' ' + kind : '');
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(function(){
+    el.style.transition = 'opacity .2s, transform .2s';
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(6px)';
+    setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 220);
+  }, 2600);
+}
+
+/* ---------- ① 巡检任务渲染 ---------- */
+function renderTasks(){
+  var rows = tasks.filter(function(t){
+    if (state.tFilter !== 'all' && t.status !== state.tFilter) return false;
+    return hit(t.furnace + t.conclusion + t.action);
+  });
+  var body = $('#taskBody');
+  if (!rows.length){
+    body.innerHTML = '<tr><td colspan="7" class="empty">当前条件下没有巡检任务</td></tr>';
+  } else {
+    body.innerHTML = rows.map(function(t){
+      var ops = t.status === '待确认'
+        ? '<button class="mini gold" data-act="confirm" data-id="' + t.id + '">确认</button>'
+          + '<button class="mini bad" data-act="ignore" data-id="' + t.id + '">忽略</button>'
+        : '<span class="muted">已入档</span>';
+      return '<tr class="row' + (t.status === '待确认' ? ' hot' : '') + '" data-task="' + t.id + '">'
+        + '<td class="mono">' + esc(t.time) + '</td>'
+        + '<td class="mono strong">' + esc(t.furnace) + '</td>'
+        + '<td>' + esc(t.conclusion) + '</td>'
+        + '<td>' + confCell(t.conf) + '</td>'
+        + '<td>' + esc(t.action) + '</td>'
+        + '<td>' + pillOf(t.status) + '</td>'
+        + '<td class="ops">' + ops + '</td>'
+        + '</tr>';
+    }).join('');
+  }
+  var pend = tasks.filter(function(t){ return t.status === '待确认'; }).length;
+  var bdg = $('#navBadgeInspect');
+  bdg.textContent = pend;
+  bdg.className = 'bdg' + (pend ? ' on' : '');
+  $('#taskSub').textContent = '共 ' + tasks.length + ' 条 · 待确认 ' + pend + ' 条';
+  $('#inspectHint').innerHTML = '本轮巡视覆盖 <b>' + FURNACE_IDS.length + '</b> 台炉 · 巡视间隔 1 小时';
+  $('#inspectAgentTxt').textContent = state.agentOn ? '运行中' : '已停止';
+}
+
+/* ---------- ② 告警渲染 ---------- */
+function fmtVal(a, v){
+  if (a.param === '炉压') return Number(v).toFixed(2) + ' MPa';
+  if (a.param === '炉温') return v + ' ℃';
+  if (a.param === '电流') return v + ' A';
+  if (a.param === '三氯氢硅流量') return v + ' kg/h';
+  return v + ' m³/h';
+}
+function renderAlarms(){
+  var rows = alarms.filter(function(a){
+    if (state.aFilter !== 'all' && a.status !== state.aFilter) return false;
+    return hit(a.furnace + a.param + a.basis);
+  });
+  var body = $('#alarmBody');
+  if (!rows.length){
+    body.innerHTML = '<tr><td colspan="7" class="empty">当前条件下没有调参工单</td></tr>';
+  } else {
+    body.innerHTML = rows.map(function(a){
+      var ops = a.status === '待处理'
+        ? '<button class="mini gold" data-aact="accept" data-id="' + a.id + '">采纳</button>'
+          + '<button class="mini bad" data-aact="reject" data-id="' + a.id + '">驳回</button>'
+        : '<span class="muted">已处置</span>';
+      return '<tr class="row" data-alarm="' + a.id + '">'
+        + '<td class="mono strong">' + esc(a.furnace) + '</td>'
+        + '<td>' + esc(a.param) + '</td>'
+        + '<td class="mono">' + fmtVal(a, a.cur) + '</td>'
+        + '<td class="mono" style="color:#fbbf24">' + fmtVal(a, a.sug) + '</td>'
+        + '<td style="color:#c2a07a">' + esc(a.basis) + '</td>'
+        + '<td>' + pillOf(a.status) + '</td>'
+        + '<td class="ops">' + ops + '</td>'
+        + '</tr>';
+    }).join('');
+  }
+  var pend = alarms.filter(function(a){ return a.status === '待处理'; }).length;
+  var bdg = $('#navBadgeAlarm');
+  bdg.textContent = pend;
+  bdg.className = 'bdg' + (pend ? ' on' : '');
+  $('#alarmSub').textContent = '共 ' + alarms.length + ' 条 · 待处理 ' + pend + ' 条';
+  $('#alarmHint').innerHTML = '待处理 <b>' + pend + '</b> 条，采纳后回写炉参数';
+  renderAdjust();
+}
+function renderAdjust(){
+  var body = $('#adjBody');
+  if (!adjustLog.length){
+    body.innerHTML = '<tr><td colspan="7" class="empty">暂无参数调整记录</td></tr>';
+  } else {
+    body.innerHTML = adjustLog.map(function(r){
+      return '<tr>'
+        + '<td class="mono">' + esc(r.time) + '</td>'
+        + '<td class="mono strong">' + esc(r.furnace) + '</td>'
+        + '<td>' + esc(r.param) + '</td>'
+        + '<td class="mono">' + esc(r.from) + '</td>'
+        + '<td class="mono" style="color:#fbbf24">' + esc(r.to) + '</td>'
+        + '<td>' + esc(r.by) + '</td>'
+        + '<td style="color:#c2a07a">' + esc(r.note) + '</td>'
+        + '</tr>';
+    }).join('');
+  }
+  $('#adjSub').textContent = '最近 ' + adjustLog.length + ' 条';
+}
+
+/* ---------- ③ 巡检记录渲染 ---------- */
+function rangeLimit(){
+  if (state.histRange === 'today') return 0;
+  return parseInt(state.histRange, 10);
+}
+function renderHistory(){
+  var sel = $('#histFurnace');
+  if (sel.options.length === 0){
+    var opt = '<option value="all">全部炉号</option>';
+    FURNACE_IDS.forEach(function(id){ opt += '<option value="' + id + '">' + id + '</option>'; });
+    sel.innerHTML = opt;
+    sel.value = state.histFurnace;
+  }
+  var lim = rangeLimit();
+  var rows = history.filter(function(h){
+    if (h.day > lim) return false;
+    if (state.histFurnace !== 'all' && h.furnace !== state.histFurnace) return false;
+    if (state.histResult !== 'all' && h.result !== state.histResult) return false;
+    return hit(h.furnace + h.conclusion + h.action);
+  });
+  var body = $('#histBody');
+  if (!rows.length){
+    body.innerHTML = '<tr><td colspan="8" class="empty">该筛选条件下没有巡检记录</td></tr>';
+  } else {
+    body.innerHTML = rows.map(function(h){
+      return '<tr>'
+        + '<td class="mono">' + esc(h.date) + '</td>'
+        + '<td class="mono">' + esc(h.time) + '</td>'
+        + '<td class="mono strong">' + esc(h.furnace) + '</td>'
+        + '<td>' + esc(h.conclusion) + '</td>'
+        + '<td>' + confCell(h.conf) + '</td>'
+        + '<td>' + esc(h.action) + '</td>'
+        + '<td>' + pillOf(h.result) + '</td>'
+        + '<td>' + esc(h.by) + '</td>'
+        + '</tr>';
+    }).join('');
+  }
+  var label = state.histRange === 'today' ? '今日' : ('近 ' + state.histRange + ' 日');
+  $('#histSub').textContent = label + ' · ' + rows.length + ' 条';
+}
+
+/* ---------- ④ 炉群渲染 ---------- */
+function renderFleet(){
+  var rows = furnaces.filter(function(f){
+    if (state.fFilter !== 'all'){
+      if (state.fFilter === '停炉' && f.status !== '停炉') return false;
+      if (state.fFilter !== '停炉' && f.status !== state.fFilter) return false;
+    }
+    return hit(f.id);
+  });
+  var grid = $('#fleetGrid');
+  if (!rows.length){
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#7d6045;font-size:12px;padding:20px 0">没有匹配的炉台</div>';
+  } else {
+    grid.innerHTML = rows.map(function(f){
+      var pct = Math.round((f.temp / 1150) * 100);
+      if (pct > 100) pct = 100;
+      return '<article class="fcard' + (f.status === '关注' ? ' alert' : '') + '" data-furnace="' + f.id + '">'
+        + '<div class="hd"><span class="no mono">' + esc(f.id) + '</span>' + pillOf(f.status) + '</div>'
+        + '<div class="ln"><span>阶段</span><b>' + esc(f.stage) + '</b></div>'
+        + '<div class="ln"><span>温度</span><b class="mono">' + f.temp + ' ℃</b></div>'
+        + '<div class="ln"><span>压力</span><b class="mono">' + f.press.toFixed(2) + ' MPa</b></div>'
+        + '<div class="ln"><span>电流</span><b class="mono">' + f.cur + ' A</b></div>'
+        + '<div class="bar"><i style="width:' + pct + '%"></i></div>'
+        + '</article>';
+    }).join('');
+  }
+  var run = furnaces.filter(function(f){ return f.status === '运行'; }).length;
+  var att = furnaces.filter(function(f){ return f.status === '关注'; }).length;
+  $('#fleetHint').innerHTML = '运行 <b>' + run + '</b> 台 · 关注 <b>' + att + '</b> 台 · 其余停炉检修';
+}
+
+/* ---------- ⑤ 交接班渲染 ---------- */
+function renderShifts(){
+  var body = $('#shiftBody');
+  body.innerHTML = shifts.map(function(s){
+    return '<tr>'
+      + '<td class="mono">' + esc(s.date) + '</td>'
+      + '<td>' + esc(s.cls) + '</td>'
+      + '<td>' + esc(s.from) + '</td>'
+      + '<td>' + esc(s.to) + '</td>'
+      + '<td>' + esc(s.fleet) + '</td>'
+      + '<td style="color:#c2a07a">' + esc(s.open) + '</td>'
+      + '</tr>';
+  }).join('');
+  $('#shiftSub').textContent = '共 ' + shifts.length + ' 份交接单';
+  $('#shiftHint').innerHTML = '本班 <b>甲班</b> · 交接对象 乙班';
+}
+
+/* ---------- 视镜画面与曲线 SVG ---------- */
+function lensSVG(key, hot){
+  var g = 'lg' + key;
+  var rods = '';
+  for (var i = 0; i < 4; i++){
+    var x = 58 + i * 34;
+    rods += '<rect x="' + x + '" y="40" width="8" height="80" rx="4" fill="url(#' + g + 'r)" opacity=".92"/>';
+  }
+  var halo = hot ? '#fde9c0' : '#fbbf24';
+  return '<svg class="lens" viewBox="0 0 220 160" role="img" aria-label="视镜画面">'
+    + '<defs>'
+    + '<radialGradient id="' + g + 'r" cx="50%" cy="42%" r="62%">'
+    + '<stop offset="0%" stop-color="#fff6dd"/><stop offset="46%" stop-color="' + halo + '"/>'
+    + '<stop offset="100%" stop-color="#b45309" stop-opacity=".2"/></radialGradient>'
+    + '<radialGradient id="' + g + 'b" cx="50%" cy="50%" r="52%">'
+    + '<stop offset="0%" stop-color="' + halo + '" stop-opacity=".5"/>'
+    + '<stop offset="68%" stop-color="#b45309" stop-opacity=".12"/>'
+    + '<stop offset="100%" stop-color="#140a05" stop-opacity="0"/></radialGradient>'
+    + '<clipPath id="' + g + 'c"><circle cx="110" cy="80" r="68"/></clipPath>'
+    + '</defs>'
+    + '<circle cx="110" cy="80" r="76" fill="url(#' + g + 'b)"/>'
+    + '<g clip-path="url(#' + g + 'c)">'
+    + '<circle cx="110" cy="80" r="68" fill="#1a0d05"/>'
+    + rods
+    + '<circle cx="110" cy="80" r="34" fill="' + halo + '" opacity=".16"/>'
+    + '</g>'
+    + '<circle cx="110" cy="80" r="68" fill="none" stroke="#4a2a10" stroke-width="3"/>'
+    + '<circle cx="110" cy="80" r="68" fill="none" stroke="' + halo + '" stroke-width="1" opacity=".45" stroke-dasharray="5 9"/>'
+    + '</svg>';
+}
+
+function curveSVG(arr, key){
+  var w = 320, h = 112, pl = 26, pr = 8, pt = 10, pb = 16;
+  var max = Math.max.apply(null, arr), min = Math.min.apply(null, arr);
+  var span = (max - min) || 1;
+  var pts = arr.map(function(v, i){
+    var x = pl + (w - pl - pr) * i / (arr.length - 1);
+    var y = h - pb - (h - pt - pb) * (v - min) / span;
+    return [x, y];
+  });
+  var line = pts.map(function(p){ return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+  var area = pl + ',' + (h - pb) + ' ' + line + ' ' + (w - pr) + ',' + (h - pb);
+  var dots = pts.filter(function(p, i){ return i % 4 === 0; }).map(function(p){
+    return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="1.7" fill="#fde9c0"/>';
+  }).join('');
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto;display:block" role="img" aria-label="生长曲线">'
+    + '<defs><linearGradient id="cv' + key + '" x1="0" y1="0" x2="0" y2="1">'
+    + '<stop offset="0%" stop-color="#fbbf24" stop-opacity=".32"/>'
+    + '<stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/></linearGradient></defs>'
+    + '<line x1="' + pl + '" y1="' + (h - pb) + '" x2="' + (w - pr) + '" y2="' + (h - pb) + '" stroke="#3b2412" stroke-width="1"/>'
+    + '<line x1="' + pl + '" y1="' + pt + '" x2="' + pl + '" y2="' + (h - pb) + '" stroke="#3b2412" stroke-width="1"/>'
+    + '<polygon points="' + area + '" fill="url(#cv' + key + ')"/>'
+    + '<polyline points="' + line + '" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-linejoin="round"/>'
+    + dots
+    + '<text x="' + pl + '" y="8" fill="#8a6a48" font-size="8">' + max.toFixed(1) + '</text>'
+    + '<text x="' + pl + '" y="' + (h - 4) + '" fill="#8a6a48" font-size="8">' + min.toFixed(1) + '</text>'
+    + '</svg>';
+}
+
+/* ---------- 抽屉：巡检详情 ---------- */
+function openTask(id){
+  var t = null;
+  for (var i = 0; i < tasks.length; i++){ if (tasks[i].id === id) t = tasks[i]; }
+  if (!t) return;
+  var f = getFurnace(t.furnace) || furnaces[0];
+  $('#dwTitle').textContent = '巡检详情 · ' + t.furnace;
+  $('#dwSub').textContent = t.time + ' · 成均AI 炉况智能体判读';
+  var hot = t.conf >= 92;
+  var html = ''
+    + '<div class="lensbox">'
+    +   '<span class="lbl">视镜画面</span>'
+    +   '<span class="rt">' + (hot ? '辉光饱满' : '辉光正常') + '</span>'
+    +   lensSVG(t.id.replace(/\D/g, ''), hot)
+    + '</div>'
+    + '<div class="kv">'
+    +   '<div class="cell"><div class="k">炉温</div><div class="v mono">' + f.temp + ' ℃</div></div>'
+    +   '<div class="cell"><div class="k">炉压</div><div class="v mono">' + f.press.toFixed(2) + ' MPa</div></div>'
+    +   '<div class="cell"><div class="k">电流</div><div class="v mono">' + f.cur + ' A</div></div>'
+    +   '<div class="cell"><div class="k">生长阶段</div><div class="v">' + esc(f.stage) + '</div></div>'
+    + '</div>'
+    + '<div class="sec-t">识别结论</div>'
+    + '<div class="note">' + esc(t.conclusion) + '<br>建议动作：<b style="color:#fbbf24">' + esc(t.action) + '</b>'
+    +   '<br>置信度：' + t.conf + '%' + (t.conf < 85 ? '（低于 85%，建议现场复核）' : '') + '</div>'
+    + '<div class="sec-t">处置状态</div>'
+    + '<div class="note">' + pillOf(t.status) + (t.by ? ' · 处置人 ' + esc(t.by) : ' · 待值班工程师确认') + '</div>';
+  $('#dwBody').innerHTML = html;
+
+  if (t.status === '待确认'){
+    $('#dwFoot').innerHTML = '<button class="btn gold" data-act="confirm" data-id="' + t.id + '" style="flex:1">确认结论</button>'
+      + '<button class="btn" data-act="ignore" data-id="' + t.id + '" style="flex:1">忽略本次</button>';
+  } else {
+    $('#dwFoot').innerHTML = '<button class="btn" id="dwFootClose" style="flex:1">已入档，关闭</button>';
+  }
+  showDrawer();
+}
+
+/* ---------- 抽屉：炉台详情 ---------- */
+function openFurnace(id){
+  var f = getFurnace(id);
+  if (!f) return;
+  var related = tasks.filter(function(t){ return t.furnace === id; }).slice(0, 4);
+  var pending = alarms.filter(function(a){ return a.furnace === id && a.status === '待处理'; }).length;
+  $('#dwTitle').textContent = '炉台档案 · ' + f.id;
+  $('#dwSub').textContent = '阶段 ' + f.stage + ' · 三号厂房';
+  var html = ''
+    + '<div class="kv">'
+    +   '<div class="cell"><div class="k">状态</div><div class="v">' + pillOf(f.status) + '</div></div>'
+    +   '<div class="cell"><div class="k">生长阶段</div><div class="v">' + esc(f.stage) + '</div></div>'
+    +   '<div class="cell"><div class="k">炉温</div><div class="v mono">' + f.temp + ' ℃</div></div>'
+    +   '<div class="cell"><div class="k">炉压</div><div class="v mono">' + f.press.toFixed(2) + ' MPa</div></div>'
+    +   '<div class="cell"><div class="k">电流</div><div class="v mono">' + f.cur + ' A</div></div>'
+    +   '<div class="cell"><div class="k">待处理工单</div><div class="v mono">' + pending + ' 条</div></div>'
+    + '</div>'
+    + '<div class="sec-t">硅棒生长曲线</div>'
+    + '<div style="border:1px solid #33200c;border-radius:5px;background:#201005;padding:6px 4px">'
+    +   curveSVG(f.curve, f.id.replace(/\D/g, ''))
+    + '</div>'
+    + '<div class="sec-t">最近巡检</div>'
+    + (related.length
+        ? '<ul class="trace">' + related.map(function(t){
+            return '<li><b>' + esc(t.time) + '</b> · ' + esc(t.conclusion) + '（' + t.conf + '%）</li>';
+          }).join('') + '</ul>'
+        : '<div class="note">本轮尚未产生巡检任务。</div>')
+    + '<div class="sec-t">工艺参数</div>'
+    + '<div class="note">氢气流量 ' + f.h2 + ' m³/h · 三氯氢硅流量 ' + f.tcs + ' kg/h</div>';
+  $('#dwBody').innerHTML = html;
+  $('#dwFoot').innerHTML = '<button class="btn" id="dwFootClose" style="flex:1">关闭</button>';
+  showDrawer();
+}
+
+function showDrawer(){
+  var d = $('#drawer');
+  d.classList.add('on');
+  d.setAttribute('aria-hidden', 'false');
+}
+function closeDrawer(){
+  var d = $('#drawer');
+  d.classList.remove('on');
+  d.setAttribute('aria-hidden', 'true');
+}
+
+/* ---------- 巡检处置 ---------- */
+function archiveTask(t, status){
+  t.status = status;
+  t.by = '陈志远';
+  var d = new Date();
+  history.unshift({
+    id:'H' + (800 + (++taskSeq)),
+    day:0,
+    date:mmdd(d),
+    time:t.time,
+    furnace:t.furnace,
+    conclusion:t.conclusion,
+    conf:t.conf,
+    action:t.action,
+    result:status === '已确认' ? '已处置' : '已忽略',
+    by:'陈志远'
+  });
+}
+
+function doConfirm(id, fromDrawer){
+  var t = null;
+  for (var i = 0; i < tasks.length; i++){ if (tasks[i].id === id) t = tasks[i]; }
+  if (!t || t.status !== '待确认') return;
+  archiveTask(t, '已确认');
+  renderTasks();
+  renderHistory();
+  if (fromDrawer) openTask(id);
+  toast('已确认 ' + t.furnace + ' 巡检结论，记录已入档', 'ok');
+}
+
+function doIgnore(id, fromDrawer){
+  var t = null;
+  for (var i = 0; i < tasks.length; i++){ if (tasks[i].id === id) t = tasks[i]; }
+  if (!t || t.status !== '待确认') return;
+  archiveTask(t, '已忽略');
+  renderTasks();
+  renderHistory();
+  if (fromDrawer) openTask(id);
+  toast('已忽略 ' + t.furnace + ' 巡检结论，记录已入档');
+}
+
+/* ---------- 告警处置 ---------- */
+function findAlarm(id){
+  for (var i = 0; i < alarms.length; i++){ if (alarms[i].id === id) return alarms[i]; }
+  return null;
+}
+function applyParam(a){
+  var f = getFurnace(a.furnace);
+  if (!f) return;
+  if (a.param === '炉温') f.temp = a.sug;
+  else if (a.param === '炉压') f.press = a.sug;
+  else if (a.param === '电流') f.cur = a.sug;
+  else if (a.param === '氢气流量') f.h2 = a.sug;
+  else if (a.param === '三氯氢硅流量') f.tcs = a.sug;
+}
+function acceptAlarm(id){
+  var a = findAlarm(id);
+  if (!a || a.status !== '待处理') return;
+  var from = fmtVal(a, a.cur);
+  applyParam(a);
+  a.status = '已采纳';
+  var d = new Date();
+  adjustLog.unshift({
+    time:hhmm(d),
+    furnace:a.furnace,
+    param:a.param,
+    from:from,
+    to:fmtVal(a, a.sug),
+    by:'陈志远',
+    note:'按成均AI 建议采纳，参数已回写炉控系统'
+  });
+  renderAlarms();
+  renderFleet();
+  toast('已采纳 ' + a.furnace + ' ' + a.param + ' 调整，炉参数已更新', 'ok');
+}
+function rejectAlarm(id){
+  var a = findAlarm(id);
+  if (!a || a.status !== '待处理') return;
+  a.status = '已驳回';
+  renderAlarms();
+  toast('已驳回 ' + a.furnace + ' ' + a.param + ' 调整建议');
+}
+
+/* ---------- 巡检任务注入 ---------- */
+function injectTask(){
+  if (!state.agentOn) return;
+  if (tasks.length >= 60){
+    tasks = tasks.slice(0, 40);
+  }
+  var t = buildTask(0, '待确认');
+  t.time = hhmm(new Date());
+  tasks.unshift(t);
+  renderTasks();
+  toast('成均AI 新增 1 条巡检任务 · ' + t.furnace, 'ok');
+}
+
+/* ---------- 搜索 ---------- */
+function applySearch(){
+  renderTasks();
+  renderAlarms();
+  renderHistory();
+  renderFleet();
+  if (state.q.trim()){
+    var n = furnaces.filter(function(f){ return hit(f.id); }).length;
+    $('#fleetHint').innerHTML = '搜索“' + esc(state.q) + '”匹配 <b>' + n + '</b> 台炉';
+  }
+}
+
+/* ---------- 页面切换 ---------- */
+var PAGE_TITLE = {
+  inspect:'炉况巡检', alarm:'告警处理', history:'巡检记录',
+  fleet:'炉群档案', shift:'交接班', notes:'运营说明'
+};
+function goPage(name){
+  state.page = name;
+  $$('.page').forEach(function(p){ p.classList.toggle('on', p.id === 'page-' + name); });
+  $$('.nav').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-page') === name); });
+  $('#footRight').textContent = '当前页面：' + PAGE_TITLE[name] + ' · 值班工程师 陈志远';
+  $('.main').scrollTop = 0;
+  if (name === 'history') renderHistory();
+  if (name === 'fleet') renderFleet();
+  if (name === 'shift') renderShifts();
+}
+
+/* ---------- 交接单表单 ---------- */
+function setErr(fieldId, bad){
+  var el = $('#' + fieldId);
+  if (!el) return;
+  el.classList.toggle('bad', !!bad);
+}
+function submitShift(){
+  var cls = $('#sfClass').value;
+  var from = $('#sfFrom').value.trim();
+  var to = $('#sfTo').value.trim();
+  var fleet = $('#sfFleet').value;
+  var open = $('#sfOpen').value.trim();
+  var note = $('#sfNote').value.trim();
+  var bad = false;
+
+  setErr('f-class', !cls); if (!cls) bad = true;
+  setErr('f-from', !from); if (!from) bad = true;
+  var toBad = !to || to === from;
+  setErr('f-to', toBad); if (toBad) bad = true;
+  setErr('f-fleet', !fleet); if (!fleet) bad = true;
+  var openBad = open.length < 6;
+  setErr('f-open', openBad); if (openBad) bad = true;
+
+  if (bad){
+    toast('交接单未通过校验，请补齐标红项', 'bad');
+    return;
+  }
+
+  var d = new Date();
+  shifts.unshift({
+    date:mmdd(d), cls:cls, from:from, to:to, fleet:fleet,
+    open: open + (note ? '（备注：' + note + '）' : '')
+  });
+  renderShifts();
+  $('#shiftForm').reset();
+  $('#sfFrom').value = '陈志远';
+  ['f-class','f-from','f-to','f-fleet','f-open'].forEach(function(k){ setErr(k, false); });
+  toast('交接单已提交并同步至工艺主任 孙桂芳', 'ok');
+}
+
+/* ---------- 时钟与倒计时 ---------- */
+var WEEK = ['日','一','二','三','四','五','六'];
+function tickClock(){
+  var d = new Date();
+  $('#clockT').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  $('#clockD').textContent = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
+    + ' 周' + WEEK[d.getDay()];
+}
+function tickCountdown(){
+  if (state.agentOn){
+    state.countdown -= 1;
+    if (state.countdown <= 0){
+      state.countdown = 26;
+      injectTask();
+    }
+    $('#navNext').textContent = state.countdown + ' 秒后下发';
+  } else {
+    $('#navNext').textContent = '已暂停';
+  }
+}
+
+/* ---------- 事件绑定 ---------- */
+function bind(){
+  /* 导航 */
+  $$('.nav').forEach(function(b){
+    b.addEventListener('click', function(){ goPage(b.getAttribute('data-page')); });
+  });
+
+  /* 巡检筛选 */
+  $('#taskSeg').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-tf]');
+    if (!b) return;
+    state.tFilter = b.getAttribute('data-tf');
+    $$('#taskSeg button').forEach(function(x){ x.classList.toggle('on', x === b); });
+    renderTasks();
+  });
+
+  /* 告警筛选 */
+  $('#alarmSeg').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-af]');
+    if (!b) return;
+    state.aFilter = b.getAttribute('data-af');
+    $$('#alarmSeg button').forEach(function(x){ x.classList.toggle('on', x === b); });
+    renderAlarms();
+  });
+
+  /* 炉群筛选 */
+  $('#fleetSeg').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-ff]');
+    if (!b) return;
+    state.fFilter = b.getAttribute('data-ff');
+    $$('#fleetSeg button').forEach(function(x){ x.classList.toggle('on', x === b); });
+    renderFleet();
+  });
+
+  /* 手动补巡 */
+  $('#btnManualPoll').addEventListener('click', function(){
+    if (!state.agentOn){
+      toast('智能体已停止，无法下发巡检任务，请先启动', 'bad');
+      return;
+    }
+    injectTask();
+  });
+
+  /* 列表内按钮（事件委托） */
+  document.addEventListener('click', function(e){
+    var t1 = e.target.closest('[data-act]');
+    if (t1){
+      e.stopPropagation();
+      var id = t1.getAttribute('data-id');
+      var act = t1.getAttribute('data-act');
+      var inDrawer = !!t1.closest('#drawer');
+      if (act === 'confirm') doConfirm(id, inDrawer);
+      else doIgnore(id, inDrawer);
+      return;
+    }
+    var t2 = e.target.closest('[data-aact]');
+    if (t2){
+      e.stopPropagation();
+      var aid = t2.getAttribute('data-id');
+      if (t2.getAttribute('data-aact') === 'accept') acceptAlarm(aid);
+      else rejectAlarm(aid);
+      return;
+    }
+    if (e.target.id === 'dwFootClose'){ closeDrawer(); return; }
+
+    /* 行点击 */
+    var tr = e.target.closest('tr[data-task]');
+    if (tr){ openTask(tr.getAttribute('data-task')); return; }
+    var tr2 = e.target.closest('tr[data-alarm]');
+    if (tr2){
+      var a = findAlarm(tr2.getAttribute('data-alarm'));
+      if (a){
+        goPage('fleet');
+        openFurnace(a.furnace);
+      }
+      return;
+    }
+    var card = e.target.closest('[data-furnace]');
+    if (card){ openFurnace(card.getAttribute('data-furnace')); return; }
+  });
+
+  /* 抽屉关闭 */
+  $('#dwClose').addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') closeDrawer();
+  });
+
+  /* 智能体启停 */
+  $('#agentBtn').addEventListener('click', function(){
+    state.agentOn = !state.agentOn;
+    var btn = $('#agentBtn');
+    btn.classList.toggle('on', state.agentOn);
+    $('#agentBtnTxt').textContent = state.agentOn ? '智能体运行中' : '智能体已停止';
+    var chip = $('#agentChip');
+    chip.classList.toggle('off', !state.agentOn);
+    $('#agentChipTxt').textContent = state.agentOn ? '智能体值守中' : '智能体已停止';
+    renderTasks();
+    if (state.agentOn){
+      state.countdown = 26;
+      toast('成均AI 炉况智能体已启动，巡检任务恢复下发', 'ok');
+    } else {
+      toast('成均AI 炉况智能体已停止，新的巡检任务不再下发', 'bad');
+    }
+  });
+
+  /* 全局搜索 */
+  var si = $('#globalSearch');
+  si.addEventListener('input', function(){
+    state.q = si.value;
+    applySearch();
+  });
+
+  /* 巡检记录双筛选 */
+  $('#histFurnace').addEventListener('change', function(){
+    state.histFurnace = this.value;
+    renderHistory();
+  });
+  $('#histRange').addEventListener('change', function(){
+    state.histRange = this.value;
+    renderHistory();
+  });
+  $('#histResult').addEventListener('change', function(){
+    state.histResult = this.value;
+    renderHistory();
+  });
+  $('#histReset').addEventListener('click', function(){
+    state.histFurnace = 'all';
+    state.histRange = '30';
+    state.histResult = 'all';
+    $('#histFurnace').value = 'all';
+    $('#histRange').value = '30';
+    $('#histResult').value = 'all';
+    renderHistory();
+    toast('巡检记录筛选已重置');
+  });
+
+  /* 交接单 */
+  $('#shiftForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    submitShift();
+  });
+  $('#sfReset').addEventListener('click', function(){
+    $('#shiftForm').reset();
+    $('#sfFrom').value = '陈志远';
+    ['f-class','f-from','f-to','f-fleet','f-open'].forEach(function(k){ setErr(k, false); });
+  });
+  ['sfClass','sfFrom','sfTo','sfFleet','sfOpen'].forEach(function(id){
+    var map = { sfClass:'f-class', sfFrom:'f-from', sfTo:'f-to', sfFleet:'f-fleet', sfOpen:'f-open' };
+    var el = $('#' + id);
+    var h = function(){ setErr(map[id], false); };
+    el.addEventListener('input', h);
+    el.addEventListener('change', h);
+  });
+}
+
+/* ---------- 启动 ---------- */
+var booted = false;
+function boot(){
+  if (booted) return;
+  booted = true;
+  bind();
+  renderTasks();
+  renderAlarms();
+  renderFleet();
+  renderHistory();
+  renderShifts();
+  goPage('inspect');
+  tickClock();
+  setInterval(tickClock, 1000);
+  setInterval(tickCountdown, 1000);
+}
+document.addEventListener('DOMContentLoaded', boot);
+if (document.readyState === 'interactive' || document.readyState === 'complete'){
+  if (!$('#taskBody').innerHTML) boot();
+}
+})();
+</script>
+</body>
+</html>

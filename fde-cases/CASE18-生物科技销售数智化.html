@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CASE18 · 生物科技销售数智化平台</title>
+<style>
+/* ============================================================
+   CASE18 生物科技绿医疗风：浅绿白底 + 生命绿 + DNA双螺旋装饰
+   ============================================================ */
+:root{
+  --bg:#F2F9F4;
+  --card:#FFFFFF;
+  --green:#2E9E5B;
+  --green-d:#1E7A44;
+  --green-l:#E4F5EA;
+  --green-mid:#8FD3A8;
+  --mint:#34B37E;
+  --ink:#12312A;
+  --ink-2:#4A6B5E;
+  --ink-3:#7C968B;
+  --line:#DCEBE1;
+  --amber:#E8A33D;
+  --amber-l:#FDF3E2;
+  --red:#D9534F;
+  --red-l:#FBECEB;
+  --blue:#3A7BBF;
+  --r:12px;
+  --sh:0 2px 10px rgba(34,90,60,.07),0 1px 2px rgba(34,90,60,.05);
+  --sans:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);
+  font-size:14px;line-height:1.55;min-height:100vh;
+  background-image:radial-gradient(700px 380px at 100% 0%, rgba(46,158,91,.09), transparent 70%),
+                   radial-gradient(600px 320px at 0% 100%, rgba(52,179,126,.07), transparent 70%);
+}
+h1,h2,h3,h4{margin:0;font-weight:700}
+button{font-family:inherit}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#C3DDCC;border-radius:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px}
+.card h3{font-size:14.5px;display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:12px}
+.card h3 .lhs{display:flex;align-items:center;gap:8px}
+.card h3 .bar{width:4px;height:15px;background:var(--green);border-radius:2px}
+.sub{color:var(--ink-3);font-size:12px}
+.mono{font-family:var(--mono)}
+.flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+
+/* ---------- 顶部 ---------- */
+header.app-header{
+  position:sticky;top:0;z-index:60;background:rgba(255,255,255,.88);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+  padding:10px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  overflow:hidden;
+}
+.dna-deco{position:absolute;right:0;top:0;height:100%;width:300px;opacity:.16;pointer-events:none}
+.logo{
+  width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--green),var(--mint));
+  display:grid;place-items:center;color:#fff;font-size:20px;font-weight:800;flex:0 0 40px;
+  box-shadow:0 4px 12px rgba(46,158,91,.28);position:relative;z-index:2;
+}
+header h1{font-size:17.5px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;position:relative;z-index:2}
+.badge{background:var(--green-l);color:var(--green-d);font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;letter-spacing:.3px}
+.badge.amber{background:var(--amber-l);color:#A9701F}
+.head-kpis{display:flex;gap:10px;margin-left:auto;position:relative;z-index:2;flex-wrap:wrap}
+.hk{background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px 12px;min-width:92px;text-align:center}
+.hk b{display:block;font-size:16px;color:var(--green-d);font-family:var(--mono)}
+.hk span{font-size:10.5px;color:var(--ink-3)}
+
+/* ---------- Tab ---------- */
+.tabs{display:flex;gap:6px;padding:12px 22px 0;flex-wrap:wrap;max-width:1560px;margin:0 auto}
+.tab{
+  border:1px solid var(--line);background:#fff;color:var(--ink-2);border-radius:99px;
+  padding:7px 15px;font-size:13px;cursor:pointer;transition:.16s;
+}
+.tab:hover{border-color:var(--green-mid);color:var(--green-d)}
+.tab.active{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 4px 12px rgba(46,158,91,.25)}
+main{max-width:1560px;margin:0 auto;padding:14px 22px 90px}
+.view{display:none}
+.view.active{display:block;animation:up .25s ease}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.grid2{display:grid;grid-template-columns:minmax(360px,1fr) minmax(420px,1.25fr);gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:1150px){.grid2{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}}
+
+/* ---------- 按钮 ---------- */
+.btn{
+  border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;
+  padding:7px 13px;font-size:13px;cursor:pointer;transition:.15s;
+}
+.btn:hover{border-color:var(--green-mid);background:#FAFEFB}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+.btn.primary:hover{background:var(--green-d)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:4px 10px;font-size:12px;border-radius:7px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.warn{border-color:#EBD3A6;color:#A9701F;background:var(--amber-l)}
+
+/* ---------- 表格 ---------- */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 9px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11.5px;color:var(--ink-3);font-weight:600;background:#F7FCF9}
+tbody tr:hover{background:#F7FCF9}
+tbody tr.hl{background:var(--green-l)}
+.scroll{max-height:430px;overflow:auto;border-radius:8px}
+
+/* ---------- KPI ---------- */
+.kpi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+.kpi b{display:block;font-family:var(--mono);font-size:19px;color:var(--green-d)}
+.kpi span{font-size:11.5px;color:var(--ink-3)}
+.kpi.warn b{color:var(--amber)}
+.kpi.bad b{color:var(--red)}
+.up{color:var(--green);font-size:11.5px;font-weight:600}
+.down{color:var(--red);font-size:11.5px;font-weight:600}
+
+/* ---------- 柱/线图 ---------- */
+.chart-box{background:#FBFEFC;border:1px solid var(--line);border-radius:10px;padding:10px}
+.bar-row{display:flex;align-items:center;gap:10px;padding:5px 4px;border-radius:8px;cursor:pointer}
+.bar-row:hover{background:var(--green-l)}
+.bar-row.sel{background:var(--green-l);box-shadow:inset 0 0 0 1px var(--green-mid)}
+.bar-row .nm{width:74px;font-size:12.5px;color:var(--ink-2)}
+.bar-row .track{flex:1;height:16px;background:#EDF5F0;border-radius:8px;overflow:hidden}
+.bar-row .track i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--green-mid),var(--green));transition:width .5s}
+.bar-row .track i.ok{background:linear-gradient(90deg,#7FCFA0,#2E9E5B)}
+.bar-row .track i.warn{background:linear-gradient(90deg,#F2D08A,#E8A33D)}
+.bar-row .track i.bad{background:linear-gradient(90deg,#EFA9A7,#D9534F)}
+.bar-row .vl{width:70px;text-align:right;font-family:var(--mono);font-size:12px}
+
+/* ---------- 陪练对话 ---------- */
+.chat{background:#F7FCF9;border:1px solid var(--line);border-radius:12px;padding:14px;max-height:400px;overflow:auto}
+.msg{display:flex;gap:10px;margin-bottom:12px;align-items:flex-start}
+.msg .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:14px;flex:0 0 32px;color:#fff}
+.msg.cust .av{background:#8AA79A}
+.msg.ai .av{background:var(--green)}
+.msg.me .av{background:var(--blue)}
+.msg .bub{background:#fff;border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:9px 12px;max-width:80%;font-size:13px}
+.msg.me{flex-direction:row-reverse}
+.msg.me .bub{background:var(--green-l);border-color:var(--green-mid);border-radius:12px 0 12px 12px}
+.score-ring{display:grid;place-items:center}
+textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font-family:inherit;font-size:13px;resize:vertical;outline:none;background:#fff}
+textarea:focus{border-color:var(--green-mid);box-shadow:0 0 0 3px rgba(46,158,91,.12)}
+input[type=text],input[type=number],select{border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-family:inherit;font-size:13px;outline:none;background:#fff;color:var(--ink)}
+input:focus,select:focus{border-color:var(--green-mid);box-shadow:0 0 0 3px rgba(46,158,91,.12)}
+
+/* ---------- 考卷 ---------- */
+.q{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;background:#fff}
+.q .qt{font-size:13.5px;font-weight:600;margin-bottom:8px}
+.opt{display:flex;gap:9px;align-items:flex-start;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:13px}
+.opt:hover{background:#F7FCF9}
+.opt input{margin-top:3px}
+.opt.right{background:var(--green-l);box-shadow:inset 0 0 0 1px var(--green-mid)}
+.opt.wrong{background:var(--red-l);box-shadow:inset 0 0 0 1px #EFB1AF}
+
+/* ---------- 徽标/标签 ---------- */
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:#F0F6F2;color:var(--ink-2);border:1px solid var(--line)}
+.tag.g{background:var(--green-l);color:var(--green-d);border-color:#C6E7D2}
+.tag.a{background:var(--amber-l);color:#A9701F;border-color:#F0DDB8}
+.tag.r{background:var(--red-l);color:#B23C39;border-color:#EFC4C2}
+.tag.b{background:#EAF2FA;color:#2C6394;border-color:#CFE1F2}
+
+/* ---------- 进度 ---------- */
+.pbar{height:7px;background:#EDF5F0;border-radius:6px;overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--green-mid),var(--green));transition:width .6s}
+
+/* ---------- 岗位卡 ---------- */
+.job{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;cursor:pointer;transition:.16s}
+.job:hover{border-color:var(--green-mid);transform:translateY(-2px);box-shadow:var(--sh)}
+.job h5{margin:0 0 4px;font-size:13px}
+.job .meta{font-size:11.5px;color:var(--ink-3)}
+
+/* ---------- toast ---------- */
+#toast-wrap{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast{background:#fff;border:1px solid var(--green-mid);border-left:4px solid var(--green);border-radius:10px;padding:10px 16px;box-shadow:0 10px 30px rgba(20,60,40,.16);font-size:13px;max-width:600px;animation:up .22s}
+.toast.err{border-color:#EFB1AF;border-left-color:var(--red)}
+.toast b{color:var(--green-d)}
+
+/* ---------- MCP ---------- */
+#mcp-fab{position:fixed;right:22px;bottom:22px;width:58px;height:58px;border-radius:50%;border:3px solid #fff;background:linear-gradient(135deg,var(--green),var(--mint));color:#fff;font-weight:800;font-size:14px;cursor:pointer;z-index:120;box-shadow:0 10px 26px rgba(46,158,91,.42)}
+#mcp-fab:hover{transform:scale(1.06)}
+#mcp-drawer{position:fixed;right:0;top:0;height:100%;width:510px;max-width:96vw;background:#fff;border-left:1px solid var(--line);box-shadow:-16px 0 44px rgba(20,60,40,.16);transform:translateX(102%);transition:transform .28s cubic-bezier(.4,0,.2,1);z-index:130;display:flex;flex-direction:column}
+#mcp-drawer.open{transform:none}
+.mcp-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,var(--green-l),#fff)}
+.mcp-head h3{font-size:14.5px;color:var(--green-d);font-family:var(--mono)}
+.mcp-head p{margin:2px 0 0;font-size:11.5px;color:var(--ink-3)}
+.mcp-body{flex:1;overflow:auto;padding:12px 14px}
+.mcp-tool{border:1px solid var(--line);border-radius:10px;margin-bottom:9px;overflow:hidden}
+.mcp-tool-h{padding:10px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.mcp-tool-h:hover{background:#F7FCF9}
+.mcp-tool-h code{font-family:var(--mono);font-size:12.5px;color:var(--green-d);font-weight:600}
+.mcp-tool-h small{display:block;color:var(--ink-3);font-size:11.5px;margin-top:2px;font-weight:400}
+.mcp-tool-b{display:none;padding:0 12px 12px;border-top:1px solid var(--line);background:#FCFEFD}
+.mcp-tool.open .mcp-tool-b{display:block}
+.mcp-tool-b h5{margin:10px 0 5px;font-size:11px;color:var(--ink-3);letter-spacing:.5px;font-family:var(--mono)}
+pre{background:#F4FAF6;border:1px solid var(--line);border-radius:8px;padding:10px;font-family:var(--mono);font-size:11.5px;color:#20503C;overflow:auto;max-height:220px;margin:0;white-space:pre-wrap;word-break:break-word}
+footer{text-align:center;color:var(--ink-3);font-size:11.5px;padding:18px 20px 30px;border-top:1px solid var(--line);margin-top:24px}
+.hint{font-size:11.5px;color:var(--ink-3)}
+</style>
+</head>
+<body>
+
+<!-- ================= 顶部 ================= -->
+<header class="app-header">
+  <svg class="dna-deco" viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true">
+    <g fill="none" stroke="#2E9E5B" stroke-width="2">
+      <path d="M20,10 C60,60 100,60 140,10 C180,60 220,60 260,10"/>
+      <path d="M20,110 C60,60 100,60 140,110 C180,60 220,60 260,110"/>
+    </g>
+    <g stroke="#34B37E" stroke-width="1.6">
+      <line x1="45" y1="34" x2="45" y2="86"/><line x1="70" y1="48" x2="70" y2="72"/>
+      <line x1="95" y1="52" x2="95" y2="68"/><line x1="120" y1="44" x2="120" y2="76"/>
+      <line x1="145" y1="30" x2="145" y2="90"/><line x1="170" y1="44" x2="170" y2="76"/>
+      <line x1="195" y1="52" x2="195" y2="68"/><line x1="220" y1="48" x2="220" y2="72"/>
+      <line x1="245" y1="34" x2="245" y2="86"/>
+    </g>
+  </svg>
+  <div class="logo">⬢</div>
+  <div>
+    <h1>生物数智 BioSales OS <span class="badge">CASE 18 · 生物科技 · 销售数智化</span><span class="badge amber">0帧起手</span></h1>
+    <div class="sub">CRM + 数仓 + AI经营分析 + 新人AI陪练 + 简历筛选 ｜ 直销与渠道 200+ 销售</div>
+  </div>
+  <div class="head-kpis">
+    <div class="hk"><b>216</b><span>销售人数</span></div>
+    <div class="hk"><b>3周</b><span>新人上岗周期</span></div>
+    <div class="hk"><b>3.5</b><span>人天/月 省下</span></div>
+    <div class="hk"><b>12</b><span>区域大盘</span></div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-view="v-board">① 经营大盘 BI</button>
+  <button class="tab" data-view="v-root">② AI 根因分析</button>
+  <button class="tab" data-view="v-coach">③ 新人 AI 陪练</button>
+  <button class="tab" data-view="v-exam">④ 电子考试</button>
+  <button class="tab" data-view="v-resume">⑤ AI 简历筛选</button>
+  <button class="tab" data-view="v-comm">⑥ 提成计算器</button>
+  <button class="tab" data-view="v-team">⑦ 培训周期 & AI团队</button>
+</nav>
+
+<main>
+  <!-- ============ 1. 经营大盘 ============ -->
+  <section class="view active" id="v-board">
+    <div class="grid4" style="margin-bottom:14px">
+      <div class="kpi"><b id="kTotal">¥0</b><span>本月销售额</span></div>
+      <div class="kpi"><b id="kRate">0%</b><span>整体达成率</span></div>
+      <div class="kpi warn"><b id="kDown">0</b><span>环比下滑区域</span></div>
+      <div class="kpi"><b id="kNew">0</b><span>新人产出占比</span></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="lhs"><span class="bar"></span>12 区域达成率（点击查看详情）</span><span class="sub">本月</span></h3>
+        <div class="chart-box" id="barChart"></div>
+        <div class="hint" style="margin-top:8px">绿色 ≥90% ｜ 黄色 75%-90% ｜ 红色 &lt;75%</div>
+      </div>
+      <div class="card">
+        <h3><span class="lhs"><span class="bar"></span>区域趋势 & 详情 <span class="tag g" id="regionName">华东</span></span>
+          <select id="regionSelect" class="sm"></select></h3>
+        <div class="chart-box" id="lineChart"></div>
+        <div class="grid4" style="margin-top:12px">
+          <div class="kpi"><b id="rTarget">-</b><span>月目标</span></div>
+          <div class="kpi"><b id="rActual">-</b><span>实际完成</span></div>
+          <div class="kpi"><b id="rRate">-</b><span>达成率</span></div>
+          <div class="kpi"><b id="rPer">-</b><span>人均产出</span></div>
+        </div>
+        <div id="regionDetail" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. 根因分析 ============ -->
+  <section class="view" id="v-root">
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="lhs"><span class="bar"></span>AI 经营根因分析</span><span class="tag b">数仓 + 拜访记录 + 日报</span></h3>
+        <div class="flex" style="margin-bottom:10px">
+          <select id="rootQ" style="flex:1">
+            <option value="0">华东为什么这个月下滑？</option>
+            <option value="1">华南达成率高但回款慢，问题在哪？</option>
+            <option value="2">新人占比高的区域为什么产出上不来？</option>
+            <option value="3">西南连续 3 个月未达标，核心卡点是什么？</option>
+          </select>
+          <button class="btn primary" id="btnRoot">开始归因</button>
+        </div>
+        <div class="pbar" style="margin-bottom:10px"><i id="rootBar" style="width:0"></i></div>
+        <div class="sub" id="rootStatus">选择问题后点击「开始归因」，AI 将结合拜访记录、订单数据与日报文本给出归因。</div>
+        <div id="rootSteps" class="hint" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h3><span class="lhs"><span class="bar"></span>归因结论与动作建议</span><span class="tag g">置信度加权</span></h3>
+        <div id="rootResult"><p class="sub" style="text-align:center;padding:30px">尚未执行分析</p></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3><span class="lhs"><span class="bar"></span>支撑数据：最近销售拜访记录（20 条 · 可搜索）</span>
+        <input type="text" id="visitSearch" placeholder="搜索销售 / 客户 / 关键结论" style="width:240px"></h3>
+      <div class="scroll"><table>
+        <thead><tr><th>日期</th><th>销售</th><th>客户</th><th>类型</th><th>时长</th><th>关键结论</th><th>结果</th></tr></thead>
+        <tbody id="visitBody"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- ============ 3. AI 陪练 ============ -->
+  <section class="view" id="v-coach">
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="lhs"><span class="bar"></span>新人 AI 陪练 · 场景演练</span><span class="tag g" id="coachSceneTag">客户异议处理</span></h3>
+        <div class="flex" style="margin-bottom:10px" id="sceneBtns"></div>
+        <div class="chat" id="chatBox"></div>
+        <div style="margin-top:10px">
+          <textarea id="answerInput" rows="3" placeholder="输入你的回答，例如：张主任，我理解您对预算的顾虑，我们可以先做一个30天的小批量试用……"></textarea>
+          <div class="flex" style="margin-top:9px">
+            <button class="btn primary" id="btnAnswer">提交回答 · AI 评分</button>
+            <button class="btn" id="btnHint">看看参考话术</button>
+            <button class="btn ghost" id="btnResetScene">重开本场景</button>
+            <span class="spacer"></span>
+            <span class="hint" id="roundTip">第 1 / 3 轮</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="lhs"><span class="bar"></span>AI 评分与话术建议</span><span class="tag" id="coachScoreTag">未评分</span></h3>
+        <div id="coachResult"><p class="sub" style="text-align:center;padding:30px">提交回答后，AI 将从产品知识、法规合规、异议处理、倾听提问、推进动作 5 个维度评分</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. 电子考试 ============ -->
+  <section class="view" id="v-exam">
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="lhs"><span class="bar"></span>新人上岗电子考试 · 8 题</span>
+          <span class="flex"><span class="sub" id="examProgress">已答 0 / 8</span>
+          <button class="btn primary sm" id="btnSubmitExam">交卷</button>
+          <button class="btn sm" id="btnResetExam">重考</button></span></h3>
+        <div id="examBox"></div>
+      </div>
+      <div class="card">
+        <h3><span class="lhs"><span class="bar"></span>成绩与上岗判定</span><span class="tag a">及格线 80 分</span></h3>
+        <div id="examResult"><p class="sub" style="text-align:center;padding:30px">交卷后显示得分、错题解析与上岗判定</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5. 简历筛选 ============ -->
+  <section class="view" id="v-resume">
+    <div class="card">
+      <h3><span class="lhs"><span class="bar"></span>AI 简历筛选（省老销售 3-4 人天/月）</span>
+        <span class="flex">
+          <label class="btn sm" for="resumeFile" style="cursor:pointer">📎 上传简历</label>
+          <input type="file" id="resumeFile" accept=".pdf,.doc,.docx,.txt,image/*" style="display:none">
+          <button class="btn primary sm" id="btnResumeLib">载入简历库（10 份）</button>
+          <button class="btn sm" id="btnRescore">重新打分排序</button>
+        </span></h3>
+      <div class="flex" style="margin-bottom:10px">
+        <select id="fEdu"><option value="">学历不限</option><option value="硕士">硕士及以上</option><option value="本科">本科及以上</option><option value="大专">大专及以上</option></select>
+        <select id="fExp"><option value="">经验不限</option><option value="5">5 年以上</option><option value="3">3 年以上</option><option value="1">1 年以上</option></select>
+        <input type="text" id="fKw" placeholder="关键词：分子诊断 / 渠道 / IVD" style="width:230px">
+        <label class="flex" style="gap:5px;font-size:12.5px;color:var(--ink-2)"><input type="checkbox" id="fBioOnly"> 仅生物医药背景</label>
+        <span class="spacer"></span>
+        <span class="hint" id="resumeSum">未载入简历</span>
+      </div>
+      <div class="scroll"><table>
+        <thead><tr><th>#</th><th>姓名</th><th>学历/院校</th><th>经验</th><th>原公司/背景</th><th>AI 匹配分</th><th>建议</th><th>试点一面</th></tr></thead>
+        <tbody id="resumeBody"><tr><td colspan="8" class="sub" style="text-align:center;padding:26px">尚未载入简历库</td></tr></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- ============ 6. 提成计算器 ============ -->
+  <section class="view" id="v-comm">
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="lhs"><span class="bar"></span>提成计算器</span><span class="tag">自动核算 · 减少争议</span></h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <label>订单金额（元）<input type="number" id="cAmount" value="860000" style="width:100%"></label>
+          <label>当月个人目标（元）<input type="number" id="cTarget" value="1000000" style="width:100%"></label>
+          <label>产品线
+            <select id="cLine" style="width:100%">
+              <option value="试剂">试剂（系数 1.0）</option>
+              <option value="仪器">仪器（系数 0.8）</option>
+              <option value="耗材">耗材（系数 1.1）</option>
+              <option value="技术服务">技术服务（系数 1.3）</option>
+            </select></label>
+          <label>回款状态
+            <select id="cPaid" style="width:100%">
+              <option value="1">已回款（系数 1.0）</option>
+              <option value="0.5">部分/未回款（系数 0.5）</option>
+            </select></label>
+          <label>销售身份
+            <select id="cNew" style="width:100%">
+              <option value="1">老销售</option>
+              <option value="0.7">新人（保护期系数 0.7）</option>
+            </select></label>
+          <label>&nbsp;<button class="btn primary" id="btnComm" style="width:100%">计算提成</button></label>
+        </div>
+        <div class="hint" style="margin-top:10px">提成阶梯：达成率 &lt;60% → 1.0% ｜ 60%-80% → 1.8% ｜ 80%-100% → 2.5% ｜ &gt;100% 超额部分 3.2%</div>
+      </div>
+      <div class="card">
+        <h3><span class="lhs"><span class="bar"></span>核算结果</span><span class="tag g" id="commTag">待计算</span></h3>
+        <div id="commResult"><p class="sub" style="text-align:center;padding:30px">输入订单信息后点击「计算提成」</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 7. 培训周期 & AI团队 ============ -->
+  <section class="view" id="v-team">
+    <div class="card">
+      <h3><span class="lhs"><span class="bar"></span>培训周期对比：2 个月 → 3 周</span>
+        <button class="btn primary sm" id="btnCompare">播放对比动画</button></h3>
+      <div id="compareBox"></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3><span class="lhs"><span class="bar"></span>内部 AI 团队建设 · 20 个编制岗位</span><span class="tag b" id="jobTag">点击岗位查看职责</span></h3>
+      <div class="grid4" id="jobGrid" style="gap:10px"></div>
+      <div id="jobDetail" style="margin-top:12px"></div>
+    </div>
+  </section>
+</main>
+
+<footer>FDE 企业AI落地案例集 · CASE18 生物科技销售数智化系统</footer>
+<div id="toast-wrap"></div>
+
+<button id="mcp-fab" title="MCP 工具面板">MCP</button>
+<aside id="mcp-drawer">
+  <div class="mcp-head">
+    <div><h3>MCP TOOL PANEL · biotech-sales-server</h3><p>销售数智化智能体工具接口清单 · 8 tools</p></div>
+    <button class="btn sm ghost" id="mcpClose">关闭 ✕</button>
+  </div>
+  <div class="mcp-body" id="mcpBody"></div>
+</aside>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= 0. 工具 ================= */
+var $ = function(s,r){ return (r||document).querySelector(s); };
+var $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+function wan(n){ return '¥' + (n/10000).toFixed(1) + '万'; }
+function money(n){ return '¥' + Math.round(n).toLocaleString('zh-CN'); }
+function toast(msg,type){
+  var d = document.createElement('div');
+  d.className = 'toast' + (type==='err' ? ' err' : '');
+  d.innerHTML = msg;
+  $('#toast-wrap').appendChild(d);
+  setTimeout(function(){ d.style.transition='opacity .3s'; d.style.opacity='0'; setTimeout(function(){ d.remove(); },320); }, 2800);
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ================= 1. 模拟数据 ================= */
+
+/* 1.1 12 个区域月度数据（含 6 个月趋势） */
+var REGIONS = [
+  {name:'华东', target:1280, actual:1032, lastMonth:1215, head:38, newHires:11, trend:[890,952,1080,1160,1215,1032]},
+  {name:'华南', target:960,  actual:912,  lastMonth:846,  head:26, newHires:6,  trend:[620,688,742,801,846,912]},
+  {name:'华北', target:880,  actual:806,  lastMonth:790,  head:22, newHires:4,  trend:[600,655,712,758,790,806]},
+  {name:'华中', target:720,  actual:688,  lastMonth:640,  head:19, newHires:7,  trend:[420,478,530,588,640,688]},
+  {name:'西南', target:640,  actual:412,  lastMonth:436,  head:15, newHires:5,  trend:[380,392,401,425,436,412]},
+  {name:'西北', target:360,  actual:322,  lastMonth:298,  head:9,  newHires:2,  trend:[180,205,238,266,298,322]},
+  {name:'东北', target:420,  actual:356,  lastMonth:378,  head:11, newHires:3,  trend:[246,272,305,340,378,356]},
+  {name:'江浙', target:1060, actual:1014, lastMonth:930,  head:30, newHires:8,  trend:[700,758,824,876,930,1014]},
+  {name:'山东', target:580,  actual:498,  lastMonth:512,  head:16, newHires:4,  trend:[318,352,398,455,512,498]},
+  {name:'京津冀',target:700, actual:664, lastMonth:610,  head:18, newHires:5,  trend:[452,496,540,575,610,664]},
+  {name:'闽赣', target:460,  actual:388,  lastMonth:342,  head:12, newHires:4,  trend:[222,256,290,318,342,388]},
+  {name:'云贵', target:300,  actual:266,  lastMonth:240,  head:8,  newHires:2,  trend:[140,166,196,220,240,266]}
+];
+var MONTHS = ['1月','2月','3月','4月','5月','6月'];
+
+/* 1.2 销售拜访记录 20 条 */
+var VISITS = [
+  {d:'2024-06-03',s:'李婷',c:'华东·仁和医院检验科',t:'现场拜访',h:1.5,r:'竞品A降价15%切入，客户要求重新比价',res:'风险'},
+  {d:'2024-06-03',s:'王磊',c:'华东·康泰生物制品',t:'电话沟通',h:0.4,r:'新试剂验证周期长，客户本月不签',res:'延期'},
+  {d:'2024-06-04',s:'李婷',c:'华东·华瑞医疗器械',t:'现场拜访',h:2,r:'渠道压货严重，本季度不再进货',res:'风险'},
+  {d:'2024-06-04',s:'陈默',c:'华南·南方医大附院',t:'现场拜访',h:2.5,r:'仪器+试剂打包方案确认，走院内招标',res:'推进'},
+  {d:'2024-06-05',s:'张强',c:'华北·京都生物',t:'展会跟进',h:1,r:'展会后客户兴趣高，需寄样',res:'推进'},
+  {d:'2024-06-05',s:'刘洋',c:'西南·蓉城检测中心',t:'现场拜访',h:1.5,r:'预算被削减30%，采购暂停',res:'延期'},
+  {d:'2024-06-06',s:'李婷',c:'华东·嘉和诊断',t:'现场拜访',h:1.8,r:'客户已用竞品B，但反馈其售后慢，有机会切入',res:'机会'},
+  {d:'2024-06-06',s:'周敏',c:'江浙·吴中医药',t:'技术交流',h:3,r:'技术方案通过，进入商务阶段',res:'推进'},
+  {d:'2024-06-07',s:'王磊',c:'华东·安泰医学检验',t:'现场拜访',h:1.2,r:'新承接实验室，本月需求集中释放',res:'机会'},
+  {d:'2024-06-07',s:'赵宇',c:'华中·汉江医院',t:'现场拜访',h:2,r:'耗材年框续签，价格维持',res:'成交'},
+  {d:'2024-06-08',s:'孙倩',c:'山东·齐鲁诊断',t:'电话沟通',h:0.5,r:'客户项目延期到Q3',res:'延期'},
+  {d:'2024-06-08',s:'陈默',c:'华南·粤海生物',t:'现场拜访',h:2.2,r:'渠道代理商要求提高返点至12%',res:'风险'},
+  {d:'2024-06-09',s:'吴迪',c:'京津冀·同仁检验',t:'现场拜访',h:1.6,r:'样品测试结果良好，下周报预算',res:'推进'},
+  {d:'2024-06-09',s:'刘洋',c:'西南·山城病理',t:'展会分流',h:0.8,r:'同期区域展会分流客户，本月拜访量下降40%',res:'风险'},
+  {d:'2024-06-10',s:'周敏',c:'江浙·杭康生物',t:'现场拜访',h:2.4,r:'签订年度框架协议，金额 320 万',res:'成交'},
+  {d:'2024-06-10',s:'张强',c:'华北·津门检测',t:'电话沟通',h:0.3,r:'客户联系人离职，需重新建立关系',res:'风险'},
+  {d:'2024-06-11',s:'赵宇',c:'华中·楚天医检',t:'现场拜访',h:1.9,r:'新项目启动，试剂需求上升',res:'机会'},
+  {d:'2024-06-11',s:'孙倩',c:'山东·青岛海慈',t:'现场拜访',h:1.4,r:'竞品通过经销商低价冲击',res:'风险'},
+  {d:'2024-06-12',s:'吴迪',c:'京津冀·冀东病理',t:'现场拜访',h:2,r:'设备安装调试完成，试剂开始起量',res:'成交'},
+  {d:'2024-06-12',s:'陈默',c:'华南·深港医学',t:'技术交流',h:2.6,r:'临床数据对比显示我方优，客户倾向我方',res:'推进'}
+];
+
+/* 1.3 根因分析题库 */
+var ROOT_CASES = [
+  {
+    q:'华东为什么这个月下滑？',
+    region:'华东', delta:-15.1,
+    causes:[
+      {t:'竞争加剧 · 竞品A降价15%', w:0.34, ev:'3 条拜访记录提到竞品降价（6/3 仁和医院、6/11 青岛海慈、6/6 嘉和诊断）', act:'启动华东价格应对方案，对 5 家重点客户申请专项折扣'},
+      {t:'新人体量大 · 11 名新人占 29%', w:0.27, ev:'华东 38 人中 11 人为 3 个月内新人，人均产出仅为老销售 41%', act:'集中陪练 + 老带新结对，本月每人带教 2 家客户'},
+      {t:'渠道压货 · 本季度不再进货', w:0.22, ev:'6/4 华瑞医疗器械明确渠道库存 2.5 个月，本季度停止进货', act:'暂停向渠道压货，转为终端拉动与联合拜访'},
+      {t:'项目周期延后 · 验证周期拉长', w:0.17, ev:'6/3 康泰生物新试剂验证周期由 3 周延长至 6 周', act:'提前介入验证，提供验证支持包与对照数据'}
+    ],
+    concl:'华东下滑 15.1% 是「竞争降价 + 新人体量大 + 渠道压货」三重叠加，其中竞品降价贡献最大（权重 34%）。建议同步推进价格应对与新兵速成，避免单点归因。'
+  },
+  {
+    q:'华南达成率高但回款慢，问题在哪？',
+    region:'华南', delta:7.8,
+    causes:[
+      {t:'渠道占比较高 · 账期 90 天', w:0.41, ev:'粤海生物等 3 家渠道商账期由 60 天延长至 90 天', act:'渠道账期分级管理，超 90 天停止发货'},
+      {t:'返点谈判悬置', w:0.26, ev:'6/8 粤海生物要求返点由 9% 提至 12%，未达成一致，付款卡在审批', act:'返点与回款挂钩，回款达标再补返点'},
+      {t:'打包方案分阶段验收', w:0.21, ev:'南方医大附院仪器+试剂打包，验收分为 2 期，二期款在 9 月', act:'商务条款前置确认，二期款计入季度预测'},
+      {t:'新客户信用额度不足', w:0.12, ev:'2 家新客户信用额度未评级，订单走预付款流程', act:'上线客户信用评级模板自动打分'}
+    ],
+    concl:'华南的「高达成、慢回款」主要来自渠道账期拉长（41%）与返点谈判悬置（26%）。销售额质量需要用「回款销售额」口径重算。'
+  },
+  {
+    q:'新人占比高的区域为什么产出上不来？',
+    region:'西南', delta:-5.5,
+    causes:[
+      {t:'陪练覆盖率低', w:0.38, ev:'西南 5 名新人中仅 1 人完成 3 个场景陪练，平均分 61 分', act:'每周强制 2 次 AI 陪练 + 1 次考试，未达标不上门'},
+      {t:'展会分流拜访量', w:0.25, ev:'6/9 记录：同期区域展会分流客户，本月拜访量下降 40%', act:'展会后 72 小时内集中回访'},
+      {t:'预算削减', w:0.22, ev:'蓉城检测中心预算削减 30%，采购暂停', act:'改推小批量试用装，降低决策门槛'},
+      {t:'带教师傅精力不足', w:0.15, ev:'西南 15 人中带教老销售仅 4 人，人均带 1.25 名新人', act:'跨区调配带教资源，师傅带教纳入提成'}
+    ],
+    concl:'西南产出上不来的核心是「新人陪练覆盖率低 + 拜访量被展会分流」，AI 陪练正是最短路径的抓手。'
+  },
+  {
+    q:'西南连续 3 个月未达标，核心卡点是什么？',
+    region:'西南', delta:-5.5,
+    causes:[
+      {t:'目标与资源配置不匹配', w:0.32, ev:'西南人均目标 42.7 万，高于全国均值 34.6 万 23%', act:'复核目标基线，按人均产能重排目标'},
+      {t:'客户结构偏散', w:0.28, ev:'客户数 168 家，单客户年均产出 2.4 万，低于全国 4.1 万', act:'聚焦 TOP30 客户，实施重点客户经营计划'},
+      {t:'大项目缺失', w:0.24, ev:'近 3 个月无 50 万以上项目立项', act:'联合总部技术支持打单，锁定 2 个标杆项目'},
+      {t:'人员流失', w:0.16, ev:'上半年离职 3 人，含 1 名区域主管', act:'主管岗位内部提拔，稳定团队'}
+    ],
+    concl:'西南的卡点是「目标定得比产能高、客户太散、缺大项目」，需要目标复核 + 客户聚焦双管齐下。'
+  }
+];
+
+/* 1.4 AI 陪练场景 */
+var SCENES = [
+  {
+    id:'objection', name:'客户异议处理', tag:'客户异议处理',
+    customer:'张主任（三甲医院检验科）',
+    turns:[
+      {cust:'你们产品太贵了，隔壁厂家的同类试剂比你们便宜三成，我为什么要选你们？'},
+      {cust:'就算你们质量好，我们预算就这么多，你让我怎么跟院里交代？'},
+      {cust:'那你先拿份资料放这儿吧，有需要我再联系你。'}
+    ],
+    ref:'张主任，我理解您对预算的压力。价格差三成，主要差在两点：一是我们的批间 CV 控制在 3% 以内，能帮您减少复检和质控返工，一年算下来省的费用不止三成；二是我们提供免费的科室培训与装机后的方法学比对。我们可以先做一个 30 天的小批量对照试用，用您科室的真实样本出数据，数据不满意我们不做这单。您看这周方便安排一次装机前沟通吗？',
+    keywords:['CV','质控','复检','试用','比对','培训','数据','预算','省','服务','周期','稳定']
+  },
+  {
+    id:'regulation', name:'法规与合规话术', tag:'法规话术',
+    customer:'李经理（渠道商合规负责人）',
+    turns:[
+      {cust:'你们这个宣传册上写着“国内领先、治愈率最高”，这要是被药监查到，我们渠道要担责的。'},
+      {cust:'客户非要我们说“最好”，说实话你们产品到底比竞品好在哪？'},
+      {cust:'那你们能给我一份可以直接对客户讲的合规话术吗？'}
+    ],
+    ref:'李经理，您提醒得非常对。“最”字属于绝对化用语，《广告法》第九条明确禁止，宣传册我们今天就回收重印。合规的表达方式是用可比数据说话：我们在 XXX 项目的多中心研究中，检出率 96.8%，对照方法为 91.2%，全部结论以说明书和注册证载明内容为准。我现在给您一份《合规话术卡》，所有对外口径都可以照着讲，绝不会让渠道承担风险。',
+    keywords:['广告法','绝对化','说明书','注册证','数据','合规','话术卡','回收','整改','多中心','检出率']
+  },
+  {
+    id:'product', name:'产品知识问答', tag:'产品知识',
+    customer:'王工（检验科技术骨干）',
+    turns:[
+      {cust:'你们这个检测试剂的方法学是什么？跟化学发光比有什么优势？'},
+      {cust:'批间精密度能做到多少？有没有第三方比对数据？'},
+      {cust:'如果上机后出现假阳性，你们怎么处理？'}
+    ],
+    ref:'王工，我们采用的是磁微粒化学发光法，检测线性范围 0.05-1000 IU/mL，批内 CV ≤3%，批间 CV ≤5%，已在全国 12 家三甲医院完成方法学比对，与进口主流试剂相关性 r=0.986。若出现异常结果，我们承诺 4 小时内响应、24 小时内到现场，提供定标品与质控品复核，必要时免费更换批次并出具排查报告。',
+    keywords:['化学发光','CV','线性','比对','相关性','质控','定标','响应','24','方法学','精密度']
+  }
+];
+var SCORE_DIMS = [
+  {k:'产品知识准确性', w:0.25},
+  {k:'法规合规性',     w:0.20},
+  {k:'异议处理技巧',   w:0.25},
+  {k:'倾听与提问',     w:0.15},
+  {k:'推进动作',       w:0.15}
+];
+
+/* 1.5 考试题库 8 题 */
+var QUESTIONS = [
+  {q:'我司试剂说明书中标注的批间 CV 上限是多少？', o:['≤3%','≤5%','≤8%','≤10%'], a:1, ex:'说明书载明批内 CV ≤3%，批间 CV ≤5%。'},
+  {q:'在客户沟通中使用“国内第一/最好/治愈率最高”等表述，主要违反哪部法规？', o:['《医疗器械监督管理条例》','《广告法》第九条绝对化用语规定','《反不正当竞争法》','《药品管理法》'], a:1, ex:'绝对化用语属于《广告法》第九条明确禁止的情形。'},
+  {q:'客户提出“太贵了”时，以下哪种应对最不恰当？', o:['拆解成本帮客户算总拥有成本','先做小批量对照试用','直接承诺打五折','用质控数据说明复检成本差异'], a:2, ex:'直接大幅降价会破坏价格体系，且未解决价值认知问题。'},
+  {q:'关于回款提成，我司规定未回款订单的提成系数是？', o:['1.0','0.8','0.5','0'], a:2, ex:'未回款订单按 0.5 系数计发，回款后补发。'},
+  {q:'新人在保护期内（前 3 个月）的提成系数是？', o:['1.0','0.9','0.7','0.5'], a:2, ex:'保护期为 0.7，用于扶持新人度过爬坡期。'},
+  {q:'渠道客户账期超过多少天应停止发货？', o:['30 天','60 天','90 天','120 天'], a:2, ex:'账期超 90 天触发风控，停止发货并启动催收。'},
+  {q:'客户异议处理中，正确的沟通顺序是？', o:['先反驳→再解释→再报价','先倾听确认→再共情→再给证据→再推进下一步','直接给出最低价','先讲公司历史'], a:1, ex:'倾听—共情—证据—推进，是标准的异议处理四步法。'},
+  {q:'发现宣传物料存在违规表述时，第一动作应该是？', o:['先继续用，等总部通知','立即停用并上报合规，同步回收已发放物料','自己用笔把违规词涂掉','只在微信群里提醒同事'], a:1, ex:'合规风险须第一时间停用、上报、回收，留痕处理。'}
+];
+
+/* 1.6 简历库 10 份 */
+var RESUMES = [
+  {n:'张若彤',edu:'硕士',school:'复旦大学生物医学工程',exp:6,co:'某外资IVD企业 · 区域销售经理',bg:true, skills:['分子诊断','三甲医院','招投标','团队管理'],channel:false, stable:true},
+  {n:'陈志远',edu:'本科',school:'华东理工大学生物工程',exp:4,co:'国内IVD上市公司 · 高级销售代表',bg:true, skills:['化学发光','渠道管理','试剂上量'],channel:true, stable:true},
+  {n:'刘思远',edu:'硕士',school:'浙江大学医学检验',exp:3,co:'第三方医学检验所 · 技术支持',bg:true, skills:['医学检验','临床沟通','方法学比对'],channel:false, stable:true},
+  {n:'王嘉怡',edu:'本科',school:'南京医科大学临床医学',exp:5,co:'医疗器械公司 · 销售主管',bg:false, skills:['医院客户','大项目运作','学术推广'],channel:false, stable:true},
+  {n:'赵一鸣',edu:'大专',school:'某职业技术学院市场营销',exp:7,co:'医药代理商 · 渠道销售',bg:false, skills:['渠道分销','经销商谈判','快速消费品'],channel:true, stable:false},
+  {n:'孙雨桐',edu:'硕士',school:'北京协和医学院基础医学',exp:2,co:'生物试剂公司 · 产品专员',bg:true, skills:['产品培训','文献解读','科研客户'],channel:false, stable:true},
+  {n:'周昊',edu:'本科',school:'武汉大学生命科学',exp:8,co:'进口试剂代理商 · 大区经理',bg:true, skills:['大区管理','渠道体系','预算管理'],channel:true, stable:true},
+  {n:'李婉清',edu:'本科',school:'中山大学药学',exp:1,co:'应届/实习：药企市场部',bg:false, skills:['市场调研','数据整理'],channel:false, stable:true},
+  {n:'吴子涵',edu:'硕士',school:'上海交通大学分子生物学',exp:5,co:'基因检测公司 · 高级客户经理',bg:true, skills:['NGS','肿瘤检测','KOL维护'],channel:false, stable:true},
+  {n:'郑海涛',edu:'大专',school:'某学院电子商务',exp:3,co:'互联网SaaS · 销售',bg:false, skills:['线上获客','电话销售'],channel:false, stable:false}
+];
+
+/* 1.7 内部 AI 团队 20 个岗位 */
+var JOBS = [
+  {t:'AI 产品经理',n:2,d:'负责销售数智化产品规划、需求优先级与效果验收',req:'3年+B端产品，懂CRM/BI'},
+  {t:'数据产品经理',n:2,d:'规划数仓主题域、指标口径与数据资产目录',req:'熟悉指标体系与埋点规范'},
+  {t:'数据工程师',n:3,d:'ETL 开发、数仓分层建模、数据质量监控',req:'SQL/Spark，数仓建模经验'},
+  {t:'AI 算法工程师',n:2,d:'销售预测、根因归因、简历评分的模型落地',req:'NLP/时序预测，Python'},
+  {t:'AI 应用工程师',n:2,d:'Prompt 工程、RAG 知识库、Agent 工具编排',req:'LLM 应用经验，LangChain 类框架'},
+  {t:'BI 工程师',n:2,d:'经营大盘与区域看板开发、指标下钻',req:'BI 工具+SQL，可视化能力'},
+  {t:'前端工程师',n:1,d:'销售移动端与陪练/考试界面开发',req:'React/Vue，跨端经验'},
+  {t:'后端工程师',n:2,d:'CRM/提成/考试等业务服务与 MCP 工具封装',req:'Java/Go，微服务'},
+  {t:'测试工程师',n:1,d:'数据正确性验证与 AI 结果抽检体系',req:'自动化测试+数据校验'},
+  {t:'AI 训练师/陪练运营',n:2,d:'陪练剧本设计、话术库维护、评分标准校准',req:'销售培训背景，懂业务'},
+  {t:'数据治理专员',n:1,d:'主数据、客户编码、口径争议仲裁',req:'数据治理方法论'},
+  {t:'业务分析师',n:1,d:'把老板三问翻译成可计算指标与报表',req:'销售运营/财务分析背景'}
+];
+var TRAIN_COMPARE = {
+  before:{label:'传统带教', weeks:8, items:['入职培训 5 天','跟岗学习 3 周','产品考试 1 次（纸质）','独立拜访需师傅陪同','话术靠老销售口传'], pass:0.62},
+  after:{label:'AI 陪练 + 电子考试', weeks:3, items:['AI 陪练 3 场景 × 每周 2 次','知识库随问随答 24h','电子考试自动判卷','话术卡 + 评分反馈闭环','达标即独立拜访'], pass:0.88}
+};
+
+/* ================= 2. 状态 ================= */
+var state = {
+  selRegion:0,
+  rootIdx:0,
+  scene:0,
+  chat:[],
+  round:0,
+  coachScored:false,
+  examAnswers:{},
+  examSubmitted:false,
+  resumes:[],
+  evaluated:false,
+  paid:false
+};
+
+/* ================= 3. 经营大盘 ================= */
+function renderBar(){
+  var max = Math.max.apply(null, REGIONS.map(function(r){ return r.actual; }));
+  $('#barChart').innerHTML = REGIONS.map(function(r,i){
+    var rate = r.actual/r.target;
+    var cls = rate>=0.9 ? 'ok' : (rate>=0.75 ? 'warn' : 'bad');
+    var mom = (r.actual-r.lastMonth)/r.lastMonth;
+    return '<div class="bar-row'+(i===state.selRegion?' sel':'')+'" data-i="'+i+'">'
+      + '<span class="nm">'+r.name+'</span>'
+      + '<span class="track"><i class="'+cls+'" style="width:'+(r.actual/max*100).toFixed(1)+'%"></i></span>'
+      + '<span class="vl">'+(rate*100).toFixed(0)+'%</span>'
+      + '<span class="vl '+(mom>=0?'up':'down')+'" style="width:58px">'+(mom>=0?'▲':'▼')+Math.abs(mom*100).toFixed(1)+'%</span>'
+      + '</div>';
+  }).join('');
+  $$('#barChart .bar-row').forEach(function(el){
+    el.addEventListener('click', function(){
+      state.selRegion = parseInt(el.getAttribute('data-i'),10);
+      $('#regionSelect').value = String(state.selRegion);
+      renderBar(); renderLine(); renderRegionDetail();
+      toast('已切换到 <b>'+REGIONS[state.selRegion].name+'</b> 区域详情');
+    });
+  });
+}
+function renderLine(){
+  var r = REGIONS[state.selRegion];
+  var W = 620, H = 220, pad = 40;
+  var max = Math.max.apply(null, r.trend) * 1.15;
+  var min = Math.min.apply(null, r.trend) * 0.7;
+  function px(i){ return pad + i*(W-pad*2)/(r.trend.length-1); }
+  function py(v){ return H-pad - ((v-min)/(max-min))*(H-pad*2); }
+  var pts = r.trend.map(function(v,i){ return px(i).toFixed(1)+','+py(v).toFixed(1); }).join(' ');
+  var area = pad+','+(H-pad)+' '+pts+' '+px(r.trend.length-1).toFixed(1)+','+(H-pad);
+  var grid='',i,y;
+  for(i=0;i<=4;i++){
+    y = H-pad - i*(H-pad*2)/4;
+    grid += '<line x1="'+pad+'" y1="'+y+'" x2="'+(W-pad)+'" y2="'+y+'" stroke="#E4F1E8"/>';
+    grid += '<text x="'+(pad-6)+'" y="'+(y+4)+'" font-size="10" fill="#7C968B" text-anchor="end" font-family="Consolas,monospace">'+Math.round(min+i*(max-min)/4)+'</text>';
+  }
+  var dots = r.trend.map(function(v,j){
+    return '<circle cx="'+px(j).toFixed(1)+'" cy="'+py(v).toFixed(1)+'" r="'+(j===r.trend.length-1?5:3.5)+'" fill="#2E9E5B"/>'
+      + '<text x="'+px(j).toFixed(1)+'" y="'+(py(v)-10).toFixed(1)+'" font-size="10.5" fill="#1E7A44" text-anchor="middle" font-family="Consolas,monospace">'+v+'</text>'
+      + '<text x="'+px(j).toFixed(1)+'" y="'+(H-pad+16)+'" font-size="10.5" fill="#7C968B" text-anchor="middle" font-family="Consolas,monospace">'+MONTHS[j]+'</text>';
+  }).join('');
+  $('#lineChart').innerHTML = '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:230px">'
+    + '<defs><linearGradient id="gd" x1="0" y1="0" x2="0" y2="1">'
+    + '<stop offset="0%" stop-color="#2E9E5B" stop-opacity=".28"/><stop offset="100%" stop-color="#2E9E5B" stop-opacity="0"/></linearGradient></defs>'
+    + grid + '<polygon points="'+area+'" fill="url(#gd)"/>'
+    + '<polyline points="'+pts+'" fill="none" stroke="#2E9E5B" stroke-width="2.4" stroke-linejoin="round"/>'
+    + dots
+    + '<text x="'+pad+'" y="18" font-size="11" fill="#4A6B5E" font-family="Consolas,monospace">'+r.name+' · 近 6 个月销售趋势（万元）</text>'
+    + '</svg>';
+  $('#regionName').textContent = r.name;
+  $('#rTarget').textContent = r.target + '万';
+  $('#rActual').textContent = r.actual + '万';
+  $('#rRate').textContent = (r.actual/r.target*100).toFixed(0) + '%';
+  $('#rPer').textContent = (r.actual/r.head).toFixed(1) + '万';
+}
+function renderRegionDetail(){
+  var r = REGIONS[state.selRegion];
+  var rate = r.actual/r.target;
+  var lvl = rate>=0.9?'g':(rate>=0.75?'a':'r');
+  $('#regionDetail').innerHTML =
+    '<div class="flex" style="gap:8px;margin-bottom:8px">'
+    + '<span class="tag '+lvl+'">达成率 '+(rate*100).toFixed(0)+'%</span>'
+    + '<span class="tag">人数 '+r.head+'</span>'
+    + '<span class="tag a">新人 '+r.newHires+' ('+(r.newHires/r.head*100).toFixed(0)+'%)</span>'
+    + '<span class="tag b">人均 '+(r.actual/r.head).toFixed(1)+'万</span></div>'
+    + '<div class="pbar"><i style="width:'+Math.min(100,rate*100)+'%"></i></div>'
+    + '<div class="hint" style="margin-top:8px">缺口 '+(r.target-r.actual)+' 万 ｜ '
+    + (rate<0.9 ? '需重点跟进，建议启动 AI 根因分析' : '表现健康，可复制打法到其他区域') + '</div>'
+    + '<div class="flex" style="margin-top:9px"><button class="btn sm primary" id="btnGoRoot">对该区域做根因分析 →</button></div>';
+  var b = $('#btnGoRoot');
+  if(b) b.addEventListener('click', function(){
+    var idx = ROOT_CASES.findIndex(function(c){ return c.region===r.name; });
+    $('#rootQ').value = String(idx>=0?idx:0);
+    switchView('v-root');
+    toast('已带入问题：<b>'+(idx>=0?ROOT_CASES[idx].q:ROOT_CASES[0].q)+'</b>');
+  });
+}
+function renderBoardKpis(){
+  var total = REGIONS.reduce(function(s,r){ return s+r.actual; },0);
+  var target = REGIONS.reduce(function(s,r){ return s+r.target; },0);
+  var down = REGIONS.filter(function(r){ return r.actual<r.lastMonth; }).length;
+  var newShare = REGIONS.reduce(function(s,r){ return s+r.newHires; },0) / REGIONS.reduce(function(s,r){ return s+r.head; },0);
+  $('#kTotal').textContent = wan(total*10000);
+  $('#kRate').textContent = (total/target*100).toFixed(1)+'%';
+  $('#kDown').textContent = down;
+  $('#kNew').textContent = (newShare*100).toFixed(0)+'%';
+}
+
+/* ================= 4. 根因分析 ================= */
+var ROOT_STEPS = ['读取数仓销售事实表（区域 × 月）','关联 CRM 客户与订单明细','解析 20 条拜访记录文本（NLP）','比对新人/老人产出结构','加权归因并生成动作建议'];
+function runRoot(){
+  var c = ROOT_CASES[parseInt($('#rootQ').value,10)];
+  state.rootIdx = parseInt($('#rootQ').value,10);
+  var bar = $('#rootBar'), st = $('#rootSteps');
+  $('#rootResult').innerHTML = '<p class="sub" style="text-align:center;padding:30px">分析中…</p>';
+  st.innerHTML = ROOT_STEPS.map(function(s,i){ return '<div data-i="'+i+'" style="opacity:.4">'+(i+1)+'. '+s+'</div>'; }).join('');
+  var t0 = Date.now(), total = ROOT_STEPS.length*420;
+  $$('#rootSteps > div').forEach(function(el,i){
+    setTimeout(function(){ el.style.opacity='1'; el.style.color='var(--green-d)'; }, i*420);
+  });
+  var timer = setInterval(function(){
+    var p = Math.min(100,(Date.now()-t0)/total*100);
+    bar.style.width = p+'%';
+    if(p>=100){
+      clearInterval(timer);
+      $('#rootStatus').innerHTML = '归因完成：<b>'+c.region+'</b> 环比 '+(c.delta>0?'+':'')+c.delta+'%，已定位 '+c.causes.length+' 项主因。';
+      $('#rootResult').innerHTML =
+        '<div class="flex" style="margin-bottom:10px"><span class="tag '+(c.delta<0?'r':'g')+'">'+c.region+' 环比 '+(c.delta>0?'+':'')+c.delta+'%</span>'
+        + '<span class="tag b">'+c.causes.length+' 项归因</span><span class="tag">置信度加权</span></div>'
+        + c.causes.map(function(x){
+            return '<div style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:9px">'
+              + '<div class="flex"><b style="font-size:13px">'+x.t+'</b><span class="spacer"></span>'
+              + '<span class="tag g">权重 '+(x.w*100).toFixed(0)+'%</span></div>'
+              + '<div class="pbar" style="margin:7px 0"><i style="width:'+(x.w*100/0.5*100>100?100:x.w*100/0.5*100).toFixed(0)+'%"></i></div>'
+              + '<div class="hint">证据：'+x.ev+'</div>'
+              + '<div class="hint" style="color:var(--green-d);margin-top:4px">建议动作：'+x.act+'</div></div>';
+          }).join('')
+        + '<div style="background:var(--green-l);border-radius:10px;padding:12px;font-size:13px;color:#1B5138">'
+        + '<b>综合结论：</b>'+c.concl+'</div>';
+      toast('AI 根因分析完成：'+c.region+' 定位 <b>'+c.causes.length+'</b> 项主因','');
+    }
+  },50);
+}
+function renderVisits(){
+  var kw = ($('#visitSearch').value||'').trim().toLowerCase();
+  var rows = VISITS.filter(function(v){
+    if(!kw) return true;
+    return (v.s+v.c+v.r+v.t).toLowerCase().indexOf(kw)>=0;
+  });
+  $('#visitBody').innerHTML = rows.map(function(v){
+    var tag = v.res==='成交'?'g':(v.res==='风险'?'r':(v.res==='延期'?'a':'b'));
+    return '<tr><td class="mono" style="font-size:12px">'+v.d+'</td><td>'+v.s+'</td><td>'+v.c+'</td>'
+      + '<td><span class="tag">'+v.t+'</span></td><td class="mono">'+v.h+'h</td>'
+      + '<td style="font-size:12.5px">'+v.r+'</td><td><span class="tag '+tag+'">'+v.res+'</span></td></tr>';
+  }).join('') || '<tr><td colspan="7" class="sub" style="text-align:center;padding:20px">无匹配记录</td></tr>';
+}
+
+/* ================= 5. AI 陪练 ================= */
+function renderScenes(){
+  $('#sceneBtns').innerHTML = SCENES.map(function(s,i){
+    return '<button class="btn sm'+(i===state.scene?' primary':'')+'" data-i="'+i+'">'+s.name+'</button>';
+  }).join('');
+  $$('#sceneBtns .btn').forEach(function(b){
+    b.addEventListener('click', function(){ state.scene = parseInt(b.getAttribute('data-i'),10); startScene(); });
+  });
+}
+function startScene(){
+  var s = SCENES[state.scene];
+  state.chat = [{who:'ai', text:'【陪练开始】你现在拜访的是 '+s.customer+'。场景类型：'+s.tag+'。请用真实销售话术回应客户，AI 会逐轮评分。'}];
+  state.round = 0; state.coachScored = false;
+  $('#coachSceneTag').textContent = s.tag;
+  $('#coachResult').innerHTML = '<p class="sub" style="text-align:center;padding:30px">提交回答后，AI 将从产品知识、法规合规、异议处理、倾听提问、推进动作 5 个维度评分</p>';
+  $('#coachScoreTag').textContent = '未评分';
+  $('#coachScoreTag').className = 'tag';
+  $('#answerInput').value = '';
+  pushCustomerLine();
+  renderChat(); renderScenes();
+  $('#roundTip').textContent = '第 1 / 3 轮';
+}
+function pushCustomerLine(){
+  var s = SCENES[state.scene];
+  if(state.round < s.turns.length){ state.chat.push({who:'cust', text:s.turns[state.round].cust}); }
+}
+function renderChat(){
+  var box = $('#chatBox');
+  box.innerHTML = state.chat.map(function(m){
+    var av = m.who==='ai' ? 'AI' : (m.who==='cust' ? '客' : '我');
+    var txt = m.who==='me' ? esc(m.text).replace(/\n/g,'<br>') : m.text;
+    return '<div class="msg '+m.who+'"><div class="av">'+av+'</div><div class="bub">'+txt+'</div></div>';
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+function scoreAnswer(text){
+  var s = SCENES[state.scene];
+  var hit = s.keywords.filter(function(k){ return text.indexOf(k)>=0; }).length;
+  var lenScore = Math.min(1, text.length/90);
+  var base = Math.min(0.96, 0.42 + hit*0.055 + lenScore*0.22);
+  var dims = SCORE_DIMS.map(function(d,i){
+    var jitter = [0.06,-0.04,0.03,-0.07,0.02][i];
+    return {k:d.k, w:d.w, v:Math.max(0.35, Math.min(0.98, base + jitter))};
+  });
+  var total = dims.reduce(function(a,d){ return a + d.v*d.w; },0);
+  return {dims:dims, total:total, hit:hit, miss:s.keywords.filter(function(k){ return text.indexOf(k)<0; })};
+}
+function submitAnswer(){
+  var t = $('#answerInput').value.trim();
+  if(t.length < 8){ toast('回答太短了，请至少写 8 个字，真实沟通','err'); return; }
+  var s = SCENES[state.scene];
+  state.chat.push({who:'me', text:t});
+  var r = scoreAnswer(t);
+  state.coachScored = true;
+  var advice = [];
+  var weakest = r.dims.slice().sort(function(a,b){ return a.v-b.v; })[0];
+  var strongest = r.dims.slice().sort(function(a,b){ return b.v-a.v; })[0];
+  advice.push('亮点：<b>'+strongest.k+'</b> 表现最好（'+(strongest.v*100).toFixed(0)+' 分），继续保持。');
+  advice.push('待提升：<b>'+weakest.k+'</b> 仅 '+(weakest.v*100).toFixed(0)+' 分，这是本轮最大扣分项。');
+  if(r.miss.length) advice.push('建议补充关键词：<span class="mono">'+r.miss.slice(0,6).join('、')+'</span>，这些是客户最在意的点。');
+  else advice.push('关键词覆盖完整，话术结构清晰。');
+  if(r.total < 0.8) advice.push('结论：本轮未达标（&lt;80 分），建议再练 1 遍；连续 3 轮达标方可独立拜访。');
+  else advice.push('结论：本轮达标（≥80 分），可以把这套话术沉淀进个人话术卡。');
+
+  $('#coachScoreTag').textContent = '本轮 ' + (r.total*100).toFixed(0) + ' 分';
+  $('#coachScoreTag').className = 'tag ' + (r.total>=0.8?'g':'a');
+  $('#coachResult').innerHTML =
+    '<div class="flex" style="align-items:center;gap:18px;margin-bottom:12px">'
+    + ring(r.total) + '<div><div style="font-size:22px;font-weight:700;color:'+(r.total>=0.8?'var(--green-d)':'var(--amber)')+'">'
+    + (r.total*100).toFixed(0) + ' 分</div>'
+    + '<div class="sub">'+(r.total>=0.8?'达标 · 可继续下一轮':'未达标 · 建议重练')+'</div>'
+    + '<div class="hint">关键词命中 '+r.hit+'/'+s.keywords.length+'</div></div></div>'
+    + r.dims.map(function(d){
+        return '<div style="margin-bottom:9px"><div class="flex" style="justify-content:space-between;font-size:12.5px">'
+          + '<span>'+d.k+'<span class="hint"> 权重 '+(d.w*100).toFixed(0)+'%</span></span><b class="mono">'+(d.v*100).toFixed(0)+'</b></div>'
+          + '<div class="pbar"><i style="width:'+(d.v*100).toFixed(0)+'%"></i></div></div>';
+      }).join('')
+    + '<div style="background:var(--green-l);border-radius:10px;padding:11px;font-size:12.5px;line-height:1.8">'
+    + advice.map(function(a){ return '· '+a; }).join('<br>') + '</div>';
+
+  state.round++;
+  $('#answerInput').value = '';
+  if(state.round < s.turns.length){
+    pushCustomerLine();
+    $('#roundTip').textContent = '第 '+(state.round+1)+' / '+s.turns.length+' 轮';
+  } else {
+    $('#roundTip').textContent = '本场景已完成 '+s.turns.length+' 轮';
+    state.chat.push({who:'ai', text:'【本场景结束】综合表现已记录到你的陪练档案。可点击「看看参考话术」对照学习，或切换其它场景继续练习。'});
+  }
+  renderChat();
+  toast('AI 陪练评分完成：<b>'+(r.total*100).toFixed(0)+' 分</b> · '+weakest.k+' 待提升','');
+}
+function ring(p){
+  var r = 30, c = 2*Math.PI*r, off = c*(1-p);
+  var col = p>=0.8 ? '#2E9E5B' : (p>=0.6 ? '#E8A33D' : '#D9534F');
+  return '<svg width="78" height="78" viewBox="0 0 78 78" class="score-ring">'
+    + '<circle cx="39" cy="39" r="'+r+'" fill="none" stroke="#EDF5F0" stroke-width="8"/>'
+    + '<circle cx="39" cy="39" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="8" stroke-linecap="round"'
+    + ' stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'" transform="rotate(-90 39 39)"/>'
+    + '<text x="39" y="45" text-anchor="middle" font-size="17" font-weight="700" fill="'+col+'">'+(p*100).toFixed(0)+'</text></svg>';
+}
+function showRef(){
+  var s = SCENES[state.scene];
+  $('#coachResult').innerHTML =
+    '<div style="background:var(--green-l);border-radius:10px;padding:12px;font-size:13px;line-height:1.85">'
+    + '<b>参考话术（'+s.tag+'）：</b><br>' + s.ref + '</div>'
+    + '<div class="hint" style="margin-top:10px">话术结构：<b>共情 → 拆解价值 → 给证据 → 降低门槛 → 明确下一步动作</b>。'
+    + 'AI 评分重点看是否覆盖：'+s.keywords.slice(0,8).map(function(k){ return '<span class="tag">'+k+'</span>'; }).join(' ') + '</div>';
+  toast('已展示参考话术，可对照优化自己的表达');
+}
+
+/* ================= 6. 电子考试 ================= */
+function renderExam(){
+  $('#examBox').innerHTML = QUESTIONS.map(function(q,i){
+    var picked = state.examAnswers[i];
+    return '<div class="q" data-i="'+i+'"><div class="qt">'+(i+1)+'. '+q.q+'</div>'
+      + q.o.map(function(o,j){
+          var cls = '';
+          if(state.examSubmitted){
+            if(j===q.a) cls=' right';
+            else if(picked===j) cls=' wrong';
+          } else if(picked===j) cls=' right';
+          return '<label class="opt'+cls+'"><input type="radio" name="q'+i+'" value="'+j+'"'
+            + (picked===j?' checked':'') + (state.examSubmitted?' disabled':'') + '>'
+            + '<span><b class="mono">'+String.fromCharCode(65+j)+'.</b> '+o+'</span></label>';
+        }).join('')
+      + (state.examSubmitted ? '<div class="hint" style="margin-top:7px;color:var(--green-d)">解析：'+q.ex+'</div>' : '')
+      + '</div>';
+  }).join('');
+  $$('#examBox input[type=radio]').forEach(function(inp){
+    inp.addEventListener('change', function(){
+      var qi = parseInt(inp.closest('.q').getAttribute('data-i'),10);
+      state.examAnswers[qi] = parseInt(inp.value,10);
+      renderExam();
+    });
+  });
+  $('#examProgress').textContent = '已答 ' + Object.keys(state.examAnswers).length + ' / ' + QUESTIONS.length;
+}
+function submitExam(){
+  var n = Object.keys(state.examAnswers).length;
+  if(n < QUESTIONS.length){ toast('还有 '+(QUESTIONS.length-n)+' 题未作答，请全部作答后交卷','err'); return; }
+  state.examSubmitted = true;
+  var right = 0;
+  QUESTIONS.forEach(function(q,i){ if(state.examAnswers[i]===q.a) right++; });
+  var score = Math.round(right/QUESTIONS.length*100);
+  var pass = score >= 80;
+  renderExam();
+  $('#examResult').innerHTML =
+    '<div class="flex" style="align-items:center;gap:20px">' + ring(score/100)
+    + '<div><div style="font-size:24px;font-weight:700;color:'+(pass?'var(--green-d)':'var(--red)')+'">'+score+' 分</div>'
+    + '<div class="sub">答对 '+right+' / '+QUESTIONS.length+' 题</div>'
+    + '<div style="margin-top:6px"><span class="tag '+(pass?'g':'r')+'">'+(pass?'✅ 通过 · 准予独立上岗':'❌ 未通过 · 需补考')+'</span></div></div></div>'
+    + '<div class="pbar" style="margin:14px 0"><i style="width:'+score+'%"></i></div>'
+    + '<div style="background:'+(pass?'var(--green-l)':'var(--red-l)')+';border-radius:10px;padding:12px;font-size:12.5px;line-height:1.8">'
+    + '<b>上岗判定规则：</b>电子考试 ≥80 分 且 AI 陪练连续 3 轮达标 → 可独立拜访客户；<br>'
+    + (pass ? '你已满足考试条件，请确认陪练档案达标后由区域主管开通独立拜访权限。'
+            : '建议复习错题对应知识点，并在对应场景中完成 AI 陪练后参加补考。')
+    + '</div>'
+    + '<div class="hint" style="margin-top:10px">错题定位：'
+    + QUESTIONS.map(function(q,i){ return state.examAnswers[i]===q.a ? null : '<span class="tag r">第'+(i+1)+'题</span>'; }).filter(Boolean).join(' ') + '</div>';
+  toast(pass ? '交卷完成：<b>'+score+' 分</b>，通过上岗考试' : '交卷完成：<b>'+score+' 分</b>，未达 80 分需补考', pass?'':'err');
+}
+
+/* ================= 7. 简历筛选 ================= */
+function scoreResume(r){
+  var eduMap = {'硕士':22,'本科':16,'大专':9};
+  var edu = eduMap[r.edu] || 10;
+  var expScore = Math.min(26, r.exp*5 + (r.exp>=5?4:0));
+  var bg = r.bg ? 22 : 6;
+  var skill = Math.min(18, r.skills.length*5 + (r.skills.join('').indexOf('分子诊断')>=0 || r.skills.join('').indexOf('化学发光')>=0 ? 4 : 0));
+  var stable = r.stable ? 8 : 1;
+  var chan = r.channel ? 4 : 0;
+  var total = edu + expScore + bg + skill + stable + chan;
+  return {total:Math.min(99, total), edu:edu, exp:expScore, bg:bg, skill:skill, stable:stable, chan:chan};
+}
+function loadResumes(extra){
+  var list = RESUMES.slice();
+  if(extra) list = [extra].concat(list);
+  state.resumes = list.map(function(r,i){
+    var s = scoreResume(r);
+    return Object.assign({}, r, {id:i+1, score:s.total, detail:s, one:false});
+  });
+  state.evaluated = true;
+  sortAndFilter();
+  toast('已载入 <b>'+state.resumes.length+'</b> 份简历，AI 完成打分与排序','');
+}
+function sortAndFilter(){
+  var edu = $('#fEdu').value, exp = $('#fExp').value, kw = ($('#fKw').value||'').trim().toLowerCase();
+  var bio = $('#fBioOnly').checked;
+  var rank = {'硕士':3,'本科':2,'大专':1};
+  var rows = state.resumes.filter(function(r){
+    if(edu && rank[r.edu] < rank[edu]) return false;
+    if(exp && r.exp < parseInt(exp,10)) return false;
+    if(bio && !r.bg) return false;
+    if(kw){
+      var hay = (r.n+' '+r.school+' '+r.co+' '+r.skills.join(' ')).toLowerCase();
+      if(hay.indexOf(kw) < 0) return false;
+    }
+    return true;
+  }).sort(function(a,b){ return b.score - a.score; });
+  $('#resumeBody').innerHTML = rows.map(function(r,i){
+    var advise = r.score>=80 ? '<span class="tag g">强烈推荐</span>' : (r.score>=68 ? '<span class="tag a">建议面试</span>' : (r.score>=55 ? '<span class="tag b">备选</span>' : '<span class="tag r">暂不推荐</span>'));
+    return '<tr data-id="'+r.id+'">'
+      + '<td class="mono">'+(i+1)+'</td><td><b>'+r.n+'</b><div class="hint">'+r.skills.join(' · ')+'</div></td>'
+      + '<td>'+r.edu+'<div class="hint">'+r.school+'</div></td>'
+      + '<td class="mono">'+r.exp+' 年</td>'
+      + '<td style="font-size:12.5px">'+r.co+(r.bg?' <span class="tag g">生物医药</span>':'')+'</td>'
+      + '<td><div class="flex" style="gap:7px"><b class="mono" style="color:'+(r.score>=80?'var(--green-d)':(r.score>=68?'var(--amber)':'var(--ink-3)'))+'">'+r.score+'</b>'
+      + '<span class="track" style="width:70px;height:8px;background:#EDF5F0;border-radius:5px;overflow:hidden;display:inline-block"><i style="display:block;height:100%;width:'+r.score+'%;background:linear-gradient(90deg,#8FD3A8,#2E9E5B)"></i></span></div></td>'
+      + '<td>'+advise+'</td>'
+      + '<td><button class="btn sm'+(r.one?' primary':'')+'" data-one="'+r.id+'">'+(r.one?'已安排':'安排一面')+'</button></td>'
+      + '</tr>';
+  }).join('') || '<tr><td colspan="8" class="sub" style="text-align:center;padding:26px">无符合筛选条件的简历</td></tr>';
+  $('#resumeSum').textContent = '共 '+state.resumes.length+' 份 · 命中 '+rows.length+' 份 · 推荐一面 '+rows.filter(function(r){ return r.score>=68; }).length+' 份';
+  $$('#resumeBody button[data-one]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var id = parseInt(b.getAttribute('data-one'),10);
+      var r = state.resumes.filter(function(x){ return x.id===id; })[0];
+      r.one = !r.one;
+      sortAndFilter();
+      if(r.one){
+        toast('已将 <b>'+r.n+'</b> 加入试点一面（AI 建议问题：'+aiQuestion(r)+'）');
+      }
+    });
+  });
+  $$('#resumeBody tr[data-id]').forEach(function(tr){
+    tr.addEventListener('click', function(e){
+      if(e.target.tagName==='BUTTON') return;
+      var id = parseInt(tr.getAttribute('data-id'),10);
+      var r = state.resumes.filter(function(x){ return x.id===id; })[0];
+      var d = r.detail;
+      toast('<b>'+r.n+'</b> 评分构成：学历 '+d.edu+' + 经验 '+d.exp+' + 行业背景 '+d.bg+' + 技能 '+d.skill+' + 稳定性 '+d.stable+' = <b>'+r.score+'</b>');
+    });
+  });
+}
+function aiQuestion(r){
+  if(r.channel) return '你如何管理代理商的返点与回款冲突？';
+  if(r.bg) return '请举一个你推动三甲医院进院的完整案例。';
+  return '你如何快速补齐生物医药领域的专业知识？';
+}
+function onResumeUpload(file){
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var extra = {n:'（本地上传）'+file.name.replace(/\.[^.]+$/,''), edu:'本科', school:'本地文件解析', exp:3, co:'待AI解析', bg:true, skills:['待解析'], channel:false, stable:true};
+    loadResumes(extra);
+    toast('已解析上传简历 <b>'+file.name+'</b>，AI 抽取到 学历/经验/技能 等字段并完成打分','' );
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+/* ================= 8. 提成计算器 ================= */
+function calcCommission(){
+  var amount = parseFloat($('#cAmount').value||'0');
+  var target = parseFloat($('#cTarget').value||'0');
+  var lineMap = {'试剂':1.0,'仪器':0.8,'耗材':1.1,'技术服务':1.3};
+  var line = $('#cLine').value, lc = lineMap[line];
+  var paid = parseFloat($('#cPaid').value);
+  var newc = parseFloat($('#cNew').value);
+  if(!amount || amount<=0){ toast('请输入有效的订单金额','err'); return; }
+  var rate = amount>=target ? 0.032 : (amount>=target*0.8 ? 0.025 : (amount>=target*0.6 ? 0.018 : 0.010));
+  var over = Math.max(0, amount - target);
+  var basePart = Math.min(amount, target) * rate;
+  var overPart = over * 0.032;
+  var raw = basePart + overPart;
+  var afterLine = raw * lc;
+  var afterPaid = afterLine * paid;
+  var final = afterPaid * newc;
+  state.paid = true;
+  $('#commTag').textContent = '达成率 ' + (target? (amount/target*100).toFixed(0):'0') + '%';
+  $('#commTag').className = 'tag ' + (amount>=target?'g':(amount>=target*0.6?'a':'r'));
+  var rows = [
+    {n:'订单金额', v:money(amount), tip:line+' · 系数 '+lc.toFixed(1)},
+    {n:'达成率', v:(amount/target*100).toFixed(1)+'%', tip:'目标 '+money(target)},
+    {n:'适用提成率', v:(rate*100).toFixed(1)+'%', tip: rate===0.032?'超额档（含超额部分 3.2%）':(rate===0.025?'80%-100% 档':(rate===0.018?'60%-80% 档':'60% 以下档'))},
+    {n:'阶梯内提成', v:money(basePart), tip:'min(订单,目标) × 提成率'},
+    {n:'超额部分提成', v:money(overPart), tip:'超额 '+money(over)+' × 3.2%'},
+    {n:'产品线系数调整', v:money(afterLine - raw), tip:'系数 '+lc.toFixed(1)},
+    {n:'回款系数调整', v:money(afterPaid - afterLine), tip:'系数 '+paid.toFixed(1)},
+    {n:'新人保护期调整', v:money(final - afterPaid), tip:'系数 '+newc.toFixed(1)}
+  ];
+  $('#commResult').innerHTML =
+    '<div class="kpi" style="margin-bottom:12px"><b style="font-size:26px">'+money(final)+'</b><span>本月应发提成（税前）</span></div>'
+    + '<table><tbody>' + rows.map(function(r){
+        return '<tr><td>'+r.n+'<div class="hint">'+r.tip+'</div></td><td class="mono" style="text-align:right">'+r.v+'</td></tr>';
+      }).join('')
+    + '</tbody></table>'
+    + '<div style="background:var(--green-l);border-radius:10px;padding:11px;margin-top:10px;font-size:12.5px">'
+    + '核算口径与 CRM 订单/回款流水自动对齐，避免人工 Excel 计算争议；改口径只需改一处规则，全员统一。</div>';
+  toast('提成计算完成：应发 <b>'+money(final)+'</b>','');
+}
+
+/* ================= 9. 培训对比 & AI团队 ================= */
+function renderCompare(animate){
+  var b = TRAIN_COMPARE.before, a = TRAIN_COMPARE.after;
+  var maxW = 8;
+  function col(x, isAfter){
+    var w = (x.weeks/maxW*100).toFixed(0);
+    return '<div style="flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px">'
+      + '<div class="flex"><b>'+(isAfter?'🚀 ':'📋 ')+x.label+'</b><span class="spacer"></span>'
+      + '<span class="tag '+(isAfter?'g':'')+'">'+x.weeks+' 周</span></div>'
+      + '<div class="pbar" style="margin:10px 0;height:16px"><i style="width:'+(animate?w:0)+'%;transition:width 1.1s ease;background:linear-gradient(90deg,'+(isAfter?'#8FD3A8,#2E9E5B':'#E3C89A,#C9A15E')+')"></i></div>'
+      + '<div class="hint">上岗通过率 '+(x.pass*100).toFixed(0)+'%</div>'
+      + '<ul style="margin:9px 0 0 18px;padding:0;font-size:12.5px;line-height:1.9;color:var(--ink-2)">'
+      + x.items.map(function(i){ return '<li>'+i+'</li>'; }).join('') + '</ul></div>';
+  }
+  $('#compareBox').innerHTML = '<div class="flex" style="align-items:stretch;gap:14px">'
+    + col(b,false) + '<div style="display:grid;place-items:center;font-size:22px;color:var(--green)">→</div>' + col(a,true)
+    + '</div><div class="grid4" style="margin-top:14px">'
+    + '<div class="kpi"><b>8 周 → 3 周</b><span>上岗周期缩短 62.5%</span></div>'
+    + '<div class="kpi"><b>62% → 88%</b><span>考试通过率提升</span></div>'
+    + '<div class="kpi"><b>3.5 人天/月</b><span>省下老销售带教时间</span></div>'
+    + '<div class="kpi"><b>24h</b><span>知识库随时可问</span></div></div>';
+}
+function renderJobs(){
+  $('#jobGrid').innerHTML = JOBS.map(function(j,i){
+    return '<div class="job" data-i="'+i+'"><h5>'+j.t+'</h5><div class="meta">编制 '+j.n+' 人</div>'
+      + '<div class="hint" style="margin-top:5px">'+j.d.slice(0,22)+'…</div></div>';
+  }).join('');
+  $$('#jobGrid .job').forEach(function(el){
+    el.addEventListener('click', function(){
+      var j = JOBS[parseInt(el.getAttribute('data-i'),10)];
+      $('#jobTag').textContent = j.t;
+      $('#jobDetail').innerHTML = '<div style="border:1px solid var(--line);border-radius:10px;padding:12px;background:#FBFEFC">'
+        + '<div class="flex"><b>'+j.t+'</b><span class="tag g">编制 '+j.n+' 人</span></div>'
+        + '<div style="margin-top:7px;font-size:13px">职责：'+j.d+'</div>'
+        + '<div class="hint" style="margin-top:5px">任职要求：'+j.req+'</div></div>';
+    });
+  });
+  var total = JOBS.reduce(function(s,j){ return s+j.n; },0);
+  $('#jobTag').textContent = '共 '+total+' 个编制 · 点击岗位查看职责';
+}
+
+/* ================= 10. MCP ================= */
+var MCP_TOOLS = [
+  {
+    name:'biz_dashboard',
+    desc:'经营大盘数据接口：返回区域达成率、月度趋势、环比与人均产出，供 BI 看板与 AI 分析调用。',
+    params:{type:'object',properties:{
+      period:{type:'string',description:'期间，如 2024-06'},
+      region:{type:'string',description:'区域名，不传则返回全部'},
+      metrics:{type:'array',items:{type:'string'},description:'指标列表，如 [actual,target,mom,per_head]'}
+    },required:['period']},
+    sample:function(){ return {code:0,msg:'ok',data:{
+      period:'2024-06', total_actual:73580000, total_target:83600000, achieve_rate:0.88,
+      regions:[
+        {region:'华东',target:12800000,actual:10320000,rate:0.806,mom:-0.151,head:38},
+        {region:'华南',target:9600000,actual:9120000,rate:0.950,mom:0.078,head:26},
+        {region:'江浙',target:10600000,actual:10140000,rate:0.957,mom:0.090,head:30}
+      ],
+      down_regions:['华东','东北','山东','西南']
+    }}; }
+  },
+  {
+    name:'root_cause',
+    desc:'经营根因分析：结合数仓指标与拜访记录文本，对区域异动给出加权归因与动作建议。',
+    params:{type:'object',properties:{
+      question:{type:'string',description:'自然语言问题，如「华东为什么下滑」'},
+      region:{type:'string'},
+      period:{type:'string'},
+      include_visits:{type:'boolean',default:true,description:'是否纳入拜访记录文本'}
+    },required:['question','region']},
+    sample:function(){ return {code:0,msg:'ok',data:{
+      region:'华东', delta:-0.151,
+      causes:[
+        {cause:'竞争加剧 · 竞品降价15%',weight:0.34,evidence_count:3},
+        {cause:'新人体量大 · 11人占29%',weight:0.27,evidence_count:5},
+        {cause:'渠道压货 · 本季不进货',weight:0.22,evidence_count:2},
+        {cause:'项目周期延后',weight:0.17,evidence_count:4}
+      ],
+      conclusion:'竞品降价为最大贡献因素，建议同步推进价格应对与新兵速成。',
+      model:'sales-rootcause-v2', elapsed_ms:3120
+    }}; }
+  },
+  {
+    name:'ai_coach',
+    desc:'新人陪练评分：按 5 个维度对销售回答打分，返回维度得分、关键词命中与改进建议。',
+    params:{type:'object',properties:{
+      trainee_id:{type:'string'},
+      scene:{type:'string',enum:['objection','regulation','product']},
+      turn:{type:'integer'},
+      answer_text:{type:'string'}
+    },required:['trainee_id','scene','answer_text']},
+    sample:function(){ return {code:0,msg:'ok',data:{
+      trainee_id:'T-2024-0087', scene:'objection', turn:1,
+      dims:[
+        {key:'产品知识准确性',weight:0.25,score:78},
+        {key:'法规合规性',weight:0.20,score:86},
+        {key:'异议处理技巧',weight:0.25,score:72},
+        {key:'倾听与提问',weight:0.15,score:64},
+        {key:'推进动作',weight:0.15,score:81}
+      ],
+      total:76, pass:false,
+      missing_keywords:['试用','比对','质控'],
+      advice:['异议处理技巧为最大扣分项','建议补充小批量试用与数据比对动作','连续3轮达标方可独立拜访']
+    }}; }
+  },
+  {
+    name:'exam_check',
+    desc:'电子考试判卷：返回得分、错题清单、知识点分布与上岗判定结果。',
+    params:{type:'object',properties:{
+      trainee_id:{type:'string'},
+      paper_id:{type:'string',default:'PAPER-NEW-01'},
+      answers:{type:'object',description:'题号到选项索引的映射'}
+    },required:['trainee_id','answers']},
+    sample:function(){ return {code:0,msg:'ok',data:{
+      trainee_id:'T-2024-0087', paper_id:'PAPER-NEW-01', score:87.5, pass:true, pass_line:80,
+      wrong:[{no:3,correct:2,your:0,kp:'异议处理'},{no:8,correct:1,your:2,kp:'合规红线'}],
+      kp_weak:['异议处理','合规红线'],
+      next:'建议在 objection 场景继续陪练 2 轮'
+    }}; }
+  },
+  {
+    name:'resume_score',
+    desc:'AI 简历筛选打分：抽取学历/经验/行业背景/技能/稳定性，输出匹配分、建议与面试问题。',
+    params:{type:'object',properties:{
+      resume_file_id:{type:'string'},
+      jd_id:{type:'string',default:'JD-SALES-01'},
+      min_score:{type:'number',default:68},
+      keyword_filter:{type:'array',items:{type:'string'}}
+    },required:['resume_file_id']},
+    sample:function(){ return {code:0,msg:'ok',data:{
+      candidate:'张若彤', score:88, recommend:'strong_yes',
+      breakdown:{education:22,experience:26,industry_bg:22,skills:18,stability:8,channel:4},
+      highlights:['复旦生物医学工程硕士','外资IVD区域销售经理6年','三甲医院与招投标经验'],
+      risks:['期望薪资可能高于预算15%'],
+      interview_questions:['请举一个你推动三甲医院进院的完整案例','你如何管理工作与销售目标的冲突']
+    }}; }
+  },
+  {
+    name:'commission_calc',
+    desc:'提成计算：按订单金额、产品线、回款状态与身份系数计算阶梯提成，返回明细。',
+    params:{type:'object',properties:{
+      sales_id:{type:'string'},
+      order_amount:{type:'number'},
+      month_target:{type:'number'},
+      product_line:{type:'string',enum:['试剂','仪器','耗材','技术服务']},
+      paid_ratio:{type:'number',default:1},
+      is_newcomer:{type:'boolean',default:false}
+    },required:['sales_id','order_amount','month_target']},
+    sample:function(){ return {code:0,msg:'ok',data:{
+      sales_id:'S-0231', achieve_rate:0.86, tier_rate:0.025,
+      base_commission:21500.00, over_commission:0, line_factor:1.0, paid_factor:1.0,
+      final_commission:21500.00, currency:'CNY',
+      rule_version:'2024-V3', remark:'未回款部分按0.5系数，回款后补发'
+    }}; }
+  },
+  {
+    name:'visit_summary',
+    desc:'拜访记录结构化与摘要：把销售的语音/文字记录转成结构化字段与风险标签。',
+    params:{type:'object',properties:{
+      sales_id:{type:'string'},
+      raw_text:{type:'string'},
+      extract:{type:'array',items:{type:'string'},description:'如 [竞品,预算,决策链,下一步]'}
+    },required:['raw_text']},
+    sample:function(){ return {code:0,msg:'ok',data:{
+      customer:'华东·仁和医院检验科', visit_type:'现场拜访', duration_h:1.5,
+      competitors:['竞品A'], competitor_action:'降价15%',
+      budget_signal:'要求重新比价', decision_chain:'检验科主任 → 采购科',
+      risk_tags:['价格战','比价风险'], next_action:'48小时内提交对比材料',
+      sentiment:0.32
+    }}; }
+  },
+  {
+    name:'training_plan',
+    desc:'新人培训计划生成：按岗位与达标情况，输出陪练场景、考试安排与带教计划。',
+    params:{type:'object',properties:{
+      trainee_id:{type:'string'},
+      hire_date:{type:'string'},
+      weak_kp:{type:'array',items:{type:'string'}},
+      weeks:{type:'integer',default:3}
+    },required:['trainee_id']},
+    sample:function(){ return {code:0,msg:'ok',data:{
+      trainee_id:'T-2024-0087', plan_weeks:3, expected_onboard_date:'2024-07-01',
+      week1:['产品知识陪练 x2','法规红线考试','跟岗 3 次'],
+      week2:['异议处理陪练 x2','话术卡题库 40 条','模拟拜访 1 次'],
+      week3:['电子考试','3 轮连考达标','主管陪访验收'],
+      mentor:'李婷', pass_criteria:'陪练连续3轮≥80分 且 考试≥80分'
+    }}; }
+  }
+];
+function renderMcp(){
+  $('#mcpBody').innerHTML = MCP_TOOLS.map(function(t,i){
+    return '<div class="mcp-tool" data-i="'+i+'">'
+      + '<div class="mcp-tool-h"><div><code>'+t.name+'</code><small>'+t.desc+'</small></div><span class="tag">schema</span></div>'
+      + '<div class="mcp-tool-b">'
+      + '<h5>PARAMETERS · JSON SCHEMA</h5><pre>'+esc(JSON.stringify(t.params,null,2))+'</pre>'
+      + '<h5>返回示例</h5><pre>'+esc(JSON.stringify(t.sample(),null,2))+'</pre>'
+      + '<div class="flex" style="margin-top:9px"><button class="btn sm primary mcp-call" data-i="'+i+'">模拟调用</button>'
+      + '<span class="hint">点击按 mock 数据返回结果</span></div>'
+      + '<h5>本次调用结果</h5><pre class="mcp-result">// 尚未调用</pre>'
+      + '</div></div>';
+  }).join('');
+  $$('#mcpBody .mcp-tool-h').forEach(function(h){
+    h.addEventListener('click', function(){ h.parentNode.classList.toggle('open'); });
+  });
+  $$('#mcpBody .mcp-call').forEach(function(b){
+    b.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      var t = MCP_TOOLS[parseInt(b.getAttribute('data-i'),10)];
+      var pre = b.closest('.mcp-tool-b').querySelector('.mcp-result');
+      pre.textContent = '// calling MCP tool: '+t.name+' ...';
+      setTimeout(function(){
+        pre.textContent = JSON.stringify({jsonrpc:'2.0', id:'call-'+Date.now().toString().slice(-6), tool:t.name, server:'biotech-sales-server', result:t.sample()}, null, 2);
+        toast('MCP 调用成功：<b>'+t.name+'</b> · code=0','');
+      }, 420);
+    });
+  });
+}
+$('#mcp-fab').addEventListener('click', function(){ $('#mcp-drawer').classList.toggle('open'); });
+$('#mcpClose').addEventListener('click', function(){ $('#mcp-drawer').classList.remove('open'); });
+
+/* ================= 11. 通用交互 ================= */
+function switchView(id){
+  $$('.tab').forEach(function(t){ t.classList.toggle('active', t.getAttribute('data-view')===id); });
+  $$('.view').forEach(function(v){ v.classList.toggle('active', v.id===id); });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$$('.tab').forEach(function(t){ t.addEventListener('click', function(){ switchView(t.getAttribute('data-view')); }); });
+
+$('#regionSelect').addEventListener('change', function(){
+  state.selRegion = parseInt(this.value,10);
+  renderBar(); renderLine(); renderRegionDetail();
+});
+$('#btnRoot').addEventListener('click', runRoot);
+$('#rootQ').addEventListener('change', function(){
+  state.rootIdx = parseInt(this.value,10);
+  $('#rootStatus').textContent = '已选择问题：'+ROOT_CASES[state.rootIdx].q+'，点击「开始归因」。';
+});
+$('#visitSearch').addEventListener('input', renderVisits);
+$('#btnAnswer').addEventListener('click', submitAnswer);
+$('#btnHint').addEventListener('click', showRef);
+$('#btnResetScene').addEventListener('click', startScene);
+$('#answerInput').addEventListener('keydown', function(e){ if(e.key==='Enter' && (e.ctrlKey||e.metaKey)) submitAnswer(); });
+$('#btnSubmitExam').addEventListener('click', submitExam);
+$('#btnResetExam').addEventListener('click', function(){
+  state.examAnswers={}; state.examSubmitted=false; renderExam();
+  $('#examResult').innerHTML = '<p class="sub" style="text-align:center;padding:30px">交卷后显示得分、错题解析与上岗判定</p>';
+  toast('已重置考卷，可重新作答');
+});
+$('#btnResumeLib').addEventListener('click', function(){ loadResumes(null); });
+$('#btnRescore').addEventListener('click', function(){
+  if(!state.resumes.length){ toast('请先载入简历库','err'); return; }
+  sortAndFilter(); toast('已按当前筛选条件重新打分排序');
+});
+$('#resumeFile').addEventListener('change', function(e){ if(e.target.files[0]) onResumeUpload(e.target.files[0]); });
+$('#fEdu').addEventListener('change', sortAndFilter);
+$('#fExp').addEventListener('change', sortAndFilter);
+$('#fKw').addEventListener('input', sortAndFilter);
+$('#fBioOnly').addEventListener('change', sortAndFilter);
+$('#btnComm').addEventListener('click', calcCommission);
+$('#btnCompare').addEventListener('click', function(){ renderCompare(false); setTimeout(function(){ renderCompare(true); },60); toast('对比动画已播放：8 周 → 3 周'); });
+document.addEventListener('keydown', function(e){ if(e.key==='Escape') $('#mcp-drawer').classList.remove('open'); });
+
+/* ================= 12. 初始化 ================= */
+function init(){
+  var sel = $('#regionSelect');
+  sel.innerHTML = REGIONS.map(function(r,i){ return '<option value="'+i+'">'+r.name+'</option>'; }).join('');
+  sel.value = '0';
+  state.selRegion = 0;
+  renderBoardKpis(); renderBar(); renderLine(); renderRegionDetail();
+  renderVisits();
+  renderScenes(); startScene();
+  renderExam();
+  renderCompare(false);
+  renderJobs();
+  renderMcp();
+}
+init();
+/* 首屏自动载入简历库与示例计算，保证打开即有内容 */
+setTimeout(function(){
+  loadResumes(null);
+  calcCommission();
+  renderCompare(true);
+}, 300);
+
+})();
+</script>
+</body>
+</html>

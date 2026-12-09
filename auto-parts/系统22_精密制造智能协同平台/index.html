@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成均AI · 精密制造智能协同平台</title>
+<style>
+:root{
+  --bg:#0A101C; --bg2:#0D1526; --panel:#111B2E; --panel2:#16243B; --panel3:#1C2D49;
+  --line:#1E2C48; --line2:#293A59;
+  --ink:#EAF1FA; --ink2:#9FB1CC; --ink3:#647A99;
+  --cyan:#38BDF8; --cyan-d:#0EA5E9; --violet:#A78BFA; --green:#22C55E;
+  --gold:#F5B841; --amber:#F59E0B; --red:#EF4444; --blue:#5B8DEF;
+  --r:12px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:13px; line-height:1.5; overflow:hidden;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#26364F;border-radius:6px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- top ---------- */
+.topbar{
+  height:58px;background:linear-gradient(90deg,#091320,#0F1C33 45%,#0B1628);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;gap:13px;
+  padding:0 18px;position:relative;z-index:40;
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.4px;font-size:14px}
+.brand .logo{width:30px;height:30px;border-radius:9px;
+  background:linear-gradient(140deg,var(--cyan),#0B6E9E);display:grid;place-items:center;
+  font-size:15px;color:#04131F;font-weight:800}
+.brand small{font-weight:400;color:var(--ink3);font-size:11px;margin-left:6px}
+.tb-sep{width:1px;height:22px;background:var(--line2)}
+.tb-crumb{font-size:12px;color:var(--ink2)}
+.tb-crumb b{color:var(--cyan);font-weight:600}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:9px;font-size:12px}
+.chipx{background:rgba(56,189,248,.10);border:1px solid rgba(56,189,248,.35);color:var(--cyan);
+  padding:3px 10px;border-radius:20px;font-size:11.5px;display:flex;align-items:center;gap:6px}
+.dot-live{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(34,197,94,.7);
+  animation:live 1.8s infinite}
+@keyframes live{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.chipx.gold{background:rgba(245,184,65,.10);border-color:rgba(245,184,65,.35);color:var(--gold)}
+.chipx.violet{background:rgba(167,139,250,.10);border-color:rgba(167,139,250,.35);color:var(--violet)}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--gold);color:#2B1E00;
+  display:grid;place-items:center;font-weight:800;font-size:11px}
+.clock{font-variant-numeric:tabular-nums;color:var(--ink2)}
+
+/* ---------- layout ---------- */
+.app{display:flex;height:calc(100vh - 58px);overflow:hidden}
+.sidenav{width:206px;flex:0 0 206px;background:var(--bg2);border-right:1px solid var(--line);
+  padding:12px 9px;overflow-y:auto}
+.nav-group{font-size:10.5px;color:var(--ink3);padding:13px 10px 6px;letter-spacing:.8px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;cursor:pointer;
+  color:var(--ink2);font-size:12.5px;transition:.14s;margin-bottom:2px;user-select:none;position:relative}
+.nav-item:hover{background:var(--panel2);color:var(--ink)}
+.nav-item.on{background:linear-gradient(90deg,rgba(56,189,248,.18),rgba(56,189,248,.04));
+  color:var(--cyan);font-weight:600}
+.nav-item.on:before{content:'';position:absolute;left:0;top:9px;bottom:9px;width:3px;
+  border-radius:2px;background:var(--cyan)}
+.nav-item .ic{width:17px;text-align:center;font-size:13px}
+.nav-item .bdg{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;
+  padding:1px 6px;border-radius:9px}
+.nav-item .bdg.ok{background:rgba(34,197,94,.22);color:var(--green)}
+.nav-foot{margin-top:14px;padding:10px;border:1px solid var(--line);border-radius:10px;
+  background:var(--panel);font-size:11px;color:var(--ink2);line-height:1.75}
+.nav-foot b{color:var(--gold)}
+
+.main{flex:1;overflow-y:auto;padding:16px 18px 70px}
+.view{display:none;animation:fade .2s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+.page-head{display:flex;align-items:flex-end;gap:12px;margin-bottom:14px}
+.page-head h1{margin:0;font-size:18px;letter-spacing:.3px}
+.page-head p{margin:0;color:var(--ink3);font-size:12px}
+.page-head .sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* ---------- panels ---------- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  margin-bottom:14px;overflow:hidden}
+.panel-h{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.panel-h h3{margin:0;font-size:13.5px;font-weight:650}
+.panel-h .sub{color:var(--ink3);font-size:11.5px}
+.panel-h .sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.panel-b{padding:14px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g5{grid-template-columns:repeat(5,1fr)}
+.g6{grid-template-columns:repeat(6,1fr)}
+.g23{grid-template-columns:2fr 3fr}
+.g32{grid-template-columns:3fr 2fr}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{margin-left:auto}
+.divider{height:1px;background:var(--line);margin:12px 0}
+.muted{color:var(--ink3)}
+.mini{font-size:11.5px;color:var(--ink3);line-height:1.7}
+.nowrap{white-space:nowrap}
+.center{display:grid;place-items:center}
+.mono{font-family:ui-monospace,Consolas,monospace}
+
+/* ---------- big number ---------- */
+.big{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:var(--r);padding:13px 15px;position:relative;overflow:hidden}
+.big:after{content:'';position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;
+  background:radial-gradient(circle,rgba(56,189,248,.14),transparent 70%)}
+.big .lb{font-size:11.5px;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.big .vv{font-size:28px;font-weight:800;letter-spacing:-1px;margin-top:5px;font-variant-numeric:tabular-nums}
+.big .vv small{font-size:13px;font-weight:600;color:var(--ink2);margin-left:4px;letter-spacing:0}
+.big .ft{font-size:11.5px;color:var(--ink3);margin-top:4px}
+.big.cy .vv{color:var(--cyan)}
+.big.gd .vv{color:var(--gold)}
+.big.gr .vv{color:var(--green)}
+.big.rd .vv{color:var(--red)}
+.big.am .vv{color:var(--amber)}
+.big.vi .vv{color:var(--violet)}
+
+/* ---------- buttons ---------- */
+.btn{border:1px solid var(--line2);background:var(--panel2);color:var(--ink);border-radius:8px;
+  padding:6px 12px;cursor:pointer;transition:.14s;font-size:12.5px;white-space:nowrap}
+.btn:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(56,189,248,.08)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(135deg,var(--cyan),#0284C7);border-color:transparent;
+  color:#04131F;font-weight:700}
+.btn.primary:hover{color:#04131F;filter:brightness(1.08)}
+.btn.green{background:linear-gradient(135deg,var(--green),#15803D);border-color:transparent;color:#04150B;font-weight:700}
+.btn.violet{background:linear-gradient(135deg,var(--violet),#7C3AED);border-color:transparent;color:#14082E;font-weight:700}
+.btn.danger{border-color:rgba(239,68,68,.5);color:var(--red)}
+.btn.danger:hover{background:rgba(239,68,68,.1);border-color:var(--red);color:var(--red)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn.on{background:linear-gradient(90deg,rgba(56,189,248,.22),rgba(56,189,248,.05));border-color:var(--cyan-d);color:var(--cyan)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ---------- agent loop diagram ---------- */
+.loop{display:flex;align-items:stretch;gap:0;flex-wrap:nowrap;overflow-x:auto;padding:4px 2px}
+.node{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line2);border-radius:11px;
+  padding:11px 12px;position:relative;display:flex;flex-direction:column;gap:5px}
+.node .tag{font-size:10.5px;letter-spacing:.6px;font-weight:700}
+.node .t{font-size:13px;font-weight:700}
+.node .d{font-size:11px;color:var(--ink3);line-height:1.5}
+.node.cyan{border-top:3px solid var(--cyan)}
+.node.cyan .tag{color:var(--cyan)}
+.node.violet{border-top:3px solid var(--violet)}
+.node.violet .tag{color:var(--violet)}
+.node.green{border-top:3px solid var(--green)}
+.node.green .tag{color:var(--green)}
+.node.plain{border-top:3px solid var(--gold)}
+.node.plain .tag{color:var(--gold)}
+.arrow{align-self:center;color:var(--ink3);font-size:16px;padding:0 6px;white-space:nowrap}
+.arrow.fb{align-self:center;color:var(--green);font-size:11px;writing-mode:vertical-lr;padding:0}
+
+/* ---------- table ---------- */
+table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+table.t th{text-align:left;color:var(--ink3);font-weight:600;font-size:11px;letter-spacing:.4px;
+  padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t tr:last-child td{border-bottom:none}
+table.t tr.row-h:hover td{background:var(--panel2)}
+table.t tr.sel td{background:rgba(56,189,248,.08)}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600}
+.badge.ok{background:rgba(34,197,94,.14);color:var(--green)}
+.badge.warn{background:rgba(245,158,11,.14);color:var(--amber)}
+.badge.bad{background:rgba(239,68,68,.14);color:var(--red)}
+.badge.idle{background:rgba(100,122,153,.14);color:var(--ink3)}
+.badge.cy{background:rgba(56,189,248,.14);color:var(--cyan)}
+.badge.vi{background:rgba(167,139,250,.14);color:var(--violet)}
+.badge.blue{background:rgba(91,141,239,.14);color:var(--blue)}
+.badge.gd{background:rgba(245,184,65,.14);color:var(--gold)}
+
+/* ---------- progress ---------- */
+.pbar{height:7px;background:var(--panel3);border-radius:5px;overflow:hidden;min-width:70px}
+.pbar i{display:block;height:100%;border-radius:5px;background:var(--cyan);transition:.4s}
+.pbar i.g{background:var(--green)} .pbar i.a{background:var(--amber)} .pbar i.r{background:var(--red)} .pbar i.v{background:var(--violet)}
+
+/* ---------- KPI trend svg ---------- */
+svg.trend{width:100%;height:230px;display:block}
+svg .axis{stroke:#26364F;stroke-width:1}
+svg .gridline{stroke:#1A2740;stroke-width:1;stroke-dasharray:3 4}
+svg .lbl{fill:#647A99;font-size:10.5px}
+svg .lbl2{fill:#9FB1CC;font-size:10.5px}
+svg .pt{fill:#0A101C;stroke-width:2}
+
+/* ---------- gantt ---------- */
+.gantt{position:relative;overflow-x:auto}
+.gantt-inner{position:relative;min-width:860px}
+.gantt-row{display:flex;height:34px;border-bottom:1px solid var(--line);align-items:center}
+.gantt-row .mach{width:120px;flex:0 0 120px;padding-left:10px;font-size:12px;color:var(--ink2);white-space:nowrap}
+.gantt-lane{position:relative;flex:1;height:100%}
+.gbar{position:absolute;top:5px;height:24px;border-radius:6px;font-size:11px;color:#04131F;
+  display:flex;align-items:center;padding:0 8px;overflow:hidden;white-space:nowrap;cursor:pointer;
+  font-weight:600;transition:.15s}
+.gbar:hover{filter:brightness(1.12);z-index:3}
+.gbar.cy{background:linear-gradient(180deg,#7DD3FC,#0EA5E9)}
+.gbar.vi{background:linear-gradient(180deg,#C4B5FD,#8B5CF6)}
+.gbar.gr{background:linear-gradient(180deg,#86EFAC,#16A34A)}
+.gbar.gd{background:linear-gradient(180deg,#FCD34D,#D97706)}
+.gbar.grey{background:linear-gradient(180deg,#64748B,#334155);color:#E2E8F0}
+.gantt-axis{position:relative;height:22px;border-bottom:1px solid var(--line)}
+.gantt-axis .tick{position:absolute;top:0;font-size:10px;color:var(--ink3);transform:translateX(-50%)}
+.gantt-axis .tick:before{content:'';position:absolute;top:13px;left:50%;width:1px;height:6px;background:var(--line2)}
+.gantt-now{position:absolute;top:0;bottom:0;width:1px;background:var(--red);z-index:4}
+.gantt-now:before{content:'当前';position:absolute;top:2px;left:2px;font-size:9px;color:var(--red);white-space:nowrap}
+
+/* ---------- console ---------- */
+.console{background:#050C18;border:1px solid var(--line);border-radius:10px;padding:11px 13px;
+  font-family:ui-monospace,Consolas,monospace;font-size:11.5px;line-height:1.9;max-height:300px;overflow-y:auto}
+.console .lg{color:var(--ink2);white-space:pre-wrap}
+.console .lg.c{color:var(--cyan)} .console .lg.g{color:var(--green)}
+.console .lg.y{color:var(--amber)} .console .lg.r{color:var(--red)} .console .lg.v{color:var(--violet)}
+.console .lg .t{color:var(--ink3)}
+
+/* ---------- agent status card ---------- */
+.agent-card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:var(--r);padding:13px 14px;position:relative;overflow:hidden}
+.agent-card:after{content:'';position:absolute;right:-26px;top:-26px;width:80px;height:80px;border-radius:50%;
+  background:radial-gradient(circle,var(--c,rgba(56,189,248,.16)),transparent 70%)}
+.agent-card .hd{display:flex;align-items:center;gap:8px}
+.agent-card .dot{width:8px;height:8px;border-radius:50%;background:var(--c,#22C55E);box-shadow:0 0 8px var(--c,#22C55E)}
+.agent-card .nm{font-weight:700;font-size:13.5px}
+.agent-card .st{margin-left:auto;font-size:11px;color:var(--green)}
+.agent-card .sub{font-size:11px;color:var(--ink3);margin-top:2px}
+.agent-card .metric{display:flex;gap:18px;margin-top:11px;font-size:11.5px;color:var(--ink2)}
+.agent-card .metric b{display:block;font-size:17px;color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+
+/* ---------- toast ---------- */
+#toasts{position:fixed;right:22px;top:70px;z-index:200;display:flex;flex-direction:column;gap:9px}
+.toast{background:linear-gradient(160deg,#16223A,#111B2E);border:1px solid var(--line2);
+  border-radius:11px;padding:11px 14px;font-size:12.5px;color:var(--ink);box-shadow:0 14px 40px rgba(0,0,0,.5);
+  display:flex;gap:9px;align-items:flex-start;animation:tIn .24s ease;max-width:340px}
+.toast.ok{border-color:rgba(34,197,94,.5)}
+.toast.warn{border-color:rgba(245,158,11,.5)}
+.toast.err{border-color:rgba(239,68,68,.5)}
+.toast .i{font-size:14px;line-height:1.3}
+@keyframes tIn{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+
+/* ---------- MCP ---------- */
+.mcp-btn{position:fixed;right:22px;bottom:22px;width:62px;height:62px;border-radius:50%;
+  background:linear-gradient(145deg,#38BDF8,#0369A1);color:#04131F;border:none;cursor:pointer;
+  font-weight:800;font-size:14px;letter-spacing:.5px;z-index:95;box-shadow:0 10px 30px rgba(56,189,248,.45);
+  transition:.18s;display:grid;place-items:center}
+.mcp-btn:hover{transform:translateY(-2px) scale(1.03)}
+.mcp-btn .ring{position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(56,189,248,.4);
+  animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.3);opacity:0}}
+.mcp-drawer{position:fixed;right:22px;bottom:96px;width:460px;max-height:80vh;background:var(--bg2);
+  border:1px solid var(--line2);border-radius:15px;box-shadow:0 26px 70px rgba(0,0,0,.7);z-index:96;
+  display:flex;flex-direction:column;overflow:hidden;transform:translateY(14px) scale(.97);opacity:0;
+  pointer-events:none;transition:.24s cubic-bezier(.2,.9,.25,1)}
+.mcp-drawer.on{transform:none;opacity:1;pointer-events:auto}
+.mcp-h{padding:11px 13px;background:linear-gradient(90deg,#0C4A6E,#0B1220);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:9px}
+.mcp-h .t{font-weight:700;font-size:13px;color:var(--cyan)}
+.mcp-h .s{font-size:11px;color:var(--ink3)}
+.mcp-h .x{color:var(--ink2);cursor:pointer;margin-left:auto;font-size:18px;line-height:1}
+.mcp-body{padding:10px;overflow-y:auto;background:var(--bg)}
+.mcp-tool{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:9px;overflow:hidden}
+.mcp-tool .th{display:flex;align-items:center;gap:8px;padding:9px 11px;cursor:pointer}
+.mcp-tool .th:hover{background:var(--panel2)}
+.mcp-tool .nm{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;font-weight:700;color:var(--cyan)}
+.mcp-tool .ar{margin-left:auto;color:var(--ink3);font-size:11px;transition:.2s}
+.mcp-tool.open .ar{transform:rotate(90deg)}
+.mcp-tool .tb{display:none;padding:0 11px 11px;border-top:1px solid var(--line)}
+.mcp-tool.open .tb{display:block}
+.mcp-sec{font-size:11px;color:var(--ink3);letter-spacing:.6px;margin:10px 0 5px}
+pre.json{background:#050C18;color:#8FE3B4;border:1px solid var(--line);border-radius:9px;padding:10px;
+  font-size:11.5px;overflow:auto;max-height:240px;margin:0;
+  font-family:ui-monospace,Consolas,monospace;line-height:1.6}
+pre.json .k{color:#7FD1F5}
+pre.json .n{color:#F5B841}
+pre.json .b{color:#C99BF5}
+.mcp-p{font-size:11.5px;color:var(--ink2);background:var(--panel2);border:1px solid var(--line);
+  border-radius:8px;padding:8px 10px;line-height:1.8}
+.mcp-p code{background:#0B1220;border:1px solid var(--line2);border-radius:4px;padding:0 4px;
+  font-family:ui-monospace,Consolas,monospace;color:var(--cyan)}
+
+/* ---------- drawer/mask (for order detail) ---------- */
+.mask{position:fixed;inset:0;background:rgba(4,8,16,.6);z-index:120;display:none}
+.mask.on{display:block}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:520px;max-width:92vw;background:var(--bg2);
+  border-left:1px solid var(--line2);z-index:130;transform:translateX(100%);transition:.28s cubic-bezier(.2,.9,.25,1);
+  display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer-h{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;
+  background:linear-gradient(90deg,#0C1B31,#0B1220)}
+.drawer-h .t{font-weight:700;font-size:14px}
+.drawer-h .x{margin-left:auto;cursor:pointer;color:var(--ink2);font-size:18px;line-height:1}
+.drawer-b{flex:1;overflow-y:auto;padding:15px 16px}
+
+/* ---------- 3D-ish field visual ---------- */
+.field-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.fcell{background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:10px;text-align:center}
+.fcell .ico{font-size:20px;line-height:1}
+.fcell .nm{font-size:11.5px;color:var(--ink2);margin-top:6px;font-weight:600}
+.fcell .st{font-size:10.5px;margin-top:3px}
+.fcell.run{border-color:rgba(34,197,94,.4);background:linear-gradient(160deg,rgba(34,197,94,.08),var(--panel2))}
+.fcell.wait{border-color:rgba(245,158,11,.4)}
+.fcell.fault{border-color:rgba(239,68,68,.5);animation:blink 1.2s infinite}
+@keyframes blink{50%{background:rgba(239,68,68,.12)}}
+.fcell.idle{border-color:var(--line2)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">◧</div>
+    <div>成均AI · 精密制造智能协同平台<small>Precision Mfg · Multi-Agent Co-pilot</small></div>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tb-crumb">华东精密功能部件股份 <span style="color:var(--ink3)">/</span> <b>生产运营中心</b></div>
+  <div class="tb-right">
+    <span class="chipx"><span class="dot-live"></span>数据底座 · 小工单系统已连接</span>
+    <span class="chipx gold">APS / MES 已接入</span>
+    <span class="chipx violet">3 智能体在线</span>
+    <span class="clock" id="clockPill">--:--:--</span>
+    <a href="index.html" title="返回数字员工首页" style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink2);border:1px solid var(--line2);border-radius:20px;padding:3px 10px;text-decoration:none" onmouseover="this.style.color='var(--cyan)';this.style.borderColor='var(--cyan)'" onmouseout="this.style.color='var(--ink2)';this.style.borderColor='var(--line2)'">⌂ 数字员工首页</a>
+    <div class="avatar">王</div>
+  </div>
+</header>
+
+<div class="app">
+  <aside class="sidenav">
+    <div class="nav-group">生产运营</div>
+    <div class="nav-item on" data-view="overview"><span class="ic">📊</span>生产总览</div>
+    <div class="nav-item" data-view="trace"><span class="ic">📋</span>订单全链路</div>
+
+    <div class="nav-group">三智能体协同</div>
+    <div class="nav-item" data-view="process"><span class="ic">⚙️</span>工艺优化 Agent<span class="bdg ok" id="bdgProcess">2</span></div>
+    <div class="nav-item" data-view="schedule"><span class="ic">🗓️</span>排产调度 Agent</div>
+    <div class="nav-item" data-view="execution"><span class="ic">👁️</span>执行监控 Agent<span class="bdg" id="bdgExec">3</span></div>
+
+    <div class="nav-group">数据与系统</div>
+    <div class="nav-item" data-view="anomaly"><span class="ic">⚠️</span>异常预警中心<span class="bdg" id="bdgAnom">3</span></div>
+    <div class="nav-item" data-view="library"><span class="ic">📚</span>工艺知识库</div>
+    <div class="nav-item" data-view="runtime"><span class="ic">🖥️</span>系统运行台</div>
+
+    <div class="nav-foot">
+      三智能体协同闭环<br>订单 → <b>工艺</b> → <b>排产</b> → <b>执行</b> → 反馈<br>
+      数据底座：<b>小工单系统</b>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- ======================= 生产总览 ======================= -->
+    <section class="view on" id="view-overview">
+      <div class="page-head">
+        <div>
+          <h1>生产总览</h1>
+          <p>多品种 · 小批量精密机加 | 完全按单生产（MTO）| 花键轴 / 实轴 / 齿轮 / 特种功能件</p>
+        </div>
+        <div class="sp">
+          <button class="btn sm on" data-range="day">今日</button>
+          <button class="btn sm" data-range="week">近7日</button>
+          <button class="btn sm" data-range="month">近30日</button>
+          <button class="btn sm" id="btnRefreshDash">⟳ 刷新</button>
+        </div>
+      </div>
+
+      <div class="grid g6">
+        <div class="big cy"><div class="lb">订单准交率</div><div class="vv">90.2<small>%</small></div><div class="ft">↑ 基线 50%</div></div>
+        <div class="big gr"><div class="lb">计划达成率</div><div class="vv">90.0<small>%</small></div><div class="ft">工单级→工序级</div></div>
+        <div class="big vi"><div class="lb">产能利用率</div><div class="vv">86.4<small>%</small></div><div class="ft">外协占比 23%</div></div>
+        <div class="big gd"><div class="lb">设备 OEE</div><div class="vv">78.6<small>%</small></div><div class="ft">26 / 31 台运行</div></div>
+        <div class="big"><div class="lb">在制工单</div><div class="vv">47</div><div class="ft">待排产 8 单</div></div>
+        <div class="big rd"><div class="lb">执行异常</div><div class="vv">3</div><div class="ft">30 分钟内预警</div></div>
+      </div>
+
+      <div class="grid g32">
+        <div class="panel">
+          <div class="panel-h"><h3>三智能体协同闭环</h3><span class="sub">工艺 · 排产 · 执行 数据同环流转</span></div>
+          <div class="panel-b">
+            <div class="loop">
+              <div class="node plain"><div class="tag">INPUT</div><div class="t">需求订单</div><div class="d">平台A / 平台B等定制件订单接入，自动解析图号与交期</div></div>
+              <div class="arrow">➜</div>
+              <div class="node cyan"><div class="tag">工艺优化 Agent</div><div class="t">工艺路线 + 工时</div><div class="d">检索相似历史产品，推荐工艺路线 / 工时 / 报价，工程师审核确认</div></div>
+              <div class="arrow">➜</div>
+              <div class="node violet"><div class="tag">排产调度 Agent</div><div class="t">任务计划 + 锁定下发</div><div class="d">综合交期、产能、物料约束排产，急单插入局部重排</div></div>
+              <div class="arrow">➜</div>
+              <div class="node green"><div class="tag">执行监控 Agent</div><div class="t">执行状态 + 异常反馈</div><div class="d">感知人员 / 机台 / 物料，异常自动预警，回传进度动态更新</div></div>
+              <div class="arrow">➜</div>
+              <div class="node plain"><div class="tag">OUTPUT</div><div class="t">产品交付</div><div class="d">锁定任务直达班组，交付进度全程留痕</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+              <span class="arrow fb">↺</span>
+              <span class="mini">执行反馈回传：进度与异常 → 触发排产滚动优化 · 偏差沉淀回工艺知识库 → 形成持续改进闭环</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h"><h3>关键成效</h3><span class="sub">三智能体上线后 · 对比基线</span></div>
+          <div class="panel-b">
+            <div style="display:flex;flex-direction:column;gap:11px" id="effectList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid g32">
+        <div class="panel">
+          <div class="panel-h"><h3>交付与达成趋势</h3><span class="sub">近 12 个月 · 系统上线后持续爬坡</span>
+            <span class="sp" style="gap:14px;font-size:11px">
+              <span style="color:var(--cyan)">— 订单准交率</span>
+              <span style="color:var(--green)">— 计划达成率</span>
+              <span style="color:var(--violet)">— 产能利用率</span>
+            </span>
+          </div>
+          <div class="panel-b"><svg class="trend" id="trendSvg" viewBox="0 0 640 230" preserveAspectRatio="none"></svg></div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h3>实时运行动态</h3><span class="sub">小工单系统事件流</span><span class="sp"><span class="chipx"><span class="dot-live"></span>实时</span></span></div>
+          <div class="panel-b">
+            <div class="console" id="overviewConsole" style="max-height:250px"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 工艺优化 ======================= -->
+    <section class="view" id="view-process">
+      <div class="page-head">
+        <div>
+          <h1>工艺优化 Agent</h1>
+          <p>重复产品工艺由逐张手编 → 相似检索 + 推荐 + 人工审核 | 工艺准备时间 2 小时 → 5 分钟</p>
+        </div>
+        <div class="sp">
+          <span class="chipx">工艺准备 <b id="procTime">5 分钟</b></span>
+          <span class="chipx gold">相似命中率 94%</span>
+          <span class="chipx violet">审核通过率 97%</span>
+        </div>
+      </div>
+
+      <div class="grid g23">
+        <div class="panel">
+          <div class="panel-h"><h3>待编制订单</h3><span class="sub">点击选择订单，触发相似检索与工艺推荐</span></div>
+          <div class="panel-b" style="padding:6px">
+            <table class="t">
+              <thead><tr><th>工单</th><th>客户</th><th>产品</th><th>交期</th><th>状态</th></tr></thead>
+              <tbody id="procOrderList"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h"><h3>AI 工艺推荐</h3><span class="sub" id="procCurLabel">尚未选择订单</span>
+            <span class="sp"><button class="btn sm" id="btnProcRun" disabled>⚙ 重新推荐</button></span>
+          </div>
+          <div class="panel-b">
+            <div id="procResult">
+              <div class="center" style="height:150px;color:var(--ink3)">从左侧选择一个订单，工艺优化 Agent 将检索相似历史产品并生成工艺推荐</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h3>相似历史产品</h3><span class="sub" id="procSimLabel">相似度基于图号、材质、尺寸特征与工序路线综合计算</span></div>
+        <div class="panel-b">
+          <div class="grid g5" id="procSimList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 排产调度 ======================= -->
+    <section class="view" id="view-schedule">
+      <div class="page-head">
+        <div>
+          <h1>排产调度 Agent</h1>
+          <p>工艺、物料就绪后排产 | 综合交期 / 产能 / 齐套约束 | 急单插入局部重排（平均 5 分钟 / 单）</p>
+        </div>
+        <div class="sp">
+          <button class="btn violet" id="btnPublish">⬇ 锁定并下发今日计划</button>
+          <button class="btn sm" id="btnScheduleRefresh">⟳ 重新排产</button>
+        </div>
+      </div>
+
+      <div class="grid g6">
+        <div class="big vi"><div class="lb">今日排产工单</div><div class="vv">31</div><div class="ft">锁定下发 24</div></div>
+        <div class="big cy"><div class="lb">计划调整时间</div><div class="vv">5<small>分钟/单</small></div><div class="ft">基线 20 分钟</div></div>
+        <div class="big gr"><div class="lb">物料齐套率</div><div class="vv">93<small>%</small></div><div class="ft">待料 4 单</div></div>
+        <div class="big gd"><div class="lb">今日产能占用</div><div class="vv">82<small>%</small></div><div class="ft">预留急单窗口 18%</div></div>
+        <div class="big am"><div class="lb">急单队列</div><div class="vv">2</div><div class="ft">均已完成局部重排</div></div>
+        <div class="big"><div class="lb">外协任务</div><div class="vv">7</div><div class="ft">4 家外协厂在线</div></div>
+      </div>
+
+      <div class="grid g23">
+        <div class="panel">
+          <div class="panel-h"><h3>机台作业甘特图</h3><span class="sub">2026-06-18 · 白班</span>
+            <span class="sp" style="font-size:11px">
+              <span style="color:var(--cyan)">■ 车削</span><span style="color:var(--violet)">■ 铣/滚齿</span>
+              <span style="color:var(--green)">■ 磨削</span><span style="color:var(--gold)">■ 热处理/外协</span>
+            </span>
+          </div>
+          <div class="panel-b gantt" id="ganttWrap"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h"><h3>急单插入 · 局部重排</h3><span class="sub">选择急单，系统计算影响范围并局部重排</span></div>
+          <div class="panel-b">
+            <div class="row" style="margin-bottom:10px">
+              <select id="rushOrder" style="background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:6px 10px"></select>
+              <button class="btn amber" id="btnRushRun" style="border-color:rgba(245,158,11,.5);color:var(--amber)">▶ 局部重排</button>
+            </div>
+            <div id="rushResult" class="mini" style="line-height:2">选择急单后点击「局部重排」，排产调度 Agent 将只调整受影响机台的相关工单。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 执行监控 ======================= -->
+    <section class="view" id="view-execution">
+      <div class="page-head">
+        <div>
+          <h1>执行监控 Agent</h1>
+          <p>人员在岗 · 机台状态 · 物料流转 三维实时感知 | 执行偏差 30 分钟内预警</p>
+        </div>
+        <div class="sp">
+          <span class="chipx"><span class="dot-live"></span>现场感知在线</span>
+          <button class="btn sm" id="btnExecRefresh">⟳ 刷新现场快照</button>
+        </div>
+      </div>
+
+      <div class="grid g4">
+        <div class="big gr"><div class="lb">人员在岗</div><div class="vv">38<small>/ 42 人</small></div><div class="ft">出勤率 90.5%</div></div>
+        <div class="big cy"><div class="lb">机台运行</div><div class="vv">26<small>/ 31 台</small></div><div class="ft">故障 1 · 待料 3 · 保养 1</div></div>
+        <div class="big vi"><div class="lb">物料齐套率</div><div class="vv">93<small>%</small></div><div class="ft">4 单待料 · 已联动采购</div></div>
+        <div class="big rd"><div class="lb">未处理异常</div><div class="vv">3</div><div class="ft">最早预警 09:04</div></div>
+      </div>
+
+      <div class="grid g2">
+        <div class="panel">
+          <div class="panel-h"><h3>机台实时状态</h3><span class="sub">31 台 · 点击可查看当前任务</span></div>
+          <div class="panel-b"><div class="field-grid" id="machineGrid"></div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h3>班组人员状态</h3><span class="sub">A 班 · 精密机加车间</span></div>
+          <div class="panel-b"><div class="field-grid" id="staffGrid"></div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h3>进度回传 · 动态更新计划</h3><span class="sub">班组从系统接收锁定任务，报工实时回传</span></div>
+        <div class="panel-b">
+          <table class="t">
+            <thead><tr><th>时间</th><th>工单</th><th>工序</th><th>机台</th><th>进度</th><th>状态</th><th>回传方式</th></tr></thead>
+            <tbody id="execProgress"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 订单全链路 ======================= -->
+    <section class="view" id="view-trace">
+      <div class="page-head">
+        <div>
+          <h1>订单全链路</h1>
+          <p>订单 → 工艺 → 排产 → 执行 → 反馈 首次形成完整数字链路 | 点击订单查看六段状态</p>
+        </div>
+        <div class="sp">
+          <input id="traceSearch" placeholder="搜索 订单号 / 客户 / 产品…" style="background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:6px 12px;width:230px">
+          <select id="traceStatus" style="background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:6px 10px">
+            <option value="">全部状态</option><option value="ok">正常</option><option value="warn">关注</option><option value="bad">异常</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h3>在制订单</h3><span class="sub" id="traceCount"></span></div>
+        <div class="panel-b" style="padding:6px">
+          <table class="t">
+            <thead><tr><th>订单号</th><th>客户</th><th>产品 / 图号</th><th>数量</th><th>交期</th><th>优先级</th><th>当前环节</th><th>进度</th><th>状态</th></tr></thead>
+            <tbody id="traceTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 异常预警 ======================= -->
+    <section class="view" id="view-anomaly">
+      <div class="page-head">
+        <div>
+          <h1>异常预警中心</h1>
+          <p>执行偏差从事后追溯 → 30 分钟内主动预警 | 全程留痕 · 责任到人</p>
+        </div>
+        <div class="sp">
+          <select id="anomFilter" style="background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:6px 10px">
+            <option value="0">全部级别</option><option value="1">一级 · 紧急</option><option value="2">二级 · 关注</option><option value="3">三级 · 提示</option>
+          </select>
+          <button class="btn sm" id="btnReScan">⟳ 重新扫描</button>
+          <button class="btn sm danger" id="btnPushAll">📢 批量推送责任人</button>
+        </div>
+      </div>
+
+      <div class="grid g4">
+        <div class="big rd"><div class="lb">今日异常</div><div class="vv">7</div><div class="ft">已处置 4 · 未处理 3</div></div>
+        <div class="big gr"><div class="lb">30 分钟内预警率</div><div class="vv">96.4<small>%</small></div><div class="ft">平均发现时长 18 分钟</div></div>
+        <div class="big cy"><div class="lb">自动预警推送</div><div class="vv">5</div><div class="ft">飞书卡片 · 责任到人</div></div>
+        <div class="big am"><div class="lb">平均处置时长</div><div class="vv">32<small>分钟</small></div><div class="ft">基线 4 小时+</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h3>异常清单</h3><span class="sub">按发现时间倒序 · 命中执行监控 Agent 规则引擎</span></div>
+        <div class="panel-b" style="padding:6px">
+          <table class="t">
+            <thead><tr><th>级别</th><th>类型</th><th>工单 / 对象</th><th>详情</th><th>责任人</th><th>发现时间</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody id="anomTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 工艺知识库 ======================= -->
+    <section class="view" id="view-library">
+      <div class="page-head">
+        <div>
+          <h1>工艺知识库</h1>
+          <p>把老师傅经验转化为可复用的工艺能力 | 已沉淀 1,286 套工艺 · 持续随执行反馈迭代</p>
+        </div>
+        <div class="sp">
+          <input id="libSearch" placeholder="检索 图号 / 产品 / 材质 / 工序…" style="background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:6px 12px;width:250px">
+          <select id="libFilter" style="background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:6px 10px">
+            <option value="">全部产品线</option><option value="花键轴">花键轴</option><option value="实轴">实轴</option><option value="齿轮">齿轮</option><option value="特种功能件">特种功能件</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid g4">
+        <div class="big cy"><div class="lb">工艺沉淀总量</div><div class="vv">1,286</div><div class="ft">本月新增 34 套</div></div>
+        <div class="big vi"><div class="lb">覆盖产品线</div><div class="vv">4</div><div class="ft">花键轴 / 实轴 / 齿轮 / 特种件</div></div>
+        <div class="big gr"><div class="lb">工艺复用率</div><div class="vv">94<small>%</small></div><div class="ft">相似产品命中即用</div></div>
+        <div class="big gd"><div class="lb">标准工时库</div><div class="vv">862</div><div class="ft">工序级工时参数</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h3>历史工艺清单</h3><span class="sub" id="libCount"></span></div>
+        <div class="panel-b" style="padding:6px">
+          <table class="t">
+            <thead><tr><th>产品 / 图号</th><th>材质</th><th>产品线</th><th>工序数</th><th>标准工时</th><th>报价基准</th><th>沉淀时间</th><th>最近复用</th></tr></thead>
+            <tbody id="libTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 系统运行台 ======================= -->
+    <section class="view" id="view-runtime">
+      <div class="page-head">
+        <div>
+          <h1>系统运行台</h1>
+          <p>三智能体运行状态 · 小工单数据底座 · 运行日志</p>
+        </div>
+        <div class="sp">
+          <button class="btn sm" id="btnAutoToggle">⏸ 暂停自动运行</button>
+          <button class="btn sm" id="btnClearLog">清空日志</button>
+        </div>
+      </div>
+
+      <div class="grid g3" id="agentCards"></div>
+
+      <div class="grid g2" style="margin-top:14px">
+        <div class="panel">
+          <div class="panel-h"><h3>小工单系统 · 数据底座</h3><span class="sub">数据表实时同步状态</span>
+            <span class="sp"><span class="chipx"><span class="dot-live"></span><span id="autoState">自动运行中</span></span></span>
+          </div>
+          <div class="panel-b">
+            <table class="t" id="datatable">
+              <thead><tr><th>数据表</th><th>记录数</th><th>最近同步</th><th>同步</th></tr></thead>
+              <tbody>
+                <tr><td>订单主表 orders</td><td>1,284</td><td>09:32:14</td><td><span class="badge ok">正常</span></td></tr>
+                <tr><td>工艺路线表 process_routes</td><td>1,286</td><td>09:32:14</td><td><span class="badge ok">正常</span></td></tr>
+                <tr><td>设备台账 machines</td><td>31</td><td>09:32:14</td><td><span class="badge ok">正常</span></td></tr>
+                <tr><td>物料齐套表 material_kit</td><td>47</td><td>09:32:14</td><td><span class="badge ok">正常</span></td></tr>
+                <tr><td>报工流水 report_logs</td><td>9,862</td><td>09:32:14</td><td><span class="badge ok">正常</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h3>运行日志</h3><span class="sub">每 20 秒一轮自动调度</span>
+            <span class="sp"><button class="btn sm" id="btnAutoRun">▶ 立即执行一轮</button></span>
+          </div>
+          <div class="panel-b"><div class="console" id="console"></div></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- order detail drawer -->
+<div class="mask" id="mask"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-h"><span class="t" id="drawerTitle">订单详情</span><span class="x" id="drawerClose">×</span></div>
+  <div class="drawer-b" id="drawerBody"></div>
+</aside>
+
+<!-- toasts -->
+<div id="toasts"></div>
+
+<!-- MCP -->
+<button class="mcp-btn" id="mcpBtn"><span class="ring"></span>MCP</button>
+<div class="mcp-drawer" id="mcpDrawer">
+  <div class="mcp-h">
+    <div><div class="t">MCP 工具面板</div><div class="s">precise-mfg-agents-mcp · 8 tools · stdio</div></div>
+    <span class="x" id="mcpClose">×</span>
+  </div>
+  <div class="mcp-body" id="mcpBody"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+function $(s,c){return (c||document).querySelector(s);}
+function $$(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s));}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+/* ============================ 基础状态 ============================ */
+var nowStr = '09:32';
+var autoRunning = true;
+var selectedProcOrder = null;
+var selectedTraceOrder = null;
+var currentAnomId = null;
+var expandedOrder = null;
+var traceFilter = {q:'', status:''};
+var libFilter = {q:'', line:''};
+
+/* ============================ 数据 ============================ */
+var MONTHS = ['25-07','25-08','25-09','25-10','25-11','25-12','26-01','26-02','26-03','26-04','26-05','26-06'];
+var TREND = {
+  delivery: [50,54,59,63,68,72,76,80,83,86,88,90.2],
+  plan:     [50,55,60,64,69,73,78,81,84,87,89,90],
+  capacity: [52,56,58,62,66,70,73,77,80,83,85,86.4]
+};
+
+var ORDERS = [
+  {id:'WO-20260618-031', customer:'平台A', product:'花键轴', partNo:'HJS-A8-0216', spec:'φ18×316mm · 20CrMnTi', qty:1200, unit:'件', due:'2026-06-28', prio:'P0 急单', stage:'执行', prog:72, st:'warn', route:8},
+  {id:'WO-20260618-030', customer:'平台B', product:'特种功能件', partNo:'TZ-C2-0041', spec:'异形支架 · 6061-T6', qty:800, unit:'件', due:'2026-06-30', prio:'P1 常规', stage:'执行', prog:54, st:'ok', route:6},
+  {id:'WO-20260617-029', customer:'平台A', product:'齿轮', partNo:'CL-B6-0332', spec:'M2.5 Z42 · 20CrMnTi', qty:3000, unit:'件', due:'2026-06-26', prio:'P0 急单', stage:'排产', prog:38, st:'warn', route:7},
+  {id:'WO-20260617-028', customer:'平台B', product:'实轴', partNo:'SZ-D4-0158', spec:'φ25×210mm · 40Cr', qty:1500, unit:'件', due:'2026-06-29', prio:'P1 常规', stage:'排产', prog:30, st:'ok', route:5},
+  {id:'WO-20260617-027', customer:'平台A', product:'花键轴', partNo:'HJS-A6-0114', spec:'φ15×220mm · 20CrMnTi', qty:2500, unit:'件', due:'2026-07-02', prio:'P1 常规', stage:'工艺', prog:18, st:'ok', route:8},
+  {id:'WO-20260616-026', customer:'平台C', product:'齿轮', partNo:'CL-B4-0218', spec:'M2 Z30 · 40Cr', qty:1800, unit:'件', due:'2026-06-25', prio:'P1 常规', stage:'执行', prog:88, st:'ok', route:7},
+  {id:'WO-20260616-025', customer:'平台B', product:'花键轴', partNo:'HJS-C3-0220', spec:'φ22×340mm · 40CrNiMo', qty:900, unit:'件', due:'2026-07-05', prio:'P2 计划', stage:'工艺', prog:10, st:'warn', route:9},
+  {id:'WO-20260616-024', customer:'平台A', product:'实轴', partNo:'SZ-D2-0135', spec:'φ20×180mm · 45#', qty:3200, unit:'件', due:'2026-06-27', prio:'P1 常规', stage:'执行', prog:64, st:'ok', route:5},
+  {id:'WO-20260615-023', customer:'采埃孚', product:'齿轮', partNo:'CL-B3-0301', spec:'M3 Z38 · 20CrMnTiH', qty:1100, unit:'件', due:'2026-07-08', prio:'P2 计划', stage:'工艺', prog:0, st:'ok', route:8},
+  {id:'WO-20260615-022', customer:'平台B', product:'特种功能件', partNo:'TZ-A5-0067', spec:'精密衬套 · 316L', qty:600, unit:'件', due:'2026-06-24', prio:'P1 常规', stage:'执行', prog:91, st:'warn', route:6},
+  {id:'WO-20260615-021', customer:'平台A', product:'花键轴', partNo:'HJS-B2-0180', spec:'φ20×300mm · 20CrMnTi', qty:2000, unit:'件', due:'2026-07-01', prio:'P1 常规', stage:'排产', prog:42, st:'ok', route:8},
+  {id:'WO-20260614-020', customer:'华东精密制造', product:'实轴', partNo:'SZ-D3-0192', spec:'φ30×260mm · 42CrMo', qty:700, unit:'件', due:'2026-06-23', prio:'P1 常规', stage:'执行', prog:95, st:'ok', route:6}
+];
+
+var LIBRARY = [
+  {partNo:'HJS-A8-0216', product:'花键轴', mat:'20CrMnTi', line:'花键轴', steps:8, hours:3.6, price:'¥12.40', when:'2026-05-18', reuse:'2026-06-18'},
+  {partNo:'HJS-A6-0114', product:'花键轴', mat:'20CrMnTi', line:'花键轴', steps:8, hours:3.2, price:'¥10.80', when:'2026-04-22', reuse:'2026-06-17'},
+  {partNo:'HJS-C3-0220', product:'花键轴', mat:'40CrNiMo', line:'花键轴', steps:9, hours:4.4, price:'¥16.20', when:'2026-03-09', reuse:'2026-06-16'},
+  {partNo:'CL-B6-0332', product:'齿轮', mat:'20CrMnTi', line:'齿轮', steps:7, hours:2.9, price:'¥8.60', when:'2026-05-30', reuse:'2026-06-17'},
+  {partNo:'CL-B4-0218', product:'齿轮', mat:'40Cr', line:'齿轮', steps:7, hours:2.4, price:'¥7.20', when:'2026-05-12', reuse:'2026-06-16'},
+  {partNo:'SZ-D4-0158', product:'实轴', mat:'40Cr', line:'实轴', steps:5, hours:1.8, price:'¥6.40', when:'2026-06-02', reuse:'2026-06-17'},
+  {partNo:'SZ-D2-0135', product:'实轴', mat:'45#', line:'实轴', steps:5, hours:1.6, price:'¥5.80', when:'2026-04-28', reuse:'2026-06-16'},
+  {partNo:'TZ-C2-0041', product:'特种功能件', mat:'6061-T6', line:'特种功能件', steps:6, hours:2.2, price:'¥9.90', when:'2026-05-20', reuse:'2026-06-18'},
+  {partNo:'TZ-A5-0067', product:'特种功能件', mat:'316L', line:'特种功能件', steps:6, hours:2.6, price:'¥13.70', when:'2026-03-30', reuse:'2026-06-15'},
+  {partNo:'CL-B3-0301', product:'齿轮', mat:'20CrMnTiH', line:'齿轮', steps:8, hours:3.3, price:'¥9.20', when:'2026-06-06', reuse:'2026-06-15'},
+  {partNo:'SZ-D3-0192', product:'实轴', mat:'42CrMo', line:'实轴', steps:6, hours:2.0, price:'¥8.10', when:'2026-05-08', reuse:'2026-06-14'},
+  {partNo:'HJS-B2-0180', product:'花键轴', mat:'20CrMnTi', line:'花键轴', steps:8, hours:3.8, price:'¥13.10', when:'2026-05-25', reuse:'2026-06-15'}
+];
+
+var MACHINES = [
+  {id:'CZ-01', name:'数控车床 1#', st:'run',  task:'WO-...031 车削'},
+  {id:'CZ-02', name:'数控车床 2#', st:'run',  task:'WO-...030 车削'},
+  {id:'CZ-03', name:'数控车床 3#', st:'wait', task:'待料 04'},
+  {id:'XC-01', name:'加工中心 1#', st:'run',  task:'WO-...029 铣花键'},
+  {id:'XC-02', name:'加工中心 2#', st:'run',  task:'WO-...028 铣键槽'},
+  {id:'GC-01', name:'滚齿机 1#', st:'run',   task:'WO-...026 滚齿'},
+  {id:'GC-02', name:'滚齿机 2#', st:'run',   task:'WO-...021 滚齿'},
+  {id:'MC-01', name:'外圆磨床 1#', st:'run', task:'WO-...024 磨外圆'},
+  {id:'MC-02', name:'外圆磨床 2#', st:'wait',task:'待料 02'},
+  {id:'HM-01', name:'花键磨床 1#', st:'run', task:'WO-...022 花键磨'},
+  {id:'HM-02', name:'花键磨床 2#', st:'idle',task:'保养中'},
+  {id:'RT-01', name:'渗碳炉 1#', st:'run',   task:'批次热处理'},
+  {id:'JC-01', name:'三坐标检测', st:'run',   task:'WO-...022 终检'},
+  {id:'JC-02', name:'动平衡检测', st:'idle',  task:'待机'},
+  {id:'OT-01', name:'外协 · 光整', st:'run',  task:'WO-...020 外协'},
+  {id:'OT-02', name:'外协 · 渗碳', st:'wait', task:'待发料'}
+];
+
+var STAFF = [
+  {nm:'张建国', pos:'车工班长', st:'run'},
+  {nm:'李伟', pos:'车工', st:'run'},
+  {nm:'王强', pos:'车工', st:'run'},
+  {nm:'刘洋', pos:'加工中心', st:'run'},
+  {nm:'陈晨', pos:'加工中心', st:'run'},
+  {nm:'赵磊', pos:'滚齿', st:'run'},
+  {nm:'孙浩', pos:'滚齿', st:'wait'},
+  {nm:'周杰', pos:'磨工', st:'run'},
+  {nm:'吴刚', pos:'磨工', st:'run'},
+  {nm:'郑华', pos:'热处理', st:'run'},
+  {nm:'冯军', pos:'检测', st:'run'},
+  {nm:'褚峰', pos:'包装', st:'idle'}
+];
+
+var ANOMALIES = [
+  {lv:1, type:'设备停机', obj:'HM-02 花键磨床', detail:'主轴温升超阈值，已触发停机保护', owner:'设备科 · 王海', time:'09:04', status:'open'},
+  {lv:2, type:'物料齐套', obj:'WO-20260618-031', detail:'花键轴原料 20CrMnTi 缺 120 件，影响今日锁定任务', owner:'采购部 · 刘敏', time:'09:18', status:'open'},
+  {lv:2, type:'执行偏差', obj:'WO-20260616-026', detail:'滚齿工序实际节拍超标准 18%，预估拖期 0.5 天', owner:'计划主管 · 陈刚', time:'09:41', status:'open'},
+  {lv:1, type:'质量预警', obj:'WO-20260615-022', detail:'终检尺寸 CPK 降至 1.21，逼近 1.0 控制线', owner:'质量部 · 林芳', time:'08:52', status:'done'},
+  {lv:3, type:'人员离岗', obj:'热处理工位', detail:'RT-01 渗碳炉 12 分钟无人员在岗确认', owner:'车间主任 · 周建军', time:'08:30', status:'done'},
+  {lv:2, type:'物料齐套', obj:'WO-20260617-029', detail:'齿轮毛坯到货延迟，预计 10:30 齐套', owner:'采购部 · 刘敏', time:'08:15', status:'done'},
+  {lv:3, type:'外协异常', obj:'OT-02 外协 · 渗碳', detail:'外协厂反馈渗碳批次未按计划发料', owner:'计划主管 · 陈刚', time:'07:58', status:'done'}
+];
+
+var PROGRESS = [
+  {time:'09:38', wo:'WO-20260618-031', op:'精车', mach:'CZ-01', prog:72, st:'ok', via:'扫码报工'},
+  {time:'09:31', wo:'WO-20260618-030', op:'铣削', mach:'XC-02', prog:54, st:'ok', via:'扫码报工'},
+  {time:'09:26', wo:'WO-20260616-026', op:'滚齿', mach:'GC-01', prog:88, st:'warn', via:'机台回传'},
+  {time:'09:20', wo:'WO-20260617-029', op:'铣花键', mach:'XC-01', prog:38, st:'ok', via:'扫码报工'},
+  {time:'09:12', wo:'WO-20260615-022', op:'终检', mach:'JC-01', prog:91, st:'warn', via:'检测台回传'},
+  {time:'09:05', wo:'WO-20260616-024', op:'磨外圆', mach:'MC-01', prog:64, st:'ok', via:'扫码报工'},
+  {time:'08:58', wo:'WO-20260614-020', op:'包装', mach:'—', prog:95, st:'ok', via:'扫码报工'}
+];
+
+var ROUTE_STEPS = ['下料','粗车','精车','铣花键','渗碳淬火','磨外圆','花键磨','检验','包装'];
+var ROUTE_MACH = ['锯床','CZ 车床','CZ 车床','XC 加工中心','RT 渗碳炉','MC 磨床','HM 花键磨','JC 检测','包装线'];
+
+var SCHEDULE = [
+  {m:'CZ-01', wo:'WO-...031', p:'花键轴', s:'08:00', e:'10:30', c:'cy'},
+  {m:'CZ-01', wo:'WO-...028', p:'实轴', s:'10:40', e:'12:20', c:'cy'},
+  {m:'CZ-02', wo:'WO-...030', p:'特种件', s:'08:00', e:'09:40', c:'cy'},
+  {m:'CZ-02', wo:'WO-...029', p:'齿轮', s:'09:50', e:'12:00', c:'cy'},
+  {m:'CZ-03', wo:'WO-...021', p:'花键轴', s:'08:30', e:'11:00', c:'cy'},
+  {m:'XC-01', wo:'WO-...031', p:'花键轴', s:'10:40', e:'13:10', c:'vi'},
+  {m:'XC-01', wo:'WO-...029', p:'齿轮', s:'13:20', e:'15:00', c:'vi'},
+  {m:'XC-02', wo:'WO-...030', p:'特种件', s:'09:50', e:'11:20', c:'vi'},
+  {m:'GC-01', wo:'WO-...026', p:'齿轮', s:'08:00', e:'10:00', c:'vi'},
+  {m:'GC-01', wo:'WO-...021', p:'花键轴', s:'10:10', e:'12:30', c:'vi'},
+  {m:'GC-02', wo:'WO-...024', p:'实轴', s:'08:00', e:'09:30', c:'vi'},
+  {m:'MC-01', wo:'WO-...024', p:'实轴', s:'09:40', e:'11:40', c:'gr'},
+  {m:'MC-01', wo:'WO-...022', p:'特种件', s:'11:50', e:'13:20', c:'gr'},
+  {m:'HM-01', wo:'WO-...022', p:'特种件', s:'13:30', e:'15:00', c:'gr'},
+  {m:'RT-01', wo:'WO-...031', p:'花键轴', s:'13:20', e:'15:20', c:'gd'},
+  {m:'OT-01', wo:'WO-...020', p:'实轴', s:'08:00', e:'12:00', c:'gd'}
+];
+
+var EFFECTS = [
+  {k:'工艺准备时间', from:'2 小时', to:'5 分钟', c:'cy'},
+  {k:'计划达成率', from:'50%', to:'90%', c:'gr'},
+  {k:'订单准交率', from:'50%', to:'90.2%', c:'gr'},
+  {k:'计划调整时间', from:'20 分钟/单', to:'5 分钟/单', c:'vi'},
+  {k:'执行偏差预警', from:'事后追溯', to:'30 分钟内', c:'rd'},
+  {k:'产能利用率', from:'52%', to:'86.4%', c:'vi'}
+];
+
+/* ============================ 工具函数 ============================ */
+function toast(msg, type){
+  type = type || 'ok';
+  var icons = {ok:'✅', warn:'⚠️', err:'❌'};
+  var el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.innerHTML = '<span class="i">' + (icons[type]||'✅') + '</span><span>' + esc(msg) + '</span>';
+  $('#toasts').appendChild(el);
+  setTimeout(function(){ el.style.opacity = '0'; el.style.transition = '.3s'; }, 3200);
+  setTimeout(function(){ el.remove(); }, 3600);
+}
+function addLog(msg, cls){
+  var el = $('#console');
+  var d = new Date();
+  function p(n){ return n<10?'0'+n:String(n); }
+  var t = p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+  var div = document.createElement('div');
+  div.className = 'lg ' + (cls||'');
+  div.innerHTML = '<span class="t">['+t+']</span> ' + msg;
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+}
+function addOverviewLog(msg, cls){
+  var el = $('#overviewConsole');
+  var d = new Date();
+  function p(n){ return n<10?'0'+n:String(n); }
+  var t = p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+  var div = document.createElement('div');
+  div.className = 'lg ' + (cls||'');
+  div.innerHTML = '<span class="t">['+t+']</span> ' + msg;
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+  while(el.children.length > 9) el.removeChild(el.firstChild);
+}
+function switchView(v){
+  $$('.nav-item').forEach(function(n){ n.classList.toggle('on', n.getAttribute('data-view')===v); });
+  $$('.view').forEach(function(x){ x.classList.remove('on'); });
+  $('#view-' + v).classList.add('on');
+}
+function stBadge(st){
+  var map = {ok:['ok','正常'], warn:['warn','关注'], bad:['bad','异常'], idle:['idle','待处理'], run:['ok','运行'], done:['ok','已处置']};
+  var m = map[st] || ['idle', st];
+  return '<span class="badge ' + m[0] + '">' + m[1] + '</span>';
+}
+function lvBadge(lv){
+  var map = {1:['bad','一级'], 2:['warn','二级'], 3:['cy','三级']};
+  var m = map[lv] || ['idle',''];
+  return '<span class="badge ' + m[0] + '">' + m[1] + '</span>';
+}
+
+/* ============================ 生产总览 ============================ */
+function renderEffect(){
+  var colorMap = {cy:'var(--cyan)', gr:'var(--green)', vi:'var(--violet)', rd:'var(--red)', am:'var(--amber)', gd:'var(--gold)'};
+  $('#effectList').innerHTML = EFFECTS.map(function(e){
+    return '<div style="display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 12px">' +
+      '<span style="width:5px;height:26px;border-radius:3px;background:' + (colorMap[e.c] || 'var(--cyan)') + ';flex:0 0 5px"></span>' +
+      '<span style="flex:1;color:var(--ink2)">' + esc(e.k) + '</span>' +
+      '<span class="badge idle">' + esc(e.from) + '</span>' +
+      '<span style="color:var(--ink3)">→</span>' +
+      '<span class="badge ok">' + esc(e.to) + '</span>' +
+    '</div>';
+  }).join('');
+}
+function renderTrend(){
+  var W = 640, H = 230, L = 46, R = 16, T = 16, B = 30;
+  var iw = W - L - R, ih = H - T - B;
+  var max = 100;
+  function y(v){ return T + ih - (v/max)*ih; }
+  function x(i){ return L + (i/(MONTHS.length-1))*iw; }
+  var grid = '';
+  for(var g=0; g<=4; g++){
+    var gv = g*25;
+    var gy = y(gv);
+    grid += '<line class="gridline" x1="'+L+'" y1="'+gy+'" x2="'+(W-R)+'" y2="'+gy+'"/>';
+    grid += '<text class="lbl" x="'+(L-8)+'" y="'+(gy+3)+'" text-anchor="end">'+gv+'%</text>';
+  }
+  var ax = '';
+  MONTHS.forEach(function(m,i){
+    var gx = x(i);
+    grid += '<line class="axis" x1="'+gx+'" y1="'+T+'" x2="'+gx+'" y2="'+(H-B)+'"/>';
+    ax += '<text class="lbl" x="'+gx+'" y="'+(H-10)+'" text-anchor="middle">'+m+'</text>';
+  });
+  function line(data, color){
+    var pts = data.map(function(v,i){ return x(i)+','+y(v); }).join(' ');
+    return '<polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
+  }
+  function dots(data, color){
+    return data.map(function(v,i){ return '<circle class="pt" cx="'+x(i)+'" cy="'+y(v)+'" r="3" fill="#0A101C" stroke="'+color+'"/>'; }).join('');
+  }
+  $('#trendSvg').innerHTML = grid + ax +
+    line(TREND.delivery, '#38BDF8') + dots(TREND.delivery, '#38BDF8') +
+    line(TREND.plan, '#22C55E') + dots(TREND.plan, '#22C55E') +
+    line(TREND.capacity, '#A78BFA') + dots(TREND.capacity, '#A78BFA');
+}
+
+/* ============================ 工艺优化 ============================ */
+function procOrders(){
+  return ORDERS.filter(function(o){ return o.stage === '工艺'; });
+}
+function renderProcOrders(){
+  var rows = procOrders();
+  $('#procOrderList').innerHTML = rows.map(function(o){
+    var sel = selectedProcOrder && selectedProcOrder.id === o.id ? 'sel' : '';
+    return '<tr class="row-h ' + sel + '" data-wo="' + o.id + '">' +
+      '<td class="mono">' + esc(o.id) + '</td>' +
+      '<td>' + esc(o.customer) + '</td>' +
+      '<td>' + esc(o.product) + ' <span class="muted">' + esc(o.partNo) + '</span></td>' +
+      '<td class="mono">' + esc(o.due) + '</td>' +
+      '<td>' + (o.stage==='工艺' ? '<span class="badge cy">待编制</span>' : '<span class="badge vi">已排产</span>') + '</td>' +
+    '</tr>';
+  }).join('');
+  $$('#procOrderList tr').forEach(function(tr){
+    tr.addEventListener('click', function(){ selectProcOrder(tr.getAttribute('data-wo')); });
+  });
+}
+function selectProcOrder(wo){
+  selectedProcOrder = ORDERS.filter(function(o){ return o.id === wo; })[0];
+  renderProcOrders();
+  $('#procCurLabel').textContent = '当前订单：' + selectedProcOrder.id + ' · ' + selectedProcOrder.product + ' · ' + selectedProcOrder.partNo;
+  $('#btnProcRun').disabled = false;
+  runProcRecommend();
+}
+function runProcRecommend(){
+  if(!selectedProcOrder) return;
+  var o = selectedProcOrder;
+  var sim = LIBRARY.filter(function(l){ return l.line === o.product; }).slice(0,4);
+  if(sim.length < 4){ sim = LIBRARY.slice(0,4); }
+  var steps = o.product === '花键轴' ? 8 : o.product === '齿轮' ? 7 : o.product === '实轴' ? 5 : 6;
+  var hours = (2.5 + (o.partNo.charCodeAt(3) % 20)/10).toFixed(1);
+  var price = (6 + (o.partNo.charCodeAt(3) % 50)/10).toFixed(1);
+  var rowSteps = ROUTE_STEPS.slice(0, steps).map(function(s,i){
+    return '<tr><td>' + (i+1) + '</td><td>' + esc(s) + '</td><td class="mono">' + esc(ROUTE_MACH[i]||'—') + '</td>' +
+      '<td class="mono">' + (0.2 + ((i*7+o.partNo.length)%14)/10).toFixed(1) + ' h</td></tr>';
+  }).join('');
+  $('#procResult').innerHTML =
+    '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px">' +
+      '<div class="big cy" style="flex:1;min-width:140px"><div class="lb">推荐标准工时</div><div class="vv">' + hours + '<small>h/件</small></div><div class="ft">含 8 道工序</div></div>' +
+      '<div class="big gd" style="flex:1;min-width:140px"><div class="lb">推荐报价基准</div><div class="vv">¥' + price + '</div><div class="ft">批量 ' + o.qty + ' 件 · 含税</div></div>' +
+      '<div class="big vi" style="flex:1;min-width:140px"><div class="lb">相似度置信度</div><div class="vv">' + (90 + o.partNo.length) + '<small>%</small></div><div class="ft">基于 4 个相似产品</div></div>' +
+    '</div>' +
+    '<table class="t"><thead><tr><th style="width:40px">#</th><th>工序</th><th>推荐机台</th><th>标准工时</th></tr></thead><tbody>' + rowSteps + '</tbody></table>' +
+    '<div class="row" style="margin-top:12px">' +
+      '<button class="btn green" id="btnProcConfirm">✓ 审核通过并发布</button>' +
+      '<button class="btn primary" id="btnProcEdit">✎ 修改后确认</button>' +
+      '<button class="btn danger" id="btnProcReject">↺ 驳回重推</button>' +
+    '</div>';
+  $('#btnProcConfirm').addEventListener('click', function(){
+    o.stage = '排产'; o.prog = 28;
+    toast('工艺已审核发布：' + o.id + ' 已转入排产调度', 'ok');
+    addLog('工艺优化 Agent：' + o.id + ' 工艺路线审核通过并发布（工时 ' + hours + 'h，报价 ¥' + price + '）', 'c');
+    selectedProcOrder = null;
+    renderProcOrders();
+    $('#procCurLabel').textContent = '尚未选择订单';
+    $('#btnProcRun').disabled = true;
+    $('#procResult').innerHTML = '<div class="center" style="height:120px;color:var(--green)">工艺已发布，订单 ' + esc(o.id) + ' 已进入排产队列</div>';
+  });
+  $('#btnProcEdit').addEventListener('click', function(){
+    toast('已进入编辑态：可调整工序机台与工时后重新确认', 'warn');
+    addLog('工艺优化 Agent：' + o.id + ' 工艺推荐进入人工校准（工程师在环）', 'y');
+  });
+  $('#btnProcReject').addEventListener('click', function(){
+    $('#procResult').innerHTML = '<div class="center" style="height:120px;color:var(--amber)">已驳回，正在基于工程师反馈重新检索相似产品…</div>';
+    addLog('工艺优化 Agent：' + o.id + ' 推荐被驳回，已吸收反馈重新生成', 'y');
+    setTimeout(function(){ if(selectedProcOrder){ runProcRecommend(); toast('已重新生成工艺推荐', 'ok'); } }, 900);
+  });
+  $('#procSimLabel').textContent = '匹配到 ' + sim.length + ' 个相似历史产品（相似度综合图号 / 材质 / 尺寸 / 工序）';
+  $('#procSimList').innerHTML = sim.map(function(s, i){
+    var simPct = [96, 93, 91, 88][i] || 86;
+    return '<div class="big" style="padding:11px 12px">' +
+      '<div class="lb mono">' + esc(s.partNo) + '</div>' +
+      '<div style="font-size:15px;font-weight:700;margin-top:5px">' + esc(s.product) + '</div>' +
+      '<div class="ft">' + esc(s.mat) + ' · ' + s.steps + ' 工序</div>' +
+      '<div class="row" style="margin-top:6px;align-items:center"><div class="pbar" style="flex:1"><i class="v" style="width:' + simPct + '%"></i></div><span class="mini" style="margin-left:6px">' + simPct + '%</span></div>' +
+    '</div>';
+  }).join('');
+  addLog('工艺优化 Agent：为 ' + o.id + ' 检索相似历史产品 ' + sim.length + ' 个，生成推荐工艺（5 分钟）', 'c');
+}
+
+/* ============================ 排产调度 ============================ */
+function timeToMin(t){ var p = t.split(':'); return parseInt(p[0],10)*60 + parseInt(p[1],10); }
+function renderGantt(){
+  var start = 480, end = 1020; // 08:00 - 17:00
+  var span = end - start;
+  var tickStep = 60;
+  var ticks = '';
+  for(var t=start; t<=end; t+=tickStep){
+    var hh = Math.floor(t/60), mm = t%60;
+    var lx = ((t-start)/span)*100;
+    ticks += '<span class="tick" style="left:' + lx + '%">' + hh + ':' + (mm<10?'0':'') + mm + '</span>';
+  }
+  var rows = {};
+  SCHEDULE.forEach(function(j){ (rows[j.m] = rows[j.m] || []).push(j); });
+  var order = ['CZ-01','CZ-02','CZ-03','XC-01','XC-02','GC-01','GC-02','MC-01','HM-01','RT-01','OT-01'];
+  var html = '<div class="gantt-inner">' +
+    '<div class="gantt-row"><div class="mach"></div><div class="gantt-lane gantt-axis" style="position:relative">' + ticks + '</div></div>';
+  order.forEach(function(m){
+    var jobs = rows[m] || [];
+    var bars = jobs.map(function(j){
+      var s = timeToMin(j.s), e = timeToMin(j.e);
+      var lx = ((s-start)/span)*100, w = ((e-s)/span)*100;
+      var label = j.wo + ' · ' + j.p;
+      return '<div class="gbar ' + j.c + '" style="left:' + lx + '%;width:' + w + '%" title="' + esc(label) + ' ' + j.s + '-' + j.e + '">' + esc(label) + '</div>';
+    }).join('');
+    html += '<div class="gantt-row"><div class="mach mono">' + m + '</div><div class="gantt-lane" style="position:relative">' + bars + '</div></div>';
+  });
+  var nowMin = 9*60 + 32;
+  var nx = ((nowMin-start)/span)*100;
+  html += '<div class="gantt-now" style="left:' + nx + '%"></div></div>';
+  $('#ganttWrap').innerHTML = html;
+}
+function renderRushSelect(){
+  var rush = ORDERS.filter(function(o){ return o.prio === 'P0 急单'; });
+  $('#rushOrder').innerHTML = rush.map(function(o){
+    return '<option value="' + o.id + '">' + esc(o.id) + ' · ' + esc(o.customer) + ' ' + esc(o.product) + '</option>';
+  }).join('');
+}
+function runRush(){
+  var wo = $('#rushOrder').value;
+  var o = ORDERS.filter(function(x){ return x.id === wo; })[0];
+  if(!o) return;
+  $('#rushResult').innerHTML = '<div class="row" style="color:var(--cyan)">⏳ 排产调度 Agent 正在计算急单影响范围…</div>';
+  addLog('排产调度 Agent：急单 ' + wo + ' 插入，开始局部重排（仅调整受影响机台）', 'v');
+  setTimeout(function(){
+    var impacted = [['XC-01','WO-...021','顺延 40 分钟'], ['GC-02','WO-...024','顺延 25 分钟'], ['MC-01','WO-...022','顺延 30 分钟']];
+    var impactHtml = impacted.map(function(it){
+      return '<div style="display:flex;gap:8px;align-items:center;padding:7px 10px;background:var(--panel2);border:1px solid var(--line);border-radius:8px">' +
+        '<span class="badge vi mono">' + esc(it[0]) + '</span>' +
+        '<span class="mono" style="color:var(--ink2)">' + esc(it[1]) + '</span>' +
+        '<span class="sp"></span><span class="badge warn">' + esc(it[2]) + '</span></div>';
+    }).join('');
+    $('#rushResult').innerHTML =
+      '<div style="color:var(--green);margin-bottom:8px">✓ 急单 ' + esc(wo) + ' 已插入 10:30 窗口，局部重排完成（耗时 5 分钟）</div>' +
+      '<div class="mini" style="margin-bottom:6px">影响范围：3 个工单顺延，其余锁定任务不受影响</div>' + impactHtml;
+    o.stage = '排产';
+    toast('急单 ' + wo + ' 局部重排完成', 'ok');
+    addLog('排产调度 Agent：急单 ' + wo + ' 局部重排完成，3 个工单顺延，计划达成率保持 90%', 'g');
+    renderGantt();
+  }, 900);
+}
+
+/* ============================ 执行监控 ============================ */
+function renderMachines(){
+  $('#machineGrid').innerHTML = MACHINES.map(function(m){
+    var cls = {run:'run', wait:'wait', fault:'fault', idle:'idle'}[m.st] || 'idle';
+    var stTxt = {run:'运行中', wait:'待料', fault:'故障', idle:'待机'}[m.st] || m.st;
+    return '<div class="fcell ' + cls + '" data-m="' + m.id + '">' +
+      '<div class="ico">' + (m.st==='run'?'🟢':m.st==='wait'?'🟡':m.st==='fault'?'🔴':'⚪') + '</div>' +
+      '<div class="nm mono">' + esc(m.id) + '</div>' +
+      '<div class="st" style="color:' + (m.st==='run'?'var(--green)':m.st==='wait'?'var(--amber)':m.st==='fault'?'var(--red)':'var(--ink3)') + '">' + stTxt + '</div>' +
+      '<div class="st muted">' + esc(m.task) + '</div>' +
+    '</div>';
+  }).join('');
+  $$('#machineGrid .fcell').forEach(function(c){
+    c.addEventListener('click', function(){
+      var m = MACHINES.filter(function(x){ return x.id === c.getAttribute('data-m'); })[0];
+      toast(m.name + ' · ' + m.task + ' · ' + (m.st==='run'?'运行中':m.st==='wait'?'待料':'待机'), 'ok');
+    });
+  });
+}
+function renderStaff(){
+  $('#staffGrid').innerHTML = STAFF.map(function(s){
+    var cls = s.st==='run' ? 'run' : s.st==='wait' ? 'wait' : 'idle';
+    var stTxt = s.st==='run' ? '在岗' : s.st==='wait' ? '待命' : '休息';
+    return '<div class="fcell ' + cls + '">' +
+      '<div class="ico">👤</div>' +
+      '<div class="nm">' + esc(s.nm) + '</div>' +
+      '<div class="st muted">' + esc(s.pos) + '</div>' +
+      '<div class="st" style="color:' + (s.st==='run'?'var(--green)':'var(--ink3)') + '">' + stTxt + '</div>' +
+    '</div>';
+  }).join('');
+}
+function renderProgress(){
+  $('#execProgress').innerHTML = PROGRESS.map(function(p){
+    return '<tr>' +
+      '<td class="mono muted">' + esc(p.time) + '</td>' +
+      '<td class="mono">' + esc(p.wo) + '</td>' +
+      '<td>' + esc(p.op) + '</td>' +
+      '<td class="mono">' + esc(p.mach) + '</td>' +
+      '<td style="min-width:90px"><div class="row" style="gap:6px"><div class="pbar" style="flex:1"><i class="' + (p.st==='warn'?'a':'g') + '" style="width:' + p.prog + '%"></i></div><span class="mini">' + p.prog + '%</span></div></td>' +
+      '<td>' + (p.st==='ok' ? stBadge('ok') : stBadge('warn')) + '</td>' +
+      '<td class="muted">' + esc(p.via) + '</td>' +
+    '</tr>';
+  }).join('');
+}
+
+/* ============================ 订单全链路 ============================ */
+var STAGE_ORDER = ['订单', '工艺', '排产', '执行', '反馈'];
+function renderTrace(){
+  var rows = ORDERS.filter(function(o){
+    if(traceFilter.q && (o.id + o.customer + o.product + o.partNo).toLowerCase().indexOf(traceFilter.q.toLowerCase()) < 0) return false;
+    if(traceFilter.status && o.st !== traceFilter.status) return false;
+    return true;
+  });
+  $('#traceCount').textContent = '共 ' + rows.length + ' 张订单 · 点击查看全链路';
+  $('#traceTable').innerHTML = rows.map(function(o){
+    return '<tr class="row-h" data-wo="' + o.id + '">' +
+      '<td class="mono">' + esc(o.id) + '</td>' +
+      '<td>' + esc(o.customer) + '</td>' +
+      '<td>' + esc(o.product) + ' <span class="muted mono">' + esc(o.partNo) + '</span></td>' +
+      '<td class="mono">' + o.qty + ' ' + esc(o.unit) + '</td>' +
+      '<td class="mono">' + esc(o.due) + '</td>' +
+      '<td><span class="badge ' + (o.prio.indexOf('P0')===0?'bad':o.prio.indexOf('P1')===0?'cy':'idle') + '">' + esc(o.prio) + '</span></td>' +
+      '<td>' + stageBadge(o.stage) + '</td>' +
+      '<td style="min-width:90px"><div class="row" style="gap:6px"><div class="pbar" style="flex:1"><i class="' + (o.st==='warn'?'a':o.st==='bad'?'r':'g') + '" style="width:' + o.prog + '%"></i></div><span class="mini">' + o.prog + '%</span></div></td>' +
+      '<td>' + stBadge(o.st) + '</td>' +
+    '</tr>';
+  }).join('');
+  $$('#traceTable tr').forEach(function(tr){
+    tr.addEventListener('click', function(){ openOrder(tr.getAttribute('data-wo')); });
+  });
+}
+function stageBadge(stage){
+  var map = {订单:['blue','订单'], 工艺:['cy','工艺'], 排产:['vi','排产'], 执行:['gd','执行'], 反馈:['ok','反馈']};
+  var m = map[stage] || ['idle', stage];
+  return '<span class="badge ' + m[0] + '">' + m[1] + '</span>';
+}
+function openOrder(wo){
+  var o = ORDERS.filter(function(x){ return x.id === wo; })[0];
+  if(!o) return;
+  expandedOrder = o;
+  $('#drawerTitle').textContent = o.id + ' · 全链路追踪';
+  var stageIdx = STAGE_ORDER.indexOf(o.stage);
+  var steps = STAGE_ORDER.map(function(s, i){
+    var done = i <= stageIdx;
+    var st = o.st==='bad' && i===stageIdx ? 'bad' : o.st==='warn' && i===stageIdx ? 'warn' : 'ok';
+    var label = {订单:'订单接入 · 已确认', 工艺:'工艺优化 Agent · 已发布', 排产:'排产调度 Agent · 已锁定', 执行:'执行监控 Agent · 进行中', 反馈:'反馈闭环 · 沉淀工艺库'}[s];
+    return '<div style="display:flex;gap:10px;align-items:flex-start;position:relative;padding-bottom:18px">' +
+      (i < STAGE_ORDER.length-1 ? '<div style="position:absolute;left:11px;top:24px;bottom:0;width:2px;background:' + (done?'var(--green)':'var(--line2)') + '"></div>' : '') +
+      '<div style="width:24px;height:24px;border-radius:50%;flex:0 0 24px;display:grid;place-items:center;font-size:12px;background:' + (done?'var(--green)':'var(--panel3)') + ';color:' + (done?'#04150B':'var(--ink3)') + ';border:1px solid ' + (done?'var(--green)':'var(--line2)') + '">' + (done?'✓':i+1) + '</div>' +
+      '<div style="flex:1">' +
+        '<div style="display:flex;align-items:center;gap:8px"><b>' + s + '</b>' + (i===stageIdx ? stBadge(st) : (done?stBadge('ok'):stBadge('idle'))) + '</div>' +
+        '<div class="mini">' + label + '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+  $('#drawerBody').innerHTML =
+    '<div class="grid g2" style="margin-bottom:14px">' +
+      '<div class="big"><div class="lb">客户 / 产品</div><div class="vv" style="font-size:18px">' + esc(o.customer) + '</div><div class="ft">' + esc(o.product) + ' · ' + esc(o.partNo) + '</div></div>' +
+      '<div class="big gd"><div class="lb">交期</div><div class="vv" style="font-size:18px">' + esc(o.due) + '</div><div class="ft">数量 ' + o.qty + ' ' + esc(o.unit) + ' · 工序 ' + o.route + ' 道</div></div>' +
+    '</div>' +
+    '<div class="panel-h" style="padding-left:0;border-bottom:1px solid var(--line)"><h3>全链路进度</h3><span class="sub">' + o.prog + '%</span></div>' +
+    '<div style="margin-top:14px">' + steps + '</div>' +
+    '<div class="divider"></div>' +
+    '<div class="mini">数据底座：小工单系统实时同步 · 工艺 / 排产 / 执行状态同环流转</div>';
+  $('#mask').classList.add('on');
+  $('#drawer').classList.add('on');
+}
+function closeDrawer(){
+  $('#mask').classList.remove('on');
+  $('#drawer').classList.remove('on');
+}
+
+/* ============================ 异常预警 ============================ */
+function activeAnomalies(){ return ANOMALIES.filter(function(a){ return a.status === 'open'; }); }
+function renderAnom(){
+  var lv = parseInt($('#anomFilter').value, 10) || 0;
+  var rows = ANOMALIES.filter(function(a){ return lv ? a.lv === lv : true; });
+  $('#anomTable').innerHTML = rows.map(function(a){
+    return '<tr class="row-h">' +
+      '<td>' + lvBadge(a.lv) + '</td>' +
+      '<td>' + esc(a.type) + '</td>' +
+      '<td class="mono">' + esc(a.obj) + '</td>' +
+      '<td style="max-width:280px">' + esc(a.detail) + '</td>' +
+      '<td class="nowrap">' + esc(a.owner) + '</td>' +
+      '<td class="mono muted">' + esc(a.time) + '</td>' +
+      '<td>' + (a.status==='done' ? stBadge('done') : stBadge('bad')) + '</td>' +
+      '<td class="nowrap">' + (a.status==='done' ?
+        '<button class="btn sm" disabled>已处置</button>' :
+        '<button class="btn sm primary" data-push="' + a.obj + '">推送责任人</button> ' +
+        '<button class="btn sm green" data-done="' + a.obj + '">标记处置</button>') + '</td>' +
+    '</tr>';
+  }).join('');
+  $$('#anomTable [data-push]').forEach(function(b){
+    b.addEventListener('click', function(){ pushAnomaly(b.getAttribute('data-push')); });
+  });
+  $$('#anomTable [data-done]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var a = ANOMALIES.filter(function(x){ return x.obj === b.getAttribute('data-done') && x.status==='open'; })[0];
+      if(a){ a.status = 'done'; toast('异常已处置：' + a.obj, 'ok'); addLog('执行监控 Agent：异常 ' + a.obj + ' 已标记处置并留痕', 'g'); renderAnom(); updateBadges(); }
+    });
+  });
+  updateBadges();
+}
+function pushAnomaly(obj){
+  var a = ANOMALIES.filter(function(x){ return x.obj === obj; })[0];
+  if(!a) return;
+  toast('已推送飞书卡片给 ' + a.owner + '（' + a.type + '）', 'ok');
+  addLog('执行监控 Agent：异常 ' + a.obj + ' 已通过飞书推送责任人 ' + a.owner + '，10 秒内达', 'y');
+}
+function updateBadges(){
+  var an = activeAnomalies().length;
+  var exec = ANOMALIES.filter(function(a){ return a.status==='open' && (a.type==='执行偏差'||a.type==='设备停机'); }).length;
+  var proc = procOrders().length;
+  $('#bdgAnom').textContent = an;
+  $('#bdgAnom').style.display = an ? '' : 'none';
+  $('#bdgExec').textContent = exec;
+  $('#bdgExec').style.display = exec ? '' : 'none';
+  $('#bdgProcess').textContent = proc;
+  $('#bdgProcess').style.display = proc ? '' : 'none';
+}
+
+/* ============================ 工艺知识库 ============================ */
+function renderLibrary(){
+  var rows = LIBRARY.filter(function(l){
+    if(libFilter.q && (l.partNo + l.product + l.mat + l.line).toLowerCase().indexOf(libFilter.q.toLowerCase()) < 0) return false;
+    if(libFilter.line && l.line !== libFilter.line) return false;
+    return true;
+  });
+  $('#libCount').textContent = '共 ' + rows.length + ' 套工艺（点击可查看相似匹配）';
+  $('#libTable').innerHTML = rows.map(function(l){
+    return '<tr class="row-h" data-l="' + l.partNo + '">' +
+      '<td class="mono">' + esc(l.partNo) + '</td>' +
+      '<td>' + esc(l.mat) + '</td>' +
+      '<td><span class="badge cy">' + esc(l.line) + '</span></td>' +
+      '<td class="mono">' + l.steps + ' 道</td>' +
+      '<td class="mono">' + l.hours + ' h</td>' +
+      '<td class="mono">' + esc(l.price) + '</td>' +
+      '<td class="mono muted">' + esc(l.when) + '</td>' +
+      '<td class="mono muted">' + esc(l.reuse) + '</td>' +
+    '</tr>';
+  }).join('');
+  $$('#libTable tr').forEach(function(tr){
+    tr.addEventListener('click', function(){
+      var l = LIBRARY.filter(function(x){ return x.partNo === tr.getAttribute('data-l'); })[0];
+      toast('工艺复用：' + l.partNo + ' · ' + l.product + ' · ' + l.steps + ' 道工序', 'ok');
+      addLog('工艺知识库：命中相似工艺 ' + l.partNo + '（' + l.product + '，' + l.hours + 'h）', 'c');
+    });
+  });
+}
+
+/* ============================ 系统运行台 ============================ */
+var AGENTS = [
+  {nm:'工艺优化 Agent', c:'#38BDF8', desc:'回答「能不能做、怎么做」', hb:'1,284 次/日', tp:'86 单/日', lt:'5 分钟/单', sub:'相似检索 + 工艺推荐 + 人工审核'},
+  {nm:'排产调度 Agent', c:'#A78BFA', desc:'回答「何时做、如何排」', hb:'3,412 次/日', tp:'31 单/日', lt:'5 分钟/单', sub:'多约束排产 + 急单局部重排'},
+  {nm:'执行监控 Agent', c:'#22C55E', desc:'回答「做到哪、做得怎样」', hb:'9,862 次/日', tp:'实时流', lt:'18 分钟', sub:'三维感知 + 异常预警 + 进度回传'}
+];
+function renderAgents(){
+  $('#agentCards').innerHTML = AGENTS.map(function(a){
+    return '<div class="agent-card" style="--c:' + a.c + '">' +
+      '<div class="hd"><span class="dot" style="--c:' + a.c + '"></span><span class="nm">' + esc(a.nm) + '</span><span class="st">● 在线</span></div>' +
+      '<div class="sub">' + esc(a.desc) + ' · ' + esc(a.sub) + '</div>' +
+      '<div class="metric">' +
+        '<div>今日调用<b>' + esc(a.hb) + '</b></div>' +
+        '<div>处理吞吐<b>' + esc(a.tp) + '</b></div>' +
+        '<div>平均耗时<b>' + esc(a.lt) + '</b></div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+/* ============================ 自动运行 ============================ */
+var livePool = [
+  ['工艺优化 Agent：新订单 WO-20260618-032 接入，开始相似产品检索', 'c'],
+  ['排产调度 Agent：机台 CZ-03 释放，自动插入待排产任务', 'v'],
+  ['执行监控 Agent：机台 HM-02 主轴温度 61.2°C，持续监测中', 'g'],
+  ['执行监控 Agent：WO-20260618-031 精车工序报工，进度更新至 78%', 'g'],
+  ['小工单系统：物料齐套表同步 47 条记录', 'c'],
+  ['工艺优化 Agent：相似命中率 94%，工艺推荐置信度稳定', 'c'],
+  ['排产调度 Agent：滚动重排窗口检查完成，无需调整', 'v'],
+  ['执行监控 Agent：人员到岗 38/42，出勤率 90.5%', 'g']
+];
+var poolIdx = 0;
+function autoLoop(manual){
+  if(!autoRunning && !manual) return;
+  var item = livePool[poolIdx % livePool.length]; poolIdx++;
+  addLog(item[0], item[1]);
+  addOverviewLog(item[0], item[1]);
+  if(poolIdx % 6 === 0){
+    var d = new Date();
+    var newProg = Math.min(100, 70 + Math.floor(Math.random()*8));
+    addOverviewLog('执行监控 Agent：滚动同步一轮完成，计划达成率 90.0% 保持稳定', 'g');
+  }
+}
+function runRound(manual){
+  addLog('手动触发一轮自动调度…', 'c');
+  autoLoop(true); autoLoop(true); autoLoop(true);
+  toast('已执行一轮自动调度', 'ok');
+}
+
+/* ============================ MCP ============================ */
+var MCP_TOOLS = [
+  {
+    name:'process_generate',
+    desc:'工艺生成：检索相似历史产品，推荐工艺路线 / 工时 / 报价',
+    params:{ order_id:'string 必填 · 如 WO-20260618-032', top_k:'number 可选 · 相似产品数，默认 4', with_quote:'boolean 可选 · 默认 true' },
+    mock:function(){ return {
+      order_id:'WO-20260618-032', generated_at:'2026-06-18T09:32:00+08:00', elapsed_s:18,
+      similar_products:[
+        { part_no:'HJS-A8-0216', product:'花键轴', similarity:0.96, source:'历史工艺库' },
+        { part_no:'HJS-A6-0114', product:'花键轴', similarity:0.93, source:'历史工艺库' },
+        { part_no:'HJS-C3-0220', product:'花键轴', similarity:0.91, source:'历史工艺库' }
+      ],
+      recommended_route:[
+        { step:1, op:'下料', machine:'锯床', hours:0.2 },
+        { step:2, op:'粗车', machine:'CZ 车床', hours:0.6 },
+        { step:3, op:'精车', machine:'CZ 车床', hours:0.8 },
+        { step:4, op:'铣花键', machine:'XC 加工中心', hours:0.9 },
+        { step:5, op:'渗碳淬火', machine:'RT 渗碳炉', hours:1.2 },
+        { step:6, op:'磨外圆', machine:'MC 磨床', hours:0.5 },
+        { step:7, op:'花键磨', machine:'HM 花键磨', hours:0.7 },
+        { step:8, op:'检验', machine:'JC 检测', hours:0.3 }
+      ],
+      std_hours:3.9, quote_cny:13.2, confidence:0.94 } }
+  },
+  {
+    name:'process_audit',
+    desc:'工艺审核：工程师确认或驳回工艺推荐，写入工艺知识库',
+    params:{ order_id:'string 必填', action:'string 必填 · approve|reject|edit', comment:'string 可选' },
+    mock:function(){ return {
+      order_id:'WO-20260618-032', action:'approve', auditor:'王建国（工艺工程师）',
+      approved_at:'2026-06-18T09:34:12+08:00', status:'published',
+      downstream:'已推送排产调度 Agent，进入待排产队列' } }
+  },
+  {
+    name:'schedule_generate',
+    desc:'智能排产：综合交期、产能、物料齐套约束生成机台级作业计划',
+    params:{ date:'string 必填 · YYYY-MM-DD', shift:'string 可选 · day|night', scope:'string 可选 · all|urgent' },
+    mock:function(){ return {
+      date:'2026-06-18', shift:'day', generated_at:'2026-06-18T09:35:00+08:00',
+      jobs_total:31, locked:24, material_ready:0.93, capacity_usage:0.82,
+      gantt:[
+        { machine:'CZ-01', order:'WO-20260618-031', op:'精车', start:'08:00', end:'10:30' },
+        { machine:'XC-01', order:'WO-20260618-031', op:'铣花键', start:'10:40', end:'13:10' }
+      ] } }
+  },
+  {
+    name:'rush_order_reschedule',
+    desc:'急单局部重排：仅调整受影响机台相关工单，其余锁定任务不动',
+    params:{ order_id:'string 必填 · 急单号', window_start:'string 可选 · HH:MM', protect_locked:'boolean 可选 · 默认 true' },
+    mock:function(){ return {
+      order_id:'WO-20260617-029', rescheduled_at:'2026-06-18T09:36:00+08:00', elapsed_min:5,
+      inserted_window:'10:30', impacted_jobs:3,
+      impact:[
+        { machine:'XC-01', order:'WO-20260617-021', shift:'+40min' },
+        { machine:'GC-02', order:'WO-20260616-024', shift:'+25min' },
+        { machine:'MC-01', order:'WO-20260615-022', shift:'+30min' }
+      ], plan_rate_kept:0.90 } }
+  },
+  {
+    name:'execution_monitor',
+    desc:'执行监控快照：人员、机台、物料三维状态实时感知',
+    params:{ scope:'string 可选 · machines|staff|material|all', factory_line:'string 可选' },
+    mock:function(){ return {
+      snapshot_at:'2026-06-18T09:37:00+08:00',
+      machines:{ total:31, running:26, waiting:3, fault:1, maintenance:1 },
+      staff:{ present:38, total:42, attendance:0.905 },
+      material:{ kit_rate:0.93, shortage_orders:4 },
+      active_alerts:3 } }
+  },
+  {
+    name:'anomaly_push',
+    desc:'异常预警推送：飞书卡片推送责任人，全程留痕',
+    params:{ anomaly_id:'string 必填 · 如 AN-20260618-003', receiver:'string 可选', channel:'string 可选 · feishu|sms|workwechat' },
+    mock:function(){ return {
+      anomaly_id:'AN-20260618-003', type:'设备停机', object:'HM-02 花键磨床',
+      receiver:'王海（设备科）', channel:'feishu',
+      message_id:'om_9c1e4f2a7b', delivered:true, elapsed_ms:286,
+      card:{ title:'🔴 设备停机预警', body:'主轴温升超阈值，已触发停机保护',
+        actions:['立即处理','转派','确认误报'] } } }
+  },
+  {
+    name:'order_trace',
+    desc:'订单全链路追踪：订单→工艺→排产→执行→反馈 六段状态',
+    params:{ order_id:'string 必填 · 订单号', include:'array 可选 · 默认全部环节' },
+    mock:function(){ return {
+      order_id:'WO-20260618-031', customer:'平台A', product:'花键轴', part_no:'HJS-A8-0216',
+      qty:1200, due_date:'2026-06-28', progress:0.72,
+      stages:[
+        { stage:'订单', status:'ok', detail:'已确认 1,200 件', at:'2026-06-12 10:00' },
+        { stage:'工艺', status:'ok', detail:'AI 推荐 + 人工审核通过', at:'2026-06-12 10:06' },
+        { stage:'排产', status:'ok', detail:'已锁定并下发车间', at:'2026-06-13 09:20' },
+        { stage:'执行', status:'warn', detail:'精车工序进行中，物料预警', at:'2026-06-18 09:18' },
+        { stage:'反馈', status:'idle', detail:'待执行完成后沉淀工艺', at:null }
+      ], anomalies:['AN-20260618-002'], overall:'warn' } }
+  },
+  {
+    name:'process_library_search',
+    desc:'工艺库检索：按图号 / 材质 / 尺寸 / 工序检索历史工艺',
+    params:{ query:'string 必填 · 图号或关键词', line:'string 可选 · 产品线', top_k:'number 可选 · 默认 10' },
+    mock:function(){ return {
+      query:'HJS-A8-0216', matched:4, elapsed_ms:42,
+      results:[
+        { part_no:'HJS-A8-0216', product:'花键轴', material:'20CrMnTi', similarity:1.0, steps:8, std_hours:3.6 },
+        { part_no:'HJS-A6-0114', product:'花键轴', material:'20CrMnTi', similarity:0.93, steps:8, std_hours:3.2 },
+        { part_no:'HJS-C3-0220', product:'花键轴', material:'40CrNiMo', similarity:0.91, steps:9, std_hours:4.4 }
+      ] } }
+  }
+];
+function jsonPretty(o){
+  var s = esc(JSON.stringify(o, null, 2));
+  s = s.replace(/&quot;([^&]*?)&quot;(\s*:)/g, '<span class="k">"$1"</span>$2');
+  s = s.replace(/:\s*&quot;([^&]*?)&quot;/g, ': <span class="b">"$1"</span>');
+  s = s.replace(/:\s*(-?\d+\.?\d*)/g, ': <span class="n">$1</span>');
+  s = s.replace(/:\s*(true|false|null)/g, ': <span class="n">$1</span>');
+  return s;
+}
+function renderMCP(){
+  var html = '<div class="mcp-p" style="margin-bottom:10px">' +
+    'MCP Server：<code>precise-mfg-agents-mcp</code> · 传输：<code>stdio</code> · 8 tools<br>' +
+    '权限：<code>小工单系统 / APS / MES</code> · 工艺与排产写操作 · 执行侧只读</div>';
+  html += MCP_TOOLS.map(function(t, i){
+    var paramsHtml = Object.keys(t.params).map(function(k){
+      return '<div><code>' + esc(k) + '</code> — ' + esc(t.params[k]) + '</div>';
+    }).join('');
+    return '<div class="mcp-tool" data-i="' + i + '">' +
+      '<div class="th"><span class="ar">▶</span><span class="nm">' + esc(t.name) + '</span></div>' +
+      '<div style="padding:0 11px 9px;font-size:11.5px;color:var(--ink2)">' + esc(t.desc) + '</div>' +
+      '<div class="tb">' +
+        '<div class="mcp-sec">参数 (parameters)</div><div class="mcp-p">' + paramsHtml + '</div>' +
+        '<div class="mcp-sec">返回数据</div>' +
+        '<pre class="json">' + jsonPretty(t.mock()) + '</pre>' +
+        '<div style="display:flex;gap:8px;margin-top:9px">' +
+          '<button class="btn primary sm" data-call="' + i + '">调用</button>' +
+          '<button class="btn sm" data-copy="' + i + '">复制返回</button>' +
+        '</div>' +
+        '<div data-res="' + i + '"></div>' +
+      '</div></div>';
+  }).join('');
+  $('#mcpBody').innerHTML = html;
+  $$('.mcp-tool .th').forEach(function(h){
+    h.addEventListener('click', function(){ h.parentNode.classList.toggle('open'); });
+  });
+  $$('[data-call]').forEach(function(b){
+    b.addEventListener('click', function(e){
+      e.stopPropagation();
+      var i = parseInt(b.getAttribute('data-call'), 10);
+      var t = MCP_TOOLS[i];
+      var box = $('[data-res="' + i + '"]', $('#mcpBody'));
+      box.innerHTML = '<div class="mcp-p" style="margin-top:8px;color:var(--cyan)">正在调用 <b>' + esc(t.name) + '</b> …</div>';
+      b.disabled = true;
+      setTimeout(function(){
+        var res = t.mock();
+        var keys = Object.keys(res);
+        box.innerHTML = '<div class="mcp-p" style="margin-top:8px;border-color:rgba(34,197,94,.4)">' +
+          '<span style="color:var(--green)"><b>调用成功</b></span> · 耗时 ' + (40 + Math.floor(Math.random() * 460)) + ' ms · 返回 ' + keys.length + ' 个顶层字段</div>' +
+          '<pre class="json" style="margin-top:8px">' + jsonPretty(res) + '</pre>';
+        b.disabled = false;
+        addLog('MCP 工具调用：' + t.name + '（成功）', 'g');
+        toast('MCP 工具 ' + t.name + ' 调用成功', 'ok');
+      }, 520);
+    });
+  });
+  $$('[data-copy]').forEach(function(b){
+    b.addEventListener('click', function(e){
+      e.stopPropagation();
+      var i = parseInt(b.getAttribute('data-copy'), 10);
+      var txt = JSON.stringify(MCP_TOOLS[i].mock(), null, 2);
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){ toast('已复制返回数据', 'ok'); },
+          function(){ toast('复制失败，请手动选择', 'warn'); });
+      } else { toast('当前环境不支持剪贴板，请手动复制', 'warn'); }
+    });
+  });
+}
+
+/* ============================ 事件绑定 ============================ */
+function bind(){
+  $$('.nav-item').forEach(function(nb){
+    nb.addEventListener('click', function(){ switchView(nb.getAttribute('data-view')); });
+  });
+
+  $$('[data-range]').forEach(function(b){
+    b.addEventListener('click', function(){
+      $$('[data-range]').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      toast('统计周期切换为：' + b.textContent, 'ok');
+      renderTrend();
+    });
+  });
+  $('#btnRefreshDash').addEventListener('click', function(){
+    renderTrend(); addOverviewLog('生产总览已刷新（实时同步小工单系统）', 'c');
+    toast('生产总览已刷新', 'ok');
+  });
+
+  $('#btnProcRun').addEventListener('click', function(){ runProcRecommend(); });
+
+  $('#btnScheduleRefresh').addEventListener('click', function(){
+    addLog('排产调度 Agent：重新排产，扫描 31 张工单约束…', 'v');
+    toast('排产已刷新', 'ok');
+    renderGantt();
+  });
+  $('#btnPublish').addEventListener('click', function(){
+    toast('今日计划已锁定并下发至 4 个班组（24 张工单）', 'ok');
+    addLog('排产调度 Agent：今日计划锁定下发，班组首次从系统接收任务', 'g');
+  });
+  $('#btnRushRun').addEventListener('click', runRush);
+
+  $('#btnExecRefresh').addEventListener('click', function(){
+    renderMachines(); renderStaff(); renderProgress();
+    addLog('执行监控 Agent：现场快照已刷新（人员 38/42 · 机台 26/31 · 齐套 93%）', 'g');
+    toast('现场快照已刷新', 'ok');
+  });
+
+  $('#traceSearch').addEventListener('input', function(){ traceFilter.q = $('#traceSearch').value; renderTrace(); });
+  $('#traceStatus').addEventListener('change', function(){ traceFilter.status = $('#traceStatus').value; renderTrace(); });
+
+  $('#anomFilter').addEventListener('change', renderAnom);
+  $('#btnReScan').addEventListener('click', function(){
+    addLog('执行监控 Agent：规则引擎全量扫描完成，命中 7 条异常', 'c');
+    toast('已重新扫描，命中 7 条异常', 'ok');
+    renderAnom();
+  });
+  $('#btnPushAll').addEventListener('click', function(){
+    var n = activeAnomalies().length;
+    if(n === 0){ toast('当前没有未处理异常', 'warn'); return; }
+    activeAnomalies().forEach(function(a){ addLog('执行监控 Agent：推送异常 ' + a.obj + ' 给 ' + a.owner, 'y'); });
+    toast('已批量推送 ' + n + ' 条异常给对应责任人', 'ok');
+  });
+
+  $('#libSearch').addEventListener('input', function(){ libFilter.q = $('#libSearch').value; renderLibrary(); });
+  $('#libFilter').addEventListener('change', function(){ libFilter.line = $('#libFilter').value; renderLibrary(); });
+
+  $('#btnAutoToggle').addEventListener('click', function(){
+    autoRunning = !autoRunning;
+    $('#btnAutoToggle').textContent = autoRunning ? '⏸ 暂停自动运行' : '▶ 恢复自动运行';
+    $('#autoState').textContent = autoRunning ? '自动运行中' : '已暂停';
+    addLog(autoRunning ? '自动运行已恢复（每 20 秒一轮调度）' : '自动运行已暂停（切换为手动模式）', autoRunning ? 'g' : 'y');
+    toast(autoRunning ? '自动运行已恢复' : '自动运行已暂停', autoRunning ? 'ok' : 'warn');
+    if(autoRunning) setTimeout(autoLoop, 1200);
+  });
+  $('#btnAutoRun').addEventListener('click', function(){ runRound(true); });
+  $('#btnClearLog').addEventListener('click', function(){
+    $('#console').innerHTML = '';
+    addLog('日志已清空（服务端历史日志保留）', 'c');
+  });
+
+  $('#drawerClose').addEventListener('click', closeDrawer);
+  $('#mask').addEventListener('click', function(e){ if(e.target === $('#mask')) closeDrawer(); });
+
+  $('#mcpBtn').addEventListener('click', function(){ $('#mcpDrawer').classList.toggle('on'); });
+  $('#mcpClose').addEventListener('click', function(){ $('#mcpDrawer').classList.remove('on'); });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){ closeDrawer(); $('#mcpDrawer').classList.remove('on'); }
+  });
+
+  function tick(){
+    var d = new Date();
+    function p(n){ return n<10?'0'+n:String(n); }
+    $('#clockPill').textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+  tick(); setInterval(tick, 1000);
+}
+
+/* ============================ 启动 ============================ */
+function boot(){
+  bind();
+  renderEffect();
+  renderTrend();
+  renderProcOrders();
+  renderGantt();
+  renderRushSelect();
+  renderMachines();
+  renderStaff();
+  renderProgress();
+  renderTrace();
+  renderAnom();
+  renderLibrary();
+  renderAgents();
+  renderMCP();
+
+  addLog('系统启动：加载 12 张订单、16 台机台、12 名在岗人员、7 条异常', 'c');
+  addLog('小工单系统数据底座已连接（orders / process_routes / machines / report_logs）', 'g');
+  addLog('工艺优化 Agent 在线：工艺库 1,286 套，相似命中率 94%', 'c');
+  addLog('排产调度 Agent 在线：今日 31 单，24 单已锁定下发', 'v');
+  addLog('执行监控 Agent 在线：三维感知正常，异常 30 分钟内预警', 'g');
+  addOverviewLog('系统启动：三智能体协同闭环就绪，小工单系统同步正常', 'c');
+  addOverviewLog('执行监控 Agent：机台 HM-02 主轴温升预警已推送设备科', 'r');
+  addOverviewLog('排产调度 Agent：急单 WO-20260617-029 局部重排完成，3 单顺延', 'v');
+  addOverviewLog('工艺优化 Agent：WO-20260617-027 工艺推荐生成，待工程师审核', 'c');
+  addOverviewLog('执行监控 Agent：WO-20260618-031 精车报工，进度 72%', 'g');
+
+  setTimeout(function(){ toast('精密制造智能协同平台已就绪：3 智能体在线 · 小工单系统同步中', 'ok'); }, 500);
+  setTimeout(autoLoop, 6000);
+  setInterval(autoLoop, 20000);
+}
+boot();
+
+})();
+</script>
+<!-- 平台门户 · 返回首页 -->
+<style>
+.cj-home-fab{position:fixed;left:18px;bottom:18px;z-index:420;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px 0 10px;border-radius:18px;background:rgba(13,23,38,.94);border:1px solid #24385a;color:#9db0c8;font-size:12px;cursor:pointer;text-decoration:none;box-shadow:0 10px 26px -10px rgba(0,0,0,.6);backdrop-filter:blur(8px);transition:all .15s;font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif}
+.cj-home-fab:hover{color:#f0cd7f;border-color:rgba(217,164,65,.55);transform:translateY(-2px)}
+.cj-home-fab svg{flex:none}
+</style>
+<a class="cj-home-fab" href="../首页_成均AI汽车和零配件行业智慧平台/index.html" title="返回平台首页">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/></svg>
+返回首页
+</a>
+</body>
+</html>

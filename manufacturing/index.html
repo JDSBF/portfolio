@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成均AI · 工业智能系统</title>
+<style>
+:root{
+  --bg:#070b14; --panel:#0d1322; --panel2:#111a2e; --line:#1e2a44;
+  --tx:#eef2fb; --tx2:#8b97b8; --tx3:#5d6a90;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--tx);
+  font-family:"Segoe UI",system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+  min-height:100vh;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(900px 480px at 82% -8%,rgba(56,189,248,.14),transparent 60%),
+    radial-gradient(760px 420px at -6% 28%,rgba(139,92,246,.12),transparent 60%),
+    radial-gradient(700px 380px at 55% 115%,rgba(16,185,129,.10),transparent 60%);
+}
+.wrap{position:relative;z-index:1;max-width:1400px;margin:0 auto;padding:34px 42px 60px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#38bdf8,#8b5cf6 55%,#f472b6)}
+.logo svg{position:relative;z-index:1}
+.brand-name{font-size:21px;font-weight:800;letter-spacing:1px}
+.brand-name span{color:#38bdf8}
+.brand-sub{font-size:12px;color:var(--tx2);letter-spacing:3px;margin-top:3px}
+.top-meta{display:flex;align-items:center;gap:22px;font-size:13px;color:var(--tx2)}
+.top-meta .live{display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399;animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#0ea5e9,#6366f1);display:grid;place-items:center;font-size:14px;font-weight:700;border:1px solid #2b3a66}
+.hero{padding:52px 0 22px}
+.hero h1{font-size:48px;line-height:1.15;font-weight:900;letter-spacing:1px}
+.hero h1 .grad{background:linear-gradient(92deg,#38bdf8,#a78bfa 45%,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .desc{margin-top:16px;font-size:15px;color:var(--tx2);line-height:1.9;max-width:920px}
+.hero .stats{display:flex;gap:14px;margin-top:24px;flex-wrap:wrap}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 18px;min-width:140px}
+.stat b{font-size:22px;font-weight:800;display:block}
+.stat b em{font-style:normal;font-size:13px;color:#38bdf8;margin-left:2px}
+.stat span{font-size:12px;color:var(--tx3)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:30px 0 18px;align-items:center}
+.filters .cap{font-size:13px;color:var(--tx3);margin-right:4px}
+.chip{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--tx2);font-size:12.5px;cursor:pointer;transition:.2s;user-select:none}
+.chip:hover{border-color:#3b4a85;color:var(--tx)}
+.chip.on{background:linear-gradient(90deg,rgba(56,189,248,.18),rgba(139,92,246,.18));border-color:#38bdf8;color:#e0f2fe;font-weight:600}
+.group-title{display:flex;align-items:center;gap:12px;margin:34px 0 16px}
+.group-title .bar{width:4px;height:20px;border-radius:2px;background:linear-gradient(180deg,#38bdf8,#8b5cf6)}
+.group-title h2{font-size:20px;font-weight:800;letter-spacing:1px}
+.group-title span{font-size:12.5px;color:var(--tx3)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(384px,1fr));gap:18px}
+.card{
+  position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:22px 22px 18px;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:12px;
+  transition:.22s;overflow:hidden;
+}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--c);opacity:.85}
+.card::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;filter:blur(70px);opacity:.10;background:var(--c);right:-60px;top:-60px;transition:.3s}
+.card:hover{transform:translateY(-5px);border-color:var(--c);box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.card:hover::after{opacity:.2}
+.card .head{display:flex;align-items:center;justify-content:space-between}
+.card .no{font-size:12px;letter-spacing:3px;color:var(--c);font-weight:800}
+.card .st{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#6ee7b7;border:1px solid rgba(52,211,153,.35);border-radius:999px;padding:3px 10px}
+.card h3{font-size:19px;font-weight:800;letter-spacing:.3px}
+.card .d{font-size:13px;color:var(--tx2);line-height:1.7;flex:1}
+.card .foot{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px dashed var(--line);font-size:12.5px}
+.card .tag{color:var(--c);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:999px;padding:3px 12px}
+.card .go{color:var(--tx3);transition:.2s}
+.card:hover .go{color:var(--c)}
+footer{margin-top:52px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;color:var(--tx3);font-size:12.5px;line-height:1.9}
+footer .f-brand{color:var(--tx2);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+          <path d="M13 2l9.5 5.5v11L13 24l-9.5-5.5v-11L13 2z" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M13 7.5l5 2.9v5.8l-5 2.9-5-2.9v-5.8l5-2.9z" fill="#fff" fill-opacity=".9"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">成均<span>AI</span></div>
+        <div class="brand-sub">工业智能系统</div>
+      </div>
+    </div>
+    <div class="top-meta">
+      <div class="live"><span class="dot"></span>全部系统在线运行中</div>
+      <div id="clock" style="font-variant-numeric:tabular-nums">--:--:--</div>
+      <div class="avatar">郝</div>
+    </div>
+  </div>
+
+  <div class="hero">
+    <h1>工业智能，<span class="grad">从车间到全局</span></h1>
+    <p class="desc">
+      二十套面向制造现场的智能应用系统，覆盖生产调度、工艺优化、质量检测、设备监控、研发仿真、研发设计、
+      能源管理、供应链、智能体协同与知识治理，以及订单、排程、设计、质检、流程、模型、云服务、物流、
+      供应商与设备维护等日常运营工作台。每一套系统均可直接进入使用，内嵌完整业务数据与工作流程。
+    </p>
+    <div class="stats">
+      <div class="stat"><b>20<em>套</em></b><span>智能应用系统</span></div>
+      <div class="stat"><b>6<em>域</em></b><span>制造工作域覆盖</span></div>
+      <div class="stat"><b>100%</b><span>在线可进入</span></div>
+      <div class="stat"><b id="dayCount">--</b><span>连续运行天数</span></div>
+    </div>
+  </div>
+
+  <div class="filters" id="filters">
+    <span class="cap">按工作域筛选</span>
+  </div>
+
+  <div class="group-title"><div class="bar"></div><h2>核心系统</h2><span>生产与研发现场 · 01—10</span></div>
+  <div class="grid" id="grid1"></div>
+
+  <div class="group-title"><div class="bar"></div><h2>运营系统</h2><span>日常工作台 · 11—20</span></div>
+  <div class="grid" id="grid2"></div>
+
+  <footer>
+    <div>
+      <span class="f-brand">成均AI</span> · 工业智能系统 · 版本 2.1.0 (2026-10)<br>
+      本页面内的全部系统均为可交互的完整界面，双击对应文件同样可以独立打开。
+    </div>
+    <div>服务商：成均AI　|　系统运行正常</div>
+  </footer>
+</div>
+
+<script>
+const core = [
+  {no:"01",name:"岛式制造AI调度中枢",file:"01-岛式制造AI调度中枢.html",tag:"生产调度",c:"#22d3ee",
+   d:"AGV 多机协同、车辆动态路径，每辆车按自己的节拍走完焊装与总装，交期与能耗在线联动。"},
+  {no:"02",name:"光伏工艺AI优化中枢",file:"02-光伏工艺AI优化中枢.html",tag:"工艺优化",c:"#f97316",
+   d:"五十余个机器学习用例覆盖生产全链路，工艺参数持续寻优，效率、缺陷与能耗同屏治理。"},
+  {no:"03",name:"多产线AI质检中心",file:"03-多产线AI质检中心.html",tag:"质量检测",c:"#10b981",
+   d:"四条产线全品类视觉全检，缺陷实时标注与图库回溯，检测阈值在线调节、检验力量统筹。"},
+  {no:"04",name:"还原炉智能体监控中心",file:"04-还原炉智能体监控中心.html",tag:"设备监控",c:"#fbbf24",
+   d:"炉况 7×24 连续巡检，异常识别、调参建议与闭环执行，值班响应从小时级压缩到分钟级。"},
+  {no:"05",name:"AI仿真加速工作台",file:"05-AI仿真加速工作台.html",tag:"研发仿真",c:"#1d4ed8",
+   d:"空气动力学、碰撞冲击与 NVH 仿真作业编排，小时级计算分钟级出结果，加速可达数百倍。"},
+  {no:"06",name:"船舶舱室涂装智能设计",file:"06-船舶舱室涂装智能设计.html",tag:"研发设计",c:"#14b8a6",
+   d:"舱室三维建模、涂装面积自动计算与图纸自动生成，开口与涂料规格变动即时重算用量。"},
+  {no:"07",name:"能源峰谷AI调度",file:"07-能源峰谷AI调度.html",tag:"能源管理",c:"#a3e635",
+   d:"余气发电实时调度，峰谷套利策略在线求解，实际与预测曲线同屏校核、偏差即时告警。"},
+  {no:"08",name:"供应链全链路智能中枢",file:"08-供应链全链路智能中枢.html",tag:"供应链",c:"#38bdf8",
+   d:"需求预测、库存管理、生产排程与物流调度四维联动，异常事件在线下钻、效益即时测算。"},
+  {no:"09",name:"智能体矩阵平台",file:"09-智能体矩阵平台.html",tag:"智能体",c:"#a78bfa",
+   d:"二十七+ 智能体全员上岗，跨部门协同编排与运行日志全记录，模板一键实例化上线。"},
+  {no:"10",name:"企业AI知识中枢",file:"10-企业AI知识中枢.html",tag:"知识管理",c:"#c2410c",
+   d:"高敏知识资产权限治理，检索、问答与治理三视图切换，与质量、实验室、研发系统互联。"}
+];
+
+const ops = [
+  {no:"11",name:"五金厂AI全流程工作台",file:"11-五金厂AI全流程工作台.html",tag:"生产运营",c:"#2563eb",
+   d:"订单、报价、派工、质检、发货一屏流转，百人工厂每天开工先打开的这个后台。"},
+  {no:"12",name:"精密加工AI排程系统",file:"12-精密加工AI排程系统.html",tag:"生产计划",c:"#2dd4bf",
+   d:"工单在设备时间轴上拖动排程、冲突校验与插单影响评估，计划员每天盯着的那块板。"},
+  {no:"13",name:"AI模具设计工作台",file:"13-AI模具设计工作台.html",tag:"研发设计",c:"#fb923c",
+   d:"结构树、图纸视图与校验报告，拆模、校验、评审、出图在同一条工作流里完成。"},
+  {no:"14",name:"汽配AI视觉全检工作台",file:"14-汽配AI视觉全检工作台.html",tag:"质量检测",c:"#84cc16",
+   d:"待复核队列、缺陷标注与判定面板，质检员一张图接一张图复核的作业席位。"},
+  {no:"15",name:"企业AI工作流编排",file:"15-企业AI工作流编排.html",tag:"流程自动化",c:"#7c3aed",
+   d:"拖拽节点、连线与属性配置，业务人员自己把日常流程搭成可运行的工作流。"},
+  {no:"16",name:"AI模型全生命周期平台",file:"16-AI模型全生命周期平台.html",tag:"模型治理",c:"#6366f1",
+   d:"模型登记、发布审批、部署配置与调用日志，算法与产线之间的事务总台。"},
+  {no:"17",name:"AI质检云服务控制台",file:"17-AI质检云服务控制台.html",tag:"云服务",c:"#0284c7",
+   d:"订阅、接入、模型市场与密钥管理，工厂自助开通与运维检测能力的门户。"},
+  {no:"18",name:"物流运输排线调度台",file:"18-物流运输排线调度台.html",tag:"物流调度",c:"#eab308",
+   d:"发运计划、车辆装载清单与异常上报，调度员排车、核载、发运的日常台面。"},
+  {no:"19",name:"供应商协同门户",file:"19-供应商协同门户.html",tag:"供应链",c:"#b45309",
+   d:"供应商档案、询价报价与质量工单，采购与质量两边在同一门户里协同。"},
+  {no:"20",name:"设备维护工单系统",file:"20-设备维护工单系统.html",tag:"设备维护",c:"#4ade80",
+   d:"设备台账、报修工单、点检与备件申领，维修团队从接单到验收的作业系统。"}
+];
+
+const all = [...core, ...ops];
+const tags = ["全部", ...Array.from(new Set(all.map(s=>s.tag)))];
+const filterBox = document.getElementById("filters");
+tags.forEach((t,i)=>{
+  const c = document.createElement("div");
+  c.className = "chip" + (i===0?" on":"");
+  c.textContent = t;
+  c.onclick = ()=>{ [...filterBox.querySelectorAll(".chip")].forEach(x=>x.classList.remove("on")); c.classList.add("on"); render(t); };
+  filterBox.appendChild(c);
+});
+
+function cardHTML(s){
+  return `
+    <div class="head"><span class="no">NO.${s.no}</span><span class="st"><span class="dot"></span>在线</span></div>
+    <h3>${s.name}</h3>
+    <div class="d">${s.d}</div>
+    <div class="foot"><span class="tag">${s.tag}</span><span class="go">进入系统 →</span></div>`;
+}
+function render(tag){
+  const g1 = document.getElementById("grid1"), g2 = document.getElementById("grid2");
+  g1.innerHTML = ""; g2.innerHTML = "";
+  core.filter(s=>tag==="全部"||s.tag===tag).forEach(s=>{
+    const a = document.createElement("a");
+    a.className="card"; a.href=s.file; a.style.setProperty("--c",s.c);
+    a.innerHTML = cardHTML(s); g1.appendChild(a);
+  });
+  ops.filter(s=>tag==="全部"||s.tag===tag).forEach(s=>{
+    const a = document.createElement("a");
+    a.className="card"; a.href=s.file; a.style.setProperty("--c",s.c);
+    a.innerHTML = cardHTML(s); g2.appendChild(a);
+  });
+}
+render("全部");
+
+function tick(){
+  const n = new Date();
+  document.getElementById("clock").textContent =
+    n.toLocaleDateString("zh-CN") + " " + n.toTimeString().slice(0,8);
+}
+tick(); setInterval(tick,1000);
+
+(function(){
+  const start = new Date("2026-09-19T08:30:00");
+  document.getElementById("dayCount").textContent =
+    Math.max(1, Math.floor((Date.now()-start)/86400000));
+})();
+</script>
+</body>
+</html>

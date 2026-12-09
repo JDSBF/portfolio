@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成均AI · 全域视觉感知平台</title>
+<style>
+:root{
+  --bg:#0B0808; --bg2:#120C0C; --panel:#1A1111; --panel2:#241614; --panel3:#33201B;
+  --line:#2B1A16; --line2:#3F261F;
+  --ink:#FCF0EC; --ink2:#CBA79D; --ink3:#8F6B60;
+  --orange:#FB923C; --orange-d:#EA580C; --amber:#FBBF24; --red:#F87171;
+  --green:#4ADE80; --cyan:#38BDF8; --violet:#A78BFA; --blue:#60A5FA;
+  --r:12px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:13px; line-height:1.5; overflow:hidden;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#3F261F;border-radius:6px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- top ---------- */
+.topbar{
+  height:58px;background:linear-gradient(90deg,#100A08,#1C110C 45%,#140B08);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;gap:13px;
+  padding:0 18px;position:relative;z-index:40;
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.4px;font-size:14px}
+.brand .logo{width:30px;height:30px;border-radius:9px;
+  background:linear-gradient(140deg,var(--orange),#C2410C);display:grid;place-items:center;
+  font-size:15px;color:#2B1204;font-weight:800}
+.brand small{font-weight:400;color:var(--ink3);font-size:11px;margin-left:6px}
+.tb-sep{width:1px;height:22px;background:var(--line2)}
+.tb-crumb{font-size:12px;color:var(--ink2)}
+.tb-crumb b{color:var(--orange);font-weight:600}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:9px;font-size:12px}
+.chipx{background:rgba(251,146,60,.10);border:1px solid rgba(251,146,60,.35);color:var(--orange);
+  padding:3px 10px;border-radius:20px;font-size:11.5px;display:flex;align-items:center;gap:6px}
+.dot-live{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(74,222,128,.7);
+  animation:live 1.8s infinite}
+@keyframes live{0%{box-shadow:0 0 0 0 rgba(74,222,128,.6)}70%{box-shadow:0 0 0 8px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+.chipx.violet{background:rgba(167,139,250,.10);border-color:rgba(167,139,250,.35);color:var(--violet)}
+.chipx.cyan{background:rgba(56,189,248,.10);border-color:rgba(56,189,248,.35);color:var(--cyan)}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--orange);color:#2B1204;
+  display:grid;place-items:center;font-weight:800;font-size:11px}
+.clock{font-variant-numeric:tabular-nums;color:var(--ink2)}
+
+/* ---------- layout ---------- */
+.app{display:flex;height:calc(100vh - 58px);overflow:hidden}
+.sidenav{width:206px;flex:0 0 206px;background:var(--bg2);border-right:1px solid var(--line);
+  padding:12px 9px;overflow-y:auto}
+.nav-group{font-size:10.5px;color:var(--ink3);padding:13px 10px 6px;letter-spacing:.8px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;cursor:pointer;
+  color:var(--ink2);font-size:12.5px;transition:.14s;margin-bottom:2px;user-select:none;position:relative}
+.nav-item:hover{background:var(--panel2);color:var(--ink)}
+.nav-item.on{background:linear-gradient(90deg,rgba(251,146,60,.18),rgba(251,146,60,.04));
+  color:var(--orange);font-weight:600}
+.nav-item.on:before{content:'';position:absolute;left:0;top:9px;bottom:9px;width:3px;
+  border-radius:2px;background:var(--orange)}
+.nav-item .ic{width:17px;text-align:center;font-size:13px}
+.nav-item .bdg{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;
+  padding:1px 6px;border-radius:9px}
+.nav-item .bdg.v{background:rgba(167,139,250,.22);color:var(--violet)}
+.nav-foot{margin-top:14px;padding:10px;border:1px solid var(--line);border-radius:10px;
+  background:var(--panel);font-size:11px;color:var(--ink2);line-height:1.75}
+.nav-foot b{color:var(--orange)}
+
+.main{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 18px 70px}
+.view{display:none;animation:fade .2s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+.page-head{display:flex;align-items:flex-end;gap:12px;margin-bottom:14px}
+.page-head h1{margin:0;font-size:18px;letter-spacing:.3px}
+.page-head p{margin:0;color:var(--ink3);font-size:12px}
+.page-head .sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* ---------- panels ---------- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  margin-bottom:14px;overflow:hidden}
+.panel-h{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.panel-h h3{margin:0;font-size:13.5px;font-weight:650}
+.panel-h .sub{color:var(--ink3);font-size:11.5px}
+.panel-h .sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.panel-b{padding:14px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+.g5{grid-template-columns:repeat(auto-fit,minmax(195px,1fr))}
+.g6{grid-template-columns:repeat(auto-fit,minmax(168px,1fr))}
+.g23{grid-template-columns:2fr 3fr}
+.g32{grid-template-columns:3fr 2fr}
+.g25{grid-template-columns:2fr 5fr}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{margin-left:auto}
+.divider{height:1px;background:var(--line);margin:12px 0}
+.muted{color:var(--ink3)}
+.mini{font-size:11.5px;color:var(--ink3);line-height:1.7}
+.nowrap{white-space:nowrap}
+.center{display:grid;place-items:center}
+.mono{font-family:ui-monospace,Consolas,monospace}
+
+/* ---------- big number ---------- */
+.big{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:var(--r);padding:13px 15px;position:relative;overflow:hidden}
+.big:after{content:'';position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;
+  background:radial-gradient(circle,rgba(251,146,60,.14),transparent 70%)}
+.big .lb{font-size:11.5px;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.big .vv{font-size:28px;font-weight:800;letter-spacing:-1px;margin-top:5px;font-variant-numeric:tabular-nums}
+.big .vv small{font-size:13px;font-weight:600;color:var(--ink2);margin-left:4px;letter-spacing:0}
+.big .ft{font-size:11.5px;color:var(--ink3);margin-top:4px}
+.big.or .vv{color:var(--orange)}
+.big.gr .vv{color:var(--green)}
+.big.rd .vv{color:var(--red)}
+.big.am .vv{color:var(--amber)}
+.big.vi .vv{color:var(--violet)}
+.big.bl .vv{color:var(--blue)}
+.big.cy .vv{color:var(--cyan)}
+
+/* ---------- buttons ---------- */
+.btn{border:1px solid var(--line2);background:var(--panel2);color:var(--ink);border-radius:8px;
+  padding:6px 12px;cursor:pointer;transition:.14s;font-size:12.5px;white-space:nowrap}
+.btn:hover{border-color:var(--orange);color:var(--orange);background:rgba(251,146,60,.08)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(135deg,var(--orange),#C2410C);border-color:transparent;
+  color:#2B1204;font-weight:700}
+.btn.primary:hover{color:#2B1204;filter:brightness(1.08)}
+.btn.green{background:linear-gradient(135deg,var(--green),#16A34A);border-color:transparent;color:#04150B;font-weight:700}
+.btn.violet{background:linear-gradient(135deg,var(--violet),#7C3AED);border-color:transparent;color:#14082E;font-weight:700}
+.btn.danger{border-color:rgba(248,113,113,.5);color:var(--red)}
+.btn.danger:hover{background:rgba(248,113,113,.1);border-color:var(--red);color:var(--red)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn.on{background:linear-gradient(90deg,rgba(251,146,60,.22),rgba(251,146,60,.05));border-color:var(--orange-d);color:var(--orange)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ---------- architecture ---------- */
+.loop{display:flex;align-items:stretch;gap:0;flex-wrap:nowrap;overflow-x:auto;padding:4px 2px}
+.node{flex:1;min-width:140px;background:var(--panel2);border:1px solid var(--line2);border-radius:11px;
+  padding:11px 12px;position:relative;display:flex;flex-direction:column;gap:5px;cursor:pointer;transition:.15s}
+.node:hover{border-color:var(--orange)}
+.node .tag{font-size:10.5px;letter-spacing:.6px;font-weight:700}
+.node .t{font-size:13px;font-weight:700}
+.node .d{font-size:11px;color:var(--ink3);line-height:1.5}
+.node.or{border-top:3px solid var(--orange)} .node.or .tag{color:var(--orange)}
+.node.cy{border-top:3px solid var(--cyan)} .node.cy .tag{color:var(--cyan)}
+.node.vi{border-top:3px solid var(--violet)} .node.vi .tag{color:var(--violet)}
+.node.rd{border-top:3px solid var(--red)} .node.rd .tag{color:var(--red)}
+.node.am{border-top:3px solid var(--amber)} .node.am .tag{color:var(--amber)}
+.arrow{align-self:center;color:var(--ink3);font-size:16px;padding:0 6px;white-space:nowrap}
+.arrow.fb{align-self:center;color:var(--green);font-size:11px;writing-mode:vertical-lr;padding:0}
+
+/* ---------- table ---------- */
+table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+table.t th{text-align:left;color:var(--ink3);font-weight:600;font-size:11px;letter-spacing:.4px;
+  padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t tr:last-child td{border-bottom:none}
+table.t tr.row-h:hover td{background:var(--panel2)}
+table.t tr.sel td{background:rgba(251,146,60,.08)}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600}
+.badge.ok{background:rgba(74,222,128,.14);color:var(--green)}
+.badge.warn{background:rgba(251,191,36,.14);color:var(--amber)}
+.badge.bad{background:rgba(248,113,113,.14);color:var(--red)}
+.badge.idle{background:rgba(143,107,96,.14);color:var(--ink3)}
+.badge.or{background:rgba(251,146,60,.14);color:var(--orange)}
+.badge.vi{background:rgba(167,139,250,.14);color:var(--violet)}
+.badge.cy{background:rgba(56,189,248,.14);color:var(--cyan)}
+.badge.bl{background:rgba(96,165,250,.14);color:var(--blue)}
+
+/* ---------- progress ---------- */
+.pbar{height:7px;background:var(--panel3);border-radius:5px;overflow:hidden;min-width:70px}
+.pbar i{display:block;height:100%;border-radius:5px;background:var(--orange);transition:.5s}
+.pbar i.g{background:var(--green)} .pbar i.a{background:var(--amber)} .pbar i.r{background:var(--red)} .pbar i.v{background:var(--violet)} .pbar i.c{background:var(--cyan)}
+
+/* ---------- trend svg ---------- */
+svg.trend{width:100%;height:210px;display:block}
+svg .axis{stroke:#3F261F;stroke-width:1}
+svg .gridline{stroke:#231310;stroke-width:1;stroke-dasharray:3 4}
+svg .lbl{fill:#8F6B60;font-size:10.5px}
+svg .pt{fill:#0B0808;stroke-width:2}
+
+/* ---------- camera ---------- */
+.cam{border:1px solid var(--line2);border-radius:11px;overflow:hidden;background:#05070B;position:relative;cursor:pointer;transition:.15s}
+.cam:hover{border-color:var(--orange)}
+.cam.sel{border-color:var(--orange);box-shadow:0 0 0 2px rgba(251,146,60,.25)}
+.cam.alarm .cam-body{outline:2px solid var(--red);outline-offset:-2px;animation:alarmblink .55s infinite}
+@keyframes alarmblink{50%{outline-color:transparent}}
+.cam-h{display:flex;align-items:center;gap:8px;padding:6px 9px;background:rgba(20,16,14,.92);
+  font-size:11px;border-bottom:1px solid var(--line);z-index:12;position:relative;white-space:nowrap}
+.cam-h .camid{font-weight:700;letter-spacing:.3px}
+.cam-h .live{color:var(--green);font-size:10px;display:flex;gap:4px;align-items:center}
+.cam-h .live .d2{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blinkdot 1.2s infinite}
+@keyframes blinkdot{50%{opacity:.25}}
+.cam-h .ts{margin-left:auto;color:var(--ink3);font-size:10px;font-variant-numeric:tabular-nums}
+.cam-body{position:relative;height:158px;overflow:hidden}
+.cam.cam-lg .cam-body{height:244px}
+.scene{position:absolute;inset:0}
+/* scene backgrounds */
+.sc-a{background:linear-gradient(180deg,#0E1520 0%,#15202E 52%,#1E2A3A 52%,#26364A 100%)}
+.sc-b{background:linear-gradient(180deg,#0D1420 0%,#131C2C 46%,#1B2434 46%,#243247 100%)}
+.sc-b .shelf{position:absolute;top:0;bottom:52%;left:0;right:0;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 2px,transparent 2px 46px);
+  background-color:rgba(20,28,42,.6)}
+.sc-b .belt{position:absolute;left:0;right:0;bottom:22%;height:16px;
+  background:repeating-linear-gradient(90deg,#2A3648 0 14px,#1B2434 14px 28px)}
+.sc-c{background:linear-gradient(180deg,#140D0A 0%,#1D1210 55%,#2A1A14 100%)}
+.sc-d{background:linear-gradient(180deg,#0C1218 0%,#121B24 60%,#1A262F 100%)}
+.person{position:absolute;font-size:26px;z-index:4;transition:left 1.7s ease,top 1.7s ease;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.person.work{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.mach{position:absolute;font-size:32px;opacity:.8;z-index:2;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+.pkg{position:absolute;font-size:20px;z-index:5;animation:moveX 4.2s linear infinite}
+@keyframes moveX{0%{left:6%;opacity:0}8%{opacity:1}92%{opacity:1}100%{left:88%;opacity:0}}
+.hook{position:absolute;left:50%;top:12%;font-size:22px;transform:translateX(-50%);transform-origin:50% 0;
+  transition:transform .4s;z-index:4}
+.hook.sway{animation:sway 3s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:translateX(-50%) rotate(-6deg)}50%{transform:translateX(-50%) rotate(6deg)}}
+.hook.tilt{transform:translateX(-30%) rotate(38deg) !important;animation:none}
+.load{position:absolute;left:50%;top:26%;width:34px;height:26px;transform:translateX(-50%);
+  background:linear-gradient(135deg,#5B6472,#39424F);border-radius:4px;z-index:3;transition:left .4s,top .4s}
+.load.tilt{left:63%;top:32%;transform:rotate(12deg)}
+.rail{position:absolute;top:9%;left:0;right:0;height:5px;background:#2C3644;z-index:3}
+.laser{position:absolute;bottom:16%;left:12%;right:12%;height:2px;background:var(--green);
+  box-shadow:0 0 10px 2px rgba(74,222,128,.7);z-index:6;animation:laserp 2s infinite}
+@keyframes laserp{0%,100%{opacity:.75}50%{opacity:1}}
+.radius{position:absolute;left:50%;top:36%;width:130px;height:130px;transform:translate(-50%,-50%);
+  border:2px dashed rgba(248,113,113,.75);border-radius:50%;z-index:3}
+.radius:before{content:'吊钩危险半径';position:absolute;top:-18px;left:50%;transform:translateX(-50%);
+  font-size:9.5px;color:var(--red);white-space:nowrap}
+.danger{position:absolute;border:2px solid var(--red);border-radius:6px;z-index:3;
+  background:repeating-linear-gradient(45deg,rgba(248,113,113,.14) 0 10px,rgba(0,0,0,.25) 10px 20px)}
+.danger:before{content:'危险区 · 光幕+AI 双监测';position:absolute;top:-20px;left:-2px;font-size:9.5px;color:var(--red);white-space:nowrap}
+.danger.hot{background:repeating-linear-gradient(45deg,rgba(248,113,113,.4) 0 10px,rgba(0,0,0,.3) 10px 20px);
+  animation:alarmblink .5s infinite}
+.curtain{position:absolute;width:2px;background:var(--cyan);box-shadow:0 0 8px 1px rgba(56,189,248,.6);z-index:6}
+.box{position:absolute;border:2px solid var(--cyan);border-radius:3px;z-index:7;pointer-events:none}
+.box .lbl{position:absolute;top:-17px;left:-2px;background:var(--cyan);color:#041018;font-size:9.5px;
+  padding:0 4px;border-radius:2px;white-space:nowrap}
+.box.or{border-color:var(--orange)} .box.or .lbl{background:var(--orange);color:#2B1204}
+.box.gr{border-color:var(--green)} .box.gr .lbl{background:var(--green);color:#04150B}
+.box.rd{border-color:var(--red)} .box.rd .lbl{background:var(--red);color:#200404}
+.box.vi{border-color:var(--violet)} .box.vi .lbl{background:var(--violet);color:#14082E}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9;transition:opacity .08s}
+.cam-foot{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,rgba(3,5,8,.94),transparent);
+  padding:13px 9px 6px;font-size:10.5px;display:flex;gap:8px;align-items:center;z-index:10}
+.cam-foot .ft-badge{background:rgba(74,222,128,.18);color:var(--green);padding:1px 7px;border-radius:9px;font-size:10px;font-weight:700}
+.cam-foot .ft-badge.r{background:rgba(248,113,113,.18);color:var(--red)}
+.cam-foot .ft-badge.a{background:rgba(251,191,36,.18);color:var(--amber)}
+
+/* ---------- console ---------- */
+.console{background:#070404;border:1px solid var(--line);border-radius:10px;padding:11px 13px;
+  font-family:ui-monospace,Consolas,monospace;font-size:11.5px;line-height:1.9;max-height:300px;overflow-y:auto}
+.console .lg{color:var(--ink2);white-space:pre-wrap}
+.console .lg.c{color:var(--orange)} .console .lg.g{color:var(--green)}
+.console .lg.y{color:var(--amber)} .console .lg.r{color:var(--red)} .console .lg.v{color:var(--violet)}
+.console .lg .t{color:var(--ink3)}
+
+/* ---------- toast ---------- */
+#toasts{position:fixed;right:22px;top:70px;z-index:200;display:flex;flex-direction:column;gap:9px}
+.toast{background:linear-gradient(160deg,#241614,#1A1111);border:1px solid var(--line2);
+  border-radius:11px;padding:11px 14px;font-size:12.5px;color:var(--ink);box-shadow:0 14px 40px rgba(0,0,0,.5);
+  display:flex;gap:9px;align-items:flex-start;animation:tIn .24s ease;max-width:340px}
+.toast.ok{border-color:rgba(74,222,128,.5)}
+.toast.warn{border-color:rgba(251,191,36,.5)}
+.toast.err{border-color:rgba(248,113,113,.5)}
+.toast .i{font-size:14px;line-height:1.3}
+@keyframes tIn{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+
+/* ---------- MCP ---------- */
+.mcp-btn{position:fixed;right:22px;bottom:22px;width:62px;height:62px;border-radius:50%;
+  background:linear-gradient(145deg,#FB923C,#C2410C);color:#2B1204;border:none;cursor:pointer;
+  font-weight:800;font-size:14px;letter-spacing:.5px;z-index:95;box-shadow:0 10px 30px rgba(251,146,60,.4);
+  transition:.18s;display:grid;place-items:center}
+.mcp-btn:hover{transform:translateY(-2px) scale(1.03)}
+.mcp-btn .ring{position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(251,146,60,.4);
+  animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.3);opacity:0}}
+.mcp-drawer{position:fixed;right:22px;bottom:96px;width:460px;max-height:80vh;background:var(--bg2);
+  border:1px solid var(--line2);border-radius:15px;box-shadow:0 26px 70px rgba(0,0,0,.7);z-index:96;
+  display:flex;flex-direction:column;overflow:hidden;transform:translateY(14px) scale(.97);opacity:0;
+  pointer-events:none;transition:.24s cubic-bezier(.2,.9,.25,1)}
+.mcp-drawer.on{transform:none;opacity:1;pointer-events:auto}
+.mcp-h{padding:11px 13px;background:linear-gradient(90deg,#6B2E08,#120A06);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:9px}
+.mcp-h .t{font-weight:700;font-size:13px;color:var(--orange)}
+.mcp-h .s{font-size:11px;color:var(--ink3)}
+.mcp-h .x{color:var(--ink2);cursor:pointer;margin-left:auto;font-size:18px;line-height:1}
+.mcp-body{padding:10px;overflow-y:auto;background:var(--bg)}
+.mcp-tool{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:9px;overflow:hidden}
+.mcp-tool .th{display:flex;align-items:center;gap:8px;padding:9px 11px;cursor:pointer}
+.mcp-tool .th:hover{background:var(--panel2)}
+.mcp-tool .nm{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;font-weight:700;color:var(--orange)}
+.mcp-tool .ar{margin-left:auto;color:var(--ink3);font-size:11px;transition:.2s}
+.mcp-tool.open .ar{transform:rotate(90deg)}
+.mcp-tool .tb{display:none;padding:0 11px 11px;border-top:1px solid var(--line)}
+.mcp-tool.open .tb{display:block}
+.mcp-sec{font-size:11px;color:var(--ink3);letter-spacing:.6px;margin:10px 0 5px}
+pre.json{background:#070404;color:#8FE3B4;border:1px solid var(--line);border-radius:9px;padding:10px;
+  font-size:11.5px;overflow:auto;max-height:240px;margin:0;
+  font-family:ui-monospace,Consolas,monospace;line-height:1.6}
+pre.json .k{color:#FDBA74}
+pre.json .n{color:#FBBF24}
+pre.json .b{color:#C99BF5}
+.mcp-p{font-size:11.5px;color:var(--ink2);background:var(--panel2);border:1px solid var(--line);
+  border-radius:8px;padding:8px 10px;line-height:1.8}
+.mcp-p code{background:#120A06;border:1px solid var(--line2);border-radius:4px;padding:0 4px;
+  font-family:ui-monospace,Consolas,monospace;color:var(--orange)}
+
+/* ---------- drawer ---------- */
+.mask{position:fixed;inset:0;background:rgba(6,3,2,.65);z-index:120;display:none}
+.mask.on{display:block}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:540px;max-width:92vw;background:var(--bg2);
+  border-left:1px solid var(--line2);z-index:130;transform:translateX(100%);transition:.28s cubic-bezier(.2,.9,.25,1);
+  display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer-h{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;
+  background:linear-gradient(90deg,#1E110A,#120A06)}
+.drawer-h .t{font-weight:700;font-size:14px}
+.drawer-h .x{margin-left:auto;cursor:pointer;color:var(--ink2);font-size:18px;line-height:1}
+.drawer-b{flex:1;overflow-y:auto;padding:15px 16px}
+
+/* ---------- chain (evidence timeline) ---------- */
+.chain{position:relative}
+.chain .cstep{display:flex;gap:10px;align-items:flex-start;position:relative;padding-bottom:14px}
+.chain .cstep:before{content:'';position:absolute;left:11px;top:24px;bottom:0;width:2px;background:var(--line2)}
+.chain .cstep:last-child:before{display:none}
+.chain .cdot{width:24px;height:24px;border-radius:50%;flex:0 0 24px;display:grid;place-items:center;
+  font-size:12px;z-index:1;background:var(--panel3);color:var(--ink3);border:1px solid var(--line2)}
+.chain .cstep.ok .cdot{background:var(--green);color:#04150B;border-color:var(--green)}
+.chain .cstep.bad .cdot{background:var(--red);color:#200404;border-color:var(--red)}
+.chain .cstep.ok:before{background:var(--green)}
+.chain .cbody{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+.chain .cbody .n{font-weight:650;font-size:12.5px}
+.chain .cbody .d{font-size:11.5px;color:var(--ink2);margin-top:1px}
+.chain .cbody .m{font-size:10.5px;color:var(--ink3);margin-top:2px}
+
+.inputx{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:6px 10px;color:var(--ink)}
+.inputx:focus{outline:none;border-color:var(--orange)}
+select.inputx option{background:var(--panel2);color:var(--ink)}
+@media (max-width:1560px){ .hide-sm{display:none !important} }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">◧</div>
+    <div>成均AI · 全域视觉感知平台<small>Full-Domain Vision Perception</small></div>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tb-crumb">汽车零部件制造集团 <span style="color:var(--ink3)">/</span> <b>安全指挥中心</b></div>
+  <div class="tb-right">
+    <span class="chipx"><span class="dot-live"></span>视觉监控平台 已连接</span>
+    <span class="chipx cyan hide-sm">MES / WMS 已连接</span>
+    <span class="chipx violet">PLC 联锁 12 点在线</span>
+    <span class="chipx violet hide-sm">一期 2 场景运行 · 二期 2 场景联调</span>
+    <span class="clock" id="clockPill">--:--:--</span>
+    <a href="index.html" title="返回数字员工首页" style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink2);border:1px solid var(--line2);border-radius:20px;padding:3px 10px;text-decoration:none" onmouseover="this.style.color='var(--orange)';this.style.borderColor='var(--orange)'" onmouseout="this.style.color='var(--ink2)';this.style.borderColor='var(--line2)'">⌂ 数字员工首页</a>
+    <div class="avatar">周</div>
+  </div>
+</header>
+
+<div class="app">
+  <aside class="sidenav">
+    <div class="nav-group">感知指挥</div>
+    <div class="nav-item on" data-view="overview"><span class="ic">🖥️</span>感知总览</div>
+    <div class="nav-item" data-view="events"><span class="ic">🚨</span>事件中心<span class="bdg" id="bdgEvents">3</span></div>
+
+    <div class="nav-group">四场景</div>
+    <div class="nav-item" data-view="sop"><span class="ic">✅</span>SOP 合规管控<span class="bdg v">一期</span></div>
+    <div class="nav-item" data-view="wms"><span class="ic">📦</span>立库 AI 照合防错<span class="bdg v">一期</span></div>
+    <div class="nav-item" data-view="stamping"><span class="ic">⚠️</span>冲压线人员安防<span class="bdg v">二期</span></div>
+    <div class="nav-item" data-view="crane"><span class="ic">🏗️</span>天车安全区域监控<span class="bdg v">二期</span></div>
+
+    <div class="nav-group">底座与系统</div>
+    <div class="nav-item" data-view="devices"><span class="ic">📡</span>设备与点位</div>
+    <div class="nav-item" data-view="runtime"><span class="ic">🧠</span>系统运行台</div>
+
+    <div class="nav-foot">
+      感知底座：<b>视觉监控平台</b> + MES + WMS + PLC<br>
+      可感知 · 可追溯 · 可联动<br>
+      责任到<b>秒</b> · 全程留痕固证
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- ======================= 感知总览 ======================= -->
+    <section class="view on" id="view-overview">
+      <div class="page-head">
+        <div>
+          <h1>感知总览</h1>
+          <p>把不可见现场转化为实时执行反馈 · 现场异常全部主动推送 · 管理者无需巡检</p>
+        </div>
+        <div class="sp">
+          <button class="btn sm on" data-range="day">今日</button>
+          <button class="btn sm" data-range="week">近7日</button>
+          <button class="btn sm" data-range="month">近30日</button>
+          <button class="btn sm" id="btnRefreshDash">⟳ 刷新</button>
+        </div>
+      </div>
+
+      <div class="grid g6">
+        <div class="big cy"><div class="lb">在线摄像头</div><div class="vv">186<small>/ 188 路</small></div><div class="ft">在线率 98.9%</div></div>
+        <div class="big or"><div class="lb">今日识别事件</div><div class="vv">1,284</div><div class="ft">四场景 7×24 持续识别</div></div>
+        <div class="big rd"><div class="lb">主动预警</div><div class="vv">23</div><div class="ft">未处置 3 · 责任到秒</div></div>
+        <div class="big gr"><div class="lb">异常响应</div><div class="vv">30<small>秒</small></div><div class="ft">基线 15 分钟 · 人工巡检</div></div>
+        <div class="big vi"><div class="lb">巡检工作量</div><div class="vv">-60<small>%</small></div><div class="ft">异常全部转为主动推送</div></div>
+        <div class="big am"><div class="lb">固证留痕</div><div class="vv">100<small>%</small></div><div class="ft">视频 / 图像全程留存</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h3>四场景运行状态</h3><span class="sub">点击场景卡片进入对应监控视图</span></div>
+        <div class="panel-b">
+          <div class="grid g4" id="sceneCards"></div>
+        </div>
+      </div>
+
+      <div class="grid g32">
+        <div class="panel">
+          <div class="panel-h"><h3>全域感知体系</h3><span class="sub">感知底座 → 四场景 → 管理端联动</span></div>
+          <div class="panel-b">
+            <div class="loop">
+              <div class="node or"><div class="tag">感知底座</div><div class="t">视觉监控平台 + MES + WMS + PLC</div><div class="d">188 路摄像头 · 12 个 PLC 联锁点 · 24 个声光报警器</div></div>
+              <div class="arrow">➜</div>
+              <div class="node cy"><div class="tag">SOP 合规管控</div><div class="t">作业步骤实时比对</div><div class="d">7×24 持续识别 · 人员/动作/设备参数 · 异常声光报警</div></div>
+              <div class="arrow">➜</div>
+              <div class="node vi"><div class="tag">立库 AI 照合防错</div><div class="t">出库图号/左右件核验</div><div class="d">托盘到位自动拍摄 · 比对 WMS 出库单 · 异常拦截留存图像</div></div>
+              <div class="arrow">➜</div>
+              <div class="node rd"><div class="tag">冲压线人员安防</div><div class="t">人在机不开</div><div class="d">识别人员误入危险区 · 联动 PLC 停止设备 · 复用现有摄像头</div></div>
+              <div class="arrow">➜</div>
+              <div class="node am"><div class="tag">天车安全区域监控</div><div class="t">吊钩危险半径追踪</div><div class="d">动态追踪吊钩 · 激光投影标示边界 · 歪拉斜吊声光报警留证</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+              <span class="arrow fb">↺</span>
+              <span class="mini">四场景异常 → 统一事件中心 → 推送管理端（声光 / 消息 / 大屏）→ 处置留痕 → 反哺识别模型，形成持续在线闭环</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h"><h3>一期 / 二期落地进度</h3><span class="sub">一期已落地 · 二期扩展中</span></div>
+          <div class="panel-b">
+            <div style="display:flex;flex-direction:column;gap:11px" id="phasePanel"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid g32">
+        <div class="panel">
+          <div class="panel-h"><h3>感知网络趋势</h3><span class="sub">近 12 个月 · 四场景逐步贯通</span>
+            <span class="sp" style="gap:14px;font-size:11px">
+              <span style="color:var(--cyan)">— 异常主动推送率</span>
+              <span style="color:var(--amber)">— 人工巡检工作量</span>
+            </span>
+          </div>
+          <div class="panel-b"><svg class="trend" id="trendSvg" viewBox="0 0 640 210" preserveAspectRatio="none"></svg></div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h3>实时感知动态</h3><span class="sub">四场景事件流</span><span class="sp"><span class="chipx"><span class="dot-live"></span>实时</span></span></div>
+          <div class="panel-b">
+            <div class="console" id="overviewConsole" style="max-height:230px"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= SOP 合规管控 ======================= -->
+    <section class="view" id="view-sop">
+      <div class="page-head">
+        <div>
+          <h1>SOP 合规管控</h1>
+          <p>7×24 持续识别 · 人员 / 动作 / 设备参数 · 作业步骤实时比对 SOP · 异常触发声光报警</p>
+        </div>
+        <div class="sp">
+          <span class="chipx">SOP 合规率 <b>98%</b>（基线 92%）</span>
+          <button class="btn sm" id="btnSopStd">📄 查看 SOP 标准</button>
+        </div>
+      </div>
+
+      <div class="grid g4">
+        <div class="big gr"><div class="lb">今日识别</div><div class="vv">8,642<small>次</small></div><div class="ft">步骤级实时比对</div></div>
+        <div class="big rd"><div class="lb">今日违规</div><div class="vv">12</div><div class="ft">已处置 10 · 未处置 2</div></div>
+        <div class="big or"><div class="lb">违规响应</div><div class="vv">30<small>秒</small></div><div class="ft">基线 15 分钟</div></div>
+        <div class="big vi"><div class="lb">覆盖工位</div><div class="vv">36</div><div class="ft">总装 / 拧紧 / 检测工位</div></div>
+      </div>
+
+      <div class="grid g2">
+        <div class="panel">
+          <div class="panel-h"><h3>现场实时画面</h3><span class="sub">点击画面切换工位 · 识别框为 AI 实时输出</span></div>
+          <div class="panel-b">
+            <div class="grid g3" id="sopCams" style="gap:12px"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h"><h3>SOP 步骤比对</h3><span class="sub" id="sopWsLabel">总装工位3 · 扭矩拧紧</span></div>
+          <div class="panel-b">
+            <div id="sopDetail"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h3>今日违规事件</h3><span class="sub">异常自动触发声光报警 · 责任到秒</span></div>
+        <div class="panel-b" style="padding:6px">
+          <table class="t">
+            <thead><tr><th>时间</th><th>工位</th><th>违规类型</th><th>详情</th><th>报警</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody id="sopEvents"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 立库 AI 照合防错 ======================= -->
+    <section class="view" id="view-wms">
+      <div class="page-head">
+        <div>
+          <h1>立库 AI 照合防错</h1>
+          <p>物料到位自动触发拍摄 → 识别图号 / 规格 / 左右件 → 自动比对 WMS 出库单 → 异常拦截留存图像</p>
+        </div>
+        <div class="sp">
+          <span class="chipx">出库核验效率 <b>+25 倍</b></span>
+          <span class="chipx violet">准确率 <b>99.5%</b>（基线 95%）</span>
+        </div>
+      </div>
+
+      <div class="grid g4">
+        <div class="big vi"><div class="lb">今日照合</div><div class="vv">486<small>托</small></div><div class="ft">自动拍摄 · 秒级核验</div></div>
+        <div class="big rd"><div class="lb">今日拦截</div><div class="vv">3</div><div class="ft">左右件 2 · 数量 1</div></div>
+        <div class="big gr"><div class="lb">照合准确率</div><div class="vv">99.5<small>%</small></div><div class="ft">OCR 图号识别 v2.4</div></div>
+        <div class="big or"><div class="lb">拦截留存</div><div class="vv">100<small>%</small></div><div class="ft">异常图像全部留证</div></div>
+      </div>
+
+      <div class="grid g2">
+        <div class="panel">
+          <div class="panel-h"><h3>出库通道实时画面</h3><span class="sub">出库通道 3 · CAM-041</span>
+            <span class="sp"><button class="btn primary sm" id="btnWmsVerify">📸 触发照合</button></span>
+          </div>
+          <div class="panel-b">
+            <div class="cam cam-lg" id="wmsCam">
+              <div class="cam-h"><span class="camid">CAM-041 · 出库通道3</span><span class="live"><span class="d2"></span>LIVE</span><span class="ts cam-ts">--:--:--</span></div>
+              <div class="cam-body">
+                <div class="scene sc-b">
+                  <div class="shelf"></div>
+                  <div class="pkg" style="bottom:calc(22% + 12px)">📦</div>
+                  <div class="pkg" style="bottom:calc(22% + 12px);animation-delay:1.4s">📦</div>
+                  <div class="pkg" style="bottom:calc(22% + 12px);animation-delay:2.8s">📦</div>
+                  <div class="belt"></div>
+                  <div class="box vi" id="wmsOcrBox" style="display:none;left:42%;top:20%;width:20%;height:26%"><span class="lbl">OCR · 图号识别</span></div>
+                  <div class="flash" id="wmsFlash"></div>
+                </div>
+                <div class="cam-foot" id="wmsFoot"><span class="ft-badge">待照合</span><span>比对 WMS 出库单 · 左右件防错</span></div>
+              </div>
+            </div>
+            <div id="wmsResult" class="mini" style="margin-top:12px;line-height:2">点击「触发照合」，AI 将对当前托盘自动拍摄并比对 WMS 出库单。</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h"><h3>WMS 出库单</h3><span class="sub">点击出库单查看照合详情</span></div>
+          <div class="panel-b" style="padding:6px">
+            <table class="t">
+              <thead><tr><th>出库单号</th><th>物料图号</th><th>左右件</th><th>数量</th><th>状态</th></tr></thead>
+              <tbody id="wmsOrders"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 冲压线人员安防 ======================= -->
+    <section class="view" id="view-stamping">
+      <div class="page-head">
+        <div>
+          <h1>冲压线人员安防</h1>
+          <p>识别人员误入危险区域 → 联动 PLC 停止设备启动 → 实现「人在机不开」 · 复用现有摄像头</p>
+        </div>
+        <div class="sp">
+          <span class="chipx">AI 识别准确率 <b>99.2%</b></span>
+          <span class="chipx violet">PLC 联动响应 <b>0.3 秒</b></span>
+          <span class="chipx violet">二期 · 联调中（78%）</span>
+        </div>
+      </div>
+
+      <div class="grid g4">
+        <div class="big gr"><div class="lb">危险区人员</div><div class="vv">0<small>人</small></div><div class="ft" id="zoneCount">安全区 3 人 · 缓冲区 2 人</div></div>
+        <div class="big rd"><div class="lb">今日误入告警</div><div class="vv">4</div><div class="ft">联锁停机 2 次</div></div>
+        <div class="big or"><div class="lb">PLC 联动响应</div><div class="vv">0.3<small>秒</small></div><div class="ft">强制联锁 · 人在机不开</div></div>
+        <div class="big vi"><div class="lb">复用摄像头</div><div class="vv">48<small>路</small></div><div class="ft">二期新增算法 · 0 新增硬件</div></div>
+      </div>
+
+      <div class="grid g2">
+        <div class="panel">
+          <div class="panel-h"><h3>冲压线 A 实时画面</h3><span class="sub">CAM-098 · 光幕 + AI 双监测</span>
+            <span class="sp">
+              <button class="btn danger sm" id="btnSimEnter">⚠ 模拟人员误入</button>
+              <button class="btn green sm" id="btnSimLeave" disabled>✓ 确认人员离开</button>
+            </span>
+          </div>
+          <div class="panel-b">
+            <div class="cam cam-lg" id="stampCam">
+              <div class="cam-h"><span class="camid">CAM-098 · 冲压线A</span><span class="live"><span class="d2"></span>LIVE</span><span class="ts cam-ts">--:--:--</span></div>
+              <div class="cam-body">
+                <div class="scene sc-c">
+                  <div class="mach" style="left:12%;top:38%">⚙️</div>
+                  <div class="mach" style="left:18%;top:58%;font-size:22px">🛠️</div>
+                  <div class="curtain" style="left:58%;top:6%;bottom:10%" id="curtain"></div>
+                  <div class="danger" style="left:62%;top:22%;width:32%;height:58%" id="dangerZone"></div>
+                  <div class="person work" id="stampPerson" style="left:8%;top:52%">🧍</div>
+                  <div class="person work" style="left:30%;top:30%;font-size:20px">🧍</div>
+                  <div class="box gr" style="left:8%;top:38%;width:16%;height:38%"><span class="lbl">person 0.99</span></div>
+                  <div class="box gr" style="left:30%;top:16%;width:16%;height:38%"><span class="lbl">person 0.98</span></div>
+                </div>
+                <div class="cam-foot" id="stampFoot"><span class="ft-badge">安全</span><span>危险区人数 0 · PLC-PRESS-A 运行</span></div>
+              </div>
+            </div>
+            <div id="stampNote" class="mini" style="margin-top:12px;line-height:2">「人在机不开」强制联锁：人员进入危险区 → 0.3 秒内 PLC 停止冲压机启动，人员离开并确认后恢复。</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h"><h3>PLC 联锁点位</h3><span class="sub">点击点位查看联锁详情</span></div>
+          <div class="panel-b" style="padding:6px">
+            <table class="t">
+              <thead><tr><th>联锁点</th><th>名称</th><th>区域</th><th>状态</th></tr></thead>
+              <tbody id="plcTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h3>误入与联锁记录</h3><span class="sub">二期联调期间数据 · 全程留痕</span></div>
+        <div class="panel-b" style="padding:6px">
+          <table class="t">
+            <thead><tr><th>时间</th><th>区域</th><th>事件</th><th>PLC 响应</th><th>恢复时间</th><th>固证</th></tr></thead>
+            <tbody id="stampEvents"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 天车安全区域监控 ======================= -->
+    <section class="view" id="view-crane">
+      <div class="page-head">
+        <div>
+          <h1>天车安全区域监控</h1>
+          <p>动态追踪吊钩危险半径 → 激光投影实时标示边界 → 识别歪拉斜吊并声光报警 · 推送管理端留存视频</p>
+        </div>
+        <div class="sp">
+          <span class="chipx">吊钩追踪延迟 <b>50ms</b></span>
+          <span class="chipx violet">二期 · 联调中（65%）</span>
+        </div>
+      </div>
+
+      <div class="grid g4">
+        <div class="big cy"><div class="lb">吊钩实时追踪</div><div class="vv">2<small>台天车</small></div><div class="ft">危险半径动态计算</div></div>
+        <div class="big rd"><div class="lb">今日告警</div><div class="vv">2</div><div class="ft">歪拉斜吊 1 · 超载 1</div></div>
+        <div class="big or"><div class="lb">告警推送</div><div class="vv">10<small>秒内</small></div><div class="ft">声光联动 + 管理端</div></div>
+        <div class="big gr"><div class="lb">视频固证</div><div class="vv">100<small>%</small></div><div class="ft">违规操作全程留痕</div></div>
+      </div>
+
+      <div class="grid g2">
+        <div class="panel">
+          <div class="panel-h"><h3>天车实时画面</h3><span class="sub" id="craneCamLabel">CAM-152 · 天车2 · 吊装区B</span>
+            <span class="sp">
+              <select id="craneSelect" class="inputx" style="padding:4px 8px;font-size:12px">
+                <option value="0">天车1 · 吊装区A</option>
+                <option value="1" selected>天车2 · 吊装区B</option>
+              </select>
+              <button class="btn danger sm" id="btnSimTilt">⚠ 模拟歪拉斜吊</button>
+            </span>
+          </div>
+          <div class="panel-b">
+            <div class="cam cam-lg" id="craneCam">
+              <div class="cam-h"><span class="camid">CAM-152 · 天车2</span><span class="live"><span class="d2"></span>LIVE</span><span class="ts cam-ts">--:--:--</span></div>
+              <div class="cam-body">
+                <div class="scene sc-d">
+                  <div class="rail"></div>
+                  <div class="hook sway" id="hook"><span style="font-size:20px">🪝</span></div>
+                  <div class="load" id="load"></div>
+                  <div class="radius" id="radius"></div>
+                  <div class="laser" id="laser"></div>
+                  <div class="box cy" style="left:44%;top:6%;width:12%;height:14%"><span class="lbl">hook 追踪</span></div>
+                </div>
+                <div class="cam-foot" id="craneFoot"><span class="ft-badge">运行中</span><span>载荷 8.2t · 速度 0.4 m/s · 吊钩姿态正常</span></div>
+              </div>
+            </div>
+            <div id="craneNote" class="mini" style="margin-top:12px;line-height:2">激光投影实时标示吊装边界；识别到歪拉斜吊 / 超载时 10 秒内声光联动并推送管理端。</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h"><h3>天车运行状态</h3><span class="sub">吊钩轨迹与载荷实时</span></div>
+          <div class="panel-b">
+            <div id="craneStatus"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h3>天车告警记录</h3><span class="sub">违规操作自动识别 · 操作全程留痕固证</span></div>
+        <div class="panel-b" style="padding:6px">
+          <table class="t">
+            <thead><tr><th>时间</th><th>天车</th><th>事件</th><th>联动</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody id="craneEvents"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 事件中心 ======================= -->
+    <section class="view" id="view-events">
+      <div class="page-head">
+        <div>
+          <h1>事件中心</h1>
+          <p>四场景异常统一汇聚 · 主动推送 · 全程留痕 · 责任到秒</p>
+        </div>
+        <div class="sp">
+          <select id="evScene" class="inputx" style="padding:5px 10px;font-size:12px">
+            <option value="">全部场景</option>
+            <option value="SOP合规">SOP 合规</option>
+            <option value="立库防错">立库防错</option>
+            <option value="冲压安防">冲压安防</option>
+            <option value="天车安全">天车安全</option>
+          </select>
+          <select id="evStatus" class="inputx" style="padding:5px 10px;font-size:12px">
+            <option value="">全部状态</option>
+            <option value="open">待处置</option>
+            <option value="handling">处置中</option>
+            <option value="done">已固证</option>
+          </select>
+          <button class="btn sm danger" id="btnPushAll">📢 批量推送管理端</button>
+        </div>
+      </div>
+
+      <div class="grid g4">
+        <div class="big or"><div class="lb">今日事件</div><div class="vv">23</div><div class="ft">四场景自动识别</div></div>
+        <div class="big rd"><div class="lb">待处置</div><div class="vv">3</div><div class="ft">责任到秒 · 自动催办</div></div>
+        <div class="big gr"><div class="lb">已固证</div><div class="vv">20</div><div class="ft">视频 / 图像留痕 100%</div></div>
+        <div class="big cy"><div class="lb">平均处置时长</div><div class="vv">6.2<small>分钟</small></div><div class="ft">基线 4 小时+（人工巡检）</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h3>全域事件清单</h3><span class="sub" id="evCount"></span></div>
+        <div class="panel-b" style="padding:6px">
+          <table class="t">
+            <thead><tr><th>时间</th><th>级别</th><th>类型</th><th>场景</th><th>位置</th><th>摄像头</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody id="eventsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 设备与点位 ======================= -->
+    <section class="view" id="view-devices">
+      <div class="page-head">
+        <div>
+          <h1>设备与点位</h1>
+          <p>188 路摄像头 · 12 个 PLC 联锁点 · 24 个声光报警器 · 6 台激光投影仪</p>
+        </div>
+        <div class="sp">
+          <button class="btn primary sm" id="btnCamScan">📡 一键巡检全部点位</button>
+        </div>
+      </div>
+
+      <div class="grid g5" id="zoneCards"></div>
+
+      <div class="panel">
+        <div class="panel-h"><h3>点位台账</h3><span class="sub">点击设备查看详情 · 最近心跳 30 秒内</span></div>
+        <div class="panel-b" style="padding:6px">
+          <table class="t">
+            <thead><tr><th>类型</th><th>编号</th><th>位置</th><th>加载算法</th><th>状态</th><th>最近心跳</th></tr></thead>
+            <tbody id="deviceTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 系统运行台 ======================= -->
+    <section class="view" id="view-runtime">
+      <div class="page-head">
+        <div>
+          <h1>系统运行台</h1>
+          <p>感知底座连接 · 识别模型 · 二期联调计划 · 运行日志</p>
+        </div>
+        <div class="sp">
+          <button class="btn sm" id="btnPhasePlan">📋 查看二期联调计划</button>
+          <button class="btn sm" id="btnAutoToggle">⏸ 暂停自动运行</button>
+          <button class="btn sm" id="btnClearLog">清空日志</button>
+        </div>
+      </div>
+
+      <div class="grid g4" id="modelCards"></div>
+
+      <div class="grid g2" style="margin-top:14px">
+        <div class="panel">
+          <div class="panel-h"><h3>感知底座连接</h3><span class="sub">视觉监控平台 + MES + WMS + PLC</span>
+            <span class="sp"><span class="chipx"><span class="dot-live"></span><span id="autoState">自动运行中</span></span></span>
+          </div>
+          <div class="panel-b">
+            <table class="t">
+              <thead><tr><th>连接</th><th>说明</th><th>最近心跳</th><th>状态</th></tr></thead>
+              <tbody>
+                <tr><td>视觉监控平台</td><td>188 路视频流 · RTSP 接入</td><td>09:32:14</td><td><span class="badge ok">正常</span></td></tr>
+                <tr><td>MES</td><td>工位 / 工序 / SOP 版本</td><td>09:32:14</td><td><span class="badge ok">正常</span></td></tr>
+                <tr><td>WMS</td><td>出库单 / 图号 / 左右件主数据</td><td>09:32:14</td><td><span class="badge ok">正常</span></td></tr>
+                <tr><td>PLC 网关</td><td>12 个联锁点 · 联动控制</td><td>09:32:14</td><td><span class="badge ok">正常</span></td></tr>
+                <tr><td>声光报警 / 激光投影</td><td>24 报警器 · 6 投影仪</td><td>09:32:14</td><td><span class="badge ok">正常</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h3>运行日志</h3><span class="sub">识别引擎 · 联动 · 推送</span>
+            <span class="sp"><button class="btn sm" id="btnAutoRun">▶ 立即执行一轮</button></span>
+          </div>
+          <div class="panel-b"><div class="console" id="console"></div></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- drawer -->
+<div class="mask" id="mask"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-h"><span class="t" id="drawerTitle">详情</span><span class="x" id="drawerClose">×</span></div>
+  <div class="drawer-b" id="drawerBody"></div>
+</aside>
+
+<!-- toasts -->
+<div id="toasts"></div>
+
+<!-- MCP -->
+<button class="mcp-btn" id="mcpBtn"><span class="ring"></span>MCP</button>
+<div class="mcp-drawer" id="mcpDrawer">
+  <div class="mcp-h">
+    <div><div class="t">MCP 工具面板</div><div class="s">vision-perception-mcp · 8 tools · stdio</div></div>
+    <span class="x" id="mcpClose">×</span>
+  </div>
+  <div class="mcp-body" id="mcpBody"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+function $(s,c){return (c||document).querySelector(s);}
+function $$(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s));}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+/* ============================ 基础状态 ============================ */
+var autoRunning = true;
+var selWs = 'CAM-012';
+var selWmsOrder = null;
+var wmsBusy = false;
+var stampAlarm = false;
+var craneAlarm = false;
+var evFilter = {scene:'', status:''};
+
+/* ============================ 数据 ============================ */
+var MONTHS = ['25-07','25-08','25-09','25-10','25-11','25-12','26-01','26-02','26-03','26-04','26-05','26-06'];
+var TREND = {
+  push: [0,12,30,52,71,84,90,94,96,97,98,98],
+  patrol:[100,96,90,82,74,66,58,52,47,44,42,40]
+};
+
+var SCENES = [
+  {id:'sop', icon:'✅', name:'SOP 合规管控', phase:'一期', ph:'ok', st:'运行中', events:12, metric:'合规率 98%', c:'cy', desc:'作业步骤实时比对 · 7×24'},
+  {id:'wms', icon:'📦', name:'立库 AI 照合防错', phase:'一期', ph:'ok', st:'运行中', events:3, metric:'准确率 99.5%', c:'vi', desc:'图号 / 左右件自动核验'},
+  {id:'stamping', icon:'⚠️', name:'冲压线人员安防', phase:'二期', ph:'warn', st:'联调中 78%', events:4, metric:'PLC 联动 0.3s', c:'rd', desc:'人在机不开 · 强制联锁'},
+  {id:'crane', icon:'🏗️', name:'天车安全区域监控', phase:'二期', ph:'warn', st:'联调中 65%', events:2, metric:'追踪延迟 50ms', c:'am', desc:'吊钩危险半径 · 激光边界'}
+];
+
+var PHASE = [
+  {scene:'SOP 合规管控', phase:'一期', prog:100, st:'ok'},
+  {scene:'立库 AI 照合防错', phase:'一期', prog:100, st:'ok'},
+  {scene:'冲压线人员安防', phase:'二期', prog:78, st:'warn'},
+  {scene:'天车安全区域监控', phase:'二期', prog:65, st:'warn'}
+];
+
+var WORKSTATIONS = {
+  'CAM-012': {name:'总装工位3', op:'扭矩拧紧', cam:'CAM-012', steps:[
+    {s:'取件与外观检查', st:'ok', t:'09:41:02', note:'识别动作 ✓'},
+    {s:'定位装夹', st:'ok', t:'09:41:10', note:'装夹姿态 ✓'},
+    {s:'预紧螺栓 4 颗', st:'ok', t:'09:41:15', note:'顺序 ✓'},
+    {s:'扭矩拧紧 45±2 N·m', st:'viol', t:'09:41:18', note:'步序颠倒 · 与第5步顺序互换'},
+    {s:'扭矩复核', st:'ok', t:'09:41:22', note:'已提前执行'},
+    {s:'气密检测', st:'pending', t:'—', note:'等待中'},
+    {s:'扫码绑定', st:'pending', t:'—', note:'—'},
+    {s:'放行流转', st:'pending', t:'—', note:'—'}
+  ]},
+  'CAM-021': {name:'拧紧工位7', op:'螺栓紧固', cam:'CAM-021', steps:[
+    {s:'取件与外观检查', st:'ok', t:'09:38:52', note:'识别动作 ✓'},
+    {s:'定位装夹', st:'ok', t:'09:39:01', note:'装夹姿态 ✓'},
+    {s:'预紧螺栓 6 颗', st:'ok', t:'09:39:08', note:'顺序 ✓'},
+    {s:'扭矩拧紧 30±2 N·m', st:'ok', t:'09:39:16', note:'扭矩参数 ✓'},
+    {s:'扭矩复核', st:'viol', t:'09:39:20', note:'动作缺失 · 漏复核 1 颗'},
+    {s:'扫码绑定', st:'pending', t:'—', note:'—'},
+    {s:'放行流转', st:'pending', t:'—', note:'—'}
+  ]},
+  'CAM-025': {name:'装配工位9', op:'卡簧安装', cam:'CAM-025', steps:[
+    {s:'取件与外观检查', st:'ok', t:'09:36:40', note:'识别动作 ✓'},
+    {s:'卡簧取料', st:'ok', t:'09:36:47', note:'✓'},
+    {s:'卡簧压装', st:'ok', t:'09:36:55', note:'压装力 ✓'},
+    {s:'回弹检测', st:'ok', t:'09:37:02', note:'检测参数 ✓'},
+    {s:'扫码绑定', st:'pending', t:'—', note:'—'},
+    {s:'放行流转', st:'pending', t:'—', note:'—'}
+  ]}
+};
+
+var SOP_EVENTS = [
+  {t:'09:41:22', ws:'总装工位3', type:'SOP步序错误', detail:'扭矩拧紧与复核顺序颠倒', alarm:true, st:'open', cam:'CAM-012'},
+  {t:'09:39:20', ws:'拧紧工位7', type:'SOP动作缺失', detail:'漏扭矩复核 1 颗螺栓', alarm:true, st:'done', cam:'CAM-021'},
+  {t:'09:15:33', ws:'总装工位3', type:'SOP步序错误', detail:'预紧与拧紧间隔超时', alarm:true, st:'done', cam:'CAM-012'},
+  {t:'08:47:11', ws:'检测工位4', type:'参数超差', detail:'扭矩 48.2 N·m 超上限', alarm:true, st:'done', cam:'CAM-018'}
+];
+
+var WMS_ORDERS = [
+  {no:'OUT-20260618-0421', part:'左前门铰链总成', code:'ZQ-MH-8812-L', lr:'左件', qty:240, st:'pending', outcome:'intercept'},
+  {no:'OUT-20260618-0420', part:'右前门铰链总成', code:'ZQ-MH-8812-R', lr:'右件', qty:240, st:'pending', outcome:'pass'},
+  {no:'OUT-20260618-0419', part:'制动卡钳支架', code:'ZD-KQ-3021', lr:'—', qty:180, st:'passed', outcome:'pass'},
+  {no:'OUT-20260618-0418', part:'左后视镜底座', code:'ZS-HJ-1150-L', lr:'左件', qty:320, st:'blocked', outcome:'intercept', reason:'识别到右件混入 3 只'},
+  {no:'OUT-20260618-0417', part:'转向节', code:'ZX-J-2208', lr:'—', qty:150, st:'passed', outcome:'pass'},
+  {no:'OUT-20260618-0416', part:'右前门铰链总成', code:'ZQ-MH-8812-R', lr:'右件', qty:240, st:'passed', outcome:'pass'}
+];
+
+var PLC_POINTS = [
+  {id:'PLC-PRESS-A', name:'冲压机 A · 联锁点', zone:'冲压线A', st:'run'},
+  {id:'PLC-PRESS-B', name:'冲压机 B · 联锁点', zone:'冲压线B', st:'run'},
+  {id:'PLC-PRESS-C', name:'冲压机 C · 联锁点', zone:'冲压线C', st:'run'},
+  {id:'PLC-FEED-A', name:'送料线 A · 联锁点', zone:'冲压线A', st:'run'}
+];
+
+var STAMP_EVENTS = [
+  {t:'09:37:05', zone:'冲压线A', ev:'人员误入危险区', plc:'0.3s 联锁停机', recover:'09:38:12', evid:'EV-260618-037'},
+  {t:'08:22:31', zone:'冲压线B', ev:'人员越过缓冲区', plc:'0.3s 声光预警', recover:'08:23:05', evid:'EV-260618-022'},
+  {t:'07:58:44', zone:'冲压线A', ev:'人员误入危险区', plc:'0.3s 联锁停机', recover:'08:00:18', evid:'EV-260618-011'}
+];
+
+var CRANES = [
+  {nm:'天车1', zone:'吊装区A', load:12.5, speed:'0.6 m/s', st:'run', cam:'CAM-151'},
+  {nm:'天车2', zone:'吊装区B', load:8.2, speed:'0.4 m/s', st:'run', cam:'CAM-152'}
+];
+
+var CRANE_EVENTS = [
+  {t:'09:41:22', crane:'天车2', ev:'歪拉斜吊', link:'声光报警 + 推送管理端', st:'open', evid:'EV-260618-041'},
+  {t:'08:05:14', crane:'天车1', ev:'超载预警', link:'载荷 13.8t 超额定 12.5t', st:'done', evid:'EV-260618-005'}
+];
+
+var EVENTS = [
+  {t:'09:41:22', lv:1, type:'歪拉斜吊', scene:'天车安全', loc:'天车2 · 吊装区B', cam:'CAM-152', st:'open', evid:'EV-260618-041'},
+  {t:'09:37:05', lv:1, type:'人员误入危险区', scene:'冲压安防', loc:'冲压线A · 光幕1', cam:'CAM-098', st:'handling', evid:'EV-260618-037'},
+  {t:'09:28:47', lv:2, type:'左右件错误', scene:'立库防错', loc:'出库通道3', cam:'CAM-041', st:'open', evid:'EV-260618-028'},
+  {t:'09:15:33', lv:2, type:'SOP步序错误', scene:'SOP合规', loc:'总装工位3', cam:'CAM-012', st:'done', evid:'EV-260618-015'},
+  {t:'08:56:10', lv:3, type:'SOP动作缺失', scene:'SOP合规', loc:'拧紧工位7', cam:'CAM-021', st:'done', evid:'EV-260618-006'},
+  {t:'08:41:52', lv:2, type:'出库数量不符', scene:'立库防错', loc:'出库通道1', cam:'CAM-038', st:'done', evid:'EV-260617-098'},
+  {t:'08:22:31', lv:2, type:'人员越界', scene:'冲压安防', loc:'冲压线B · 缓冲区', cam:'CAM-101', st:'done', evid:'EV-260617-086'},
+  {t:'08:05:14', lv:3, type:'天车超载预警', scene:'天车安全', loc:'天车1 · 吊装区A', cam:'CAM-151', st:'done', evid:'EV-260617-062'}
+];
+
+var ZONES = [
+  {zone:'总装车间', total:64, online:64, alg:'SOP 动作识别'},
+  {zone:'冲压车间', total:48, online:47, alg:'人员检测 v4.0'},
+  {zone:'立库', total:22, online:22, alg:'OCR 图号识别'},
+  {zone:'天车区域', total:18, online:18, alg:'吊钩追踪 v1.8'},
+  {zone:'园区', total:36, online:35, alg:'周界检测'}
+];
+
+var DEVICES = [
+  {type:'摄像头', id:'CAM-012', loc:'总装工位3', alg:'SOP 动作识别 v3.1', st:'ok'},
+  {type:'摄像头', id:'CAM-041', loc:'立库出库通道3', alg:'OCR 图号识别 v2.4', st:'ok'},
+  {type:'摄像头', id:'CAM-098', loc:'冲压线A · 光幕1', alg:'人员检测 v4.0', st:'ok'},
+  {type:'摄像头', id:'CAM-152', loc:'天车2 · 吊装区B', alg:'吊钩追踪 v1.8', st:'ok'},
+  {type:'摄像头', id:'CAM-077', loc:'冲压车间 B 区', alg:'人员检测 v4.0', st:'warn', note:'画面抖动 · 已派单'},
+  {type:'PLC 联锁点', id:'PLC-PRESS-A', loc:'冲压机 A', alg:'联锁停机逻辑', st:'ok'},
+  {type:'PLC 联锁点', id:'PLC-PRESS-B', loc:'冲压机 B', alg:'联锁停机逻辑', st:'ok'},
+  {type:'声光报警器', id:'ALM-014', loc:'总装工位3 立柱', alg:'违规声光联动', st:'ok'},
+  {type:'声光报警器', id:'ALM-022', loc:'立库出库通道3', alg:'拦截声光提醒', st:'ok'},
+  {type:'激光投影仪', id:'LSR-002', loc:'天车2 吊装区B', alg:'边界实时投影', st:'ok'},
+  {type:'激光投影仪', id:'LSR-001', loc:'天车1 吊装区A', alg:'边界实时投影', st:'ok'},
+  {type:'摄像头', id:'CAM-150', loc:'园区东门', alg:'周界检测', st:'offline', note:'离线 09:12 · 已派单'}
+];
+
+var MODELS = [
+  {nm:'SOP 动作识别', ver:'v3.1', acc:'98.2%', fps:25, st:'ok', d:'步骤 / 动作 / 参数三重比对'},
+  {nm:'图号 OCR 识别', ver:'v2.4', acc:'99.5%', fps:30, st:'ok', d:'图号 / 规格 / 左右件'},
+  {nm:'人员检测与追踪', ver:'v4.0', acc:'99.2%', fps:25, st:'ok', d:'误入检测 + PLC 联动'},
+  {nm:'吊钩轨迹追踪', ver:'v1.8', acc:'97.6%', fps:30, st:'ok', d:'危险半径 + 歪拉斜吊识别'}
+];
+
+/* ============================ 工具函数 ============================ */
+function toast(msg, type){
+  type = type || 'ok';
+  var icons = {ok:'✅', warn:'⚠️', err:'❌'};
+  var el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.innerHTML = '<span class="i">' + (icons[type]||'✅') + '</span><span>' + esc(msg) + '</span>';
+  $('#toasts').appendChild(el);
+  setTimeout(function(){ el.style.opacity = '0'; el.style.transition = '.3s'; }, 3200);
+  setTimeout(function(){ el.remove(); }, 3600);
+}
+function nowStr(){
+  var d = new Date();
+  function p(n){ return n<10?'0'+n:String(n); }
+  return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+}
+function addLog(msg, cls){
+  var el = $('#console');
+  var div = document.createElement('div');
+  div.className = 'lg ' + (cls||'');
+  div.innerHTML = '<span class="t">['+nowStr()+']</span> ' + msg;
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+}
+function addOverviewLog(msg, cls){
+  var el = $('#overviewConsole');
+  var div = document.createElement('div');
+  div.className = 'lg ' + (cls||'');
+  div.innerHTML = '<span class="t">['+nowStr()+']</span> ' + msg;
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+  while(el.children.length > 8) el.removeChild(el.firstChild);
+}
+function switchView(v){
+  $$('.nav-item').forEach(function(n){ n.classList.toggle('on', n.getAttribute('data-view')===v); });
+  $$('.view').forEach(function(x){ x.classList.remove('on'); });
+  $('#view-' + v).classList.add('on');
+}
+function openDrawer(title, body){
+  $('#drawerTitle').textContent = title;
+  $('#drawerBody').innerHTML = body;
+  $('#mask').classList.add('on');
+  $('#drawer').classList.add('on');
+}
+function closeDrawer(){
+  $('#mask').classList.remove('on');
+  $('#drawer').classList.remove('on');
+}
+function stBadge(st){
+  var map = {ok:['ok','正常'], warn:['warn','关注'], bad:['bad','异常'], open:['bad','待处置'], handling:['warn','处置中'], done:['ok','已固证'], run:['ok','运行'], offline:['bad','离线'], pending:['idle','待照合'], passed:['ok','已通过'], blocked:['bad','已拦截']};
+  var m = map[st] || ['idle', st];
+  return '<span class="badge ' + m[0] + '">' + m[1] + '</span>';
+}
+function lvBadge(lv){
+  var map = {1:['bad','一级'], 2:['warn','二级'], 3:['cy','三级']};
+  var m = map[lv] || ['idle', lv];
+  return '<span class="badge ' + m[0] + '">' + m[1] + '</span>';
+}
+function updateBadges(){
+  var open = EVENTS.filter(function(e){ return e.st === 'open'; }).length;
+  $('#bdgEvents').textContent = open;
+  $('#bdgEvents').style.display = open ? '' : 'none';
+}
+function tickCams(){
+  $$('.cam-ts').forEach(function(t){ t.textContent = nowStr(); });
+}
+
+/* ============================ 感知总览 ============================ */
+function renderScenes(){
+  $('#sceneCards').innerHTML = SCENES.map(function(s){
+    return '<div class="node ' + s.c + '" data-scene="' + s.id + '" style="cursor:pointer">' +
+      '<div class="tag">' + s.icon + ' ' + s.phase + '期 · ' + s.st + '</div>' +
+      '<div class="t">' + esc(s.name) + '</div>' +
+      '<div class="d">' + esc(s.desc) + '</div>' +
+      '<div class="row" style="margin-top:6px">' +
+        '<span class="badge ' + (s.ph==='ok'?'ok':'warn') + '">' + s.metric + '</span>' +
+        '<span class="sp"></span><span class="mini">今日事件 ' + s.events + '</span>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+  $$('#sceneCards [data-scene]').forEach(function(n){
+    n.addEventListener('click', function(){ switchView(n.getAttribute('data-scene')); });
+  });
+}
+function renderPhase(){
+  $('#phasePanel').innerHTML = PHASE.map(function(p){
+    return '<div style="display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 12px">' +
+      '<span class="badge ' + (p.phase==='一期'?'ok':'vi') + '">' + p.phase + '</span>' +
+      '<span style="flex:1;color:var(--ink2)">' + esc(p.scene) + '</span>' +
+      '<div class="pbar" style="width:120px"><i class="' + (p.st==='ok'?'g':'a') + '" style="width:' + p.prog + '%"></i></div>' +
+      '<span class="mini nowrap" style="width:56px;text-align:right">' + p.prog + '%</span>' +
+      '<span class="badge ' + (p.st==='ok'?'ok':'warn') + '">' + (p.st==='ok'?'运行中':'联调中') + '</span>' +
+    '</div>';
+  }).join('');
+}
+function renderTrend(){
+  var W = 640, H = 210, L = 46, R = 16, T = 14, B = 28;
+  var iw = W - L - R, ih = H - T - B;
+  function y(v){ return T + ih - (v/100)*ih; }
+  function x(i){ return L + (i/(MONTHS.length-1))*iw; }
+  var grid = '';
+  for(var g=0; g<=4; g++){
+    var gv = g*25;
+    var gy = y(gv);
+    grid += '<line class="gridline" x1="'+L+'" y1="'+gy+'" x2="'+(W-R)+'" y2="'+gy+'"/>';
+    grid += '<text class="lbl" x="'+(L-8)+'" y="'+(gy+3)+'" text-anchor="end">'+gv+'%</text>';
+  }
+  var ax = '';
+  MONTHS.forEach(function(m,i){
+    var gx = x(i);
+    grid += '<line class="axis" x1="'+gx+'" y1="'+T+'" x2="'+gx+'" y2="'+(H-B)+'"/>';
+    ax += '<text class="lbl" x="'+gx+'" y="'+(H-9)+'" text-anchor="middle">'+m+'</text>';
+  });
+  function line(data, color){
+    var pts = data.map(function(v,i){ return x(i)+','+y(v); }).join(' ');
+    return '<polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
+  }
+  function dots(data, color){
+    return data.map(function(v,i){ return '<circle class="pt" cx="'+x(i)+'" cy="'+y(v)+'" r="3" fill="#0B0808" stroke="'+color+'"/>'; }).join('');
+  }
+  $('#trendSvg').innerHTML = grid + ax +
+    line(TREND.push, '#38BDF8') + dots(TREND.push, '#38BDF8') +
+    line(TREND.patrol, '#FBBF24') + dots(TREND.patrol, '#FBBF24');
+}
+
+/* ============================ SOP 合规 ============================ */
+function renderSopCams(){
+  var cams = [
+    {id:'CAM-012', ws:'总装工位3', viol:true,  person:'🧍'},
+    {id:'CAM-021', ws:'拧紧工位7', viol:true,  person:'🧍'},
+    {id:'CAM-025', ws:'装配工位9', viol:false, person:'🧍'}
+  ];
+  $('#sopCams').innerHTML = cams.map(function(c){
+    var isSel = selWs === c.id;
+    return '<div class="cam ' + (isSel?'sel':'') + (c.viol?'':'') + '" data-cam="' + c.id + '">' +
+      '<div class="cam-h"><span class="camid">' + c.id + ' · ' + esc(c.ws) + '</span><span class="live"><span class="d2"></span>LIVE</span><span class="ts cam-ts">--:--:--</span></div>' +
+      '<div class="cam-body"><div class="scene sc-a">' +
+        '<div class="mach" style="left:64%;top:34%">⚙️</div>' +
+        '<div class="person work" style="left:12%;top:44%">' + c.person + '</div>' +
+        '<div class="box ' + (c.viol ? 'or' : 'gr') + '" style="left:8%;top:30%;width:20%;height:42%"><span class="lbl">person 0.99 · ' + (c.viol?'动作偏差':'动作合规') + '</span></div>' +
+        '<div class="box gr" style="left:60%;top:24%;width:22%;height:30%"><span class="lbl">机台参数 ✓</span></div>' +
+      '</div>' +
+      '<div class="cam-foot"><span class="ft-badge ' + (c.viol?'a':'') + '">' + (c.viol?'步骤 4/8 · 偏差':'步骤 3/6 · 合规') + '</span><span>' + (c.viol?'声光报警已触发':'持续比对中') + '</span></div>' +
+      '</div>';
+  }).join('');
+  $$('#sopCams .cam').forEach(function(c){
+    c.addEventListener('click', function(){
+      selWs = c.getAttribute('data-cam');
+      renderSopCams();
+      renderSopDetail();
+    });
+  });
+}
+function renderSopDetail(){
+  var ws = WORKSTATIONS[selWs];
+  $('#sopWsLabel').textContent = ws.name + ' · ' + ws.op + ' · ' + ws.cam;
+  var stepsHtml = ws.steps.map(function(s, i){
+    var cls = s.st === 'ok' ? 'ok' : s.st === 'viol' ? 'bad' : '';
+    var icon = s.st === 'ok' ? '✓' : s.st === 'viol' ? '✗' : '·';
+    return '<div class="cstep ' + cls + '">' +
+      '<div class="cdot">' + icon + '</div>' +
+      '<div class="cbody">' +
+        '<div class="n">步骤 ' + (i+1) + ' · ' + esc(s.s) + (s.st==='viol' ? ' <span class="badge bad" style="margin-left:4px">违规</span>' : s.st==='ok' ? ' <span class="badge ok" style="margin-left:4px">已比对</span>' : '') + '</div>' +
+        '<div class="d">' + esc(s.note) + '</div>' +
+        '<div class="m">' + esc(s.t) + ' · 标准动作参数 45±2 N·m</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+  $('#sopDetail').innerHTML = '<div class="chain">' + stepsHtml + '</div>' +
+    '<div class="row" style="margin-top:10px">' +
+      '<button class="btn danger sm" id="btnSopSim">⚠ 模拟一次违规</button>' +
+      '<button class="btn sm" id="btnSopStd2">📄 查看 SOP 标准</button>' +
+    '</div>';
+  $('#btnSopSim').addEventListener('click', function(){ simSopViolation(ws); });
+  $('#btnSopStd2').addEventListener('click', showSopStd);
+}
+function simSopViolation(ws){
+  toast('声光报警已触发：' + ws.name + ' · 步序偏差', 'err');
+  addLog('SOP 合规：' + ws.name + ' 检测到动作偏差，30 秒内声光报警 + 推送班组长', 'r');
+  addOverviewLog('SOP 合规：' + ws.name + ' 违规告警，声光联动触发', 'r');
+  SOP_EVENTS.unshift({t:nowStr(), ws:ws.name, type:'SOP动作偏差', detail:'AI 识别动作与标准 SOP 不一致', alarm:true, st:'open', cam:ws.cam});
+  renderSopEvents();
+}
+function showSopStd(){
+  openDrawer('SOP 标准 · 总装工位3 扭矩拧紧', 
+    '<div class="mini" style="margin-bottom:10px">文件：SOP-ZP-0045 · 版本 Rev 3.1 · 发布 2026-05-12</div>' +
+    '<div class="chain">' +
+    ['取件与外观检查（目视无划伤）','定位装夹（基准面贴平）','预紧螺栓 4 颗（对角顺序）','扭矩拧紧 45±2 N·m','扭矩复核（100% 复核）','气密检测（0.6MPa 保压 30s）','扫码绑定（追溯码）','放行流转（合格章）'].map(function(s,i){
+      return '<div class="cstep ok"><div class="cdot">' + (i+1) + '</div><div class="cbody"><div class="n">' + esc(s) + '</div><div class="m">标准节拍 ' + (6+i*2) + 's · AI 比对参数已固化</div></div></div>';
+    }).join('') + '</div>');
+}
+function renderSopEvents(){
+  $('#sopEvents').innerHTML = SOP_EVENTS.map(function(e){
+    return '<tr>' +
+      '<td class="mono">' + esc(e.t) + '</td>' +
+      '<td>' + esc(e.ws) + '</td>' +
+      '<td>' + esc(e.type) + '</td>' +
+      '<td style="max-width:220px">' + esc(e.detail) + '</td>' +
+      '<td>' + (e.alarm ? '<span class="badge bad">声光已触发</span>' : '<span class="badge idle">—</span>') + '</td>' +
+      '<td>' + (e.st==='open' ? stBadge('open') : stBadge('done')) + '</td>' +
+      '<td class="nowrap">' + (e.st==='open' ?
+        '<button class="btn sm danger" data-alarm="' + e.ws + '">触发声光</button> <button class="btn sm green" data-done="' + e.ws + '">标记处置</button>' :
+        '<button class="btn sm" disabled>已处置</button>') + '</td>' +
+    '</tr>';
+  }).join('');
+  $$('#sopEvents [data-alarm]').forEach(function(b){
+    b.addEventListener('click', function(){
+      toast('声光报警已触发：' + b.getAttribute('data-alarm'), 'err');
+      addLog('SOP 合规：手动触发声光报警（' + b.getAttribute('data-alarm') + '）', 'r');
+    });
+  });
+  $$('#sopEvents [data-done]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var e = SOP_EVENTS.filter(function(x){ return x.ws === b.getAttribute('data-done') && x.st === 'open'; })[0];
+      if(e){ e.st = 'done'; toast('违规已处置并固证', 'ok'); addLog('SOP 合规：' + e.ws + ' 违规处置完成，视频留痕固证', 'g'); renderSopEvents(); }
+    });
+  });
+}
+
+/* ============================ 立库照合 ============================ */
+function renderWmsOrders(){
+  $('#wmsOrders').innerHTML = WMS_ORDERS.map(function(o){
+    var sel = selWmsOrder && selWmsOrder.no === o.no ? 'sel' : '';
+    return '<tr class="row-h ' + sel + '" data-no="' + o.no + '">' +
+      '<td class="mono">' + esc(o.no) + '</td>' +
+      '<td class="mono">' + esc(o.code) + '</td>' +
+      '<td>' + (o.lr === '左件' ? '<span class="badge cy">左件</span>' : o.lr === '右件' ? '<span class="badge or">右件</span>' : '<span class="badge idle">—</span>') + '</td>' +
+      '<td class="mono">' + o.qty + '</td>' +
+      '<td>' + stBadge(o.st) + '</td>' +
+    '</tr>';
+  }).join('');
+  $$('#wmsOrders tr').forEach(function(tr){
+    tr.addEventListener('click', function(){
+      selWmsOrder = WMS_ORDERS.filter(function(o){ return o.no === tr.getAttribute('data-no'); })[0];
+      renderWmsOrders();
+      showWmsDetail(selWmsOrder, false);
+    });
+  });
+}
+function showWmsDetail(o, justVerified){
+  if(!o) return;
+  var isBlocked = o.st === 'blocked';
+  var html = '<div class="row" style="margin-bottom:10px;gap:8px">' +
+    '<span class="badge vi mono">' + esc(o.no) + '</span>' +
+    '<span class="mono" style="color:var(--ink2)">' + esc(o.part) + '</span>' +
+    '<span class="sp"></span>' + stBadge(o.st) +
+  '</div>';
+  if(isBlocked || (justVerified && o.outcome === 'intercept')){
+    html += '<table class="t" style="margin-bottom:10px"><thead><tr><th>核验项</th><th>拍摄识别</th><th>WMS 出库单</th><th>结果</th></tr></thead><tbody>' +
+      '<tr><td>图号</td><td class="mono">' + esc(o.code) + '</td><td class="mono">' + esc(o.code) + '</td><td><span class="badge ok">一致</span></td></tr>' +
+      '<tr><td>左右件</td><td class="mono" style="color:var(--red)">右件混入 3 只</td><td class="mono">' + esc(o.lr) + '</td><td><span class="badge bad">不一致</span></td></tr>' +
+      '<tr><td>数量</td><td class="mono">' + o.qty + '</td><td class="mono">' + o.qty + '</td><td><span class="badge ok">一致</span></td></tr>' +
+    '</tbody></table>' +
+    '<div style="padding:9px 12px;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.4);border-radius:9px;margin-bottom:10px">' +
+      '<b style="color:var(--red)">⛔ 已拦截</b> <span class="mini">异常图像已留存（IMG-260618-0842）· 声光提醒已触发 · 托盘未放行</span></div>' +
+    '<div class="row">' +
+      '<button class="btn green sm" id="btnWmsRelease">✓ 退回重拣后放行</button>' +
+      '<button class="btn danger sm" id="btnWmsForce">强制放行（需授权）</button>' +
+    '</div>';
+  } else {
+    html += '<table class="t" style="margin-bottom:10px"><thead><tr><th>核验项</th><th>拍摄识别</th><th>WMS 出库单</th><th>结果</th></tr></thead><tbody>' +
+      '<tr><td>图号</td><td class="mono">' + esc(o.code) + '</td><td class="mono">' + esc(o.code) + '</td><td><span class="badge ok">一致</span></td></tr>' +
+      '<tr><td>左右件</td><td class="mono">' + esc(o.lr) + '</td><td class="mono">' + esc(o.lr) + '</td><td><span class="badge ok">一致</span></td></tr>' +
+      '<tr><td>数量</td><td class="mono">' + o.qty + '</td><td class="mono">' + o.qty + '</td><td><span class="badge ok">一致</span></td></tr>' +
+    '</tbody></table>' +
+    '<div style="padding:9px 12px;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.35);border-radius:9px;margin-bottom:10px">' +
+      '<b style="color:var(--green)">✓ 照合通过</b> <span class="mini">已放行 · 图像留存（IMG-260618-08' + (30 + parseInt(o.no.slice(-2),10)%20) + '）</span></div>';
+  }
+  html += '<div class="mini">核验耗时 1.8 秒（人工目检约 45 秒/托 · 效率提升 25 倍）</div>';
+  $('#wmsResult').innerHTML = html;
+  if(isBlocked || (justVerified && o.outcome === 'intercept')){
+    $('#btnWmsRelease').addEventListener('click', function(){
+      o.st = 'passed';
+      renderWmsOrders();
+      showWmsDetail(o, false);
+      toast('托盘已放行（退回重拣完成）', 'ok');
+      addLog('立库防错：' + o.no + ' 退回重拣完成，放行出库', 'g');
+    });
+    $('#btnWmsForce').addEventListener('click', function(){
+      toast('强制放行需要安全经理授权', 'warn');
+      addLog('立库防错：' + o.no + ' 强制放行申请已提交授权流程', 'y');
+    });
+  }
+}
+function runWmsVerify(){
+  if(wmsBusy) return;
+  var o = selWmsOrder || WMS_ORDERS.filter(function(x){ return x.st === 'pending'; })[0];
+  if(!o){ toast('当前没有待照合出库单', 'warn'); return; }
+  wmsBusy = true;
+  $('#btnWmsVerify').disabled = true;
+  var flash = $('#wmsFlash');
+  flash.style.opacity = '1';
+  $('#wmsOcrBox').style.display = 'block';
+  $('#wmsResult').innerHTML = '<div class="row" style="color:var(--violet)">📸 拍摄完成 · OCR 识别图号 / 规格 / 左右件…</div>';
+  addLog('立库防错：托盘到位自动拍摄（' + o.no + '），OCR 识别中', 'v');
+  setTimeout(function(){
+    flash.style.opacity = '0';
+    var outcome = o.outcome;
+    o.st = outcome === 'pass' ? 'passed' : 'blocked';
+    renderWmsOrders();
+    showWmsDetail(o, true);
+    $('#wmsFoot').innerHTML = '<span class="ft-badge ' + (outcome==='pass'?'':'r') + '">' + (outcome==='pass'?'照合通过':'已拦截') + '</span><span>' + o.no + ' · 左右件防错核验</span>';
+    if(outcome === 'pass'){
+      toast('照合通过：' + o.no + ' 已放行', 'ok');
+      addLog('立库防错：' + o.no + ' 照合通过（1.8s），放行出库', 'g');
+      addOverviewLog('立库防错：' + o.no + ' 照合通过并放行', 'g');
+    } else {
+      EVENTS.unshift({t:nowStr(), lv:2, type:'左右件错误', scene:'立库防错', loc:'出库通道3', cam:'CAM-041', st:'open', evid:'EV-260618-084'});
+      updateBadges();
+      toast('已拦截：' + o.no + ' 右件混入 3 只，图像已留存', 'err');
+      addLog('立库防错：' + o.no + ' 识别右件混入，拦截并留存图像（IMG-260618-0842）', 'r');
+      addOverviewLog('立库防错：' + o.no + ' 左右件异常拦截，声光提醒触发', 'r');
+      renderEvents();
+    }
+    setTimeout(function(){ $('#wmsOcrBox').style.display = 'none'; wmsBusy = false; $('#btnWmsVerify').disabled = false; }, 400);
+  }, 900);
+}
+
+/* ============================ 冲压安防 ============================ */
+function renderPlc(){
+  $('#plcTable').innerHTML = PLC_POINTS.map(function(p){
+    return '<tr class="row-h" data-plc="' + p.id + '">' +
+      '<td class="mono">' + esc(p.id) + '</td>' +
+      '<td>' + esc(p.name) + '</td>' +
+      '<td>' + esc(p.zone) + '</td>' +
+      '<td>' + (p.st === 'run' ? '<span class="badge ok">运行</span>' : '<span class="badge bad">联锁停机</span>') + '</td>' +
+    '</tr>';
+  }).join('');
+  $$('#plcTable tr').forEach(function(tr){
+    tr.addEventListener('click', function(){
+      var p = PLC_POINTS.filter(function(x){ return x.id === tr.getAttribute('data-plc'); })[0];
+      openDrawer('联锁点详情 · ' + p.id,
+        '<div class="grid g2" style="margin-bottom:12px">' +
+          '<div class="big"><div class="lb">联锁点位</div><div class="vv" style="font-size:18px">' + esc(p.id) + '</div><div class="ft">' + esc(p.zone) + '</div></div>' +
+          '<div class="big ' + (p.st==='run'?'gr':'rd') + '"><div class="lb">当前状态</div><div class="vv" style="font-size:18px">' + (p.st==='run'?'运行':'联锁停机') + '</div><div class="ft">' + (p.st==='run'?'危险区无人员':'人员触发联锁') + '</div></div>' +
+        '</div>' +
+        '<div class="mini" style="line-height:2.1">' +
+          '联动方式：AI 视觉识别 → PLC 输出继电器 → 冲压机控制回路<br>' +
+          '响应时间：<b style="color:var(--orange)">0.3 秒</b>（实测 296ms）<br>' +
+          '联锁逻辑：人在机不开 · 人员未确认离开前禁止启动<br>' +
+          '今日联锁次数：2 · 联调以来误报率 0.04%<br>' +
+          '接入方式：复用现有摄像头 CAM-098 · 无新增硬件' +
+        '</div>');
+    });
+  });
+}
+function renderStampEvents(){
+  $('#stampEvents').innerHTML = STAMP_EVENTS.map(function(e){
+    return '<tr>' +
+      '<td class="mono">' + esc(e.t) + '</td>' +
+      '<td>' + esc(e.zone) + '</td>' +
+      '<td>' + esc(e.ev) + '</td>' +
+      '<td class="mono">' + esc(e.plc) + '</td>' +
+      '<td class="mono muted">' + esc(e.recover) + '</td>' +
+      '<td><button class="btn sm" data-evid="' + e.evid + '">查看固证</button></td>' +
+    '</tr>';
+  }).join('');
+  $$('#stampEvents [data-evid]').forEach(function(b){
+    b.addEventListener('click', function(){ showEvidence(b.getAttribute('data-evid'), '冲压线人员误入 · 联锁停机'); });
+  });
+}
+function simEnter(){
+  if(stampAlarm) return;
+  stampAlarm = true;
+  var person = $('#stampPerson');
+  person.style.left = '68%';
+  person.style.top = '30%';
+  $('#dangerZone').classList.add('hot');
+  $('#stampCam').classList.add('alarm');
+  $('#stampFoot').innerHTML = '<span class="ft-badge r">联锁停机</span><span>危险区 1 人 · PLC 0.3s 已停止冲压机 A</span>';
+  $('#zoneCount').textContent = '危险区 1 人 · PLC 联锁中';
+  $('#btnSimEnter').disabled = true;
+  $('#btnSimLeave').disabled = false;
+  PLC_POINTS[0].st = 'stop';
+  renderPlc();
+  toast('⚠ 检测到人员误入危险区！PLC 0.3 秒联锁停机（人在机不开）', 'err');
+  addLog('冲压安防：AI 识别人员误入危险区（置信度 0.99），PLC-PRESS-A 联锁停机 · 响应 296ms', 'r');
+  addOverviewLog('冲压安防：人员误入危险区，PLC 0.3s 联锁停机', 'r');
+  STAMP_EVENTS.unshift({t:nowStr(), zone:'冲压线A', ev:'人员误入危险区', plc:'0.3s 联锁停机', recover:'—', evid:'EV-260618-097'});
+  EVENTS.unshift({t:nowStr(), lv:1, type:'人员误入危险区', scene:'冲压安防', loc:'冲压线A · 光幕1', cam:'CAM-098', st:'open', evid:'EV-260618-097'});
+  updateBadges();
+  renderStampEvents();
+  renderEvents();
+}
+function simLeave(){
+  if(!stampAlarm) return;
+  stampAlarm = false;
+  $('#stampPerson').style.left = '8%';
+  $('#stampPerson').style.top = '52%';
+  $('#dangerZone').classList.remove('hot');
+  $('#stampCam').classList.remove('alarm');
+  $('#stampFoot').innerHTML = '<span class="ft-badge">安全</span><span>危险区人数 0 · PLC-PRESS-A 运行</span>';
+  $('#zoneCount').textContent = '安全区 3 人 · 缓冲区 2 人';
+  $('#btnSimEnter').disabled = false;
+  $('#btnSimLeave').disabled = true;
+  PLC_POINTS[0].st = 'run';
+  renderPlc();
+  var e = STAMP_EVENTS[0];
+  if(e && e.recover === '—') e.recover = nowStr();
+  renderStampEvents();
+  toast('人员已离开并确认，PLC-PRESS-A 恢复运行', 'ok');
+  addLog('冲压安防：人员离开危险区已确认，PLC-PRESS-A 恢复运行', 'g');
+}
+
+/* ============================ 天车安全 ============================ */
+function renderCraneStatus(){
+  var idx = parseInt($('#craneSelect').value, 10);
+  var c = CRANES[idx];
+  $('#craneCamLabel').textContent = c.cam + ' · ' + c.nm + ' · ' + c.zone;
+  $('#craneStatus').innerHTML =
+    '<div class="grid g2" style="margin-bottom:10px">' +
+      '<div class="big cy"><div class="lb">载荷</div><div class="vv" style="font-size:20px">' + c.load + '<small>t</small></div><div class="ft">额定 ' + (idx===0?'12.5':'10.0') + 't</div></div>' +
+      '<div class="big gr"><div class="lb">运行速度</div><div class="vv" style="font-size:20px">' + c.speed + '</div><div class="ft">' + (craneAlarm?'联锁减速中':'速度正常') + '</div></div>' +
+    '</div>' +
+    '<div class="row" style="padding:8px 11px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;margin-bottom:10px">' +
+      '<span class="badge cy">吊钩追踪</span><span class="mini">轨迹连续 · 危险半径 3.2m · 激光边界投影正常</span>' +
+    '</div>' +
+    '<div class="row" style="padding:8px 11px;background:var(--panel2);border:1px solid var(--line);border-radius:9px">' +
+      '<span class="badge ' + (craneAlarm?'bad':'ok') + '">' + (craneAlarm?'告警中':'运行正常') + '</span>' +
+      '<span class="mini">' + (craneAlarm?'歪拉斜吊已识别 · 声光联动 · 视频固证中':'姿态角 < 3° · 载荷重心稳定') + '</span>' +
+    '</div>';
+}
+function renderCraneEvents(){
+  $('#craneEvents').innerHTML = CRANE_EVENTS.map(function(e){
+    return '<tr>' +
+      '<td class="mono">' + esc(e.t) + '</td>' +
+      '<td>' + esc(e.crane) + '</td>' +
+      '<td>' + esc(e.ev) + '</td>' +
+      '<td style="max-width:220px">' + esc(e.link) + '</td>' +
+      '<td>' + (e.st==='open' ? stBadge('open') : stBadge('done')) + '</td>' +
+      '<td class="nowrap">' +
+        '<button class="btn sm" data-evid="' + e.evid + '">查看固证</button> ' +
+        (e.st==='open' ? '<button class="btn sm danger" data-push="' + e.evid + '">推送管理端</button>' : '<button class="btn sm" disabled>已推送</button>') +
+      '</td>' +
+    '</tr>';
+  }).join('');
+  $$('#craneEvents [data-evid]').forEach(function(b){
+    b.addEventListener('click', function(){ showEvidence(b.getAttribute('data-evid'), '天车违规操作'); });
+  });
+  $$('#craneEvents [data-push]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var e = CRANE_EVENTS.filter(function(x){ return x.evid === b.getAttribute('data-push'); })[0];
+      if(e){ e.st = 'done'; renderCraneEvents(); toast('已推送管理端并固证', 'ok'); addLog('天车安全：' + e.evid + ' 已推送管理端，视频留痕固证', 'g'); }
+    });
+  });
+}
+function simTilt(){
+  if(craneAlarm) return;
+  craneAlarm = true;
+  $('#hook').classList.remove('sway');
+  $('#hook').classList.add('tilt');
+  $('#load').classList.add('tilt');
+  $('#craneCam').classList.add('alarm');
+  $('#craneFoot').innerHTML = '<span class="ft-badge r">告警 · 歪拉斜吊</span><span>声光联动 · 推送管理端 · 视频固证中</span>';
+  toast('⚠ 识别到歪拉斜吊！声光报警 + 10 秒内推送管理端', 'err');
+  addLog('天车安全：识别歪拉斜吊（姿态角 27°），声光联动触发，视频固证中', 'r');
+  addOverviewLog('天车安全：歪拉斜吊告警，10 秒内推送管理端', 'r');
+  CRANE_EVENTS.unshift({t:nowStr(), crane:'天车2', ev:'歪拉斜吊', link:'声光报警 + 推送管理端', st:'open', evid:'EV-260618-099'});
+  EVENTS.unshift({t:nowStr(), lv:1, type:'歪拉斜吊', scene:'天车安全', loc:'天车2 · 吊装区B', cam:'CAM-152', st:'open', evid:'EV-260618-099'});
+  updateBadges();
+  renderCraneEvents();
+  renderCraneStatus();
+  renderEvents();
+  setTimeout(function(){
+    craneAlarm = false;
+    $('#hook').classList.remove('tilt');
+    $('#hook').classList.add('sway');
+    $('#load').classList.remove('tilt');
+    $('#craneCam').classList.remove('alarm');
+    $('#craneFoot').innerHTML = '<span class="ft-badge">运行中</span><span>载荷 8.2t · 速度 0.4 m/s · 吊钩姿态正常</span>';
+    renderCraneStatus();
+    toast('吊钩姿态恢复正常', 'ok');
+    addLog('天车安全：吊钩姿态恢复正常，解除告警', 'g');
+  }, 6000);
+}
+function showEvidence(evid, title){
+  openDrawer('固证详情 · ' + evid,
+    '<div class="mini" style="margin-bottom:10px">' + esc(title) + ' · 视频 + 关键帧图像双留痕</div>' +
+    '<div style="background:#05070B;border:1px solid var(--line2);border-radius:10px;height:170px;position:relative;overflow:hidden;margin-bottom:12px">' +
+      '<div class="scene sc-d"><div class="rail"></div><div class="hook sway"><span style="font-size:20px">🪝</span></div><div class="load"></div><div class="radius"></div></div>' +
+      '<div style="position:absolute;top:8px;left:8px;background:rgba(248,113,113,.9);color:#200404;font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px">回放 00:07 / 00:12 · 告警帧</div>' +
+      '<div style="position:absolute;bottom:8px;right:8px;font-size:10px;color:var(--ink3)">' + esc(evid) + '.mp4</div>' +
+    '</div>' +
+    '<div class="chain">' +
+      '<div class="cstep ok"><div class="cdot">✓</div><div class="cbody"><div class="n">AI 识别触发</div><div class="d">置信度 0.97 · 识别耗时 50ms</div><div class="m">' + nowStr() + '</div></div></div>' +
+      '<div class="cstep ok"><div class="cdot">✓</div><div class="cbody"><div class="n">声光联动 / PLC 联动</div><div class="d">报警器 6 台 · 响应 0.3s</div><div class="m">' + nowStr() + '</div></div></div>' +
+      '<div class="cstep ok"><div class="cdot">✓</div><div class="cbody"><div class="n">推送管理端</div><div class="d">安全指挥中心大屏 + 责任人消息</div><div class="m">10 秒内</div></div></div>' +
+      '<div class="cstep bad"><div class="cdot">■</div><div class="cbody"><div class="n">视频留痕固证</div><div class="d">前后 30 秒视频 + 关键帧 4 张 · 存储 180 天</div><div class="m">不可篡改 · 责任到秒</div></div></div>' +
+    '</div>' +
+    '<div class="row" style="margin-top:8px"><button class="btn primary sm">⏵ 播放回放</button><button class="btn sm">⬇ 下载固证包</button></div>');
+  $$('#drawerBody .btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      if(b.textContent.indexOf('播放') >= 0){ toast('固证视频回放已启动', 'ok'); addLog('事件中心：' + evid + ' 固证视频回放', 'c'); }
+      else { toast('固证包已下载（视频 + 关键帧 + 事件报告）', 'ok'); addLog('事件中心：' + evid + ' 固证包导出', 'c'); }
+    });
+  });
+}
+
+/* ============================ 事件中心 ============================ */
+function renderEvents(){
+  var rows = EVENTS.filter(function(e){
+    if(evFilter.scene && e.scene !== evFilter.scene) return false;
+    if(evFilter.status && e.st !== evFilter.status) return false;
+    return true;
+  });
+  $('#evCount').textContent = '共 ' + rows.length + ' 条 · 责任到秒 · 全程留痕';
+  $('#eventsTable').innerHTML = rows.map(function(e){
+    return '<tr>' +
+      '<td class="mono">' + esc(e.t) + '</td>' +
+      '<td>' + lvBadge(e.lv) + '</td>' +
+      '<td>' + esc(e.type) + '</td>' +
+      '<td><span class="badge ' + (e.scene==='SOP合规'?'cy':e.scene==='立库防错'?'vi':e.scene==='冲压安防'?'bad':'or') + '">' + esc(e.scene) + '</span></td>' +
+      '<td>' + esc(e.loc) + '</td>' +
+      '<td class="mono">' + esc(e.cam) + '</td>' +
+      '<td>' + stBadge(e.st) + '</td>' +
+      '<td class="nowrap">' +
+        '<button class="btn sm" data-evid="' + e.evid + '">固证</button> ' +
+        (e.st === 'open' || e.st === 'handling' ? '<button class="btn sm primary" data-push="' + e.evid + '">推送管理端</button>' : '') +
+        (e.st === 'open' ? '<button class="btn sm green" data-done="' + e.evid + '">处置</button>' : '') +
+      '</td>' +
+    '</tr>';
+  }).join('');
+  $$('#eventsTable [data-evid]').forEach(function(b){
+    b.addEventListener('click', function(){ showEvidence(b.getAttribute('data-evid'), '全域事件固证'); });
+  });
+  $$('#eventsTable [data-push]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var e = EVENTS.filter(function(x){ return x.evid === b.getAttribute('data-push'); })[0];
+      if(e){ if(e.st === 'open') e.st = 'handling'; toast('已推送管理端：' + e.type + '（' + e.loc + '）', 'ok'); addLog('事件中心：' + e.evid + ' 已推送管理端', 'c'); updateBadges(); renderEvents(); }
+    });
+  });
+  $$('#eventsTable [data-done]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var e = EVENTS.filter(function(x){ return x.evid === b.getAttribute('data-done'); })[0];
+      if(e){ e.st = 'done'; toast('事件已处置并固证', 'ok'); addLog('事件中心：' + e.evid + ' 处置完成并固证', 'g'); updateBadges(); renderEvents(); }
+    });
+  });
+}
+
+/* ============================ 设备与点位 ============================ */
+function renderZones(){
+  $('#zoneCards').innerHTML = ZONES.map(function(z){
+    var off = z.total - z.online;
+    return '<div class="big ' + (off ? 'rd' : 'gr') + '" style="cursor:pointer" data-zone="' + z.zone + '">' +
+      '<div class="lb">' + esc(z.zone) + '</div>' +
+      '<div class="vv" style="font-size:22px">' + z.online + '<small>/ ' + z.total + ' 路</small></div>' +
+      '<div class="ft">' + esc(z.alg) + (off ? ' · ' + off + ' 路离线' : ' · 全部在线') + '</div>' +
+    '</div>';
+  }).join('');
+  $$('#zoneCards [data-zone]').forEach(function(c){
+    c.addEventListener('click', function(){
+      toast(c.getAttribute('data-zone') + ' 点位详情已筛选', 'ok');
+      addLog('设备点位：查看 ' + c.getAttribute('data-zone') + ' 摄像头分组', 'c');
+    });
+  });
+}
+function renderDevices(){
+  $('#deviceTable').innerHTML = DEVICES.map(function(d){
+    return '<tr class="row-h" data-id="' + d.id + '">' +
+      '<td>' + esc(d.type) + '</td>' +
+      '<td class="mono">' + esc(d.id) + '</td>' +
+      '<td>' + esc(d.loc) + '</td>' +
+      '<td class="mono">' + esc(d.alg) + '</td>' +
+      '<td>' + (d.st==='ok' ? '<span class="badge ok">在线</span>' : d.st==='warn' ? '<span class="badge warn">告警</span>' : '<span class="badge bad">离线</span>') + '</td>' +
+      '<td class="mono muted">' + (d.st==='offline' ? '—' : nowStr().slice(0,5) + ':' + (10 + (d.id.length*3)%50)) + '</td>' +
+    '</tr>';
+  }).join('');
+  $$('#deviceTable tr').forEach(function(tr){
+    tr.addEventListener('click', function(){
+      var d = DEVICES.filter(function(x){ return x.id === tr.getAttribute('data-id'); })[0];
+      openDrawer('点位详情 · ' + d.id,
+        '<div class="grid g2" style="margin-bottom:12px">' +
+          '<div class="big"><div class="lb">设备类型</div><div class="vv" style="font-size:18px">' + esc(d.type) + '</div><div class="ft">' + esc(d.loc) + '</div></div>' +
+          '<div class="big ' + (d.st==='ok'?'gr':'rd') + '"><div class="lb">状态</div><div class="vv" style="font-size:18px">' + (d.st==='ok'?'在线':d.st==='warn'?'告警':'离线') + '</div><div class="ft">' + (d.note||'心跳正常') + '</div></div>' +
+        '</div>' +
+        '<div class="mini" style="line-height:2.1">' +
+          '加载算法：' + esc(d.alg) + '<br>' +
+          '分辨率：1920×1080 · 帧率 25fps · H.265<br>' +
+          '接入方式：RTSP · POE 供电 · 复用存量摄像头<br>' +
+          '最近心跳：' + (d.st==='offline' ? '离线 09:12 · 维修已派单' : '30 秒内 · 正常') + '<br>' +
+          '本月识别事件：' + (8 + d.id.length * 11) + ' 起 · 误报率 0.05%' +
+        '</div>' +
+        '<div class="row" style="margin-top:12px">' +
+          '<button class="btn primary sm" id="devView">🎥 查看实时画面</button>' +
+          '<button class="btn sm" id="devReset">🔄 重启识别任务</button>' +
+        '</div>');
+      $('#devView').addEventListener('click', function(){ toast('已切换到 ' + d.id + ' 实时画面', 'ok'); addLog('设备点位：' + d.id + ' 实时画面调取', 'c'); });
+      $('#devReset').addEventListener('click', function(){ toast('识别任务已重启（' + d.alg + '）', 'ok'); addLog('设备点位：' + d.id + ' 识别任务重启', 'y'); });
+    });
+  });
+}
+
+/* ============================ 系统运行台 ============================ */
+function renderModels(){
+  $('#modelCards').innerHTML = MODELS.map(function(m){
+    return '<div class="agent-card" style="--c:' + (m.nm.indexOf('SOP')===0?'#38BDF8':m.nm.indexOf('OCR')===0?'#A78BFA':m.nm.indexOf('人员')===0?'#F87171':'#FBBF24') + ';cursor:pointer" data-model="' + m.nm + '">' +
+      '<div class="hd"><span class="dot"></span><span class="nm">' + esc(m.nm) + '</span><span class="st">● 在线 · ' + esc(m.ver) + '</span></div>' +
+      '<div class="sub">' + esc(m.d) + '</div>' +
+      '<div class="metric">' +
+        '<div>准确率<b>' + esc(m.acc) + '</b></div>' +
+        '<div>处理帧率<b>' + m.fps + ' fps</b></div>' +
+        '<div>状态<b style="color:var(--green)">运行</b></div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+  $$('#modelCards [data-model]').forEach(function(c){
+    c.addEventListener('click', function(){
+      var m = MODELS.filter(function(x){ return x.nm === c.getAttribute('data-model'); })[0];
+      openDrawer('识别模型 · ' + m.nm,
+        '<div class="grid g2" style="margin-bottom:12px">' +
+          '<div class="big"><div class="lb">版本</div><div class="vv" style="font-size:18px">' + esc(m.ver) + '</div><div class="ft">灰度发布 3 轮 · 无回滚</div></div>' +
+          '<div class="big gr"><div class="lb">识别准确率</div><div class="vv" style="font-size:18px">' + esc(m.acc) + '</div><div class="ft">近 30 日均值</div></div>' +
+        '</div>' +
+        '<div class="mini" style="line-height:2.1">' +
+          '推理设备：边缘推理盒 6 台 · GPU 负载 42%<br>' +
+          '单帧耗时：' + (20 + m.fps) + 'ms · 平均处理帧率 ' + m.fps + ' fps<br>' +
+          '训练数据：现场 128 万帧标注样本 · 月度增量训练<br>' +
+          '部署范围：' + (m.nm.indexOf('SOP')===0?'总装 / 拧紧 / 检测 36 工位':m.nm.indexOf('OCR')===0?'立库出库通道 8 处':m.nm.indexOf('人员')===0?'冲压线 4 条 · 危险区 12 个':'天车 4 台 · 吊装区 8 个') +
+        '</div>' +
+        '<div class="row" style="margin-top:12px"><button class="btn primary sm">📊 查看准确率趋势</button></div>');
+      $$('#drawerBody .btn').forEach(function(b){
+        b.addEventListener('click', function(){ toast(m.nm + ' 准确率趋势已生成', 'ok'); });
+      });
+    });
+  });
+}
+
+/* ============================ 自动运行 ============================ */
+var livePool = [
+  ['SOP 合规：总装工位3 步骤 4/8 比对完成，扭矩参数 ✓', 'g'],
+  ['立库防错：出库通道1 托盘到位，自动拍摄照合', 'c'],
+  ['冲压安防：危险区扫描正常，0 人越界', 'g'],
+  ['天车安全：吊钩轨迹连续，危险半径内无人员', 'g'],
+  ['OCR 引擎：图号识别准确率 99.5% 保持稳定', 'v'],
+  ['PLC 网关：12 个联锁点心跳正常', 'c'],
+  ['人员检测：冲压线A 3 人追踪中，置信度 ≥0.98', 'g'],
+  ['事件中心：异常全部主动推送，待处置 3 条', 'y']
+];
+var poolIdx = 0;
+function autoLoop(manual){
+  if(!autoRunning && !manual) return;
+  var item = livePool[poolIdx % livePool.length]; poolIdx++;
+  addLog(item[0], item[1]);
+  addOverviewLog(item[0], item[1]);
+}
+function runRound(manual){
+  addLog('手动触发一轮识别巡检…', 'c');
+  autoLoop(true); autoLoop(true); autoLoop(true);
+  toast('已执行一轮识别巡检', 'ok');
+}
+
+/* ============================ MCP ============================ */
+var MCP_TOOLS = [
+  {
+    name:'sop_compliance_check',
+    desc:'SOP 合规识别：作业步骤 / 动作 / 设备参数与标准 SOP 实时比对',
+    params:{ camera_id:'string 必填 · 如 CAM-012', sop_version:'string 可选 · 默认最新', step:'number 可选' },
+    mock:function(){ return {
+      camera:'CAM-012', workstation:'总装工位3', sop:'SOP-ZP-0045 Rev 3.1', checked_at:'2026-06-18T09:41:22+08:00',
+      step:'4/8 扭矩拧紧', compliant:false, deviation:'步序颠倒 · 与第5步顺序互换',
+      person_conf:0.99, torque:'45.1 N·m（参数合格）',
+      alert:{ sound_light:true, pushed:'班组长 王磊', within_s:30 } } }
+  },
+  {
+    name:'sop_alert_trigger',
+    desc:'声光报警触发：违规事件联动现场声光报警器',
+    params:{ workstation:'string 必填', alarm_id:'string 可选', level:'string 可选 · info|warn|critical' },
+    mock:function(){ return {
+      workstation:'总装工位3', alarm_id:'ALM-014', level:'critical',
+      triggered_at:'2026-06-18T09:41:23+08:00', latency_ms:820,
+      sound:'120dB 蜂鸣', light:'红色爆闪',
+      ack_status:'等待班组长确认' } }
+  },
+  {
+    name:'wms_photo_verify',
+    desc:'立库照合：托盘到位自动拍摄，OCR 识别图号 / 规格 / 左右件并比对 WMS 出库单',
+    params:{ lane:'string 可选 · 出库通道', order_no:'string 可选 · WMS 出库单号', retake:'boolean 可选' },
+    mock:function(){ return {
+      lane:'出库通道3', order_no:'OUT-20260618-0421', verified_at:'2026-06-18T09:32:00+08:00',
+      ocr:{ part_no:'ZQ-MH-8812-L', lr:'左件', qty:240, confidence:0.997, elapsed_ms:1800 },
+      wms_order:{ part_no:'ZQ-MH-8812-L', lr:'左件', qty:240 },
+      compare:[
+        { item:'图号', match:true }, { item:'左右件', match:false, detail:'右件混入 3 只' }, { item:'数量', match:true }
+      ],
+      result:'intercept', image_kept:'IMG-260618-0842', alarm:true } }
+  },
+  {
+    name:'wms_intercept',
+    desc:'出库拦截：异常托盘拦截并留存图像，放行需退回重拣或授权',
+    params:{ order_no:'string 必填', action:'string 必填 · hold|release|force', reason:'string 可选' },
+    mock:function(){ return {
+      order_no:'OUT-20260618-0421', action:'hold', held_at:'2026-06-18T09:32:01+08:00',
+      conveyor_stopped:true, sound_light:true, image_kept:'IMG-260618-0842',
+      release_requires:'退回重拣 或 安全经理授权' } }
+  },
+  {
+    name:'stamping_zone_guard',
+    desc:'冲压危险区人员检测：识别误入并联动 PLC 停止设备（人在机不开）',
+    params:{ camera_id:'string 必填 · 如 CAM-098', zone:'string 可选', person_conf:'number 可选' },
+    mock:function(){ return {
+      camera:'CAM-098', zone:'冲压线A · 危险区', detected_at:'2026-06-18T09:37:05+08:00',
+      persons_in_zone:1, confidence:0.992, plc_triggered:true, plc_response_ms:296,
+      machine:'冲压机 A', state:'联锁停机', lock_logic:'人员未确认离开前禁止启动',
+      reused_camera:true, new_hardware:0 } }
+  },
+  {
+    name:'plc_interlock',
+    desc:'PLC 联锁控制：停机 / 恢复，响应 0.3 秒',
+    params:{ point_id:'string 必填 · 如 PLC-PRESS-A', action:'string 必填 · stop|resume', source:'string 可选 · vision|manual' },
+    mock:function(){ return {
+      point:'PLC-PRESS-A', action:'stop', executed_at:'2026-06-18T09:37:06+08:00',
+      response_ms:296, machine:'冲压机 A', state:'停机',
+      confirm_required:true, resume_rule:'人员离开 + 现场确认双条件' } }
+  },
+  {
+    name:'crane_hook_track',
+    desc:'天车吊钩追踪：危险半径动态计算 · 歪拉斜吊 / 超载识别',
+    params:{ crane_id:'string 必填 · 天车1|天车2', with_laser:'boolean 可选 · 激光投影状态' },
+    mock:function(){ return {
+      crane:'天车2', zone:'吊装区B', tracked_at:'2026-06-18T09:41:22+08:00',
+      hook:{ angle_deg:27, load_t:8.2, speed_mps:0.4, danger_radius_m:3.2, skew:true },
+      laser_projection:{ boundary:'on', sync_ms:50 },
+      alert:{ sound_light:true, pushed:'管理端', within_s:10 },
+      evidence:{ video:'EV-260618-041.mp4', frames:4, kept:180 } } }
+  },
+  {
+    name:'event_evidence_archive',
+    desc:'事件固证归档：视频 / 关键帧 / 事件报告统一留痕，责任到秒',
+    params:{ event_id:'string 必填 · 如 EV-260618-041', export:'boolean 可选', retention_days:'number 可选' },
+    mock:function(){ return {
+      event_id:'EV-260618-041', archived_at:'2026-06-18T09:41:30+08:00',
+      contents:{ video:'前后 30 秒 mp4', frames:4, report:'事件报告 1 份' },
+      timeline:[
+        { t:'09:41:22', step:'AI 识别触发', conf:0.97 },
+        { t:'09:41:23', step:'声光联动', latency_ms:820 },
+        { t:'09:41:31', step:'推送管理端', within_s:10 },
+        { t:'09:41:30', step:'固证归档', tamper_proof:true }
+      ],
+      retention_days:180, owner:'安全指挥中心' } }
+  }
+];
+function jsonPretty(o){
+  var s = esc(JSON.stringify(o, null, 2));
+  s = s.replace(/&quot;([^&]*?)&quot;(\s*:)/g, '<span class="k">"$1"</span>$2');
+  s = s.replace(/:\s*&quot;([^&]*?)&quot;/g, ': <span class="b">"$1"</span>');
+  s = s.replace(/:\s*(-?\d+\.?\d*)/g, ': <span class="n">$1</span>');
+  s = s.replace(/:\s*(true|false|null)/g, ': <span class="n">$1</span>');
+  return s;
+}
+function renderMCP(){
+  var html = '<div class="mcp-p" style="margin-bottom:10px">' +
+    'MCP Server：<code>vision-perception-mcp</code> · 传输：<code>stdio</code> · 8 tools<br>' +
+    '权限：<code>视觉监控平台 / MES / WMS 只读</code> · PLC 联锁与声光报警写操作 · 事件固证归档</div>';
+  html += MCP_TOOLS.map(function(t, i){
+    var paramsHtml = Object.keys(t.params).map(function(k){
+      return '<div><code>' + esc(k) + '</code> — ' + esc(t.params[k]) + '</div>';
+    }).join('');
+    return '<div class="mcp-tool" data-i="' + i + '">' +
+      '<div class="th"><span class="ar">▶</span><span class="nm">' + esc(t.name) + '</span></div>' +
+      '<div style="padding:0 11px 9px;font-size:11.5px;color:var(--ink2)">' + esc(t.desc) + '</div>' +
+      '<div class="tb">' +
+        '<div class="mcp-sec">参数 (parameters)</div><div class="mcp-p">' + paramsHtml + '</div>' +
+        '<div class="mcp-sec">返回数据</div>' +
+        '<pre class="json">' + jsonPretty(t.mock()) + '</pre>' +
+        '<div style="display:flex;gap:8px;margin-top:9px">' +
+          '<button class="btn primary sm" data-call="' + i + '">调用</button>' +
+          '<button class="btn sm" data-copy="' + i + '">复制返回</button>' +
+        '</div>' +
+        '<div data-res="' + i + '"></div>' +
+      '</div></div>';
+  }).join('');
+  $('#mcpBody').innerHTML = html;
+  $$('.mcp-tool .th').forEach(function(h){
+    h.addEventListener('click', function(){ h.parentNode.classList.toggle('open'); });
+  });
+  $$('[data-call]').forEach(function(b){
+    b.addEventListener('click', function(e){
+      e.stopPropagation();
+      var i = parseInt(b.getAttribute('data-call'), 10);
+      var t = MCP_TOOLS[i];
+      var box = $('[data-res="' + i + '"]', $('#mcpBody'));
+      box.innerHTML = '<div class="mcp-p" style="margin-top:8px;color:var(--orange)">正在调用 <b>' + esc(t.name) + '</b> …</div>';
+      b.disabled = true;
+      setTimeout(function(){
+        var res = t.mock();
+        var keys = Object.keys(res);
+        box.innerHTML = '<div class="mcp-p" style="margin-top:8px;border-color:rgba(74,222,128,.4)">' +
+          '<span style="color:var(--green)"><b>调用成功</b></span> · 耗时 ' + (40 + Math.floor(Math.random() * 460)) + ' ms · 返回 ' + keys.length + ' 个顶层字段</div>' +
+          '<pre class="json" style="margin-top:8px">' + jsonPretty(res) + '</pre>';
+        b.disabled = false;
+        addLog('MCP 工具调用：' + t.name + '（成功）', 'g');
+        toast('MCP 工具 ' + t.name + ' 调用成功', 'ok');
+      }, 520);
+    });
+  });
+  $$('[data-copy]').forEach(function(b){
+    b.addEventListener('click', function(e){
+      e.stopPropagation();
+      var i = parseInt(b.getAttribute('data-copy'), 10);
+      var txt = JSON.stringify(MCP_TOOLS[i].mock(), null, 2);
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){ toast('已复制返回数据', 'ok'); },
+          function(){ toast('复制失败，请手动选择', 'warn'); });
+      } else { toast('当前环境不支持剪贴板，请手动复制', 'warn'); }
+    });
+  });
+}
+
+/* ============================ 事件绑定 ============================ */
+function bind(){
+  $$('.nav-item').forEach(function(nb){
+    nb.addEventListener('click', function(){ switchView(nb.getAttribute('data-view')); });
+  });
+
+  $$('[data-range]').forEach(function(b){
+    b.addEventListener('click', function(){
+      $$('[data-range]').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      toast('统计周期切换为：' + b.textContent, 'ok');
+      renderTrend();
+    });
+  });
+  $('#btnRefreshDash').addEventListener('click', function(){
+    renderTrend(); addOverviewLog('感知总览已刷新（四场景实时同步）', 'c');
+    toast('感知总览已刷新', 'ok');
+  });
+
+  $('#btnSopStd').addEventListener('click', showSopStd);
+
+  $('#btnWmsVerify').addEventListener('click', runWmsVerify);
+
+  $('#btnSimEnter').addEventListener('click', simEnter);
+  $('#btnSimLeave').addEventListener('click', simLeave);
+
+  $('#craneSelect').addEventListener('change', function(){
+    renderCraneStatus();
+    toast('已切换天车视角', 'ok');
+  });
+  $('#btnSimTilt').addEventListener('click', simTilt);
+
+  $('#evScene').addEventListener('change', function(){ evFilter.scene = $('#evScene').value; renderEvents(); });
+  $('#evStatus').addEventListener('change', function(){ evFilter.status = $('#evStatus').value; renderEvents(); });
+  $('#btnPushAll').addEventListener('click', function(){
+    var open = EVENTS.filter(function(e){ return e.st === 'open'; });
+    if(!open.length){ toast('当前没有待处置事件', 'warn'); return; }
+    open.forEach(function(e){ e.st = 'handling'; addLog('事件中心：' + e.evid + ' 已推送管理端', 'c'); });
+    updateBadges(); renderEvents();
+    toast('已批量推送 ' + open.length + ' 条事件至管理端', 'ok');
+  });
+
+  $('#btnCamScan').addEventListener('click', function(){
+    toast('一键巡检完成：186 在线 · 2 异常已派单', 'ok');
+    addLog('设备点位：188 路点位巡检完成（2 路异常已派单维修）', 'c');
+  });
+
+  $('#btnPhasePlan').addEventListener('click', function(){
+    openDrawer('二期联调计划 · 冲压安防 / 天车安全',
+      '<div class="mini" style="margin-bottom:12px">目标：' + '6-30 前完成四场景全面运行，首次建立工厂全域执行感知网络' + '</div>' +
+      PHASE.filter(function(p){ return p.phase === '二期'; }).map(function(p){
+        return '<div style="background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:10px">' +
+          '<div class="row"><b>' + esc(p.scene) + '</b><span class="sp"></span><span class="badge warn">' + p.prog + '%</span></div>' +
+          '<div class="mini" style="margin-top:6px;line-height:2">' +
+            (p.scene.indexOf('冲压')===0 ?
+              '已完成：人员检测模型部署 4 条冲压线 · PLC 联锁接入 12 点 · 联调验证 3 轮<br>剩余：误入场景回归测试 · 安全预案演练（6-24 计划）' :
+              '已完成：吊钩追踪模型部署 4 台天车 · 激光投影安装 6 台 · 歪拉斜吊识别验证<br>剩余：危险半径标定收尾 · 管理端推送联调（6-27 计划）') +
+          '</div>' +
+        '</div>';
+      }).join('') +
+      '<div class="mini">感知底座：复用现有 188 路摄像头 · 二期 0 新增摄像头 · 新增激光投影仪 6 台。</div>');
+  });
+  $('#btnAutoToggle').addEventListener('click', function(){
+    autoRunning = !autoRunning;
+    $('#btnAutoToggle').textContent = autoRunning ? '⏸ 暂停自动运行' : '▶ 恢复自动运行';
+    $('#autoState').textContent = autoRunning ? '自动运行中' : '已暂停';
+    addLog(autoRunning ? '自动运行已恢复（识别巡检持续在线）' : '自动运行已暂停（切换为手动模式）', autoRunning ? 'g' : 'y');
+    toast(autoRunning ? '自动运行已恢复' : '自动运行已暂停', autoRunning ? 'ok' : 'warn');
+    if(autoRunning) setTimeout(autoLoop, 1200);
+  });
+  $('#btnAutoRun').addEventListener('click', function(){ runRound(true); });
+  $('#btnClearLog').addEventListener('click', function(){
+    $('#console').innerHTML = '';
+    addLog('日志已清空（服务端历史日志保留）', 'c');
+  });
+
+  $('#drawerClose').addEventListener('click', closeDrawer);
+  $('#mask').addEventListener('click', function(e){ if(e.target === $('#mask')) closeDrawer(); });
+
+  $('#mcpBtn').addEventListener('click', function(){ $('#mcpDrawer').classList.toggle('on'); });
+  $('#mcpClose').addEventListener('click', function(){ $('#mcpDrawer').classList.remove('on'); });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){ closeDrawer(); $('#mcpDrawer').classList.remove('on'); }
+  });
+
+  function tick(){
+    var d = new Date();
+    function p(n){ return n<10?'0'+n:String(n); }
+    $('#clockPill').textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+  tick(); setInterval(tick, 1000);
+  tickCams(); setInterval(tickCams, 1000);
+}
+
+/* ============================ 启动 ============================ */
+function boot(){
+  bind();
+  renderScenes();
+  renderPhase();
+  renderTrend();
+  renderSopCams();
+  renderSopDetail();
+  renderSopEvents();
+  renderWmsOrders();
+  renderPlc();
+  renderStampEvents();
+  renderCraneStatus();
+  renderCraneEvents();
+  renderEvents();
+  renderZones();
+  renderDevices();
+  renderModels();
+  renderMCP();
+
+  addLog('系统启动：加载 188 路摄像头、4 个识别模型、12 个 PLC 联锁点', 'c');
+  addLog('视觉监控平台已连接（RTSP 188 路）· MES / WMS / PLC 网关在线', 'g');
+  addLog('SOP 动作识别 v3.1 在线：36 工位 7×24 持续比对', 'c');
+  addLog('图号 OCR 识别 v2.4 在线：立库出库通道 8 处照合防错', 'v');
+  addLog('冲压人员检测 v4.0 联调中（78%）· 天车吊钩追踪 v1.8 联调中（65%）', 'y');
+  addOverviewLog('系统启动：全域视觉感知网络就绪，四场景识别引擎在线', 'c');
+  addOverviewLog('SOP 合规：总装工位3 违规告警，声光联动 30 秒响应', 'r');
+  addOverviewLog('冲压安防：人员误入危险区，PLC 0.3s 联锁停机', 'r');
+  addOverviewLog('天车安全：吊钩轨迹正常，危险半径内无人员', 'g');
+  addOverviewLog('立库防错：出库照合 486 托，拦截 3 托并留存图像', 'g');
+
+  setTimeout(function(){ toast('全域视觉感知平台已就绪：4 识别模型在线 · 188 路摄像头接入', 'ok'); }, 500);
+  setTimeout(autoLoop, 6000);
+  setInterval(autoLoop, 20000);
+}
+boot();
+
+})();
+</script>
+</body>
+</html>

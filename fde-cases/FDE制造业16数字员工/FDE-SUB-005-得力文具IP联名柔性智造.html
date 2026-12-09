@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智能制造执行系统</title>
+<style>
+:root{
+  --bg:#0B0F16; --bg2:#0F141D; --pnl:#131A25; --pnl2:#18202D; --pnl3:#1E2836;
+  --ln:#212B3A; --ln2:#2C394D;
+  --tx:#E6ECF5; --tx2:#93A3B8; --tx3:#64748B;
+  --pri:#EA580C; --pri2:#9A3412; --priL:#FB923C;
+  --ok:#22C55E; --warn:#F59E0B; --err:#EF4444; --info:#38BDF8; --vio:#A78BFA;
+  --r:8px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--tx);
+  font-family:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:13px;line-height:1.5;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit;outline:none}
+a{color:inherit;text-decoration:none}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#2A3648;border-radius:5px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ============ topbar ============ */
+.topbar{height:50px;background:var(--bg2);border-bottom:1px solid var(--ln);
+  display:flex;align-items:center;gap:12px;padding:0 14px;position:relative;z-index:50}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:13.5px;letter-spacing:.2px}
+.brand .lg{width:26px;height:26px;border-radius:7px;background:linear-gradient(140deg,var(--priL),var(--pri2));
+  display:grid;place-items:center;font-size:13px;color:#fff;font-weight:800}
+.brand small{font-weight:400;color:var(--tx3);font-size:11px;margin-left:5px}
+.vsep{width:1px;height:20px;background:var(--ln2)}
+.crumb{font-size:12px;color:var(--tx3);display:flex;align-items:center;gap:6px}
+.crumb b{color:var(--tx2);font-weight:500}
+.crumb .cur{color:var(--tx);font-weight:600}
+.tbr{margin-left:auto;display:flex;align-items:center;gap:8px}
+.qsearch{display:flex;align-items:center;gap:6px;background:var(--pnl);border:1px solid var(--ln2);
+  border-radius:7px;padding:4px 9px;width:230px}
+.qsearch input{background:none;border:none;width:100%;font-size:12px;color:var(--tx)}
+.qsearch input::placeholder{color:var(--tx3)}
+.qsearch .ic{color:var(--tx3);font-size:12px}
+.tbbtn{background:var(--pnl);border:1px solid var(--ln2);border-radius:7px;padding:5px 10px;
+  font-size:12px;cursor:pointer;color:var(--tx2);display:flex;align-items:center;gap:5px;transition:.12s}
+.tbbtn:hover{color:var(--tx);border-color:#3A4A63}
+.tbbtn .dt{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.usr{display:flex;align-items:center;gap:7px;padding-left:6px}
+.usr .av{width:26px;height:26px;border-radius:50%;background:var(--info);color:#04202E;
+  display:grid;place-items:center;font-weight:800;font-size:11px}
+.usr .nm{font-size:12px;line-height:1.25}
+.usr .nm i{display:block;font-style:normal;color:var(--tx3);font-size:10.5px}
+
+/* ============ layout ============ */
+.app{display:flex;height:calc(100vh - 50px);overflow:hidden}
+.sidenav{width:212px;flex:0 0 212px;background:var(--bg2);border-right:1px solid var(--ln);
+  display:flex;flex-direction:column}
+.side-scroll{flex:1;overflow-y:auto;padding:8px 8px 14px}
+.grp{margin-bottom:2px}
+.grp-h{display:flex;align-items:center;gap:7px;padding:7px 8px;border-radius:6px;cursor:pointer;
+  font-size:11px;color:var(--tx3);letter-spacing:.6px;font-weight:600;user-select:none}
+.grp-h:hover{background:var(--pnl);color:var(--tx2)}
+.grp-h .ar{margin-left:auto;font-size:9px;transition:.18s;color:var(--tx3)}
+.grp.col .grp-h .ar{transform:rotate(-90deg)}
+.grp-b{overflow:hidden}
+.grp.col .grp-b{display:none}
+.nv{display:flex;align-items:center;gap:8px;padding:7px 9px 7px 12px;border-radius:6px;cursor:pointer;
+  font-size:12.5px;color:var(--tx2);transition:.12s;margin-bottom:1px;position:relative}
+.nv:hover{background:var(--pnl2);color:var(--tx)}
+.nv.on{background:linear-gradient(90deg,rgba(234,88,12,.18),rgba(234,88,12,.03));color:var(--priL);font-weight:600}
+.nv.on:before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:2.5px;border-radius:2px;background:var(--pri)}
+.nv .ic{width:15px;text-align:center;font-size:12px;opacity:.85}
+.nv .bd{margin-left:auto;background:var(--pri);color:#fff;font-size:9.5px;font-weight:700;
+  padding:0 5px;border-radius:8px;line-height:15px;min-width:15px;text-align:center}
+.nv .bd.n{background:var(--pnl3);color:var(--tx2)}
+.side-foot{border-top:1px solid var(--ln);padding:9px 11px;font-size:10.5px;color:var(--tx3);line-height:1.7}
+.side-foot b{color:var(--tx2);font-weight:600}
+
+.main{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 0 40px}
+
+/* ============ page ============ */
+.pg{padding:0}
+.pg-head{padding:14px 18px 0}
+.pg-h1{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.pg-h1 h1{margin:0;font-size:16.5px;font-weight:700;letter-spacing:.2px}
+.pg-h1 .d{font-size:11.5px;color:var(--tx3)}
+.pg-act{margin-left:auto;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.strip{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:10px;padding:7px 11px;
+  background:var(--pnl);border:1px solid var(--ln);border-radius:var(--r);font-size:11.5px;color:var(--tx3)}
+.strip b{color:var(--tx);font-weight:700;font-variant-numeric:tabular-nums}
+.strip i{font-style:normal;color:var(--tok,var(--ok));font-weight:700}
+.strip .sp{width:1px;height:13px;background:var(--ln2)}
+
+/* buttons */
+.btn{border:1px solid var(--ln2);background:var(--pnl2);color:var(--tx);border-radius:6px;
+  padding:5px 11px;font-size:12px;cursor:pointer;transition:.12s;white-space:nowrap}
+.btn:hover{border-color:#3E4E69;background:var(--pnl3)}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:linear-gradient(135deg,var(--pri),var(--pri2));border-color:transparent;color:#fff;font-weight:600}
+.btn.pri:hover{filter:brightness(1.1)}
+.btn.gh{border-color:rgba(234,88,12,.5);color:var(--priL);background:rgba(234,88,12,.08)}
+.btn.gh:hover{background:rgba(234,88,12,.16)}
+.btn.dg{border-color:rgba(239,68,68,.45);color:#FCA5A5;background:rgba(239,68,68,.07)}
+.btn.dg:hover{background:rgba(239,68,68,.14)}
+.btn.sm{padding:3px 8px;font-size:11.5px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:disabled:hover{border-color:var(--ln2);background:var(--pnl2)}
+.lk{background:none;border:none;color:var(--info);cursor:pointer;font-size:11.5px;padding:0 4px}
+.lk:hover{text-decoration:underline}
+.lk.dg{color:#FCA5A5}
+
+/* filters */
+.filters{padding:11px 18px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fg2{display:flex;align-items:center;gap:6px;background:var(--pnl);border:1px solid var(--ln2);
+  border-radius:6px;padding:4px 8px}
+.fg2 label{font-size:11px;color:var(--tx3);white-space:nowrap}
+.fg2 input,.fg2 select{background:none;border:none;font-size:12px;min-width:110px;color:var(--tx)}
+.fg2 select{cursor:pointer}
+.fg2 select option{background:var(--pnl2);color:var(--tx)}
+.f-reset{font-size:11.5px;color:var(--tx3);cursor:pointer;padding:4px 8px;border-radius:5px}
+.f-reset:hover{color:var(--priL);background:var(--pnl)}
+
+/* table */
+.tblwrap{margin:11px 18px 0;border:1px solid var(--ln);border-radius:var(--r);overflow:hidden;background:var(--pnl)}
+.tbls{overflow:auto;max-height:calc(100vh - 300px)}
+table.dt{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+table.dt th{position:sticky;top:0;z-index:2;text-align:left;font-weight:600;font-size:11px;
+  color:var(--tx3);letter-spacing:.3px;background:var(--pnl2);padding:8px 10px;
+  border-bottom:1px solid var(--ln2);white-space:nowrap}
+table.dt td{padding:7px 10px;border-bottom:1px solid var(--ln);color:var(--tx2);vertical-align:middle}
+table.dt tbody tr{cursor:pointer;transition:.1s}
+table.dt tbody tr:hover td{background:var(--pnl2);color:var(--tx)}
+table.dt tbody tr.sel td{background:rgba(234,88,12,.1)}
+table.dt tbody tr.sel td:first-child{box-shadow:inset 2px 0 0 var(--pri)}
+table.dt tbody tr:last-child td{border-bottom:none}
+table.dt td.n{text-align:right;font-variant-numeric:tabular-nums}
+table.dt td.mn{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:var(--tx)}
+table.dt td.k{color:var(--tx);font-weight:500}
+table.dt td.aw{max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ck{width:14px;height:14px;accent-color:var(--pri);cursor:pointer;vertical-align:middle}
+.ops{display:flex;gap:6px;align-items:center;white-space:nowrap}
+
+/* status */
+.st{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:20px;
+  font-size:11px;font-weight:600;white-space:nowrap}
+.st:before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
+.st.g{background:rgba(34,197,94,.13);color:var(--ok)}
+.st.y{background:rgba(245,158,11,.14);color:var(--warn)}
+.st.r{background:rgba(239,68,68,.14);color:#FCA5A5}
+.st.b{background:rgba(56,189,248,.13);color:var(--info)}
+.st.v{background:rgba(167,139,250,.14);color:var(--vio)}
+.st.n{background:rgba(100,116,139,.18);color:var(--tx3)}
+.st.n:before{display:none}
+
+/* pagination */
+.pgr{display:flex;align-items:center;gap:10px;padding:9px 18px;font-size:11.5px;color:var(--tx3)}
+.pgr .sp{margin-left:auto;display:flex;gap:5px;align-items:center}
+.pgb{min-width:26px;height:24px;padding:0 7px;border:1px solid var(--ln2);background:var(--pnl);
+  border-radius:5px;cursor:pointer;font-size:11.5px;color:var(--tx2)}
+.pgb:hover:not(:disabled){border-color:#3E4E69;color:var(--tx)}
+.pgb.on{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
+.pgb:disabled{opacity:.35;cursor:not-allowed}
+.empty{padding:52px 20px;text-align:center;color:var(--tx3);font-size:12.5px}
+.empty .i{font-size:30px;opacity:.35;display:block;margin-bottom:10px}
+
+/* ============ drawer ============ */
+.mask{position:fixed;inset:0;background:rgba(3,6,11,.6);z-index:200;display:none}
+.mask.on{display:block}
+.dw{position:fixed;top:0;right:0;bottom:0;width:740px;max-width:94vw;background:var(--bg2);
+  border-left:1px solid var(--ln2);z-index:210;display:flex;flex-direction:column;
+  transform:translateX(100%);transition:.26s cubic-bezier(.2,.9,.25,1)}
+.dw.on{transform:none}
+.dw-h{padding:13px 16px;border-bottom:1px solid var(--ln);display:flex;align-items:flex-start;gap:11px;
+  background:linear-gradient(90deg,rgba(234,88,12,.09),transparent 60%)}
+.dw-h .tt{font-size:14.5px;font-weight:700}
+.dw-h .sb{font-size:11.5px;color:var(--tx3);margin-top:3px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dw-h .x{margin-left:auto;cursor:pointer;color:var(--tx3);font-size:20px;line-height:1;padding:0 4px}
+.dw-h .x:hover{color:var(--tx)}
+.dw-tabs{display:flex;gap:2px;padding:0 14px;border-bottom:1px solid var(--ln);background:var(--pnl);
+  overflow-x:auto}
+.dw-tab{padding:9px 13px;font-size:12.5px;color:var(--tx3);cursor:pointer;border-bottom:2px solid transparent;
+  white-space:nowrap}
+.dw-tab:hover{color:var(--tx2)}
+.dw-tab.on{color:var(--priL);border-bottom-color:var(--pri);font-weight:600}
+.dw-b{flex:1;overflow-y:auto;padding:14px 16px}
+.dw-f{border-top:1px solid var(--ln);padding:10px 16px;display:flex;gap:8px;justify-content:flex-end;background:var(--pnl)}
+
+/* field grid */
+.flds{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.flds.c1{grid-template-columns:1fr}
+.fr{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--ln);font-size:12.5px}
+.fr:last-child{border-bottom:none}
+.fr .k{color:var(--tx3);flex:0 0 108px;font-size:12px}
+.fr .v{color:var(--tx);flex:1;word-break:break-all}
+.fr .v.mn{font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+.sec{margin-bottom:16px}
+.sec-t{font-size:12px;font-weight:700;color:var(--tx);margin-bottom:8px;padding-left:8px;
+  border-left:2.5px solid var(--pri);line-height:1.2}
+.mini-tbl{width:100%;border-collapse:collapse;font-size:12px;border:1px solid var(--ln);border-radius:6px;overflow:hidden}
+.mini-tbl th{text-align:left;background:var(--pnl2);color:var(--tx3);font-weight:600;font-size:10.5px;
+  padding:6px 9px;border-bottom:1px solid var(--ln2);white-space:nowrap}
+.mini-tbl td{padding:6px 9px;border-bottom:1px solid var(--ln);color:var(--tx2)}
+.mini-tbl tr:last-child td{border-bottom:none}
+.mini-tbl td.n{text-align:right;font-variant-numeric:tabular-nums}
+.mini-tbl td.mn{font-family:ui-monospace,Consolas,monospace;font-size:11px}
+
+/* timeline */
+.tl{position:relative;padding-left:20px}
+.tl:before{content:'';position:absolute;left:5px;top:5px;bottom:5px;width:2px;background:var(--ln2)}
+.tli{position:relative;padding:0 0 15px 0}
+.tli:last-child{padding-bottom:0}
+.tli:before{content:'';position:absolute;left:-19px;top:4px;width:8px;height:8px;border-radius:50%;
+  background:var(--pnl3);border:2px solid var(--ln2)}
+.tli.d:before{background:var(--ok);border-color:rgba(34,197,94,.4)}
+.tli.a:before{background:var(--warn);border-color:rgba(245,158,11,.4)}
+.tli .h{display:flex;gap:9px;align-items:baseline;font-size:12.5px;color:var(--tx);font-weight:600}
+.tli .h .tm{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--tx3);font-weight:400}
+.tli .b{font-size:11.5px;color:var(--tx3);margin-top:3px;line-height:1.7}
+
+/* ============ modal ============ */
+.md{position:fixed;inset:0;z-index:230;display:none;place-items:center;background:rgba(3,6,11,.62)}
+.md.on{display:grid}
+.md-b{width:520px;max-width:92vw;background:var(--bg2);border:1px solid var(--ln2);border-radius:10px;
+  box-shadow:0 24px 70px rgba(0,0,0,.7);overflow:hidden}
+.md-h{padding:12px 15px;border-bottom:1px solid var(--ln);font-size:13.5px;font-weight:700;
+  display:flex;align-items:center;gap:9px}
+.md-h .x{margin-left:auto;cursor:pointer;color:var(--tx3);font-size:18px}
+.md-c{padding:15px}
+.md-f{padding:11px 15px;border-top:1px solid var(--ln);display:flex;gap:8px;justify-content:flex-end}
+.fm{margin-bottom:12px}
+.fm label{display:block;font-size:11.5px;color:var(--tx3);margin-bottom:5px}
+.fm label em{color:var(--err);font-style:normal;margin-left:2px}
+.fm input,.fm select,.fm textarea{width:100%;background:var(--pnl);border:1px solid var(--ln2);
+  border-radius:6px;padding:7px 9px;font-size:12.5px}
+.fm input:focus,.fm select:focus,.fm textarea:focus{border-color:var(--pri)}
+.fm select option{background:var(--pnl2)}
+.fm .hint{font-size:11px;color:var(--tx3);margin-top:4px}
+.fm.err input,.fm.err select{border-color:var(--err)}
+.fm .emsg{font-size:11px;color:#FCA5A5;margin-top:4px;display:none}
+.fm.err .emsg{display:block}
+
+/* ============ tree layout ============ */
+.split{display:flex;gap:13px;padding:11px 18px 0;align-items:flex-start}
+.tpanel{width:236px;flex:0 0 236px;background:var(--pnl);border:1px solid var(--ln);border-radius:var(--r);
+  overflow:hidden}
+.tpanel .th{padding:8px 11px;border-bottom:1px solid var(--ln);font-size:11px;color:var(--tx3);
+  letter-spacing:.5px;font-weight:600;background:var(--pnl2)}
+.tbody{padding:7px;max-height:calc(100vh - 260px);overflow-y:auto}
+.tn{display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:5px;font-size:12px;
+  color:var(--tx2);cursor:pointer}
+.tn:hover{background:var(--pnl2);color:var(--tx)}
+.tn.on{background:rgba(234,88,12,.14);color:var(--priL);font-weight:600}
+.tn .ar{font-size:8px;color:var(--tx3);width:9px}
+.tn .ct{margin-left:auto;font-size:10.5px;color:var(--tx3);font-variant-numeric:tabular-nums}
+.tn.l2{padding-left:22px}
+.tn.l3{padding-left:38px}
+.rpanel{flex:1;min-width:0}
+.rpanel .tblwrap{margin:0}
+
+/* ============ board ============ */
+.board{display:flex;gap:13px;padding:11px 18px 0;align-items:flex-start}
+.bcol{flex:1;min-width:0;background:var(--pnl);border:1px solid var(--ln);border-radius:var(--r);overflow:hidden}
+.bcol .bh{padding:9px 12px;border-bottom:1px solid var(--ln);display:flex;align-items:center;gap:8px;
+  font-size:12px;font-weight:600;background:var(--pnl2)}
+.bcol .bh .c{margin-left:auto;font-size:11px;color:var(--tx3);font-weight:400}
+.bcol .bb{padding:9px;max-height:calc(100vh - 330px);overflow-y:auto}
+.bi{background:var(--pnl2);border:1px solid var(--ln2);border-radius:6px;padding:8px 10px;margin-bottom:7px;
+  font-size:12px;cursor:pointer;transition:.12s}
+.bi:hover{border-color:#3E4E69}
+.bi.on{border-color:var(--pri);background:rgba(234,88,12,.1)}
+.bi .t{display:flex;gap:7px;align-items:center;font-weight:600;color:var(--tx)}
+.bi .t .q{margin-left:auto;font-size:11.5px;color:var(--warn);font-variant-numeric:tabular-nums}
+.bi .s{font-size:11px;color:var(--tx3);margin-top:3px}
+.bi .bar{height:4px;background:var(--pnl3);border-radius:3px;margin-top:6px;overflow:hidden}
+.bi .bar i{display:block;height:100%;background:var(--info);border-radius:3px}
+
+/* ============ wizard ============ */
+.wz{display:flex;gap:0;padding:14px 18px 0;overflow-x:auto}
+.wzs{flex:1;min-width:120px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx3);position:relative}
+.wzs .n{width:22px;height:22px;border-radius:50%;background:var(--pnl2);border:1px solid var(--ln2);
+  display:grid;place-items:center;font-size:11px;font-weight:700;flex:0 0 22px}
+.wzs.on{color:var(--priL);font-weight:600}
+.wzs.on .n{background:var(--pri);border-color:var(--pri);color:#fff}
+.wzs.dn .n{background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.4);color:var(--ok)}
+.wzs:after{content:'';position:absolute;right:6px;top:11px;width:12px;height:1px;background:var(--ln2)}
+.wzs:last-child:after{display:none}
+.wzb{margin:14px 18px 0;background:var(--pnl);border:1px solid var(--ln);border-radius:var(--r);padding:16px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px 20px}
+.form-grid.c1{grid-template-columns:1fr}
+.form-grid.c3{grid-template-columns:repeat(3,1fr)}
+
+/* toasts */
+#toasts{position:fixed;right:18px;top:60px;z-index:300;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--pnl2);border:1px solid var(--ln2);border-left:3px solid var(--ok);
+  border-radius:6px;padding:9px 13px;font-size:12.5px;color:var(--tx);box-shadow:0 10px 30px rgba(0,0,0,.55);
+  animation:tin .2s ease;max-width:340px;display:flex;gap:8px;align-items:flex-start}
+.toast.w{border-left-color:var(--warn)}
+.toast.e{border-left-color:var(--err)}
+.toast.i{border-left-color:var(--info)}
+.toast .i2{font-size:13px;line-height:1.3}
+@keyframes tin{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.split2{display:grid;grid-template-columns:1fr 1fr;gap:13px;padding:11px 18px 0}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><div class="lg">◈</div><span id="sysName">多基地柔性生产协同系统</span><small id="sysEn">Flexible Apparel Suite</small></div>
+  <div class="vsep"></div>
+  <div class="crumb" id="crumb"></div>
+  <div class="tbr">
+    <div class="qsearch"><span class="ic">⌕</span><input id="gq" placeholder="搜索订单号 / 物料编码 / 客户"></div>
+    <button class="tbbtn" id="btnRefresh">⟳ 刷新</button>
+    <button class="tbbtn"><span class="dt"></span>数据同步正常</button>
+    <div class="usr">
+      <div class="av" id="usrAv">陈</div>
+      <div class="nm"><span id="usrNm">陈志远</span><i id="usrRole">生产运营经理</i></div>
+    </div>
+    <a class="tbbtn" href="index.html" title="返回数字员工首页">⌂ 首页</a>
+  </div>
+</header>
+
+<div class="app">
+  <aside class="sidenav">
+    <div class="side-scroll" id="navHost"></div>
+    <div class="side-foot" id="sideFoot"></div>
+  </aside>
+  <main class="main" id="pageHost"></main>
+</div>
+
+<div class="mask" id="mask"></div>
+<aside class="dw" id="drawer">
+  <div class="dw-h"><div><div class="tt" id="dwTitle"></div><div class="sb" id="dwSub"></div></div><span class="x" id="dwClose">×</span></div>
+  <div class="dw-tabs" id="dwTabs"></div>
+  <div class="dw-b" id="dwBody"></div>
+  <div class="dw-f" id="dwFoot"></div>
+</aside>
+
+<div class="md" id="modal">
+  <div class="md-b">
+    <div class="md-h"><span id="mdTitle">操作</span><span class="x" id="mdClose">×</span></div>
+    <div class="md-c" id="mdBody"></div>
+    <div class="md-f" id="mdFoot"></div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+(function(){
+'use strict';
+function $(s,c){return (c||document).querySelector(s);}
+function $$(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s));}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function nf(n){return Number(n).toLocaleString('zh-CN');}
+
+/* ==================================================================
+   系统定义
+   ================================================================== */
+var SYS = {
+  name:'智能制造执行系统',
+  en:'Smart Manufacturing Execution System',
+  org:'文具制造基地 · 制造运营中心',
+  user:{name:'郭承志', role:'MES 运维主管', av:'郭'},
+  foot:'版本 v7.3.0<br>当前工厂：<b>制笔与文具制造基地</b>',
+  nav:[
+    {g:'生产管理', ic:'⚙️', items:[
+      {id:'wo', n:'生产工单', bd:'18'},
+      {id:'stask', n:'工序任务'},
+      {id:'report', n:'报工记录', bd:'4'}
+    ]},
+    {g:'物料配送', ic:'🚚', items:[
+      {id:'mreq', n:'物料需求', bd:'3'},
+      {id:'agv', n:'AGV 任务'},
+      {id:'linest', n:'线边库存'}
+    ]},
+    {g:'质量管理', ic:'🔬', items:[
+      {id:'inspbt', n:'笔芯检测批次', bd:'2'},
+      {id:'inspdet', n:'检测明细'},
+      {id:'dossier', n:'质量档案'},
+      {id:'defect', n:'不良处置', bd:'3'}
+    ]},
+    {g:'换产防错', ic:'🛡️', items:[
+      {id:'chgr', n:'换产记录'},
+      {id:'scan', n:'扫码校验'}
+    ]},
+    {g:'印刷色彩', ic:'🎨', items:[
+      {id:'printbt', n:'印刷批次'},
+      {id:'color', n:'测色记录', bd:'2'}
+    ]},
+    {g:'设备管理', ic:'🔧', items:[
+      {id:'equip', n:'设备台账'}
+    ]},
+    {g:'基础数据', ic:'🗄️', items:[
+      {id:'mats', n:'物料主数据'},
+      {id:'routes', n:'工艺路线'}
+    ]}
+  ]
+};
+
+var ST = {
+  '生产中':'y','待排产':'n','已排产':'b','已完工':'g','待执行':'n','执行中':'b','关注':'y','正常':'g',
+  '预警':'r','停用':'n','启用':'g','已确认':'g','待确认':'y','通过':'g','不通过':'r','合格':'g',
+  '不合格':'r','已闭环':'g','未闭环':'r','超时':'r','达标':'g','未达标':'r','已签收':'g','待签收':'y',
+  '已处置':'g','待处置':'y','已返工':'b','已拦截':'r','待上机':'n','在途':'b','已入库':'g','部分到货':'y'
+};
+function stTag(v){
+  var c = ST[v] || 'n';
+  return '<span class="st ' + c + '">' + esc(v) + '</span>';
+}
+
+var WOS = [
+  {no:'WO-2606-0618-01', sku:'GP-1001-BK', nm:'普通款中性笔 0.5 黑', ty:'普通款', qty:1200000, line:'L-ASM-01', done:742000, step:'成品组装', ip:'—', due:'2026-06-25', st:'生产中'},
+  {no:'WO-2606-0618-02', sku:'IP-2026-04-SP', nm:'运动联名款中性笔', ty:'IP 联名', qty:460000, line:'L-ASM-01', done:186000, step:'成品组装', ip:'IP-2026-04', due:'2026-06-27', st:'生产中'},
+  {no:'WO-2606-0619-03', sku:'GP-1002-BL', nm:'普通款中性笔 0.5 蓝', ty:'普通款', qty:860000, line:'L-ASM-02', done:0, step:'待换产', ip:'—', due:'2026-07-02', st:'待排产'},
+  {no:'WO-2606-0619-04', sku:'IP-2026-03-GS', nm:'国潮书法款中性笔', ty:'IP 联名', qty:180000, line:'L-ASM-02', done:180000, step:'已完工', ip:'IP-2026-03', due:'2026-06-18', st:'已完工'},
+  {no:'WO-2606-0619-05', sku:'NB-2001-A5', nm:'A5 胶装本 80g', ty:'普通款', qty:320000, line:'L-NB-01', done:284000, step:'配本包装', ip:'—', due:'2026-06-24', st:'生产中'},
+  {no:'WO-2606-0619-06', sku:'IP-2026-02-MS', nm:'博物馆文创款本册', ty:'IP 联名', qty:120000, line:'L-NB-01', done:120000, step:'已完工', ip:'IP-2026-02', due:'2026-06-17', st:'已完工'},
+  {no:'WO-2606-0617-07', sku:'GP-1003-RD', nm:'普通款中性笔 0.5 红', ty:'普通款', qty:640000, line:'L-ASM-03', done:452000, step:'成品组装', ip:'—', due:'2026-06-23', st:'生产中'},
+  {no:'WO-2606-0617-08', sku:'IP-2026-04-GF', nm:'运动联名款中性笔 礼盒装', ty:'IP 联名', qty:86000, line:'L-ASM-03', done:32000, step:'成品组装', ip:'IP-2026-04', due:'2026-06-28', st:'关注'},
+  {no:'WO-2606-0616-09', sku:'GP-2001-BK', nm:'普通款圆珠笔 0.7 黑', ty:'普通款', qty:980000, line:'L-ASM-04', done:980000, step:'已完工', ip:'—', due:'2026-06-16', st:'已完工'},
+  {no:'WO-2606-0616-10', sku:'NB-2002-B5', nm:'B5 线圈本 70g', ty:'普通款', qty:260000, line:'L-NB-02', done:260000, step:'已完工', ip:'—', due:'2026-06-15', st:'已完工'},
+  {no:'WO-2606-0615-11', sku:'IP-2026-01-AN', nm:'动漫联名款中性笔', ty:'IP 联名', qty:520000, line:'L-ASM-01', done:520000, step:'已完工', ip:'IP-2026-01', due:'2026-06-12', st:'已完工'},
+  {no:'WO-2606-0615-12', sku:'GP-1001-BK', nm:'普通款中性笔 0.5 黑', ty:'普通款', qty:1100000, line:'L-ASM-02', done:1100000, step:'已完工', ip:'—', due:'2026-06-11', st:'已完工'},
+  {no:'WO-2606-0614-13', sku:'NB-2001-A5', nm:'A5 胶装本 80g', ty:'普通款', qty:300000, line:'L-NB-01', done:300000, step:'已完工', ip:'—', due:'2026-06-09', st:'已完工'},
+  {no:'WO-2606-0620-14', sku:'IP-2026-05-CP', nm:'校园文创款中性笔', ty:'IP 联名', qty:720000, line:'L-ASM-02', done:0, step:'待换产', ip:'IP-2026-05', due:'2026-07-10', st:'待排产'},
+  {no:'WO-2606-0620-15', sku:'GP-2002-BL', nm:'普通款圆珠笔 0.7 蓝', ty:'普通款', qty:820000, line:'L-ASM-04', done:0, step:'待换产', ip:'—', due:'2026-07-05', st:'待排产'},
+  {no:'WO-2606-0619-16', sku:'IP-2026-03-GS', nm:'国潮书法款中性笔', ty:'IP 联名', qty:148000, line:'L-ASM-02', done:0, step:'待换产', ip:'IP-2026-03', due:'2026-07-06', st:'待排产'},
+  {no:'WO-2606-0618-17', sku:'NB-2003-A4', nm:'A4 螺旋本 80g', ty:'普通款', qty:180000, line:'L-NB-02', done:96000, step:'印刷', ip:'—', due:'2026-06-26', st:'生产中'},
+  {no:'WO-2606-0618-18', sku:'IP-2026-02-MS', nm:'博物馆文创款本册', ty:'IP 联名', qty:96000, line:'L-NB-01', done:42000, step:'印刷', ip:'IP-2026-02', due:'2026-06-30', st:'生产中'}
+];
+
+var STASK = [
+  {no:'TK-2606-0618-01', wo:'WO-2606-0618-01', step:'笔杆注塑', station:'注塑工位 1', qty:1200000, done:1200000, s:'2026-06-18 08:00', e:'2026-06-19 06:00', st:'已完工'},
+  {no:'TK-2606-0618-02', wo:'WO-2606-0618-01', step:'笔芯装配', station:'笔芯工位 2', qty:1200000, done:1186400, s:'2026-06-18 10:00', e:'2026-06-19 14:00', st:'生产中'},
+  {no:'TK-2606-0618-03', wo:'WO-2606-0618-01', step:'AI 视觉检测', station:'检测工位 VI-01', qty:1200000, done:1186400, s:'2026-06-18 11:00', e:'2026-06-19 16:00', st:'生产中'},
+  {no:'TK-2606-0618-04', wo:'WO-2606-0618-01', step:'成品组装', station:'组装线 1', qty:1200000, done:742000, s:'2026-06-18 14:00', e:'2026-06-20 20:00', st:'生产中'},
+  {no:'TK-2606-0618-05', wo:'WO-2606-0618-02', step:'笔杆注塑', station:'注塑工位 2', qty:460000, done:460000, s:'2026-06-18 12:00', e:'2026-06-19 08:00', st:'已完工'},
+  {no:'TK-2606-0618-06', wo:'WO-2606-0618-02', step:'笔芯装配', station:'笔芯工位 3', qty:460000, done:186000, s:'2026-06-19 08:00', e:'2026-06-20 12:00', st:'生产中'},
+  {no:'TK-2606-0618-07', wo:'WO-2606-0618-02', step:'AI 视觉检测', station:'检测工位 VI-02', qty:460000, done:186000, s:'2026-06-19 09:00', e:'2026-06-20 14:00', st:'生产中'},
+  {no:'TK-2606-0618-08', wo:'WO-2606-0618-02', step:'成品组装', station:'组装线 1', qty:460000, done:186000, s:'2026-06-19 10:00', e:'2026-06-21 12:00', st:'生产中'},
+  {no:'TK-2606-0619-09', wo:'WO-2606-0619-03', step:'笔杆注塑', station:'注塑工位 3', qty:860000, done:0, s:'2026-06-20 08:00', e:'2026-06-21 08:00', st:'待执行'},
+  {no:'TK-2606-0619-10', wo:'WO-2606-0619-05', step:'纸张分切', station:'分切工位', qty:320000, done:320000, s:'2026-06-19 06:00', e:'2026-06-19 12:00', st:'已完工'},
+  {no:'TK-2606-0619-11', wo:'WO-2606-0619-05', step:'印刷', station:'本册印刷线', qty:320000, done:318000, s:'2026-06-19 12:00', e:'2026-06-20 10:00', st:'生产中'},
+  {no:'TK-2606-0619-12', wo:'WO-2606-0619-05', step:'配本包装', station:'配本工位', qty:320000, done:284000, s:'2026-06-20 10:00', e:'2026-06-21 18:00', st:'生产中'},
+  {no:'TK-2606-0617-13', wo:'WO-2606-0617-07', step:'笔芯装配', station:'笔芯工位 4', qty:640000, done:640000, s:'2026-06-17 08:00', e:'2026-06-18 16:00', st:'已完工'},
+  {no:'TK-2606-0617-14', wo:'WO-2606-0617-07', step:'成品组装', station:'组装线 2', qty:640000, done:452000, s:'2026-06-18 16:00', e:'2026-06-20 08:00', st:'生产中'},
+  {no:'TK-2606-0617-15', wo:'WO-2606-0617-08', step:'笔夹模块装配', station:'组装线 3', qty:86000, done:32000, s:'2026-06-18 08:00', e:'2026-06-21 18:00', st:'关注'},
+  {no:'TK-2606-0618-16', wo:'WO-2606-0618-17', step:'印刷', station:'本册印刷线', qty:180000, done:96000, s:'2026-06-19 08:00', e:'2026-06-21 10:00', st:'生产中'},
+  {no:'TK-2606-0618-17', wo:'WO-2606-0618-18', step:'印刷', station:'本册印刷线', qty:96000, done:42000, s:'2026-06-19 10:00', e:'2026-06-22 10:00', st:'生产中'},
+  {no:'TK-2606-0620-18', wo:'WO-2606-0620-14', step:'笔杆注塑', station:'注塑工位 1', qty:720000, done:0, s:'2026-06-22 08:00', e:'2026-06-23 08:00', st:'待执行'}
+];
+
+var REPORT = [
+  {tm:'2026-06-19 09:38', wo:'WO-2606-0618-01', step:'成品组装', line:'L-ASM-01', qty:18600, ok:18460, ng:140, man:'李红梅', st:'已确认'},
+  {tm:'2026-06-19 09:32', wo:'WO-2606-0618-02', step:'成品组装', line:'L-ASM-01', qty:8400, ok:8320, ng:80, man:'吴建国', st:'已确认'},
+  {tm:'2026-06-19 09:24', wo:'WO-2606-0618-01', step:'AI 视觉检测', line:'L-ASM-01', qty:42800, ok:42620, ng:180, man:'系统自动', st:'已确认'},
+  {tm:'2026-06-19 09:18', wo:'WO-2606-0618-02', step:'AI 视觉检测', line:'L-ASM-01', qty:12600, ok:12510, ng:90, man:'系统自动', st:'已确认'},
+  {tm:'2026-06-19 09:10', wo:'WO-2606-0619-05', step:'配本包装', line:'L-NB-01', qty:4280, ok:4264, ng:16, man:'张桂芳', st:'待确认'},
+  {tm:'2026-06-19 09:04', wo:'WO-2606-0618-01', step:'笔芯装配', line:'L-ASM-01', qty:52000, ok:51840, ng:160, man:'王志明', st:'已确认'},
+  {tm:'2026-06-19 08:56', wo:'WO-2606-0618-02', step:'笔芯装配', line:'L-ASM-01', qty:16800, ok:16740, ng:60, man:'刘志强', st:'待确认'},
+  {tm:'2026-06-19 08:48', wo:'WO-2606-0617-07', step:'成品组装', line:'L-ASM-03', qty:22400, ok:22240, ng:160, man:'陈立新', st:'已确认'},
+  {tm:'2026-06-19 08:42', wo:'WO-2606-0617-08', step:'笔夹模块装配', line:'L-ASM-03', qty:4600, ok:4520, ng:80, man:'赵敏', st:'待确认'},
+  {tm:'2026-06-19 08:36', wo:'WO-2606-0618-17', step:'印刷', line:'L-NB-02', qty:8600, ok:8530, ng:70, man:'孙国强', st:'已确认'},
+  {tm:'2026-06-19 08:30', wo:'WO-2606-0618-18', step:'印刷', line:'L-NB-01', qty:6200, ok:6120, ng:80, man:'周文芳', st:'待确认'},
+  {tm:'2026-06-19 08:22', wo:'WO-2606-0618-01', step:'成品组装', line:'L-ASM-01', qty:17800, ok:17680, ng:120, man:'李红梅', st:'已确认'},
+  {tm:'2026-06-19 08:14', wo:'WO-2606-0618-02', step:'成品组装', line:'L-ASM-01', qty:7600, ok:7540, ng:60, man:'吴建国', st:'已确认'},
+  {tm:'2026-06-19 08:06', wo:'WO-2606-0619-05', step:'配本包装', line:'L-NB-01', qty:3960, ok:3944, ng:16, man:'张桂芳', st:'已确认'},
+  {tm:'2026-06-19 07:58', wo:'WO-2606-0618-01', step:'笔芯装配', line:'L-ASM-01', qty:48600, ok:48480, ng:120, man:'王志明', st:'已确认'},
+  {tm:'2026-06-19 07:50', wo:'WO-2606-0617-07', step:'成品组装', line:'L-ASM-03', qty:20800, ok:20660, ng:140, man:'陈立新', st:'已确认'},
+  {tm:'2026-06-19 07:42', wo:'WO-2606-0618-17', step:'印刷', line:'L-NB-02', qty:7800, ok:7740, ng:60, man:'孙国强', st:'已确认'},
+  {tm:'2026-06-19 07:34', wo:'WO-2606-0618-18', step:'印刷', line:'L-NB-01', qty:5600, ok:5540, ng:60, man:'周文芳', st:'已确认'},
+  {tm:'2026-06-19 07:26', wo:'WO-2606-0618-02', step:'AI 视觉检测', line:'L-ASM-01', qty:11200, ok:11130, ng:70, man:'系统自动', st:'已确认'},
+  {tm:'2026-06-19 07:18', wo:'WO-2606-0618-01', step:'AI 视觉检测', line:'L-ASM-01', qty:38600, ok:38450, ng:150, man:'系统自动', st:'已确认'}
+];
+
+var MREQ = [
+  {no:'MR-2606-0618-01', wo:'WO-2606-0618-01', mat:'MT-PEN-BK', nm:'笔杆料斗 黑色 IP 无印', need:1200000, stock:1420000, agv:'AGV-04', st:'已签收'},
+  {no:'MR-2606-0618-02', wo:'WO-2606-0618-01', mat:'MT-INK-BK', nm:'中性笔墨水 黑色 0.5', need:1200000, stock:1280000, agv:'AGV-07', st:'已签收'},
+  {no:'MR-2606-0618-03', wo:'WO-2606-0618-01', mat:'MT-CLP-A', nm:'笔夹模块 A 通用', need:1200000, stock:960000, agv:'AGV-09', st:'在途'},
+  {no:'MR-2606-0618-04', wo:'WO-2606-0618-02', mat:'MT-CLP-B', nm:'笔夹模块 B 运动联名色', need:460000, stock:380000, agv:'AGV-09', st:'在途'},
+  {no:'MR-2606-0618-05', wo:'WO-2606-0618-02', mat:'MT-INK-BK', nm:'中性笔墨水 黑色 0.5', need:460000, stock:624000, agv:'AGV-07', st:'已签收'},
+  {no:'MR-2606-0619-06', wo:'WO-2606-0619-05', mat:'MT-PAPER-80', nm:'涂布纸卷 80g', need:320000, stock:412000, agv:'AGV-16', st:'已签收'},
+  {no:'MR-2606-0619-07', wo:'WO-2606-0619-05', mat:'MT-COVER-A5', nm:'封面板 A5 普通款', need:320000, stock:286000, agv:'AGV-12', st:'在途'},
+  {no:'MR-2606-0617-08', wo:'WO-2606-0617-07', mat:'MT-INK-RD', nm:'中性笔墨水 红色 0.5', need:640000, stock:712000, agv:'AGV-07', st:'已签收'},
+  {no:'MR-2606-0617-09', wo:'WO-2606-0617-08', mat:'MT-GIFT-BOX', nm:'礼盒包装套件 运动联名', need:86000, stock:42000, agv:'AGV-12', st:'在途'},
+  {no:'MR-2606-0618-10', wo:'WO-2606-0618-17', mat:'MT-PAPER-80', nm:'涂布纸卷 80g', need:180000, stock:196000, agv:'AGV-16', st:'已签收'},
+  {no:'MR-2606-0618-11', wo:'WO-2606-0618-18', mat:'MT-COVER-MS', nm:'封面板 A5 博物馆文创', need:96000, stock:104000, agv:'AGV-12', st:'已签收'},
+  {no:'MR-2606-0620-12', wo:'WO-2606-0620-14', mat:'MT-PEN-CP', nm:'笔杆料斗 校园文创色', need:720000, stock:0, agv:'—', st:'待执行'},
+  {no:'MR-2606-0620-13', wo:'WO-2606-0620-15', mat:'MT-INK-BL', nm:'圆珠笔油墨 蓝色', need:820000, stock:0, agv:'—', st:'待执行'},
+  {no:'MR-2606-0619-14', wo:'WO-2606-0619-16', mat:'MT-CLP-C', nm:'笔夹模块 C 国潮联名色', need:148000, stock:0, agv:'—', st:'待执行'}
+];
+
+var AGV = [
+  {id:'AGV-04', from:'A 区料仓', to:'注塑工位 1', cargo:'笔杆料斗 黑色', wt:'620 kg', eta:'5 分 20 秒', st:'已签收'},
+  {id:'AGV-07', from:'B 区料仓', to:'笔芯工位 2', cargo:'墨水罐 黑色 / 红色', wt:'540 kg', eta:'6 分 05 秒', st:'已签收'},
+  {id:'AGV-09', from:'A 区料仓', to:'组装线 1', cargo:'笔夹模块 B 联名色', wt:'380 kg', eta:'4 分 50 秒', st:'在途'},
+  {id:'AGV-12', from:'C 区料仓', to:'组装线 2', cargo:'封面板 + 礼盒包装套件', wt:'410 kg', eta:'7 分 10 秒', st:'在途'},
+  {id:'AGV-16', from:'B 区料仓', to:'本册印刷线', cargo:'涂布纸卷 80g × 8 卷', wt:'1,860 kg', eta:'8 分 30 秒', st:'在途'},
+  {id:'AGV-18', from:'A 区料仓', to:'检测工位 VI-01', cargo:'待检笔芯周转箱', wt:'260 kg', eta:'3 分 40 秒', st:'已签收'},
+  {id:'AGV-21', from:'组装线 1', to:'成品仓', cargo:'成品笔周转箱 24 箱', wt:'720 kg', eta:'9 分 15 秒', st:'执行中'},
+  {id:'AGV-23', from:'组装线 3', to:'成品仓', cargo:'礼盒装成品 12 箱', wt:'480 kg', eta:'8 分 05 秒', st:'执行中'},
+  {id:'AGV-26', from:'C 区料仓', to:'本册配本工位', cargo:'封面板 A5 普通款', wt:'390 kg', eta:'6 分 30 秒', st:'待执行'},
+  {id:'AGV-28', from:'成品仓', to:'发运区', cargo:'成品发运托盘', wt:'960 kg', eta:'11 分 20 秒', st:'待执行'},
+  {id:'AGV-30', from:'检测工位 VI-02', to:'不良品暂存区', cargo:'不良笔芯收集箱', wt:'80 kg', eta:'3 分 10 秒', st:'执行中'},
+  {id:'AGV-32', from:'A 区料仓', to:'组装线 2', cargo:'笔夹模块 A 通用', wt:'420 kg', eta:'5 分 45 秒', st:'待执行'}
+];
+
+var LINEST = [
+  {mat:'MT-PEN-BK', nm:'笔杆料斗 黑色 IP 无印', line:'L-ASM-01', qty:186000, safe:120000, st:'正常'},
+  {mat:'MT-INK-BK', nm:'中性笔墨水 黑色 0.5', line:'L-ASM-01', qty:246000, safe:120000, st:'正常'},
+  {mat:'MT-CLP-A', nm:'笔夹模块 A 通用', line:'L-ASM-01', qty:82000, safe:120000, st:'预警'},
+  {mat:'MT-CLP-B', nm:'笔夹模块 B 运动联名色', line:'L-ASM-01', qty:96000, safe:60000, st:'正常'},
+  {mat:'MT-INK-BL', nm:'中性笔墨水 蓝色 0.5', line:'L-ASM-02', qty:54000, safe:80000, st:'关注'},
+  {mat:'MT-CLP-C', nm:'笔夹模块 C 国潮联名色', line:'L-ASM-02', qty:38000, safe:60000, st:'关注'},
+  {mat:'MT-INK-RD', nm:'中性笔墨水 红色 0.5', line:'L-ASM-03', qty:128000, safe:80000, st:'正常'},
+  {mat:'MT-GIFT-BOX', nm:'礼盒包装套件 运动联名', line:'L-ASM-03', qty:42000, safe:60000, st:'预警'},
+  {mat:'MT-PEN-BL', nm:'笔杆料斗 蓝色', line:'L-ASM-04', qty:164000, safe:100000, st:'正常'},
+  {mat:'MT-INK-BL-P', nm:'圆珠笔油墨 蓝色', line:'L-ASM-04', qty:96000, safe:100000, st:'关注'},
+  {mat:'MT-PAPER-80', nm:'涂布纸卷 80g', line:'L-NB-01', qty:216000, safe:150000, st:'正常'},
+  {mat:'MT-COVER-A5', nm:'封面板 A5 普通款', line:'L-NB-01', qty:118000, safe:120000, st:'关注'},
+  {mat:'MT-COVER-MS', nm:'封面板 A5 博物馆文创', line:'L-NB-01', qty:88000, safe:60000, st:'正常'},
+  {mat:'MT-PAPER-70', nm:'涂布纸卷 70g', line:'L-NB-02', qty:142000, safe:100000, st:'正常'},
+  {mat:'MT-COVER-B5', nm:'封面板 B5 普通款', line:'L-NB-02', qty:76000, safe:80000, st:'关注'},
+  {mat:'MT-PEN-CP', nm:'笔杆料斗 校园文创色', line:'L-ASM-02', qty:0, safe:100000, st:'预警'}
+];
+
+var INSPBT = [
+  {bt:'RB-2606-0618-01', sku:'GP-1001-BK', line:'L-ASM-01', qty:520000, ok:517840, ng:2160, rate:'99.58%', at:'2026-06-19 09:24', st:'已完工'},
+  {bt:'RB-2606-0618-02', sku:'IP-2026-04-SP', line:'L-ASM-01', qty:186000, ok:185220, ng:780, rate:'99.58%', at:'2026-06-19 09:18', st:'生产中'},
+  {bt:'RB-2606-0618-03', sku:'GP-1001-BK', line:'L-ASM-01', qty:488000, ok:486012, ng:1988, rate:'99.59%', at:'2026-06-19 07:58', st:'已完工'},
+  {bt:'RB-2606-0617-04', sku:'GP-1003-RD', line:'L-ASM-03', qty:412000, ok:409940, ng:2060, rate:'99.50%', at:'2026-06-18 16:40', st:'已完工'},
+  {bt:'RB-2606-0617-05', sku:'IP-2026-04-GF', line:'L-ASM-03', qty:32000, ok:31680, ng:320, rate:'99.00%', at:'2026-06-18 14:12', st:'关注'},
+  {bt:'RB-2606-0616-06', sku:'GP-2001-BK', line:'L-ASM-04', qty:640000, ok:636800, ng:3200, rate:'99.50%', at:'2026-06-17 15:20', st:'已完工'},
+  {bt:'RB-2606-0615-07', sku:'IP-2026-01-AN', line:'L-ASM-01', qty:368000, ok:365824, ng:2176, rate:'99.41%', at:'2026-06-16 10:36', st:'已完工'},
+  {bt:'RB-2606-0615-08', sku:'GP-1001-BK', line:'L-ASM-02', qty:742000, ok:738636, ng:3364, rate:'99.55%', at:'2026-06-15 16:08', st:'已完工'},
+  {bt:'RB-2606-0614-09', sku:'IP-2026-03-GS', line:'L-ASM-02', qty:142000, ok:141148, ng:852, rate:'99.40%', at:'2026-06-14 11:24', st:'已完工'},
+  {bt:'RB-2606-0619-10', sku:'GP-1002-BL', line:'L-ASM-02', qty:86000, ok:0, ng:0, rate:'—', at:'—', st:'待上机'},
+  {bt:'RB-2606-0620-11', sku:'IP-2026-05-CP', line:'L-ASM-02', qty:120000, ok:0, ng:0, rate:'—', at:'—', st:'待上机'},
+  {bt:'RB-2606-0620-12', sku:'GP-2002-BL', line:'L-ASM-04', qty:140000, ok:0, ng:0, rate:'—', at:'—', st:'待上机'},
+  {bt:'RB-2606-0619-13', sku:'IP-2026-03-GS', line:'L-ASM-02', qty:96000, ok:0, ng:0, rate:'—', at:'—', st:'待上机'},
+  {bt:'RB-2606-0618-14', sku:'NB-2001-A5', line:'L-NB-01', qty:0, ok:0, ng:0, rate:'—', at:'—', st:'待上机'}
+];
+
+var INSPDET = [
+  {sn:'VI-2606-084213', bt:'RB-2606-0618-01', sku:'GP-1001-BK', dims:14, ok:14, result:'合格', cause:'—', st:'已入库', at:'2026-06-19 09:22'},
+  {sn:'VI-2606-084214', bt:'RB-2606-0618-01', sku:'GP-1001-BK', dims:14, ok:14, result:'合格', st:'已入库', cause:'—', at:'2026-06-19 09:22'},
+  {sn:'VI-2606-084215', bt:'RB-2606-0618-01', sku:'GP-1001-BK', dims:14, ok:13, result:'不合格', cause:'墨水气泡', st:'已拦截', at:'2026-06-19 09:22'},
+  {sn:'VI-2606-084216', bt:'RB-2606-0618-01', sku:'GP-1001-BK', dims:14, ok:14, result:'合格', st:'已入库', cause:'—', at:'2026-06-19 09:22'},
+  {sn:'VI-2606-084217', bt:'RB-2606-0618-01', sku:'GP-1001-BK', dims:14, ok:13, result:'不合格', cause:'管壁划痕', st:'已拦截', at:'2026-06-19 09:22'},
+  {sn:'VI-2606-084218', bt:'RB-2606-0618-01', sku:'GP-1001-BK', dims:14, ok:14, result:'合格', st:'已入库', cause:'—', at:'2026-06-19 09:23'},
+  {sn:'VI-2606-084219', bt:'RB-2606-0618-01', sku:'GP-1001-BK', dims:14, ok:14, result:'合格', st:'已入库', cause:'—', at:'2026-06-19 09:23'},
+  {sn:'VI-2606-084220', bt:'RB-2606-0618-01', sku:'GP-1001-BK', dims:14, ok:13, result:'不合格', cause:'球珠同心度超差', st:'已拦截', at:'2026-06-19 09:23'},
+  {sn:'VI-2606-084221', bt:'RB-2606-0618-02', sku:'IP-2026-04-SP', dims:14, ok:14, result:'合格', st:'已入库', cause:'—', at:'2026-06-19 09:18'},
+  {sn:'VI-2606-084222', bt:'RB-2606-0618-02', sku:'IP-2026-04-SP', dims:14, ok:14, result:'合格', st:'已入库', cause:'—', at:'2026-06-19 09:18'},
+  {sn:'VI-2606-084223', bt:'RB-2606-0618-02', sku:'IP-2026-04-SP', dims:14, ok:13, result:'不合格', cause:'出墨口间隙超差', st:'已拦截', at:'2026-06-19 09:18'},
+  {sn:'VI-2606-084224', bt:'RB-2606-0618-02', sku:'IP-2026-04-SP', dims:14, ok:14, result:'合格', st:'已入库', cause:'—', at:'2026-06-19 09:19'},
+  {sn:'VI-2606-084225', bt:'RB-2606-0618-02', sku:'IP-2026-04-SP', dims:14, ok:14, result:'合格', st:'已入库', cause:'—', at:'2026-06-19 09:19'},
+  {sn:'VI-2606-084226', bt:'RB-2606-0617-04', sku:'GP-1003-RD', dims:14, ok:14, result:'合格', st:'已入库', cause:'—', at:'2026-06-18 16:38'},
+  {sn:'VI-2606-084227', bt:'RB-2606-0617-04', sku:'GP-1003-RD', dims:14, ok:13, result:'不合格', cause:'封油高度超差', st:'已拦截', at:'2026-06-18 16:38'},
+  {sn:'VI-2606-084228', bt:'RB-2606-0617-04', sku:'GP-1003-RD', dims:14, ok:14, result:'合格', st:'已入库', cause:'—', at:'2026-06-18 16:39'},
+  {sn:'VI-2606-084229', bt:'RB-2606-0617-05', sku:'IP-2026-04-GF', dims:14, ok:13, result:'不合格', cause:'墨水柱长度不足', st:'已拦截', at:'2026-06-18 14:10'},
+  {sn:'VI-2606-084230', bt:'RB-2606-0617-05', sku:'IP-2026-04-GF', dims:14, ok:14, result:'合格', st:'已入库', cause:'—', at:'2026-06-18 14:10'},
+  {sn:'VI-2606-084231', bt:'RB-2606-0616-06', sku:'GP-2001-BK', dims:14, ok:14, result:'合格', st:'已入库', cause:'—', at:'2026-06-17 15:18'},
+  {sn:'VI-2606-084232', bt:'RB-2606-0616-06', sku:'GP-2001-BK', dims:14, ok:13, result:'不合格', cause:'标识印刷不清', st:'已拦截', at:'2026-06-17 15:18'}
+];
+
+var DOSSIER = [
+  {sn:'VI-2606-084213', sku:'GP-1001-BK', bt:'RB-2606-0618-01', steps:6, result:'合格', st:'已闭环', at:'2026-06-19 09:22'},
+  {sn:'VI-2606-084214', sku:'GP-1001-BK', bt:'RB-2606-0618-01', steps:6, result:'合格', st:'已闭环', at:'2026-06-19 09:22'},
+  {sn:'VI-2606-084215', sku:'GP-1001-BK', bt:'RB-2606-0618-01', steps:6, result:'不合格', st:'已闭环', at:'2026-06-19 09:22'},
+  {sn:'VI-2606-084217', sku:'GP-1001-BK', bt:'RB-2606-0618-01', steps:6, result:'不合格', st:'已闭环', at:'2026-06-19 09:22'},
+  {sn:'VI-2606-084220', sku:'GP-1001-BK', bt:'RB-2606-0618-01', steps:6, result:'不合格', st:'已闭环', at:'2026-06-19 09:23'},
+  {sn:'VI-2606-084221', sku:'IP-2026-04-SP', bt:'RB-2606-0618-02', steps:6, result:'合格', st:'已闭环', at:'2026-06-19 09:18'},
+  {sn:'VI-2606-084223', sku:'IP-2026-04-SP', bt:'RB-2606-0618-02', steps:6, result:'不合格', st:'未闭环', at:'2026-06-19 09:18'},
+  {sn:'VI-2606-084226', sku:'GP-1003-RD', bt:'RB-2606-0617-04', steps:6, result:'合格', st:'已闭环', at:'2026-06-18 16:38'},
+  {sn:'VI-2606-084227', sku:'GP-1003-RD', bt:'RB-2606-0617-04', steps:6, result:'不合格', st:'未闭环', at:'2026-06-18 16:38'},
+  {sn:'VI-2606-084229', sku:'IP-2026-04-GF', bt:'RB-2606-0617-05', steps:6, result:'不合格', st:'未闭环', at:'2026-06-18 14:10'},
+  {sn:'VI-2606-084230', sku:'IP-2026-04-GF', bt:'RB-2606-0617-05', steps:6, result:'合格', st:'已闭环', at:'2026-06-18 14:10'},
+  {sn:'VI-2606-084231', sku:'GP-2001-BK', bt:'RB-2606-0616-06', steps:6, result:'合格', st:'已闭环', at:'2026-06-17 15:18'},
+  {sn:'VI-2606-084232', sku:'GP-2001-BK', bt:'RB-2606-0616-06', steps:6, result:'不合格', st:'已闭环', at:'2026-06-17 15:18'},
+  {sn:'VI-2606-084118', sku:'IP-2026-01-AN', bt:'RB-2606-0615-07', steps:6, result:'合格', st:'已闭环', at:'2026-06-16 10:34'},
+  {sn:'VI-2606-084119', sku:'IP-2026-01-AN', bt:'RB-2606-0615-07', steps:6, result:'不合格', st:'已闭环', at:'2026-06-16 10:34'},
+  {sn:'VI-2606-084036', sku:'IP-2026-03-GS', bt:'RB-2606-0614-09', steps:6, result:'合格', st:'已闭环', at:'2026-06-14 11:22'}
+];
+
+var DEFECT = [
+  {no:'DF-2606-0419-01', bt:'RB-2606-0618-02', dim:'出墨口间隙', cnt:260, cause:'笔头座加工尺寸漂移', act:'调整笔头座加工参数并复检', st:'待处置', at:'2026-06-19 09:20'},
+  {no:'DF-2606-0419-02', bt:'RB-2606-0618-01', dim:'墨水气泡', cnt:860, cause:'灌墨真空度不足', act:'提升真空度至 -0.09 MPa', st:'已处置', at:'2026-06-19 09:05'},
+  {no:'DF-2606-0419-03', bt:'RB-2606-0617-05', dim:'墨水柱长度', cnt:320, cause:'灌墨量控制偏差', act:'校准灌墨泵流量', st:'待处置', at:'2026-06-18 14:12'},
+  {no:'DF-2606-0419-04', bt:'RB-2606-0618-01', dim:'管壁划痕', cnt:420, cause:'输送通道摩擦', act:'更换输送通道导条', st:'已处置', at:'2026-06-19 08:46'},
+  {no:'DF-2606-0418-05', bt:'RB-2606-0617-04', dim:'封油高度', cnt:380, cause:'封油参数漂移', act:'重设封油高度参数', st:'待处置', at:'2026-06-18 16:40'},
+  {no:'DF-2606-0418-06', bt:'RB-2606-0617-04', dim:'球珠同心度', cnt:240, cause:'装配偏心', act:'更换笔头装配夹具', st:'已处置', at:'2026-06-18 15:22'},
+  {no:'DF-2606-0418-07', bt:'RB-2606-0616-06', dim:'标识印刷不清', cnt:180, cause:'喷码机喷嘴堵塞', act:'清洗喷嘴并重新校验', st:'已处置', at:'2026-06-17 16:10'},
+  {no:'DF-2606-0417-08', bt:'RB-2606-0616-06', dim:'笔芯外径', cnt:320, cause:'注塑模具磨损', act:'更换模具并首件确认', st:'已处置', at:'2026-06-17 14:30'},
+  {no:'DF-2606-0417-09', bt:'RB-2606-0615-07', dim:'笔芯弯曲度', cnt:160, cause:'冷却定型不足', act:'延长冷却时间 2 秒', st:'已处置', at:'2026-06-16 11:02'},
+  {no:'DF-2606-0417-10', bt:'RB-2606-0615-07', dim:'断墨缺陷', cnt:420, cause:'墨柱离心脱气不充分', act:'提高脱气转速', st:'已处置', at:'2026-06-16 10:18'},
+  {no:'DF-2606-0416-11', bt:'RB-2606-0615-08', dim:'油墨渗漏', cnt:280, cause:'尾部封油不良', act:'调整封油温度与时间', st:'已处置', at:'2026-06-15 17:26'},
+  {no:'DF-2606-0416-12', bt:'RB-2606-0615-08', dim:'管壁透明度', cnt:120, cause:'原料批次差异', act:'切换来料批次', st:'已处置', at:'2026-06-15 16:40'},
+  {no:'DF-2606-0415-13', bt:'RB-2606-0614-09', dim:'笔芯总长', cnt:96, cause:'注塑飞边', act:'修整模具分型面', st:'已处置', at:'2026-06-14 12:10'},
+  {no:'DF-2606-0415-14', bt:'RB-2606-0614-09', dim:'笔头球珠直径', cnt:64, cause:'球珠来料波动', act:'更换球珠供应商批次', st:'已处置', at:'2026-06-14 11:40'}
+];
+
+var CHGR = [
+  {no:'CR-2606-0419-01', line:'L-ASM-01', from:'GP-1001-BK', to:'IP-2026-04-SP', cost:14, std:20, module:'笔夹模块 A → B', resid:'无', st:'达标', at:'2026-06-19 08:12'},
+  {no:'CR-2606-0419-02', line:'L-ASM-02', from:'IP-2026-03-GS', to:'GP-1002-BL', cost:9, std:20, module:'笔夹模块 C → A', resid:'无', st:'达标', at:'2026-06-19 08:36'},
+  {no:'CR-2606-0419-03', line:'L-NB-01', from:'IP-2026-02-MS', to:'NB-2001-A5', cost:6, std:18, module:'配页模块 文创 → 普通', resid:'无', st:'达标', at:'2026-06-19 07:50'},
+  {no:'CR-2606-0419-04', line:'L-ASM-03', from:'GP-1003-RD', to:'IP-2026-04-GF', cost:13, std:20, module:'笔夹模块 A → 礼盒专用', resid:'有（已清线）', st:'达标', at:'2026-06-19 08:04'},
+  {no:'CR-2606-0419-05', line:'L-NB-02', from:'NB-2002-B5', to:'NB-2003-A4', cost:11, std:18, module:'配页模块 B5 → A4', resid:'无', st:'达标', at:'2026-06-19 08:28'},
+  {no:'CR-2606-0419-06', line:'L-ASM-04', from:'GP-2001-BK', to:'GP-2002-BL', cost:8, std:20, module:'笔夹模块 A → A', resid:'无', st:'达标', at:'2026-06-19 07:42'},
+  {no:'CR-2606-0418-07', line:'L-ASM-01', from:'IP-2026-04-SP', to:'GP-1001-BK', cost:12, std:20, module:'笔夹模块 B → A', resid:'无', st:'达标', at:'2026-06-18 20:10'},
+  {no:'CR-2606-0418-08', line:'L-ASM-02', from:'GP-1001-BK', to:'IP-2026-03-GS', cost:15, std:20, module:'笔夹模块 A → C', resid:'有（已清线）', st:'达标', at:'2026-06-18 16:20'},
+  {no:'CR-2606-0418-09', line:'L-ASM-03', from:'IP-2026-04-GF', to:'GP-1003-RD', cost:16, std:20, module:'礼盒专用 → A', resid:'无', st:'达标', at:'2026-06-18 12:05'},
+  {no:'CR-2606-0417-10', line:'L-ASM-01', from:'GP-1002-BL', to:'IP-2026-04-SP', cost:22, std:20, module:'笔夹模块 A → B', resid:'有（清线超时）', st:'超时', at:'2026-06-17 15:30'},
+  {no:'CR-2606-0417-11', line:'L-NB-01', from:'NB-2001-A5', to:'IP-2026-02-MS', cost:9, std:18, module:'配页模块 普通 → 文创', resid:'无', st:'达标', at:'2026-06-17 10:14'},
+  {no:'CR-2606-0416-12', line:'L-ASM-04', from:'GP-2002-BL', to:'GP-2001-BK', cost:7, std:20, module:'笔夹模块 A → A', resid:'无', st:'达标', at:'2026-06-16 18:42'},
+  {no:'CR-2606-0416-13', line:'L-ASM-02', from:'IP-2026-01-AN', to:'GP-1001-BK', cost:10, std:20, module:'笔夹模块 D → A', resid:'无', st:'达标', at:'2026-06-16 09:26'},
+  {no:'CR-2606-0415-14', line:'L-ASM-01', from:'GP-1001-BK', to:'IP-2026-01-AN', cost:11, std:20, module:'笔夹模块 A → D', resid:'无', st:'达标', at:'2026-06-15 08:18'}
+];
+
+var SCAN = [
+  {no:'SC-2606-0419-01', line:'L-ASM-01', sku:'IP-2026-04-SP', module:'笔夹模块 B 运动联名色', resid:'未检出', first:'通过', st:'通过', at:'2026-06-19 08:12'},
+  {no:'SC-2606-0419-02', line:'L-ASM-02', sku:'GP-1002-BL', module:'笔夹模块 A 通用', resid:'未检出', first:'通过', st:'通过', at:'2026-06-19 08:36'},
+  {no:'SC-2606-0419-03', line:'L-ASM-03', sku:'IP-2026-04-GF', module:'笔夹模块 礼盒专用', resid:'检出 6 支上一 SKU 残留', first:'——', st:'已拦截', at:'2026-06-19 08:04'},
+  {no:'SC-2606-0419-04', line:'L-ASM-01', sku:'GP-1001-BK', module:'笔夹模块 A 通用', resid:'未检出', first:'通过', st:'通过', at:'2026-06-19 07:26'},
+  {no:'SC-2606-0419-05', line:'L-NB-01', sku:'NB-2001-A5', module:'配页模块 普通款', resid:'未检出', first:'通过', st:'通过', at:'2026-06-19 07:50'},
+  {no:'SC-2606-0419-06', line:'L-NB-02', sku:'NB-2003-A4', module:'配页模块 A4', resid:'未检出', first:'通过', st:'通过', at:'2026-06-19 08:28'},
+  {no:'SC-2606-0419-07', line:'L-ASM-04', sku:'GP-2002-BL', module:'笔夹模块 A 通用', resid:'未检出', first:'通过', st:'通过', at:'2026-06-19 07:42'},
+  {no:'SC-2606-0418-08', line:'L-ASM-01', sku:'GP-1001-BK', module:'笔夹模块 A 通用', resid:'未检出', first:'通过', st:'通过', at:'2026-06-18 20:10'},
+  {no:'SC-2606-0418-09', line:'L-ASM-02', sku:'IP-2026-03-GS', module:'笔夹模块 C 国潮联名色', resid:'检出 3 支上一 SKU 残留', first:'——', st:'已拦截', at:'2026-06-18 16:20'},
+  {no:'SC-2606-0418-10', line:'L-ASM-03', sku:'GP-1003-RD', module:'笔夹模块 A 通用', resid:'未检出', first:'通过', st:'通过', at:'2026-06-18 12:05'},
+  {no:'SC-2606-0417-11', line:'L-ASM-01', sku:'IP-2026-04-SP', module:'笔夹模块 B 运动联名色', resid:'未检出', first:'通过', st:'通过', at:'2026-06-17 15:30'},
+  {no:'SC-2606-0417-12', line:'L-NB-01', sku:'IP-2026-02-MS', module:'配页模块 文创款', resid:'未检出', first:'通过', st:'通过', at:'2026-06-17 10:14'},
+  {no:'SC-2606-0416-13', line:'L-ASM-04', sku:'GP-2001-BK', module:'笔夹模块 A 通用', resid:'未检出', first:'通过', st:'通过', at:'2026-06-16 18:42'},
+  {no:'SC-2606-0416-14', line:'L-ASM-02', sku:'GP-1001-BK', module:'笔夹模块 A 通用', resid:'未检出', first:'通过', st:'通过', at:'2026-06-16 09:26'},
+  {no:'SC-2606-0415-15', line:'L-ASM-01', sku:'IP-2026-01-AN', module:'笔夹模块 D 动漫联名色', resid:'未检出', first:'通过', st:'通过', at:'2026-06-15 08:18'},
+  {no:'SC-2606-0415-16', line:'L-ASM-02', sku:'GP-1001-BK', module:'笔夹模块 A 通用', resid:'未检出', first:'通过', st:'通过', at:'2026-06-15 06:40'}
+];
+
+var PRINTBT = [
+  {bt:'PB-2606-0618-01', ip:'IP-2026-03', part:'封面主色 朱红', std:'C0 M85 Y90 K0', de:'1.2', verdict:'合格', st:'已完工'},
+  {bt:'PB-2606-0618-02', ip:'IP-2026-03', part:'内页辅色 米黄', std:'C0 M8 Y22 K0', de:'1.8', verdict:'合格', st:'已完工'},
+  {bt:'PB-2606-0618-03', ip:'IP-2026-02', part:'封面主色 青绿', std:'C72 M12 Y48 K0', de:'1.6', verdict:'合格', st:'已完工'},
+  {bt:'PB-2606-0618-04', ip:'IP-2026-02', part:'图案细节 墨黑', std:'C0 M0 Y0 K100', de:'2.4', verdict:'不合格', st:'待处置'},
+  {bt:'PB-2606-0618-05', ip:'IP-2026-04', part:'封面主色 荧光橙', std:'C0 M62 Y92 K0', de:'2.9', verdict:'不合格', st:'待处置'},
+  {bt:'PB-2606-0618-06', ip:'IP-2026-01', part:'封面主色 亮黄', std:'C0 M12 Y95 K0', de:'1.1', verdict:'合格', st:'已完工'},
+  {bt:'PB-2606-0618-07', ip:'IP-2026-05', part:'封面主色 浅蓝', std:'C48 M6 Y0 K0', de:'1.4', verdict:'合格', st:'已完工'},
+  {bt:'PB-2606-0617-08', ip:'IP-2026-02', part:'封面主色 青绿', std:'C72 M12 Y48 K0', de:'1.3', verdict:'合格', st:'已完工'},
+  {bt:'PB-2606-0617-09', ip:'IP-2026-03', part:'封面主色 朱红', std:'C0 M85 Y90 K0', de:'1.5', verdict:'合格', st:'已完工'},
+  {bt:'PB-2606-0616-10', ip:'IP-2026-01', part:'封面主色 亮黄', std:'C0 M12 Y95 K0', de:'1.7', verdict:'合格', st:'已完工'},
+  {bt:'PB-2606-0616-11', ip:'IP-2026-01', part:'图案细节 墨黑', std:'C0 M0 Y0 K100', de:'2.1', verdict:'不合格', st:'已返工'},
+  {bt:'PB-2606-0615-12', ip:'IP-2026-05', part:'封面主色 浅蓝', std:'C48 M6 Y0 K0', de:'1.9', verdict:'合格', st:'已完工'}
+];
+
+var COLOR = [
+  {no:'CL-2606-0419-01', bt:'PB-2606-0618-01', part:'封面主色 朱红', std:'C0 M85 Y90 K0', mea:'C0 M86 Y91 K0', de:'1.2', verdict:'合格', at:'2026-06-19 09:20'},
+  {no:'CL-2606-0419-02', bt:'PB-2606-0618-02', part:'内页辅色 米黄', std:'C0 M8 Y22 K0', mea:'C0 M9 Y24 K0', de:'1.8', verdict:'合格', at:'2026-06-19 09:16'},
+  {no:'CL-2606-0419-03', bt:'PB-2606-0618-03', part:'封面主色 青绿', std:'C72 M12 Y48 K0', mea:'C73 M13 Y49 K0', de:'1.6', verdict:'合格', at:'2026-06-19 09:12'},
+  {no:'CL-2606-0419-04', bt:'PB-2606-0618-04', part:'图案细节 墨黑', std:'C0 M0 Y0 K100', mea:'C3 M2 Y1 K98', de:'2.4', verdict:'不合格', at:'2026-06-19 09:08'},
+  {no:'CL-2606-0419-05', bt:'PB-2606-0618-05', part:'封面主色 荧光橙', std:'C0 M62 Y92 K0', mea:'C2 M64 Y94 K0', de:'2.9', verdict:'不合格', at:'2026-06-19 09:04'},
+  {no:'CL-2606-0419-06', bt:'PB-2606-0618-06', part:'封面主色 亮黄', std:'C0 M12 Y95 K0', mea:'C0 M13 Y96 K0', de:'1.1', verdict:'合格', at:'2026-06-19 08:58'},
+  {no:'CL-2606-0419-07', bt:'PB-2606-0618-07', part:'封面主色 浅蓝', std:'C48 M6 Y0 K0', mea:'C49 M7 Y0 K0', de:'1.4', verdict:'合格', at:'2026-06-19 08:52'},
+  {no:'CL-2606-0418-08', bt:'PB-2606-0617-08', part:'封面主色 青绿', std:'C72 M12 Y48 K0', mea:'C72 M12 Y48 K0', de:'1.3', verdict:'合格', at:'2026-06-18 17:30'},
+  {no:'CL-2606-0418-09', bt:'PB-2606-0617-09', part:'封面主色 朱红', std:'C0 M85 Y90 K0', mea:'C0 M85 Y90 K0', de:'1.5', verdict:'合格', at:'2026-06-18 17:24'},
+  {no:'CL-2606-0417-10', bt:'PB-2606-0616-10', part:'封面主色 亮黄', std:'C0 M12 Y95 K0', mea:'C0 M13 Y95 K0', de:'1.7', verdict:'合格', at:'2026-06-17 16:40'},
+  {no:'CL-2606-0417-11', bt:'PB-2606-0616-11', part:'图案细节 墨黑', std:'C0 M0 Y0 K100', mea:'C5 M3 Y2 K97', de:'2.1', verdict:'不合格', at:'2026-06-17 16:34'},
+  {no:'CL-2606-0416-12', bt:'PB-2606-0615-12', part:'封面主色 浅蓝', std:'C48 M6 Y0 K0', mea:'C48 M6 Y1 K0', de:'1.9', verdict:'合格', at:'2026-06-16 15:20'},
+  {no:'CL-2606-0416-13', bt:'PB-2606-0615-12', part:'封面主色 浅蓝', std:'C48 M6 Y0 K0', mea:'C48 M6 Y1 K0', de:'1.6', verdict:'合格', at:'2026-06-16 15:14'},
+  {no:'CL-2606-0416-14', bt:'PB-2606-0615-12', part:'内页辅色 米黄', std:'C0 M8 Y22 K0', mea:'C0 M8 Y22 K0', de:'1.2', verdict:'合格', at:'2026-06-16 15:08'},
+  {no:'CL-2606-0415-15', bt:'PB-2606-0618-01', part:'封面主色 朱红', std:'C0 M85 Y90 K0', mea:'C0 M84 Y89 K0', de:'1.4', verdict:'合格', at:'2026-06-15 09:40'},
+  {no:'CL-2606-0415-16', bt:'PB-2606-0618-03', part:'封面主色 青绿', std:'C72 M12 Y48 K0', mea:'C71 M12 Y47 K0', de:'1.5', verdict:'合格', at:'2026-06-15 09:32'}
+];
+
+var EQUIP = [
+  {code:'EQ-IM-01', nm:'笔杆注塑机 IM-01', ty:'注塑设备', line:'L-ASM-01', st:'正常', rate:96},
+  {code:'EQ-IM-02', nm:'笔杆注塑机 IM-02', ty:'注塑设备', line:'L-ASM-01', st:'正常', rate:95},
+  {code:'EQ-IM-03', nm:'笔杆注塑机 IM-03', ty:'注塑设备', line:'L-ASM-02', st:'正常', rate:94},
+  {code:'EQ-AS-01', nm:'笔芯装配机 AS-01', ty:'装配设备', line:'L-ASM-01', st:'正常', rate:97},
+  {code:'EQ-AS-02', nm:'笔芯装配机 AS-02', ty:'装配设备', line:'L-ASM-01', st:'正常', rate:96},
+  {code:'EQ-AS-03', nm:'笔芯装配机 AS-03', ty:'装配设备', line:'L-ASM-02', st:'正常', rate:95},
+  {code:'EQ-VI-01', nm:'AI 视觉检测机 VI-01', ty:'检测设备', line:'L-ASM-01', st:'正常', rate:99},
+  {code:'EQ-VI-02', nm:'AI 视觉检测机 VI-02', ty:'检测设备', line:'L-ASM-02', st:'关注', rate:91},
+  {code:'EQ-VI-03', nm:'AI 视觉检测机 VI-03', ty:'检测设备', line:'L-ASM-03', st:'正常', rate:98},
+  {code:'EQ-AM-01', nm:'成品组装线 1', ty:'组装线', line:'L-ASM-01', st:'正常', rate:96},
+  {code:'EQ-AM-02', nm:'成品组装线 2', ty:'组装线', line:'L-ASM-02', st:'正常', rate:94},
+  {code:'EQ-AM-03', nm:'成品组装线 3', ty:'组装线', line:'L-ASM-03', st:'关注', rate:88},
+  {code:'EQ-AM-04', nm:'成品组装线 4', ty:'组装线', line:'L-ASM-04', st:'正常', rate:93},
+  {code:'EQ-PR-01', nm:'本册印刷机 PR-01', ty:'印刷设备', line:'L-NB-01', st:'正常', rate:92},
+  {code:'EQ-PF-01', nm:'本册配页机 PF-01', ty:'配页设备', line:'L-NB-01', st:'正常', rate:90},
+  {code:'EQ-PK-01', nm:'包装线 PK-01', ty:'包装设备', line:'L-NB-01', st:'正常', rate:95}
+];
+
+var MATS = [
+  {code:'MT-PEN-BK', nm:'笔杆料斗 黑色 IP 无印', cat:'注塑料件', unit:'个', safe:120000, sup:'自制注塑车间', st:'启用'},
+  {code:'MT-PEN-BL', nm:'笔杆料斗 蓝色', cat:'注塑料件', unit:'个', safe:100000, sup:'自制注塑车间', st:'启用'},
+  {code:'MT-PEN-CP', nm:'笔杆料斗 校园文创色', cat:'注塑料件', unit:'个', safe:100000, sup:'自制注塑车间', st:'启用'},
+  {code:'MT-INK-BK', nm:'中性笔墨水 黑色 0.5', cat:'油墨', unit:'ml', safe:120000, sup:'苏州三菱墨水', st:'启用'},
+  {code:'MT-INK-BL', nm:'中性笔墨水 蓝色 0.5', cat:'油墨', unit:'ml', safe:80000, sup:'苏州三菱墨水', st:'启用'},
+  {code:'MT-INK-RD', nm:'中性笔墨水 红色 0.5', cat:'油墨', unit:'ml', safe:80000, sup:'苏州三菱墨水', st:'启用'},
+  {code:'MT-INK-BL-P', nm:'圆珠笔油墨 蓝色', cat:'油墨', unit:'ml', safe:100000, sup:'苏州三菱墨水', st:'启用'},
+  {code:'MT-BALL-05', nm:'笔头球珠 φ0.50', cat:'精密件', unit:'颗', safe:2000000, sup:'昆山精密钢球', st:'启用'},
+  {code:'MT-BALL-07', nm:'笔头球珠 φ0.70', cat:'精密件', unit:'颗', safe:1500000, sup:'昆山精密钢球', st:'启用'},
+  {code:'MT-REF-05', nm:'笔芯管 φ3.20', cat:'精密件', unit:'支', safe:1500000, sup:'东莞精塑', st:'启用'},
+  {code:'MT-CLP-A', nm:'笔夹模块 A 通用', cat:'组装模块', unit:'个', safe:120000, sup:'自制组装车间', st:'启用'},
+  {code:'MT-CLP-B', nm:'笔夹模块 B 运动联名色', cat:'组装模块', unit:'个', safe:60000, sup:'自制组装车间', st:'启用'},
+  {code:'MT-CLP-C', nm:'笔夹模块 C 国潮联名色', cat:'组装模块', unit:'个', safe:60000, sup:'自制组装车间', st:'启用'},
+  {code:'MT-CLP-D', nm:'笔夹模块 D 动漫联名色', cat:'组装模块', unit:'个', safe:60000, sup:'自制组装车间', st:'启用'},
+  {code:'MT-GIFT-BOX', nm:'礼盒包装套件 运动联名', cat:'包装材料', unit:'套', safe:60000, sup:'宁波鸿印包装', st:'启用'},
+  {code:'MT-PAPER-80', nm:'涂布纸卷 80g', cat:'纸张', unit:'张', safe:150000, sup:'金光纸业', st:'启用'},
+  {code:'MT-PAPER-70', nm:'涂布纸卷 70g', cat:'纸张', unit:'张', safe:100000, sup:'金光纸业', st:'启用'},
+  {code:'MT-COVER-A5', nm:'封面板 A5 普通款', cat:'包装材料', unit:'张', safe:120000, sup:'宁波鸿印包装', st:'启用'},
+  {code:'MT-COVER-MS', nm:'封面板 A5 博物馆文创', cat:'包装材料', unit:'张', safe:60000, sup:'宁波鸿印包装', st:'启用'},
+  {code:'MT-COVER-B5', nm:'封面板 B5 普通款', cat:'包装材料', unit:'张', safe:80000, sup:'宁波鸿印包装', st:'启用'}
+];
+
+var ROUTES = [
+  {code:'RT-GP-01', sku:'GP-1001-BK', nm:'普通中性笔工艺路线', steps:6, takt:'18 秒/支', stations:'注塑 / 装配 / 检测 / 组装 / 包装', st:'启用'},
+  {code:'RT-GP-02', sku:'GP-1002-BL', nm:'普通中性笔工艺路线', steps:6, takt:'18 秒/支', stations:'注塑 / 装配 / 检测 / 组装 / 包装', st:'启用'},
+  {code:'RT-GP-03', sku:'GP-1003-RD', nm:'普通中性笔工艺路线', steps:6, takt:'18 秒/支', stations:'注塑 / 装配 / 检测 / 组装 / 包装', st:'启用'},
+  {code:'RT-IP-01', sku:'IP-2026-04-SP', nm:'IP 联名中性笔工艺路线', steps:8, takt:'22 秒/支', stations:'注塑 / 装配 / 检测 / 联名模块 / 组装 / 包装', st:'启用'},
+  {code:'RT-IP-02', sku:'IP-2026-03-GS', nm:'IP 联名中性笔工艺路线', steps:8, takt:'22 秒/支', stations:'注塑 / 装配 / 检测 / 联名模块 / 组装 / 包装', st:'启用'},
+  {code:'RT-IP-03', sku:'IP-2026-01-AN', nm:'IP 联名中性笔工艺路线', steps:8, takt:'22 秒/支', stations:'注塑 / 装配 / 检测 / 联名模块 / 组装 / 包装', st:'启用'},
+  {code:'RT-NB-01', sku:'NB-2001-A5', nm:'A5 胶装本工艺路线', steps:5, takt:'12 秒/本', stations:'分切 / 印刷 / 配页 / 胶装 / 包装', st:'启用'},
+  {code:'RT-NB-02', sku:'NB-2002-B5', nm:'B5 线圈本工艺路线', steps:5, takt:'14 秒/本', stations:'分切 / 印刷 / 配页 / 打孔穿圈 / 包装', st:'启用'},
+  {code:'RT-NB-03', sku:'NB-2003-A4', nm:'A4 螺旋本工艺路线', steps:5, takt:'16 秒/本', stations:'分切 / 印刷 / 配页 / 打孔穿圈 / 包装', st:'启用'},
+  {code:'RT-IP-04', sku:'IP-2026-02-MS', nm:'IP 联名本册工艺路线', steps:7, takt:'18 秒/本', stations:'分切 / 印刷 / 色差管控 / 配页 / 胶装 / 包装', st:'启用'}
+];
+
+var DIM_NAMES = ['笔芯总长','笔芯外径','笔头球珠直径','笔头座同心度','出墨口间隙','墨水柱长度',
+  '墨水气泡','断墨缺陷','油墨渗漏','封油高度','管壁划痕','管壁透明度','笔芯弯曲度','标识印刷清晰度'];
+var DIM_STD = ['111.0 ± 0.3 mm','φ 3.20 ± 0.05 mm','φ 0.50 ± 0.01 mm','≤ 0.02 mm','0.008-0.018 mm',
+  '≥ 78 mm','0 个（≤0.3 mm）','不允许断柱','不允许渗漏','3.0 ± 0.5 mm','≤ 1.0 mm','≥ 88%','≤ 0.15 mm','100% 可识别'];
+
+var PAGES = {
+  'wo':{
+    t:'生产工单', d:'普通款与 IP 联名款生产工单的执行跟踪', type:'list',
+    act:[{id:'new',l:'+ 新建工单',p:1},{id:'export',l:'导出'}],
+    fl:[{k:'kw',l:'工单号 / SKU',t:'text',ph:'输入工单号或 SKU'},
+        {k:'ty',l:'产品类型',t:'sel',o:['全部','普通款','IP 联名']},
+        {k:'st',l:'工单状态',t:'sel',o:['全部','待排产','生产中','已完工','关注']},
+        {k:'line',l:'产线',t:'sel',o:['全部','L-ASM-01','L-ASM-02','L-ASM-03','L-ASM-04','L-NB-01','L-NB-02']}],
+    cols:[
+      {k:'no',t:'工单号',mono:1,w:'150px'},{k:'sku',t:'SKU',mono:1,w:'132px'},
+      {k:'nm',t:'产品名称',aw:1},{k:'ty',t:'类型',w:'84px'},
+      {k:'qty',t:'工单数量',n:1,w:'104px'},{k:'done',t:'已完工',n:1,w:'104px'},
+      {k:'line',t:'产线',mono:1,w:'92px'},{k:'step',t:'当前工序',w:'104px'},
+      {k:'st',t:'状态',tag:1,w:'76px'}
+    ],
+    rows:WOS,
+    ops:[{id:'view',l:'详情'},{id:'report',l:'报工',c:function(r){return r.st==='生产中'}}],
+    dt:{
+      tt:function(r){return r.no + '  ·  ' + r.sku;},
+      sb:function(r){return [stTag(r.st), '<span>' + esc(r.ty) + '</span>', '<span>' + nf(r.qty) + ' 支/本</span>', '<span>' + esc(r.line) + '</span>'];},
+      tabs:[
+        {n:'工单信息',t:'fields',f:[['工单号','no'],['SKU','sku'],['产品名称','nm',1,1],
+          ['产品类型','ty'],['工单数量','qty',0,1],['已完工','done',0,1],
+          ['生产线','line'],['当前工序','step'],['IP 系列','ip'],['状态',null]]},
+        {n:'工序任务',t:'table',src:'tkByWo',cols:[
+          {k:'no',t:'任务号',mono:1,w:'150px'},{k:'step',t:'工序',w:'110px'},
+          {k:'station',t:'工位',w:'146px'},{k:'qty',t:'数量',n:1,w:'104px'},
+          {k:'done',t:'已完成',n:1,w:'104px'},{k:'st',t:'状态',tag:1,w:'76px'}]},
+        {n:'报工记录',t:'table',src:'rpByWo',cols:[
+          {k:'tm',t:'报工时间',w:'142px'},{k:'step',t:'工序',w:'110px'},
+          {k:'qty',t:'报工量',n:1,w:'92px'},{k:'ok',t:'良品',n:1,w:'92px'},
+          {k:'ng',t:'不良',n:1,w:'76px'},{k:'man',t:'报工人',w:'92px'},{k:'st',t:'状态',tag:1,w:'76px'}]},
+        {n:'物料需求',t:'table',src:'mrByWo',cols:[
+          {k:'no',t:'需求单号',mono:1,w:'150px'},{k:'mat',t:'物料编码',mono:1,w:'132px'},
+          {k:'need',t:'需求量',n:1,w:'104px'},{k:'stock',t:'可用',n:1,w:'104px'},
+          {k:'agv',t:'AGV',mono:1,w:'84px'},{k:'st',t:'状态',tag:1,w:'76px'}]},
+        {n:'操作日志',t:'timeline',src:'logByWo'}
+      ],
+      foot:[{id:'print',l:'打印工单'},{id:'close',l:'关闭'}]
+    }
+  },
+
+  'stask':{
+    t:'工序任务', d:'按工序下发的任务与工位执行情况', type:'list',
+    act:[{id:'refresh',l:'刷新任务'}],
+    fl:[{k:'kw',l:'任务号 / 工单号',t:'text',ph:'输入任务号或工单号'},
+        {k:'step',l:'工序',t:'sel',o:['全部','笔杆注塑','笔芯装配','AI 视觉检测','成品组装','纸张分切','印刷','配本包装','笔夹模块装配']},
+        {k:'st',l:'状态',t:'sel',o:['全部','待执行','生产中','已完工','关注']}],
+    cols:[
+      {k:'no',t:'任务号',mono:1,w:'150px'},{k:'wo',t:'工单号',mono:1,w:'150px'},
+      {k:'step',t:'工序',w:'116px'},{k:'station',t:'工位',w:'146px'},
+      {k:'qty',t:'任务数量',n:1,w:'104px'},{k:'done',t:'已完成',n:1,w:'104px'},
+      {k:'s',t:'计划开始',w:'142px'},{k:'e',t:'计划结束',w:'142px'},{k:'st',t:'状态',tag:1,w:'76px'}
+    ],
+    rows:STASK,
+    ops:[{id:'view',l:'详情'},{id:'report',l:'报工'}]
+  },
+
+  'report':{
+    t:'报工记录', d:'班组与设备自动报工流水及确认状态', type:'list',
+    act:[{id:'new',l:'+ 新增报工',p:1},{id:'confirm',l:'批量确认',s:1}],
+    fl:[{k:'kw',l:'工单号 / 报工人',t:'text',ph:'输入工单号或报工人'},
+        {k:'step',l:'工序',t:'sel',o:['全部','笔杆注塑','笔芯装配','AI 视觉检测','成品组装','印刷','配本包装','笔夹模块装配']},
+        {k:'line',l:'产线',t:'sel',o:['全部','L-ASM-01','L-ASM-02','L-ASM-03','L-ASM-04','L-NB-01','L-NB-02']},
+        {k:'st',l:'状态',t:'sel',o:['全部','已确认','待确认']}],
+    cols:[
+      {k:'tm',t:'报工时间',w:'142px'},{k:'wo',t:'工单号',mono:1,w:'150px'},
+      {k:'step',t:'工序',w:'116px'},{k:'line',t:'产线',mono:1,w:'92px'},
+      {k:'qty',t:'报工量',n:1,w:'92px'},{k:'ok',t:'良品',n:1,w:'92px'},
+      {k:'ng',t:'不良',n:1,w:'76px'},{k:'man',t:'报工人',w:'92px'},{k:'st',t:'状态',tag:1,w:'76px'}
+    ],
+    rows:REPORT,
+    ops:[{id:'view',l:'详情'},{id:'ok',l:'确认',c:function(r){return r.st==='待确认'}}],
+    batch:[{id:'confirm',l:'批量确认'}]
+  },
+
+  'mreq':{
+    t:'物料需求', d:'MES 联动 WMS 生成的物料需求与配送状态', type:'list',
+    act:[{id:'run',l:'🔍 重新计算需求',p:1}],
+    fl:[{k:'kw',l:'需求单号 / 工单号',t:'text',ph:'输入需求单号或工单号'},
+        {k:'st',l:'配送状态',t:'sel',o:['全部','待执行','在途','已签收']}],
+    cols:[
+      {k:'no',t:'需求单号',mono:1,w:'150px'},{k:'wo',t:'工单号',mono:1,w:'150px'},
+      {k:'mat',t:'物料编码',mono:1,w:'132px'},{k:'nm',t:'物料名称',aw:1},
+      {k:'need',t:'需求量',n:1,w:'104px'},{k:'stock',t:'可用量',n:1,w:'104px'},
+      {k:'agv',t:'AGV',mono:1,w:'84px'},{k:'st',t:'状态',tag:1,w:'76px'}
+    ],
+    rows:MREQ,
+    ops:[{id:'view',l:'详情'},{id:'dispatch',l:'派 AGV',c:function(r){return r.st==='待执行'}}]
+  },
+
+  'agv':{
+    t:'AGV 任务', d:'物料从料仓到工位的自动配送任务', type:'list',
+    act:[{id:'dispatch',l:'▶ 重新调度',p:1}],
+    fl:[{k:'kw',l:'AGV 编号 / 载货',t:'text',ph:'输入 AGV 编号'},
+        {k:'st',l:'任务状态',t:'sel',o:['全部','待执行','执行中','在途','已签收']}],
+    cols:[
+      {k:'id',t:'AGV',mono:1,w:'84px'},{k:'from',t:'起点',w:'116px'},
+      {k:'to',t:'终点',w:'142px'},{k:'cargo',t:'载货物料',aw:1},
+      {k:'wt',t:'载重',w:'84px'},{k:'eta',t:'预计/实际',w:'104px'},{k:'st',t:'状态',tag:1,w:'76px'}
+    ],
+    rows:AGV,
+    ops:[{id:'view',l:'详情'},{id:'cancel',l:'取消',dg:1,c:function(r){return r.st==='待执行'}}]
+  },
+
+  'linest':{
+    t:'线边库存', d:'各产线工位旁的物料实时水位与安全库存', type:'list',
+    act:[{id:'refresh',l:'刷新水位'}],
+    fl:[{k:'kw',l:'物料编码 / 名称',t:'text',ph:'输入物料编码'},
+        {k:'line',l:'产线',t:'sel',o:['全部','L-ASM-01','L-ASM-02','L-ASM-03','L-ASM-04','L-NB-01','L-NB-02']},
+        {k:'st',l:'水位',t:'sel',o:['全部','正常','关注','预警']}],
+    cols:[
+      {k:'mat',t:'物料编码',mono:1,w:'132px'},{k:'nm',t:'物料名称',aw:1},
+      {k:'line',t:'产线',mono:1,w:'92px'},{k:'qty',t:'线边数量',n:1,w:'104px'},
+      {k:'safe',t:'安全库存',n:1,w:'104px'},{k:'st',t:'水位',tag:1,w:'76px'}
+    ],
+    rows:LINEST,
+    ops:[{id:'view',l:'明细'},{id:'tf',l:'触发补料'}]
+  },
+
+  'inspbt':{
+    t:'笔芯检测批次', d:'AI 视觉检测按批次的通过率与不良统计', type:'list',
+    act:[{id:'export',l:'导出检测报告'}],
+    fl:[{k:'kw',l:'批次号 / SKU',t:'text',ph:'输入批次号或 SKU'},
+        {k:'st',l:'状态',t:'sel',o:['全部','待上机','生产中','已完工','关注']}],
+    cols:[
+      {k:'bt',t:'检测批次',mono:1,w:'150px'},{k:'sku',t:'SKU',mono:1,w:'132px'},
+      {k:'line',t:'产线',mono:1,w:'92px'},{k:'qty',t:'检测量',n:1,w:'104px'},
+      {k:'ok',t:'良品',n:1,w:'104px'},{k:'ng',t:'不良',n:1,w:'84px'},
+      {k:'rate',t:'良品率',w:'84px'},{k:'at',t:'完成时间',w:'142px'},{k:'st',t:'状态',tag:1,w:'76px'}
+    ],
+    rows:INSPBT,
+    ops:[{id:'view',l:'检测明细'},{id:'export1',l:'导出'}]
+  },
+
+  'inspdet':{
+    t:'检测明细', d:'单支笔芯 14 个质量维度检测结果与单机档案', type:'list',
+    act:[{id:'refresh',l:'刷新检测结果'}],
+    fl:[{k:'kw',l:'档案号 / 批次号',t:'text',ph:'输入档案号或批次号'},
+        {k:'sku',l:'SKU',t:'sel',o:['全部','GP-1001-BK','GP-1003-RD','GP-2001-BK','IP-2026-04-SP','IP-2026-04-GF']},
+        {k:'result',l:'检测结果',t:'sel',o:['全部','合格','不合格']}],
+    cols:[
+      {k:'sn',t:'档案号',mono:1,w:'150px'},{k:'bt',t:'检测批次',mono:1,w:'150px'},
+      {k:'sku',t:'SKU',mono:1,w:'132px'},{k:'dims',t:'检测维度',n:1,w:'92px'},
+      {k:'ok',t:'通过维度',n:1,w:'92px'},{k:'result',t:'检测结果',tag:1,w:'76px'},
+      {k:'cause',t:'不良项',w:'142px'},{k:'at',t:'检测时间',w:'142px'}
+    ],
+    rows:INSPDET,
+    ops:[{id:'view',l:'14 维详情'},{id:'view',l:'溯源'}],
+    dt:{
+      tt:function(r){return r.sn + '  ·  ' + r.sku;},
+      sb:function(r){return [stTag(r.result), '<span>' + r.dims + ' 维检测</span>', '<span>通过 ' + r.ok + ' 项</span>', '<span>' + esc(r.at) + '</span>'];},
+      tabs:[
+        {n:'检测信息',t:'fields',f:[['档案号','sn'],['检测批次','bt'],['SKU','sku'],
+          ['检测维度','dims',0,1],['通过维度','ok',0,1],['检测结果',null],
+          ['不良项','cause'],['检测时间','at']]},
+        {n:'14 维检测结果',t:'table',src:'dimsBySn',cols:[
+          {k:'seq',t:'序',n:1,w:'52px'},{k:'nm',t:'检测维度',w:'168px'},
+          {k:'val',t:'实测值',w:'132px'},{k:'std',t:'判定标准',aw:1},{k:'res',t:'结果',tag:1,w:'76px'}]},
+        {n:'质量档案',t:'timeline',src:'traceBySn'}
+      ],
+      foot:[{id:'print',l:'打印检测档案'},{id:'close',l:'关闭'}]
+    }
+  },
+
+  'dossier':{
+    t:'质量档案', d:'单支笔芯的全工序参数档案与闭环状态', type:'list',
+    act:[{id:'export',l:'导出档案'}],
+    fl:[{k:'kw',l:'档案号 / 批次号',t:'text',ph:'输入档案号'},
+        {k:'result',l:'档案结论',t:'sel',o:['全部','合格','不合格']},
+        {k:'st',l:'闭环状态',t:'sel',o:['全部','未闭环','已闭环']}],
+    cols:[
+      {k:'sn',t:'档案号',mono:1,w:'150px'},{k:'sku',t:'SKU',mono:1,w:'132px'},
+      {k:'bt',t:'检测批次',mono:1,w:'150px'},{k:'steps',t:'工序节点',n:1,w:'92px'},
+      {k:'result',t:'档案结论',tag:1,w:'84px'},{k:'at',t:'生成时间',w:'142px'},{k:'st',t:'状态',tag:1,w:'76px'}
+    ],
+    rows:DOSSIER,
+    ops:[{id:'view',l:'追溯详情'},{id:'export1',l:'导出'}]
+  },
+
+  'defect':{
+    t:'不良处置', d:'按检测维度归集的不良原因与处置措施', type:'list',
+    act:[{id:'export',l:'导出不良分析'}],
+    fl:[{k:'kw',l:'处置单号 / 批次号',t:'text',ph:'输入单号或批次号'},
+        {k:'dim',l:'不良维度',t:'sel',o:['全部','笔芯总长','笔芯外径','笔头球珠直径','笔头座同心度','出墨口间隙','墨水柱长度','墨水气泡','断墨缺陷','油墨渗漏','封油高度','管壁划痕','管壁透明度','笔芯弯曲度','标识印刷清晰度']},
+        {k:'st',l:'处置状态',t:'sel',o:['全部','待处置','已处置']}],
+    cols:[
+      {k:'no',t:'处置单号',mono:1,w:'150px'},{k:'bt',t:'检测批次',mono:1,w:'150px'},
+      {k:'dim',t:'不良维度',w:'132px'},{k:'cnt',t:'不良数',n:1,w:'84px'},
+      {k:'cause',t:'原因分析',aw:1},{k:'act',t:'处置措施',aw:1},
+      {k:'at',t:'发现时间',w:'142px'},{k:'st',t:'状态',tag:1,w:'76px'}
+    ],
+    rows:DEFECT,
+    ops:[{id:'view',l:'详情'},{id:'close1',l:'处置完成',c:function(r){return r.st==='待处置'}}]
+  },
+
+  'chgr':{
+    t:'换产记录', d:'按 SKU 换产的耗时、供料模块切换与残留物料校验', type:'list',
+    act:[{id:'refresh',l:'刷新换产记录'}],
+    fl:[{k:'kw',l:'换产单号 / 产线',t:'text',ph:'输入换产单号或产线'},
+        {k:'line',l:'产线',t:'sel',o:['全部','L-ASM-01','L-ASM-02','L-ASM-03','L-ASM-04','L-NB-01','L-NB-02']},
+        {k:'st',l:'判定',t:'sel',o:['全部','达标','超时']}],
+    cols:[
+      {k:'no',t:'换产单号',mono:1,w:'142px'},{k:'line',t:'产线',mono:1,w:'92px'},
+      {k:'from',t:'换产前 SKU',mono:1,w:'132px'},{k:'to',t:'换产后 SKU',mono:1,w:'132px'},
+      {k:'module',t:'供料模块切换',aw:1},{k:'cost',t:'耗时(分)',n:1,w:'88px'},
+      {k:'std',t:'标准(分)',n:1,w:'84px'},{k:'resid',t:'残留物料',w:'132px'},{k:'st',t:'判定',tag:1,w:'76px'}
+    ],
+    rows:CHGR,
+    ops:[{id:'view',l:'详情'},{id:'edit',l:'备注'}]
+  },
+
+  'scan':{
+    t:'扫码校验', d:'扫码加载 SKU 参数与供料模块一致性、残留物料拦截记录', type:'list',
+    act:[{id:'refresh',l:'刷新扫码记录'}],
+    fl:[{k:'kw',l:'扫码单号 / SKU',t:'text',ph:'输入扫码单号或 SKU'},
+        {k:'line',l:'产线',t:'sel',o:['全部','L-ASM-01','L-ASM-02','L-ASM-03','L-ASM-04','L-NB-01','L-NB-02']},
+        {k:'st',l:'校验结果',t:'sel',o:['全部','通过','已拦截']}],
+    cols:[
+      {k:'no',t:'扫码单号',mono:1,w:'142px'},{k:'line',t:'产线',mono:1,w:'92px'},
+      {k:'sku',t:'目标 SKU',mono:1,w:'132px'},{k:'module',t:'供料模块',aw:1},
+      {k:'resid',t:'残留物料检测',aw:1},{k:'first',t:'首件确认',w:'92px'},
+      {k:'at',t:'扫码时间',w:'142px'},{k:'st',t:'结果',tag:1,w:'76px'}
+    ],
+    rows:SCAN,
+    ops:[{id:'view',l:'详情'},{id:'resume',l:'解除拦截',dg:1,c:function(r){return r.st==='已拦截'}}]
+  },
+
+  'printbt':{
+    t:'印刷批次', d:'IP 联名本册印刷批次与主色色差判定', type:'list',
+    act:[{id:'refresh',l:'刷新印刷批次'}],
+    fl:[{k:'kw',l:'批次号 / IP 系列',t:'text',ph:'输入批次号或 IP 系列'},
+        {k:'ip',l:'IP 系列',t:'sel',o:['全部','IP-2026-01','IP-2026-02','IP-2026-03','IP-2026-04','IP-2026-05']},
+        {k:'verdict',l:'判定',t:'sel',o:['全部','合格','不合格']}],
+    cols:[
+      {k:'bt',t:'印刷批次',mono:1,w:'150px'},{k:'ip',t:'IP 系列',mono:1,w:'116px'},
+      {k:'part',t:'印刷部位',aw:1},{k:'std',t:'标准色',mono:1,w:'132px'},
+      {k:'de',t:'实测 ΔE',n:1,w:'92px'},{k:'verdict',t:'判定',tag:1,w:'76px'},
+      {k:'st',t:'批次状态',tag:1,w:'76px'}
+    ],
+    rows:PRINTBT,
+    ops:[{id:'view',l:'测色记录'},{id:'retry',l:'返工',dg:1,c:function(r){return r.verdict==='不合格'}}]
+  },
+
+  'color':{
+    t:'测色记录', d:'逐版测色标准值与实测值的 ΔE 比对记录', type:'list',
+    act:[{id:'export',l:'导出测色记录'}],
+    fl:[{k:'kw',l:'测色单号 / 批次号',t:'text',ph:'输入测色单号'},
+        {k:'verdict',l:'判定',t:'sel',o:['全部','合格','不合格']}],
+    cols:[
+      {k:'no',t:'测色单号',mono:1,w:'150px'},{k:'bt',t:'印刷批次',mono:1,w:'150px'},
+      {k:'part',t:'印刷部位',aw:1},{k:'std',t:'标准色',mono:1,w:'132px'},
+      {k:'mea',t:'实测色',mono:1,w:'132px'},{k:'de',t:'ΔE',n:1,w:'76px'},
+      {k:'at',t:'测色时间',w:'142px'},{k:'verdict',t:'判定',tag:1,w:'76px'}
+    ],
+    rows:COLOR,
+    ops:[{id:'view',l:'详情'},{id:'ok',l:'复核通过',c:function(r){return r.verdict==='不合格'}}]
+  },
+
+  'equip':{
+    t:'设备台账', d:'注塑、装配、检测与印刷设备台账及效率', type:'list',
+    act:[{id:'refresh',l:'刷新设备状态'}],
+    fl:[{k:'kw',l:'设备编码 / 名称',t:'text',ph:'输入设备编码'},
+        {k:'ty',l:'设备类型',t:'sel',o:['全部','注塑设备','装配设备','检测设备','组装线','印刷设备','配页设备','包装设备']},
+        {k:'st',l:'状态',t:'sel',o:['全部','正常','关注','预警','停用']}],
+    cols:[
+      {k:'code',t:'设备编码',mono:1,w:'112px'},{k:'nm',t:'设备名称',aw:1},
+      {k:'ty',t:'设备类型',w:'104px'},{k:'line',t:'所属产线',mono:1,w:'104px'},
+      {k:'st',t:'状态',tag:1,w:'76px'},{k:'rate',t:'效率指数',n:1,w:'92px'}
+    ],
+    rows:EQUIP,
+    ops:[{id:'view',l:'详情'},{id:'edit',l:'编辑'}]
+  },
+
+  'mats':{
+    t:'物料主数据', d:'注塑料件、油墨、精密件与包装材料主数据', type:'list',
+    act:[{id:'new',l:'+ 新增物料',p:1},{id:'export',l:'导出'}],
+    fl:[{k:'kw',l:'物料编码 / 名称',t:'text',ph:'输入物料编码或名称'},
+        {k:'cat',l:'物料类别',t:'sel',o:['全部','注塑料件','油墨','精密件','组装模块','包装材料','纸张']},
+        {k:'st',l:'状态',t:'sel',o:['全部','启用','停用']}],
+    cols:[
+      {k:'code',t:'物料编码',mono:1,w:'132px'},{k:'nm',t:'物料名称',aw:1},
+      {k:'cat',t:'类别',w:'104px'},{k:'unit',t:'单位',w:'60px'},
+      {k:'safe',t:'安全库存',n:1,w:'116px'},{k:'sup',t:'供应商',w:'152px'},{k:'st',t:'状态',tag:1,w:'76px'}
+    ],
+    rows:MATS,
+    ops:[{id:'view',l:'详情'},{id:'edit',l:'编辑'}]
+  },
+
+  'routes':{
+    t:'工艺路线', d:'各 SKU 的工序路线、节拍与工位分配', type:'list',
+    act:[{id:'new',l:'+ 新增路线',p:1}],
+    fl:[{k:'kw',l:'路线编码 / SKU',t:'text',ph:'输入路线编码或 SKU'},
+        {k:'st',l:'状态',t:'sel',o:['全部','启用','停用']}],
+    cols:[
+      {k:'code',t:'路线编码',mono:1,w:'116px'},{k:'sku',t:'SKU',mono:1,w:'132px'},
+      {k:'nm',t:'路线名称',aw:1},{k:'steps',t:'工序数',n:1,w:'84px'},
+      {k:'takt',t:'标准节拍',w:'104px'},{k:'stations',t:'工位分配',aw:1},{k:'st',t:'状态',tag:1,w:'76px'}
+    ],
+    rows:ROUTES,
+    ops:[{id:'view',l:'详情'},{id:'edit',l:'编辑'}]
+  }
+};
+
+var SUB = {
+  tkByWo:function(r){ return STASK.filter(function(t){ return t.wo === r.no; }); },
+  rpByWo:function(r){ return REPORT.filter(function(p){ return p.wo === r.no; }); },
+  mrByWo:function(r){ return MREQ.filter(function(m){ return m.wo === r.no; }); },
+  dimsBySn:function(r){
+    var bad = r.ok < 14 ? (r.cause || '') : '';
+    var idx = -1;
+    for(var i = 0; i < DIM_NAMES.length; i++){ if(DIM_NAMES[i] === bad) idx = i; }
+    return DIM_NAMES.map(function(n, i){
+      var pass = (idx !== i);
+      return {
+        seq:i + 1, nm:n,
+        val:DIM_STD[i].indexOf('≤') === 0 ? '0.013 mm' : (i === 6 ? '0 个' : (i === 0 ? '111.02 mm' : '合规')),
+        std:DIM_STD[i],
+        res:pass ? '合格' : '不合格'
+      };
+    });
+  },
+  traceBySn:function(r){
+    return [
+      {tm:r.at, ti:'AI 视觉检测', bd:'14 维检测完成，通过 ' + r.ok + ' 项，结果 ' + r.result, k:r.result === '合格' ? 'd' : 'a'},
+      {tm:'2026-06-19 09:12', ti:'离心脱气', bd:'转速 2,400 rpm / 时长 90 秒', k:'d'},
+      {tm:'2026-06-19 09:04', ti:'笔头装配', bd:'压装力 168 N / 同心度 0.014 mm', k:'d'},
+      {tm:'2026-06-19 08:56', ti:'墨水灌装', bd:'灌墨量 0.62 ml / 真空度 -0.085 MPa', k:'d'},
+      {tm:'2026-06-19 08:41', ti:'笔杆注塑', bd:'模温 62℃ / 周期 18.4 s', k:'d'}
+    ];
+  },
+  logByWo:function(r){
+    return [
+      {tm:'2026-06-19 09:38', ti:'成品组装报工', bd:'报工 ' + (r.st === '生产中' ? '18,600' : '—') + ' 支，良品率 99.2%', k:'a'},
+      {tm:'2026-06-19 09:24', ti:'AI 视觉检测', bd:'14 维全检完成，不良品自动吹除', k:'d'},
+      {tm:'2026-06-19 08:12', ti:'扫码防错换产', bd:'扫码加载 SKU 参数，供料模块切换完成，首件确认通过', k:'d'},
+      {tm:'2026-06-19 07:20', ti:'物料配送到线', bd:'WMS 联动 AGV 完成物料配送，线边水位恢复正常', k:'d'},
+      {tm:'2026-06-19 06:40', ti:'工单下达', bd:r.sku + ' 工单 ' + nf(r.qty) + ' 支下达至 ' + (r.line || ''), k:'d'}
+    ];
+  }
+};
+/* ==================================================================
+   运行时状态
+   ================================================================== */
+var S = { page:'order-list', q:{}, pg:1, sel:{}, treeSel:{}, soft:{}, wizard:0, calc:null, alloc:null };
+
+/* ==================================================================
+   通用 UI
+   ================================================================== */
+function toast(msg, ty){
+  var box = $('#toasts'); if(!box) return;
+  var d = document.createElement('div');
+  d.className = 'toast ' + (ty || '');
+  var ic = ty === 'e' ? '⚠' : ty === 'w' ? '●' : ty === 'i' ? 'ⓘ' : '✓';
+  d.innerHTML = '<span class="i2">' + ic + '</span><span>' + esc(msg) + '</span>';
+  box.appendChild(d);
+  setTimeout(function(){
+    d.style.transition = '.25s'; d.style.opacity = 0; d.style.transform = 'translateX(14px)';
+    setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 260);
+  }, 3000);
+}
+function openDrawer(){ $('#mask').classList.add('on'); $('#drawer').classList.add('on'); }
+function closeDrawer(){ $('#mask').classList.remove('on'); $('#drawer').classList.remove('on'); }
+function openModal(title, body, foot){
+  $('#mdTitle').textContent = title;
+  $('#mdBody').innerHTML = body;
+  $('#mdFoot').innerHTML = foot || '';
+  $('#modal').classList.add('on');
+  $$('#mdFoot [data-act]').forEach(function(b){
+    b.addEventListener('click', function(){ runModalAct(b.getAttribute('data-act')); });
+  });
+  var x = $('#mdClose'); x.onclick = closeModal;
+}
+function closeModal(){ $('#modal').classList.remove('on'); }
+var modalHandler = null;
+function runModalAct(a){
+  if(modalHandler && modalHandler(a) === false) return;
+  closeModal();
+}
+
+/* ==================================================================
+   导航
+   ================================================================== */
+function renderNav(){
+  var h = '';
+  SYS.nav.forEach(function(g, gi){
+    h += '<div class="grp" data-gi="' + gi + '">' +
+      '<div class="grp-h"><span class="ar">▾</span>' + esc(g.g) + '</div><div class="grp-b">';
+    g.items.forEach(function(it){
+      h += '<div class="nv' + (S.page === it.id ? ' on' : '') + '" data-p="' + it.id + '">' +
+        '<span class="ic">▸</span><span>' + esc(it.n) + '</span>' +
+        (it.bd ? '<span class="bd">' + it.bd + '</span>' : '') + '</div>';
+    });
+    h += '</div></div>';
+  });
+  $('#navHost').innerHTML = h;
+  $$('.grp-h').forEach(function(el){
+    el.addEventListener('click', function(){ el.parentNode.classList.toggle('col'); });
+  });
+  $$('.nv').forEach(function(el){
+    el.addEventListener('click', function(){ go(el.getAttribute('data-p')); });
+  });
+}
+function go(id){
+  S.page = id; S.pg = 1; S.sel = {};
+  var p = PAGES[id];
+  var q = S.q[id];
+  if(!q){ q = S.q[id] = {}; (p.fl || []).forEach(function(f){ q[f.k] = f.t === 'sel' ? '全部' : ''; }); }
+  renderNav();
+  renderPage();
+  $('#pageHost').scrollTop = 0;
+}
+
+/* ==================================================================
+   页面渲染
+   ================================================================== */
+function renderPage(){
+  var p = PAGES[S.page];
+  if(!p) return;
+  var crumb = '<b>' + esc(SYS.org) + '</b><span>›</span><b>' + esc(groupOf(S.page)) + '</b>' +
+    '<span>›</span><span class="cur">' + esc(p.t) + '</span>';
+  $('#crumb').innerHTML = crumb;
+
+  if(p.type === 'list') renderList(p);
+  else if(p.type === 'tree') renderTree(p);
+  else if(p.type === 'board') renderBoard(p);
+  else if(p.type === 'calc') renderCalc(p);
+  else if(p.type === 'wizard') renderWizard(p);
+}
+function groupOf(id){
+  var r = '';
+  SYS.nav.forEach(function(g){ g.items.forEach(function(it){ if(it.id === id) r = g.g; }); });
+  return r;
+}
+
+/* ---------- 过滤 ---------- */
+function filtered(p){
+  var q = S.q[S.page] || {};
+  var rows = p.rows || [];
+  return rows.filter(function(r){
+    for(var k in q){
+      var v = q[k];
+      if(!v || v === '全部') continue;
+      if(k === 'kw'){
+        var hit = Object.keys(r).some(function(kk){
+          return String(r[kk] == null ? '' : r[kk]).toLowerCase().indexOf(String(v).toLowerCase()) >= 0;
+        });
+        if(!hit) return false;
+      } else {
+        if(String(r[k] == null ? '' : r[k]) !== String(v)) return false;
+      }
+    }
+    return true;
+  });
+}
+
+/* ---------- 列表页 ---------- */
+function renderList(p){
+  var rows = filtered(p);
+  var PS = 12;
+  var total = rows.length;
+  var maxPg = Math.max(1, Math.ceil(total / PS));
+  if(S.pg > maxPg) S.pg = maxPg;
+  var slice = rows.slice((S.pg - 1) * PS, S.pg * PS);
+  var q = S.q[S.page] || {};
+
+  var h = '<div class="pg"><div class="pg-head">';
+  h += '<div class="pg-h1"><h1>' + esc(p.t) + '</h1><span class="d">' + esc(p.d || '') + '</span>';
+  if(p.act){
+    h += '<div class="pg-act">' + p.act.map(function(a){
+      return '<button class="btn ' + (a.p ? 'pri' : '') + '" data-act="' + a.id + '">' + esc(a.l) + '</button>';
+    }).join('') + '</div>';
+  }
+  h += '</div>';
+
+  h += '<div class="strip"><span>共 <b>' + total + '</b> 条</span><span class="sp"></span>';
+  if(p.rows){
+    var cnt = {};
+    p.rows.forEach(function(r){ if(r.st) cnt[r.st] = (cnt[r.st] || 0) + 1; });
+    var parts = Object.keys(cnt).slice(0, 5).map(function(k){ return '<span>' + esc(k) + ' <b>' + cnt[k] + '</b></span>'; });
+    h += parts.join('<span class="sp"></span>');
+  }
+  h += '<span class="sp"></span><span>当前第 <b>' + S.pg + '</b> / ' + maxPg + ' 页</span></div></div>';
+
+  if(p.fl){
+    h += '<div class="filters">' + p.fl.map(function(f){
+      if(f.t === 'text'){
+        return '<div class="fg2"><label>' + esc(f.l) + '</label><input data-fl="' + f.k + '" value="' + esc(q[f.k] || '') + '" placeholder="' + esc(f.ph || '') + '"></div>';
+      }
+      return '<div class="fg2"><label>' + esc(f.l) + '</label><select data-fl="' + f.k + '">' +
+        f.o.map(function(o){ return '<option' + (String(q[f.k]) === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') +
+        '</select></div>';
+    }).join('') + '<span class="f-reset" data-reset="1">重置筛选</span></div>';
+  }
+
+  h += '<div class="tblwrap"><div class="tbls"><table class="dt"><thead><tr>';
+  if(p.batch) h += '<th style="width:30px"><input type="checkbox" class="ck" data-ckall="1"></th>';
+  h += p.cols.map(function(c){
+    return '<th' + (c.w ? ' style="width:' + c.w + '"' : '') + '>' + esc(c.t) + '</th>';
+  }).join('');
+  if(p.ops) h += '<th style="width:' + (p.ops.length * 46) + 'px">操作</th>';
+  h += '</tr></thead><tbody>';
+
+  if(!slice.length){
+    h += '<tr><td colspan="' + (p.cols.length + (p.batch ? 1 : 0) + (p.ops ? 1 : 0)) + '">' +
+      '<div class="empty"><span class="i">⌕</span>没有符合条件的数据，请调整筛选条件</div></td></tr>';
+  }
+  slice.forEach(function(r, ri){
+    var idx = (S.pg - 1) * PS + ri;
+    var sel = S.sel[S.page] && S.sel[S.page][idx];
+    h += '<tr class="' + (sel ? 'sel' : '') + '" data-row="' + idx + '">';
+    if(p.batch) h += '<td onclick="event.stopPropagation()"><input type="checkbox" class="ck" data-ck="' + idx + '"' + (sel ? ' checked' : '') + '></td>';
+    p.cols.forEach(function(c){
+      var v = r[c.k];
+      var cls = [];
+      if(c.n) cls.push('n');
+      if(c.mono) cls.push('mn');
+      if(c.k === 'st') cls.push('k');
+      if(c.aw) cls.push('aw');
+      var val;
+      if(c.tag) val = stTag(v);
+      else if(c.n) val = (v === 0 ? '0' : nf(v));
+      else val = esc(v == null ? '—' : v);
+      h += '<td class="' + cls.join(' ') + '">' + val + '</td>';
+    });
+    if(p.ops){
+      h += '<td onclick="event.stopPropagation()"><div class="ops">';
+      p.ops.forEach(function(o){
+        if(o.c && !o.c(r)) return;
+        h += '<button class="lk ' + (o.dg ? 'dg' : '') + '" data-op="' + o.id + '" data-ri="' + idx + '">' + esc(o.l) + '</button>';
+      });
+      h += '</div></td>';
+    }
+    h += '</tr>';
+  });
+  h += '</tbody></table></div>';
+
+  h += '<div class="pgr"><span>共 ' + total + ' 条 · 每页 ' + PS + ' 条</span><span class="sp">';
+  h += '<button class="pgb" data-pg="' + (S.pg - 1) + '"' + (S.pg <= 1 ? ' disabled' : '') + '>‹</button>';
+  var from = Math.max(1, S.pg - 2), to = Math.min(maxPg, from + 4);
+  for(var i = from; i <= to; i++){
+    h += '<button class="pgb' + (i === S.pg ? ' on' : '') + '" data-pg="' + i + '">' + i + '</button>';
+  }
+  h += '<button class="pgb" data-pg="' + (S.pg + 1) + '"' + (S.pg >= maxPg ? ' disabled' : '') + '>›</button>';
+  h += '</span></div></div></div>';
+
+  $('#pageHost').innerHTML = h;
+  bindList(p, rows);
+}
+
+function bindList(p, rows){
+  $$('[data-fl]').forEach(function(el){
+    var k = el.getAttribute('data-fl');
+    var ev = el.tagName === 'SELECT' ? 'change' : 'input';
+    el.addEventListener(ev, function(){
+      S.q[S.page][k] = el.value;
+      S.pg = 1;
+      renderList(p);
+    });
+  });
+  var rs = $('[data-reset]');
+  if(rs) rs.addEventListener('click', function(){
+    (p.fl || []).forEach(function(f){ S.q[S.page][f.k] = f.t === 'sel' ? '全部' : ''; });
+    S.pg = 1; renderList(p); toast('筛选条件已重置', 'i');
+  });
+  $$('[data-pg]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var n = parseInt(b.getAttribute('data-pg'), 10);
+      if(n < 1) return;
+      S.pg = n; renderList(p);
+      $('#pageHost').scrollTop = 0;
+    });
+  });
+  $$('[data-act]').forEach(function(b){
+    b.addEventListener('click', function(){ pageAct(b.getAttribute('data-act'), p); });
+  });
+  $$('[data-row]').forEach(function(tr){
+    tr.addEventListener('click', function(){
+      var idx = parseInt(tr.getAttribute('data-row'), 10);
+      var r = rows[idx];
+      if(p.dt) openDetail(p, r, rows);
+      else { S.sel[S.page] = S.sel[S.page] || {}; S.sel[S.page][idx] = !S.sel[S.page][idx]; renderList(p); }
+    });
+  });
+  $$('[data-op]').forEach(function(b){
+    b.addEventListener('click', function(e){
+      e.stopPropagation();
+      var idx = parseInt(b.getAttribute('data-ri'), 10);
+      rowAct(b.getAttribute('data-op'), rows[idx], p);
+    });
+  });
+  $$('[data-ck]').forEach(function(c){
+    c.addEventListener('click', function(e){
+      e.stopPropagation();
+      var idx = parseInt(c.getAttribute('data-ck'), 10);
+      S.sel[S.page] = S.sel[S.page] || {};
+      S.sel[S.page][idx] = c.checked;
+      c.closest('tr').classList.toggle('sel', c.checked);
+    });
+  });
+  var ck = $('[data-ckall]');
+  if(ck) ck.addEventListener('click', function(){
+    S.sel[S.page] = {};
+    var vis = {};
+    $$('[data-ck]').forEach(function(c){
+      c.checked = ck.checked;
+      c.closest('tr').classList.toggle('sel', ck.checked);
+      if(ck.checked) S.sel[S.page][parseInt(c.getAttribute('data-ck'), 10)] = true;
+    });
+  });
+}
+
+/* ---------- 行操作 ---------- */
+function rowAct(id, r, p){
+  if(id === 'view' || id === 'detail'){
+    if(p.dt) openDetail(p, r);
+    else toast('已打开 ' + (r.no || r.code || r.id || r.nm || '记录') + ' 的明细视图', 'i');
+    return;
+  }
+  if(id === 'switch'){
+    var VLIST = (typeof VERS !== 'undefined' && VERS) ? VERS : [];
+    openModal('执行版本切换', 
+      '<div class="fm"><label>订单号</label><input value="' + esc(r.no) + '" readonly></div>' +
+      '<div class="fm"><label>当前版本</label><input value="' + esc(r.ver) + '" readonly></div>' +
+      '<div class="fm"><label>目标版本<em>*</em></label><select id="mdSel">' +
+        VLIST.map(function(v){ return '<option value="' + v.ver + '">' + v.ver + ' · ' + v.team + v.kit + '</option>'; }).join('') +
+      '</select></div>' +
+      '<div class="fm"><label>切换生效时间</label><input value="2026-06-19 10:00" readonly></div>' +
+      '<div class="fm"><div class="hint">切换将同时下发对应印花文件与缝制工艺文档到产线 PAD，并触发受影响工单重排。</div></div>',
+      '<button class="btn" data-act="cancel">取消</button><button class="btn pri" data-act="ok">确认切换</button>');
+    modalHandler = function(a){
+      if(a !== 'ok') return;
+      var nv = $('#mdSel').value;
+      r.ver = nv; r.st = '已排产';
+      toast('订单 ' + r.no + ' 已切换至 ' + nv + '，工艺文档已下发产线', '');
+      renderPage();
+    };
+    return;
+  }
+  if(id === 'act'){
+    r.st = '就绪';
+    toast('版本预案 ' + r.ver + ' 已激活，三基地已接单', '');
+    renderPage(); return;
+  }
+  if(id === 'ok' || id === 'confirm'){
+    r.st = (id === 'ok' && r.flt) ? '已确认' : '已确认';
+    if(r.flt) r.st = '已确认';
+    toast('记录已确认', ''); renderPage(); return;
+  }
+  if(id === 'sign'){ r.st = '已签收'; toast('装箱单 ' + r.pk + ' 已签收', ''); renderPage(); return; }
+  if(id === 'push'){ toast('工艺文档 ' + r.code + ' 已下发至 3 个基地产线 PAD', ''); return; }
+  if(id === 'lock'){ toast('排产计划 ' + r.id + ' 已锁定并下发至班组', ''); return; }
+  if(id === 'stop'){
+    openModal('停机确认', '<div class="fm"><label>产线</label><input value="' + esc(r.id) + ' · ' + esc(r.ty) + '" readonly></div>' +
+      '<div class="fm"><label>停机原因<em>*</em></label><select id="mdSel"><option>设备保养</option><option>换型准备</option><option>待料</option><option>质量异常</option></select></div>' +
+      '<div class="fm"><div class="hint">停机后在制 ' + nf(r.qty) + ' 件将标记为待复线校核。</div></div>',
+      '<button class="btn" data-act="cancel">取消</button><button class="btn dg" data-act="ok">确认停机</button>');
+    modalHandler = function(a){
+      if(a !== 'ok') return;
+      r.st = '停用'; r.rate = 0;
+      toast('产线 ' + r.id + ' 已停机，在制 ' + nf(r.qty) + ' 件待复线校核', 'w');
+      renderPage();
+    };
+    return;
+  }
+  if(id === 'del' || id === 'cancel' || id === 'void' || id === 'toggle'){
+    openModal('确认操作', '<div class="fm"><div class="hint" style="font-size:12.5px;line-height:1.9">确定要执行「' +
+      (id === 'toggle' ? '停用' : id === 'cancel' ? '作废' : '删除') + '」操作吗？该操作会写入操作日志。</div></div>',
+      '<button class="btn" data-act="cancel">取消</button><button class="btn dg" data-act="ok">确定</button>');
+    modalHandler = function(a){
+      if(a !== 'ok') return;
+      if(id === 'cancel') r.st = '已作废';
+      else if(id === 'toggle') r.st = r.st === '启用' ? '停用' : '启用';
+      toast('操作已完成并记录日志', 'w');
+      renderPage();
+    };
+    return;
+  }
+  if(id === 'edit'){ openModal('编辑记录', '<div class="fm"><label>编码</label><input value="' + esc(r.code || r.no || '') + '" readonly></div>' +
+    '<div class="fm"><label>名称 / 描述</label><input value="' + esc(r.nm || r.sty || '') + '"></div>' +
+    '<div class="fm"><label>备注</label><textarea rows="3" placeholder="填写修改原因"></textarea></div>',
+    '<button class="btn" data-act="cancel">取消</button><button class="btn pri" data-act="ok">保存</button>');
+    modalHandler = function(a){ if(a === 'ok'){ toast('修改已保存', ''); renderPage(); } };
+    return;
+  }
+  if(id === 'tf'){ toast('已生成调拨单，等待调出仓确认（单号 TF-2026-0619-09）', ''); return; }
+  if(id === 'alt'){ toast('已展开 3 个替代物料候选，需工艺确认后采用', 'i'); return; }
+  if(id === 'exp' || id === 'expedite'){ toast('已向供应商 ' + (r.sup || '') + ' 发出加急催料，预计回复 2 小时', 'i'); return; }
+  if(id === 'report' || id === 'newrepo'){ toast('已打开报工录入，等待班组填写实际产量', 'i'); return; }
+  if(id === 'cap'){ openModal('调整弹性产能', '<div class="fm"><label>基地</label><input value="' + esc(r.nm) + '" readonly></div>' +
+    '<div class="fm"><label>弹性预留比例（%）<em>*</em></label><input id="mdNum" type="number" value="' + r.flex + '" min="0" max="50"></div>' +
+    '<div class="fm"><div class="hint">当前基础负荷 ' + r.base + '%，调整弹性后可用日产能将重新计算。</div></div>',
+    '<button class="btn" data-act="cancel">取消</button><button class="btn pri" data-act="ok">保存</button>');
+    modalHandler = function(a){
+      if(a !== 'ok') return;
+      r.flex = parseInt($('#mdNum').value, 10) || r.flex;
+      toast(r.nm + ' 弹性预留已调整为 ' + r.flex + '%', ''); renderPage();
+    };
+    return;
+  }
+  toast('操作已完成', '');
+}
+
+/* ---------- 页面级动作 ---------- */
+function pageAct(id, p){
+  if(id === 'refresh'){ 
+    toast(p.t + ' 数据已刷新（' + new Date().toTimeString().slice(0, 8) + '）', 'i');
+    renderPage(); return;
+  }
+  if(id === 'export'){ toast('已生成导出文件 ' + S.page + '_20260619.xlsx', ''); return; }
+  if(id === 'bswitch' || id === 'run'){
+    var n = 0;
+    (p.rows || []).forEach(function(r){ if(r.st === '待切换'){ r.st = '已排产'; n++; } });
+    if(n === 0){ toast('当前没有待切换的订单', 'w'); return; }
+    toast('已执行 ' + n + ' 个订单的版本切换，工艺文档同步下发', '');
+    renderPage(); return;
+  }
+  if(id === 'new' || id === 'newver' || id === 'newbom' || id === 'newdoc' || id === 'newtf' ||
+     id === 'newmat' || id === 'newcu' || id === 'newship' || id === 'newrepo'){
+    openModal('新建记录', 
+      '<div class="fm"><label>编号<em>*</em></label><input value="NEW-2026-0619-01"></div>' +
+      '<div class="fm"><label>名称 / 描述<em>*</em></label><input placeholder="请输入"></div>' +
+      '<div class="fm"><label>归属基地</label><select><option>宁波北仑</option><option>柬埔寨金边</option><option>越南西宁</option></select></div>' +
+      '<div class="fm"><label>备注</label><textarea rows="2" placeholder="选填"></textarea></div>',
+      '<button class="btn" data-act="cancel">取消</button><button class="btn pri" data-act="ok">保存并提交</button>');
+    modalHandler = function(a){ if(a === 'ok'){ toast('记录已创建并提交审核', ''); renderPage(); } };
+    return;
+  }
+  if(id === 'copy'){ toast('已复制选中版本预案，新版本编码 V-FRA-HOME-02', ''); return; }
+  if(id === 'import'){ toast('已导入 6 行物料，等待工艺确认', ''); return; }
+  if(id === 'replan'){ toast('已重新排产：扫描 12 条计划，3 条顺延', 'i'); renderPage(); return; }
+  if(id === 'publish'){ 
+    var c = (p.rows || []).filter(function(r){ return r.st === '待执行'; }).length;
+    toast('今日计划已锁定并下发至 4 个班组（' + c + ' 条待执行）', ''); renderPage(); return;
+  }
+  if(id === 'confirm'){
+    var n2 = 0;
+    (p.rows || []).forEach(function(r){ if(r.st === '待确认'){ r.st = '已确认'; n2++; } });
+    toast(n2 ? '已批量确认 ' + n2 + ' 条报工记录' : '没有待确认的记录', n2 ? '' : 'w');
+    renderPage(); return;
+  }
+  if(id === 'gen'){ toast('已生成 6 张装箱单，箱号区间自动分配', ''); return; }
+  if(id === 'refresh'){ renderPage(); return; }
+  toast('操作已执行', '');
+}
+
+/* ---------- 详情抽屉 ---------- */
+function openDetail(p, r, rows){
+  var dt = p.dt;
+  var subs = dt.sb ? dt.sb(r) : [];
+  $('#dwTitle').textContent = dt.tt ? dt.tt(r) : (r.no || r.code || r.nm || '详情');
+  $('#dwSub').innerHTML = subs.join('<span style="color:#334155">|</span>');
+  $('#dwFoot').innerHTML = (dt.foot || [{id:'close', l:'关闭'}]).map(function(f){
+    return '<button class="btn ' + (f.p ? 'pri' : '') + '" data-dw="' + f.id + '">' + esc(f.l) + '</button>';
+  }).join('');
+  $('#dwTabs').innerHTML = dt.tabs.map(function(t, i){
+    return '<div class="dw-tab' + (i === 0 ? ' on' : '') + '" data-tab="' + i + '">' + esc(t.n) + '</div>';
+  }).join('');
+  renderTab(dt, r, 0);
+  $$('.dw-tab').forEach(function(el){
+    el.addEventListener('click', function(){
+      $$('.dw-tab').forEach(function(x){ x.classList.remove('on'); });
+      el.classList.add('on');
+      renderTab(dt, r, parseInt(el.getAttribute('data-tab'), 10));
+    });
+  });
+  $$('#dwFoot [data-dw]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var a = b.getAttribute('data-dw');
+      if(a === 'close') closeDrawer();
+      else if(a === 'print') toast('已生成打印视图', 'i');
+      else toast('操作已完成', '');
+    });
+  });
+  openDrawer();
+}
+
+function renderTab(dt, r, i){
+  var t = dt.tabs[i];
+  var h = '';
+  if(t.t === 'fields'){
+    h += '<div class="flds' + (t.c1 ? ' c1' : '') + '">';
+    t.f.forEach(function(f){
+      var k = f[0], key = f[1], full = f[2], mono = f[3];
+      var v;
+      if(key == null) v = stTag(r.st);
+      else { v = r[key]; if(mono || full) v = esc(v == null ? '—' : (typeof v === 'number' ? nf(v) : v)); else v = esc(v == null ? '—' : (typeof v === 'number' ? nf(v) : v)); }
+      h += '<div class="fr"' + (full ? ' style="grid-column:1/-1"' : '') + '><span class="k">' + esc(k) + '</span>' +
+        '<span class="v' + (mono ? ' mn' : '') + '">' + v + '</span></div>';
+    });
+    h += '</div>';
+  } else if(t.t === 'table'){
+    var data = SUB[t.src] ? SUB[t.src](r) : [];
+    h += '<div class="sec"><div class="sec-t">' + esc(t.n) + ' <span style="color:#64748B;font-weight:400">（' + data.length + ' 条）</span></div>';
+    if(!data.length){
+      h += '<div class="empty" style="padding:26px">暂无记录</div>';
+    } else {
+      h += '<table class="mini-tbl"><thead><tr>' + t.cols.map(function(c){ return '<th>' + esc(c.t) + '</th>'; }).join('') + '</tr></thead><tbody>';
+      data.forEach(function(d){
+        h += '<tr>' + t.cols.map(function(c){
+          var v = d[c.k];
+          var cls = [];
+          if(c.n) cls.push('n');
+          if(c.mono) cls.push('mn');
+          var val = c.tag ? stTag(v) : esc(v == null ? '—' : (typeof v === 'number' ? nf(v) : v));
+          return '<td class="' + cls.join(' ') + '">' + val + '</td>';
+        }).join('') + '</tr>';
+      });
+      h += '</tbody></table>';
+    }
+    h += '</div>';
+  } else if(t.t === 'timeline'){
+    var logs = SUB[t.src] ? SUB[t.src](r) : [];
+    h += '<div class="sec"><div class="sec-t">' + esc(t.n) + '</div><div class="tl">';
+    logs.forEach(function(l){
+      h += '<div class="tli ' + (l.k || 'd') + '"><div class="h"><span class="tm">' + esc(l.tm) + '</span>' + esc(l.ti) + '</div>' +
+        '<div class="b">' + esc(l.bd) + '</div></div>';
+    });
+    h += '</div></div>';
+  }
+  $('#dwBody').innerHTML = h;
+}
+
+/* ---------- 树形页 ---------- */
+function renderTree(p){
+  if(S.treeSel[S.page] == null) S.treeSel[S.page] = 0;
+  var act = S.treeSel[S.page];
+  var rows = p.rows.slice();
+  if(act > 0){
+    var key = Object.keys(p.rows[0]).filter(function(k){ return k === 'ver'; })[0];
+    if(key){
+      var names = ['V-FRA-HOME','V-FRA-AWAY','V-ARG-HOME','V-ARG-AWAY'];
+      rows = p.rows.filter(function(r){ return r.ver === names[act]; });
+    } else {
+      var wos = ['WO-2606-0418','WO-2606-0419','WO-2606-0420','WO-2606-0421'];
+      rows = p.rows.filter(function(r){ return r.wo === wos[act]; });
+    }
+  }
+  var h = '<div class="pg"><div class="pg-head"><div class="pg-h1"><h1>' + esc(p.t) + '</h1>' +
+    '<span class="d">' + esc(p.d || '') + '</span>';
+  if(p.act){
+    h += '<div class="pg-act">' + p.act.map(function(a){
+      return '<button class="btn ' + (a.p ? 'pri' : '') + '" data-act="' + a.id + '">' + esc(a.l) + '</button>';
+    }).join('') + '</div>';
+  }
+  h += '</div><div class="strip"><span>共 <b>' + rows.length + '</b> 条</span>' +
+    '<span class="sp"></span><span>缺口物料 <b>' + rows.filter(function(r){ return r.gap > 0; }).length + '</b> 项</span></div></div>';
+
+  h += '<div class="split"><div class="tpanel"><div class="th">' +
+    (p.tree[0].n.indexOf('WO-') === 0 ? '按工单' : '按版本') + '</div><div class="tbody">';
+  p.tree.forEach(function(t, i){
+    h += '<div class="tn' + (i === act ? ' on' : '') + '" data-tn="' + i + '"><span class="ar">' + (i === act ? '▾' : '▸') + '</span>' +
+      esc(t.n) + '<span class="ct">' + t.ct + '</span></div>';
+  });
+  h += '</div></div><div class="rpanel"><div class="tblwrap"><div class="tbls" style="max-height:calc(100vh - 250px)"><table class="dt"><thead><tr>';
+  h += p.cols.map(function(c){ return '<th' + (c.w ? ' style="width:' + c.w + '"' : '') + '>' + esc(c.t) + '</th>'; }).join('');
+  if(p.ops) h += '<th style="width:' + (p.ops.length * 46) + 'px">操作</th>';
+  h += '</tr></thead><tbody>';
+  if(!rows.length) h += '<tr><td colspan="' + (p.cols.length + 1) + '"><div class="empty"><span class="i">⌕</span>该节点下暂无记录</div></td></tr>';
+  rows.forEach(function(r, i){
+    h += '<tr data-tri="' + i + '">';
+    p.cols.forEach(function(c){
+      var v = r[c.k]; var cls = [];
+      if(c.n) cls.push('n'); if(c.mono) cls.push('mn'); if(c.aw) cls.push('aw');
+      var val = c.tag ? stTag(v) : (c.n ? (v === 0 ? '0' : nf(v)) : esc(v == null ? '—' : v));
+      h += '<td class="' + cls.join(' ') + '">' + val + '</td>';
+    });
+    if(p.ops){
+      h += '<td><div class="ops">' + p.ops.map(function(o){
+        if(o.c && !o.c(r)) return '';
+        return '<button class="lk ' + (o.dg ? 'dg' : '') + '" data-top="' + o.id + '" data-ti="' + i + '">' + esc(o.l) + '</button>';
+      }).join('') + '</div></td>';
+    }
+    h += '</tr>';
+  });
+  h += '</tbody></table></div></div></div></div></div>';
+  $('#pageHost').innerHTML = h;
+
+  $$('[data-tn]').forEach(function(el){
+    el.addEventListener('click', function(){
+      S.treeSel[S.page] = parseInt(el.getAttribute('data-tn'), 10);
+      renderTree(p);
+    });
+  });
+  $$('[data-act]').forEach(function(b){ b.addEventListener('click', function(){ pageAct(b.getAttribute('data-act'), p); }); });
+  $$('[data-top]').forEach(function(b){
+    b.addEventListener('click', function(e){
+      e.stopPropagation();
+      rowAct(b.getAttribute('data-top'), rows[parseInt(b.getAttribute('data-ti'), 10)], p);
+    });
+  });
+}
+
+/* ---------- 拆分工作台 ---------- */
+function renderBoard(p){
+  if(!S.alloc) S.alloc = { pend:[
+      {no:'SO-2606-0366', sty:'冠军纪念帽衫 限量', qty:12000, due:'2026-06-26'},
+      {no:'SO-2606-0363', sty:'冠军纪念 T 恤 限量', qty:18000, due:'2026-06-27'},
+      {no:'SO-2606-0359', sty:'冠军纪念围巾 限量', qty:9000, due:'2026-06-30'},
+      {no:'SO-2606-0387', sty:'AIRism 圆领 T 恤', qty:128000, due:'2026-07-15'},
+      {no:'SO-2606-0375', sty:'速干长袖 藏青', qty:22800, due:'2026-07-20'}
+    ], res:[] };
+
+  var SL = (typeof SITES !== 'undefined' && SITES) ? SITES : [];
+  var total = S.alloc.pend.reduce(function(a, x){ return a + x.qty; }, 0);
+  var assigned = S.alloc.res.reduce(function(a, x){ return a + x.qty; }, 0);
+
+  var h = '<div class="pg"><div class="pg-head"><div class="pg-h1"><h1>' + esc(p.t) + '</h1>' +
+    '<span class="d">' + esc(p.d) + '</span><div class="pg-act">' +
+    '<button class="btn" data-act="auto">⚡ 自动拆分</button>' +
+    '<button class="btn pri" data-act="commit">确认并下发</button>' +
+    '<button class="btn" data-act="reset">重置</button></div></div>' +
+    '<div class="strip"><span>待拆分订单 <b>' + S.alloc.pend.length + '</b> 个</span><span class="sp"></span>' +
+    '<span>待分配数量 <b>' + nf(total) + '</b> 件</span><span class="sp"></span>' +
+    '<span>已分配 <b>' + nf(assigned) + '</b> 件</span><span class="sp"></span>' +
+    '<span>剩余 <b>' + nf(total - assigned) + '</b> 件</span></div></div>';
+
+  h += '<div class="board">';
+  h += '<div class="bcol"><div class="bh">待拆分订单<span class="c">' + S.alloc.pend.length + ' 个</span></div><div class="bb">';
+  if(!S.alloc.pend.length) h += '<div class="empty" style="padding:30px">全部订单已分配</div>';
+  S.alloc.pend.forEach(function(o, i){
+    h += '<div class="bi" data-pi="' + i + '"><div class="t">' + esc(o.no) + '<span class="q">' + nf(o.qty) + ' 件</span></div>' +
+      '<div class="s">' + esc(o.sty) + ' · 交期 ' + esc(o.due) + '</div>' +
+      '<div style="margin-top:7px;display:flex;gap:6px">' +
+      '<button class="btn sm" data-asg="' + i + '">分配 →</button></div></div>';
+  });
+  h += '</div></div>';
+
+  SL.forEach(function(s, si){
+    var got = S.alloc.res.filter(function(x){ return x.site === s.nm; }).reduce(function(a, x){ return a + x.qty; }, 0);
+    var cap = s.cap + Math.round(s.cap * s.flex / 100);
+    var pct = Math.min(100, Math.round(got / cap * 100));
+    h += '<div class="bcol"><div class="bh">' + esc(s.nm) + '<span class="c">上限 ' + nf(cap) + ' 件/日</span></div><div class="bb">';
+    h += '<div style="font-size:11.5px;color:#64748B;margin-bottom:8px">已分配 <b style="color:#E6ECF5">' + nf(got) + '</b> 件 · 负荷 ' + pct + '%</div>' +
+      '<div class="bi" style="cursor:default"><div class="bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="s" style="margin-top:6px">工艺能力：' + esc(s.print) + '</div></div>';
+    S.alloc.res.filter(function(x){ return x.site === s.nm; }).forEach(function(x, xi){
+      h += '<div class="bi" style="cursor:default"><div class="t">' + esc(x.no) + '<span class="q">' + nf(x.qty) + ' 件</span></div>' +
+        '<div class="s">' + esc(x.sty) + '</div></div>';
+    });
+    h += '</div></div>';
+  });
+  h += '</div></div>';
+  $('#pageHost').innerHTML = h;
+
+  $$('[data-act]').forEach(function(b){
+    var a = b.getAttribute('data-act');
+    b.addEventListener('click', function(){
+      if(a === 'auto'){
+        S.alloc.res = [];
+        var caps = SL.map(function(s){ return { nm:s.nm, left: Math.round(s.cap * s.flex / 100) }; });
+        S.alloc.pend.slice().forEach(function(o){
+          var remain = o.qty;
+          caps.forEach(function(c){
+            if(remain <= 0) return;
+            var take = Math.min(remain, c.left);
+            if(take <= 0) return;
+            c.left -= take; remain -= take;
+            S.alloc.res.push({no:o.no, sty:o.sty, site:c.nm, qty:take});
+          });
+          if(remain > 0) S.alloc.res.push({no:o.no, sty:o.sty, site:'宁波北仑', qty:remain});
+        });
+        S.alloc.pend = [];
+        toast('已按基地弹性产能完成自动拆分，共 ' + S.alloc.res.length + ' 条分配任务', '');
+        renderBoard(p);
+      } else if(a === 'commit'){
+        if(!S.alloc.res.length){ toast('当前没有可下发的分配任务', 'w'); return; }
+        toast('已下发 ' + S.alloc.res.length + ' 条生产任务至三基地，等待基地接单', '');
+        S.alloc = null; renderBoard(p);
+      } else if(a === 'reset'){
+        S.alloc = null; renderBoard(p); toast('工作台已重置', 'i');
+      }
+    });
+  });
+  $$('[data-asg]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var i = parseInt(b.getAttribute('data-asg'), 10);
+      var o = S.alloc.pend[i];
+      openModal('分配生产任务',
+        '<div class="fm"><label>订单</label><input value="' + esc(o.no) + ' · ' + esc(o.sty) + '" readonly></div>' +
+        '<div class="fm"><label>待分配数量</label><input value="' + nf(o.qty) + ' 件" readonly></div>' +
+        '<div class="fm"><label>分配基地<em>*</em></label><select id="mdSel">' +
+          SL.map(function(s){ return '<option>' + esc(s.nm) + '</option>'; }).join('') + '</select></div>' +
+        '<div class="fm"><label>分配数量<em>*</em></label><input id="mdNum" type="number" value="' + o.qty + '"></div>',
+        '<button class="btn" data-act="cancel">取消</button><button class="btn pri" data-act="ok">确认分配</button>');
+      modalHandler = function(a){
+        if(a !== 'ok') return;
+        var site = $('#mdSel').value;
+        var q = parseInt($('#mdNum').value, 10) || o.qty;
+        S.alloc.res.push({no:o.no, sty:o.sty, site:site, qty:Math.min(q, o.qty)});
+        if(q >= o.qty) S.alloc.pend.splice(i, 1);
+        else o.qty -= q;
+        toast(o.no + ' 已分配 ' + nf(Math.min(q, o.qty)) + ' 件至 ' + site, '');
+        renderBoard(p);
+      };
+    });
+  });
+}
+
+/* ---------- 时效测算 ---------- */
+function renderCalc(p){
+  var h = '<div class="pg"><div class="pg-head"><div class="pg-h1"><h1>' + esc(p.t) + '</h1>' +
+    '<span class="d">' + esc(p.d) + '</span></div></div>';
+  h += '<div class="wzb"><div class="form-grid c3">' +
+    '<div class="fm"><label>出发口岸</label><select id="cFrom"><option>宁波栎社 NGB</option><option>金边 PNH</option><option>胡志明 SGN</option></select></div>' +
+    '<div class="fm"><label>通关时效（小时）</label><input id="cCustoms" type="number" value="4"></div>' +
+    '<div class="fm"><label>成品完工时间</label><input value="2026-06-19 16:00" readonly></div>' +
+    '<div class="fm" style="grid-column:1/-1"><label>目的城市（可多选，用逗号分隔机场三字码）</label>' +
+    '<input id="cCities" value="CDG,JFK,ICN,NRT,DXB,EZE"></div>' +
+    '</div><div style="margin-top:14px;display:flex;gap:8px">' +
+    '<button class="btn pri" id="cRun">开始测算</button>' +
+    '<button class="btn" id="cClear">清空结果</button>' +
+    '<span style="margin-left:auto;font-size:11.5px;color:#64748B;align-self:center">时效口径：完工 → 口岸集货 → 空运直飞/中转 → 目的地清关 → 区域仓分拨</span></div></div>';
+  h += '<div id="cRes"></div></div>';
+  $('#pageHost').innerHTML = h;
+
+  var CITY = (typeof CALC_CITIES !== 'undefined' && CALC_CITIES) ? CALC_CITIES : {};
+  $('#cRun').addEventListener('click', function(){
+    var codes = ($('#cCities').value || '').split(',').map(function(x){ return x.trim().toUpperCase(); }).filter(Boolean);
+    var customs = parseInt($('#cCustoms').value, 10) || 4;
+    var list = codes.map(function(c){ return CITY[c]; }).filter(Boolean);
+    if(!list.length){ toast('请输入有效的机场三字码', 'w'); return; }
+    var h2 = '<div class="tblwrap"><div class="tbls" style="max-height:none"><table class="dt"><thead><tr>' +
+      '<th>目的城市</th><th>区域</th><th>航线</th><th>空运时效</th><th>含通关总时效</th><th>覆盖门店</th><th>航班</th><th>运力</th><th>上架窗口</th></tr></thead><tbody>';
+    list.forEach(function(c){
+      var tot = c.h + customs;
+      h2 += '<tr><td class="k">' + esc(c.city) + '</td><td>' + esc(c.region) + '</td>' +
+        '<td class="aw">' + esc(c.route) + '</td><td class="n">' + c.h + ' h</td>' +
+        '<td class="n" style="color:#22C55E;font-weight:700">' + tot + ' h</td>' +
+        '<td class="n">' + c.shops + ' 家</td><td class="mn">' + c.flt + '</td>' +
+        '<td class="n">' + c.flight + '</td><td>' + stTag('达标') + '</td></tr>';
+    });
+    h2 += '</tbody></table></div></div>';
+    $('#cRes').innerHTML = h2;
+    toast('已完成 ' + list.length + ' 个目的城市的时效测算', '');
+  });
+  $('#cClear').addEventListener('click', function(){ $('#cRes').innerHTML = ''; toast('测算结果已清空', 'i'); });
+}
+
+
+/* ---------- 向导页 ---------- */
+function renderWizard(p){
+  if(!S.wz) S.wz = {};
+  if(S.wzStep == null) S.wzStep = 0;
+  var steps = p.steps || [];
+  if(S.wzStep >= steps.length) S.wzStep = steps.length - 1;
+  var cur = S.wzStep;
+
+  var h = '<div class="pg"><div class="pg-head"><div class="pg-h1"><h1>' + esc(p.t) + '</h1>' +
+    '<span class="d">' + esc(p.d || '') + '</span>' +
+    '<div class="pg-act">' +
+    '<button class="btn" data-wz="prev"' + (cur === 0 ? ' disabled' : '') + '>‹ 上一步</button>' +
+    '<button class="btn pri" data-wz="next">' + (cur === steps.length - 1 ? '生成方案' : '下一步 ›') + '</button>' +
+    '<button class="btn" data-wz="reset">重置</button>' +
+    '</div></div></div>';
+
+  h += '<div class="wz">' + steps.map(function(s, i){
+    var cls = i < cur ? 'dn' : (i === cur ? 'on' : '');
+    return '<div class="wzs ' + cls + '"><span class="n">' + (i < cur ? '✓' : (i + 1)) + '</span>' +
+      '<span>' + esc(s.n) + '</span></div>';
+  }).join('') + '</div>';
+
+  var s = steps[cur] || {};
+  h += '<div class="wzb">';
+  if(s.t === 'result'){
+    h += wzResult(p);
+  } else {
+    h += '<div class="form-grid' + (s.c1 ? ' c1' : '') + '">';
+    (s.f || []).forEach(function(f){
+      var v = S.wz[f.k] != null ? S.wz[f.k] : (f.v || '');
+      h += '<div class="fm"' + (f.full ? ' style="grid-column:1/-1"' : '') + '><label>' + esc(f.l) + (f.req ? '<em>*</em>' : '') + '</label>';
+      if(f.t === 'sel'){
+        h += '<select data-wf="' + f.k + '">' + f.o.map(function(o){
+          return '<option' + (String(v) === String(o) ? ' selected' : '') + '>' + esc(o) + '</option>';
+        }).join('') + '</select>';
+      } else if(f.t === 'num'){
+        h += '<input data-wf="' + f.k + '" type="number" value="' + esc(v) + '">';
+      } else {
+        h += '<input data-wf="' + f.k + '" value="' + esc(v) + '">';
+      }
+      if(f.hint) h += '<div class="hint">' + esc(f.hint) + '</div>';
+      h += '</div>';
+    });
+    h += '</div>';
+  }
+  h += '</div></div>';
+  $('#pageHost').innerHTML = h;
+
+  $$('[data-wf]').forEach(function(el){
+    var k = el.getAttribute('data-wf');
+    var ev = el.tagName === 'SELECT' ? 'change' : 'input';
+    el.addEventListener(ev, function(){ S.wz[k] = el.value; });
+  });
+  $$('[data-wz]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var a = b.getAttribute('data-wz');
+      if(a === 'prev'){ S.wzStep = Math.max(0, cur - 1); renderWizard(p); }
+      else if(a === 'next'){
+        if(cur === steps.length - 1){
+          var r = p.compute ? p.compute(S.wz) : null;
+          S.wzDone = r;
+          toast('方案已生成' + (r && r.code ? '：' + r.code : ''), '');
+          renderWizard(p);
+        } else { S.wzStep = cur + 1; renderWizard(p); }
+      }
+      else if(a === 'reset'){ S.wz = {}; S.wzStep = 0; S.wzDone = null; renderWizard(p); toast('已重置选型参数', 'i'); }
+    });
+  });
+}
+
+function wzResult(p){
+  var r = S.wzDone;
+  if(!r) return '<div class="empty"><span class="i">⌛</span>请完成前面的参数填写后点击「生成方案」</div>';
+  var h = '<div class="strip" style="margin:0 0 13px"><span>方案编号 <b>' + esc(r.code || '—') + '</b></span><span class="sp"></span>' +
+    (r.kpis || []).map(function(k){ return '<span>' + esc(k.k) + ' <b>' + esc(k.v) + '</b></span>'; }).join('<span class="sp"></span>') + '</div>';
+  if(r.rows){
+    h += '<table class="mini-tbl"><thead><tr>' + r.rows.cols.map(function(c){ return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    r.rows.data.forEach(function(d){
+      h += '<tr>' + d.map(function(c, i){
+        var cls = (i > 1 && /^[\d,.]+$/.test(String(c))) ? 'n' : (i === 0 ? 'mn' : '');
+        return '<td class="' + cls + '">' + esc(c) + '</td>';
+      }).join('') + '</tr>';
+    });
+    h += '</tbody></table>';
+  }
+  if(r.note) h += '<div class="hint" style="margin-top:11px;font-size:11.5px;line-height:1.9">' + esc(r.note) + '</div>';
+  return h;
+}
+
+/* ==================================================================
+   顶栏
+   ================================================================== */
+function bindTop(){
+  $('#sysName').textContent = SYS.name;
+  $('#sysEn').textContent = SYS.en;
+  $('#usrAv').textContent = SYS.user.av;
+  $('#usrNm').textContent = SYS.user.name;
+  $('#usrRole').textContent = SYS.user.role;
+  $('#sideFoot').innerHTML = SYS.foot;
+  $('#btnRefresh').addEventListener('click', function(){
+    renderPage(); toast('当前页数据已刷新', 'i');
+  });
+  $('#gq').addEventListener('input', function(){
+    var p = PAGES[S.page];
+    if(!p || p.type !== 'list' || !p.fl) return;
+    var hasKw = p.fl.some(function(f){ return f.k === 'kw'; });
+    if(!hasKw) return;
+    S.q[S.page].kw = this.value;
+    S.pg = 1;
+    renderList(p);
+  });
+  $('#dwClose').addEventListener('click', closeDrawer);
+  $('#mask').addEventListener('click', closeDrawer);
+  $('#mdClose').addEventListener('click', closeModal);
+  $('#modal').addEventListener('click', function(e){ if(e.target === $('#modal')) closeModal(); });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){ closeModal(); closeDrawer(); }
+  });
+}
+
+/* ==================================================================
+   启动
+   ================================================================== */
+bindTop();
+go(SYS.nav[0].items[0].id);
+setTimeout(function(){ toast('已进入 ' + SYS.org + ' · ' + SYS.name, 'i'); }, 400);
+
+})();
+</script>
+</body>
+</html>

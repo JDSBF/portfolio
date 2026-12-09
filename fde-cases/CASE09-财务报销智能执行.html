@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CASE09 · 财务报销智能执行平台 | FDE 企业 AI 落地案例集</title>
+<style>
+/* ===================== 全局变量：钉钉蓝白聊天风 ===================== */
+:root{
+  --bg:#F0F4FA;              /* 浅灰蓝底 */
+  --panel:#FFFFFF;
+  --ding:#0089FF;            /* 钉钉蓝 */
+  --ding-dark:#0069CC;
+  --ding-soft:#E6F2FF;
+  --ink:#1A1A1A;
+  --ink-2:#5A6572;
+  --ink-3:#8A96A3;
+  --line:#E3E9F2;
+  --ok:#00B36B;
+  --warn:#FF8F1F;
+  --danger:#F5333F;
+  --radius:14px;
+  --shadow:0 2px 12px rgba(24,52,90,.08);
+  --font:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--ink);
+  font-size:14px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;font-size:inherit;color:inherit}
+input,textarea{font-family:inherit;font-size:inherit;color:inherit}
+img{display:block;max-width:100%}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#C8D4E3;border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ===================== 顶部栏 ===================== */
+.topbar{
+  height:58px;display:flex;align-items:center;gap:14px;
+  padding:0 20px;background:#fff;border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:60;
+}
+.logo{
+  width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#0089FF,#37B0FF);
+  display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;letter-spacing:-.5px;
+}
+.product{font-size:16px;font-weight:700;letter-spacing:.2px}
+.badge{
+  font-size:11.5px;font-weight:700;padding:2.5px 9px;border-radius:20px;
+  background:var(--ding-soft);color:var(--ding-dark);border:1px solid #C9E2FF;
+}
+.badge.gray{background:#F1F4F8;color:var(--ink-2);border-color:var(--line)}
+.topbar .spacer{flex:1}
+.top-stats{display:flex;gap:18px;align-items:center}
+.top-stat{text-align:right;line-height:1.15}
+.top-stat b{font-size:16px;color:var(--ding-dark)}
+.top-stat span{display:block;font-size:11px;color:var(--ink-3)}
+.env{
+  font-size:11.5px;color:var(--ink-2);background:#F1F4F8;border-radius:20px;
+  padding:3px 10px;display:flex;align-items:center;gap:6px;
+}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(0,179,107,.15)}
+
+/* ===================== 主工作区三栏 ===================== */
+.app{
+  display:grid;
+  grid-template-columns:268px minmax(420px,1fr) 396px;
+  gap:14px;padding:14px 20px 0;
+  height:640px;
+}
+.panel{
+  background:var(--panel);border-radius:var(--radius);
+  box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;
+}
+.panel-hd{
+  padding:12px 14px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:8px;flex:none;
+}
+.panel-hd h2{font-size:13.5px;font-weight:700}
+.panel-hd .sub{font-size:11.5px;color:var(--ink-3);margin-left:auto}
+.panel-bd{flex:1;overflow-y:auto;min-height:0}
+
+/* ---- 左侧会话列表 ---- */
+.sess{padding:8px;display:flex;flex-direction:column;gap:4px}
+.sess-item{
+  display:flex;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;
+  transition:background .15s;align-items:flex-start;text-align:left;width:100%;
+}
+.sess-item:hover{background:#F5F8FC}
+.sess-item.on{background:var(--ding-soft)}
+.avt{
+  width:34px;height:34px;border-radius:9px;flex:none;display:grid;place-items:center;
+  color:#fff;font-weight:700;font-size:13.5px;
+}
+.sess-main{flex:1;min-width:0}
+.sess-row{display:flex;align-items:baseline;gap:6px}
+.sess-name{font-size:13px;font-weight:600}
+.sess-time{font-size:10.5px;color:var(--ink-3);margin-left:auto;flex:none}
+.sess-sub{font-size:11.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sess-tag{
+  font-size:10px;padding:1px 6px;border-radius:5px;background:#F0F4FA;color:var(--ink-3);
+  display:inline-block;margin-top:3px;
+}
+.sess-tag.risk{background:#FFECEC;color:var(--danger)}
+.sess-tag.ok{background:#E6F8F0;color:#00A05F}
+
+/* ---- 中间聊天流 ---- */
+.chat-flow{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.day-divider{text-align:center;font-size:11px;color:var(--ink-3)}
+.day-divider span{background:#F0F4FA;padding:2px 10px;border-radius:20px}
+.msg{display:flex;gap:9px;max-width:100%}
+.msg .avt{width:32px;height:32px;border-radius:8px;font-size:12.5px}
+.bubble{
+  background:#fff;border:1px solid var(--line);border-radius:4px 12px 12px 12px;
+  padding:9px 12px;font-size:13px;max-width:78%;box-shadow:0 1px 3px rgba(24,52,90,.05);
+  word-break:break-word;
+}
+.msg.me{flex-direction:row-reverse}
+.msg.me .bubble{
+  background:var(--ding);color:#fff;border-color:var(--ding);
+  border-radius:12px 4px 12px 12px;
+}
+.msg.sys{justify-content:center}
+.msg.sys .bubble{
+  background:#F5F8FC;border-color:var(--line);color:var(--ink-2);font-size:11.5px;
+  border-radius:20px;padding:4px 12px;box-shadow:none;
+}
+.bubble .who{font-size:11px;color:var(--ink-3);margin-bottom:3px}
+
+/* 流式处理步骤 */
+.steps{display:flex;flex-direction:column;gap:6px;width:100%;max-width:82%}
+.step{
+  display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2);
+  background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 10px;
+  opacity:0;transform:translateY(4px);animation:stepIn .28s forwards;
+}
+@keyframes stepIn{to{opacity:1;transform:none}}
+.step .ico{
+  width:15px;height:15px;border-radius:50%;border:2px solid #CFE0F5;flex:none;
+  border-top-color:var(--ding);animation:spin .7s linear infinite;
+}
+.step.done .ico{border:none;background:var(--ok);animation:none;position:relative}
+.step.done .ico::after{content:"";position:absolute;left:4.5px;top:1.5px;width:4px;height:8px;border:2px solid #fff;border-top:0;border-left:0;transform:rotate(43deg)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* 发票识别卡片 */
+.inv-card{
+  background:linear-gradient(180deg,#F7FBFF,#fff);border:1px solid #CFE3FA;
+  border-radius:12px;padding:12px;max-width:88%;width:88%;
+  box-shadow:0 4px 14px rgba(0,137,255,.09);
+}
+.inv-card .hd{display:flex;align-items:center;gap:7px;margin-bottom:9px}
+.inv-card .hd b{font-size:12.5px}
+.inv-card .pill{
+  font-size:10px;background:var(--ding-soft);color:var(--ding-dark);
+  padding:1.5px 7px;border-radius:20px;font-weight:600;
+}
+.inv-card .pill.g{background:#E6F8F0;color:#00A05F}
+.inv-grid{display:grid;grid-template-columns:74px 1fr;gap:4px 10px;font-size:12px}
+.inv-grid dt{color:var(--ink-3)}
+.inv-grid dd{color:var(--ink);word-break:break-all}
+.inv-items{margin-top:9px;border-top:1px dashed #CFE3FA;padding-top:8px}
+.inv-items .li{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-2);padding:2px 0}
+.inv-total{
+  display:flex;justify-content:space-between;font-size:13px;font-weight:800;
+  margin-top:7px;padding-top:7px;border-top:1px solid #CFE3FA;color:var(--ding-dark);
+}
+.uploaded-thumb{
+  max-width:200px;border-radius:9px;border:1px solid var(--line);margin-bottom:8px;
+}
+.ocr-conf{font-size:10.5px;color:var(--ink-3);margin-top:7px}
+
+/* 输入区 */
+.composer{flex:none;border-top:1px solid var(--line);padding:10px 14px;background:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chip{
+  font-size:11.5px;padding:3px 10px;border-radius:20px;background:#F1F4F8;
+  color:var(--ink-2);border:1px solid var(--line);transition:.15s;
+}
+.chip:hover{background:var(--ding-soft);color:var(--ding-dark);border-color:#C9E2FF}
+.chip.on{background:var(--ding);color:#fff;border-color:var(--ding)}
+.input-row{display:flex;gap:8px;align-items:flex-end}
+.input-row textarea{
+  flex:1;resize:none;height:40px;max-height:80px;border:1px solid var(--line);
+  border-radius:10px;padding:9px 11px;outline:none;background:#F8FAFD;
+}
+.input-row textarea:focus{border-color:var(--ding);background:#fff}
+.btn{
+  background:var(--ding);color:#fff;border-radius:10px;padding:9px 16px;font-weight:600;
+  font-size:13px;transition:.15s;white-space:nowrap;
+}
+.btn:hover{background:var(--ding-dark)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:#F1F4F8;color:var(--ink-2)}
+.btn.ghost:hover{background:#E6EBF2}
+.btn.ok{background:var(--ok)}
+.btn.danger{background:#fff;color:var(--danger);border:1px solid #FFC9CC}
+.btn.sm{padding:6px 12px;font-size:12px;border-radius:8px}
+
+/* ---- 右侧判断详情 ---- */
+.judge-bd{padding:14px}
+.sec{margin-bottom:16px}
+.sec-t{font-size:12px;font-weight:700;color:var(--ink-2);display:flex;align-items:center;gap:7px;margin-bottom:9px}
+.sec-t::before{content:"";width:3px;height:12px;border-radius:2px;background:var(--ding)}
+.sec-t .r{margin-left:auto;font-weight:500;font-size:11px;color:var(--ink-3)}
+
+.kv{display:grid;grid-template-columns:78px 1fr;gap:5px 10px;font-size:12px}
+.kv dt{color:var(--ink-3)}
+.kv dd{color:var(--ink)}
+
+.model-card{
+  border:1px solid var(--line);border-radius:11px;padding:10px;margin-bottom:8px;
+  cursor:pointer;transition:.15s;background:#fff;
+}
+.model-card:hover{border-color:#BFD9F5;box-shadow:0 3px 10px rgba(24,52,90,.07)}
+.model-card.dis{border-color:#FFD9A8;background:#FFFBF5}
+.model-card .mh{display:flex;align-items:center;gap:7px}
+.mtag{
+  font-size:10px;font-weight:700;padding:1.5px 7px;border-radius:5px;
+  background:var(--ding-soft);color:var(--ding-dark);
+}
+.model-card.dis .mtag{background:#FFEFD9;color:#B36A00}
+.mname{font-size:12.5px;font-weight:600}
+.mconf{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--ink-2)}
+.verdict{font-size:12px;margin-top:6px;color:var(--ink);font-weight:600}
+.reason{
+  font-size:11.5px;color:var(--ink-2);margin-top:5px;display:none;
+  border-top:1px dashed var(--line);padding-top:6px;
+}
+.model-card.open .reason{display:block}
+
+.bar{height:6px;border-radius:6px;background:#EEF2F7;overflow:hidden;margin-top:7px}
+.bar > i{display:block;height:100%;border-radius:6px;background:var(--ding);width:0;transition:width .7s ease}
+.bar > i.ok{background:var(--ok)}
+.bar > i.warn{background:var(--warn)}
+.bar > i.danger{background:var(--danger)}
+
+.cand{
+  display:flex;align-items:center;gap:8px;font-size:12px;padding:7px 9px;
+  border:1px solid var(--line);border-radius:9px;margin-bottom:6px;cursor:pointer;transition:.15s;
+}
+.cand:hover{border-color:#BFD9F5;background:#F7FBFF}
+.cand.on{border-color:var(--ding);background:var(--ding-soft)}
+.cand code{font-family:var(--mono);font-size:11px;color:var(--ding-dark);font-weight:700}
+.cand .hit{font-size:10.5px;color:var(--ink-3);display:block}
+.cand .sc{margin-left:auto;font-weight:700;font-size:11.5px}
+
+.decision{
+  border-radius:11px;padding:12px;font-size:12.5px;border:1px solid;
+}
+.decision.auto{background:#F1FBF6;border-color:#B9ECD4;color:#00794A}
+.decision.manual{background:#FFF8EF;border-color:#FFDCAE;color:#A25E00}
+.decision.reject{background:#FFF2F3;border-color:#FFC9CC;color:#B3222C}
+.decision b{display:block;font-size:13px;margin-bottom:3px}
+
+/* RPA 进度 */
+.rpa{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.rpa-hd{font-size:11.5px;color:var(--ink-2);display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.rpa-step{
+  display:flex;gap:8px;align-items:flex-start;font-size:11.5px;padding:5px 0;
+  color:var(--ink-3);transition:.2s;
+}
+.rpa-step .n{
+  width:16px;height:16px;border-radius:50%;background:#EEF2F7;color:var(--ink-3);
+  font-size:10px;display:grid;place-items:center;flex:none;font-weight:700;margin-top:2px;
+}
+.rpa-step.run{color:var(--ding-dark)}
+.rpa-step.run .n{background:var(--ding);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(0,137,255,.18)}}
+.rpa-step.done{color:var(--ink-2)}
+.rpa-step.done .n{background:var(--ok);color:#fff}
+.rpa-step .d{font-size:10.5px;color:var(--ink-3);display:block}
+.rpa-step .tm{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--ink-3);flex:none}
+
+.actions{display:flex;gap:8px;margin-top:12px}
+.actions .btn{flex:1;text-align:center}
+
+/* ===================== 底部洞察带 ===================== */
+.band{
+  display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:14px;
+  padding:14px 20px 20px;
+}
+.card{
+  background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;
+}
+.card > h3{
+  font-size:13px;font-weight:700;margin-bottom:11px;display:flex;align-items:center;gap:7px;
+}
+.card > h3::before{content:"";width:3px;height:13px;border-radius:2px;background:var(--ding)}
+.card > h3 .r{margin-left:auto;font-size:11px;font-weight:500;color:var(--ink-3)}
+
+.risk-item{
+  display:flex;gap:9px;align-items:center;padding:8px 9px;border-radius:9px;
+  border:1px solid #FFD5D8;background:#FFF6F7;margin-bottom:7px;cursor:pointer;transition:.15s;
+}
+.risk-item:hover{background:#FFEFF0;transform:translateX(2px)}
+.risk-item .ic{
+  width:22px;height:22px;border-radius:6px;background:#FFE0E3;color:var(--danger);
+  display:grid;place-items:center;font-size:11px;font-weight:800;flex:none;
+}
+.risk-item .t{font-size:12px;font-weight:600}
+.risk-item .s{font-size:10.5px;color:#B3222C}
+.risk-item .amt{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--danger);font-weight:700}
+.risk-item.clear{border-color:#D7EFE4;background:#F4FBF8;cursor:default}
+.risk-item.clear .ic{background:#D7F2E6;color:var(--ok)}
+.risk-item.clear .s{color:#00794A}
+
+.matrix{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.mx{
+  border:1px solid var(--line);border-radius:9px;padding:8px 9px;position:relative;
+  cursor:pointer;transition:.15s;
+}
+.mx:hover{border-color:#BFD9F5;background:#F9FCFF}
+.mx .nm{font-size:11.5px;font-weight:600;padding-right:44px}
+.mx .mt{font-size:10px;color:var(--ink-3);margin-top:2px}
+.mx .st{
+  position:absolute;right:8px;top:8px;font-size:9.5px;font-weight:700;
+  padding:1px 6px;border-radius:20px;
+}
+.st.live{background:#E6F8F0;color:#00A05F}
+.st.doing{background:#FFF3E3;color:#C97A00}
+.st.plan{background:#F0F4FA;color:var(--ink-3)}
+.mx[data-dim="1"]{opacity:.28}
+
+.cmp-row{display:flex;align-items:center;gap:9px;margin-bottom:12px;font-size:12px}
+.cmp-row .lbl{width:76px;color:var(--ink-2);flex:none}
+.cmp-bar{flex:1;height:22px;border-radius:6px;background:#F2F5F9;position:relative;overflow:hidden}
+.cmp-bar > i{
+  display:block;height:100%;border-radius:6px;transition:width .9s cubic-bezier(.22,.9,.3,1);
+  display:flex;align-items:center;justify-content:flex-end;padding-right:8px;
+  color:#fff;font-size:11px;font-weight:700;
+}
+.cmp-bar > i.b1{background:linear-gradient(90deg,#FFB27A,#F58A3C)}
+.cmp-bar > i.b2{background:linear-gradient(90deg,#4FB6FF,#0089FF)}
+.cmp-note{font-size:11px;color:var(--ink-3);margin-top:2px}
+.mini-tabs{display:flex;gap:6px;margin-bottom:11px}
+.mini-tab{
+  font-size:11.5px;padding:4px 11px;border-radius:8px;background:#F1F4F8;color:var(--ink-2);
+  border:1px solid var(--line);
+}
+.mini-tab.on{background:var(--ding);color:#fff;border-color:var(--ding)}
+
+footer{
+  text-align:center;font-size:11.5px;color:var(--ink-3);padding:4px 20px 22px;
+}
+
+/* ===================== MCP 抽屉 ===================== */
+.mcp-fab{
+  position:fixed;right:22px;bottom:22px;z-index:200;
+  width:58px;height:58px;border-radius:50%;
+  background:linear-gradient(135deg,#0089FF,#0055CC);color:#fff;
+  font-weight:800;font-size:13px;letter-spacing:.5px;
+  box-shadow:0 8px 24px rgba(0,105,204,.42);transition:.2s;
+  display:grid;place-items:center;
+}
+.mcp-fab:hover{transform:scale(1.06)}
+.mcp-fab.on{background:linear-gradient(135deg,#4A5A6E,#2C3A4C)}
+.mcp-fab .cnt{
+  position:absolute;top:-3px;right:-3px;background:#F5333F;color:#fff;font-size:10px;
+  min-width:19px;height:19px;border-radius:20px;display:grid;place-items:center;
+  border:2px solid #fff;padding:0 4px;
+}
+.mcp-drawer{
+  position:fixed;right:0;top:0;bottom:0;width:520px;max-width:94vw;background:#fff;
+  box-shadow:-10px 0 34px rgba(16,38,70,.16);z-index:210;
+  transform:translateX(102%);transition:transform .3s cubic-bezier(.3,.9,.3,1);
+  display:flex;flex-direction:column;
+}
+.mcp-drawer.on{transform:none}
+.mcp-hd{
+  padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px;
+  background:linear-gradient(135deg,#0B1A2B,#12345A);color:#fff;
+}
+.mcp-hd b{font-size:14px}
+.mcp-hd .sub{font-size:11px;opacity:.72}
+.mcp-hd .x{margin-left:auto;font-size:19px;opacity:.8;line-height:1;padding:4px 7px;border-radius:7px}
+.mcp-hd .x:hover{background:rgba(255,255,255,.14)}
+.mcp-bd{flex:1;overflow-y:auto;padding:12px;background:#F7F9FC}
+.mcp-intro{
+  font-size:11.5px;color:var(--ink-2);background:#fff;border:1px solid var(--line);
+  border-radius:10px;padding:10px;margin-bottom:11px;line-height:1.6;
+}
+.mcp-intro code{font-family:var(--mono);background:#F1F4F8;padding:1px 5px;border-radius:4px;font-size:10.5px}
+.tool{
+  background:#fff;border:1px solid var(--line);border-radius:11px;margin-bottom:9px;overflow:hidden;
+}
+.tool-hd{padding:10px 11px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.tool-hd:hover{background:#F9FCFF}
+.tool-hd .nm{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--ding-dark)}
+.tool-hd .arrow{margin-left:auto;color:var(--ink-3);font-size:11px;transition:.2s}
+.tool.open .tool-hd .arrow{transform:rotate(90deg)}
+.tool-desc{font-size:11.5px;color:var(--ink-2);padding:0 11px 9px}
+.tool-bd{display:none;padding:0 11px 12px;border-top:1px dashed var(--line)}
+.tool.open .tool-bd{display:block}
+.tool-lbl{font-size:10.5px;font-weight:700;color:var(--ink-3);margin:10px 0 5px;letter-spacing:.4px}
+pre.json{
+  font-family:var(--mono);font-size:10.5px;line-height:1.6;background:#0E1B2A;color:#9FD2FF;
+  padding:10px;border-radius:9px;overflow-x:auto;white-space:pre;max-height:230px;overflow-y:auto;
+}
+pre.json .k{color:#7FE7C4}
+pre.json .s{color:#FFD79A}
+pre.json .n{color:#FF9BB8}
+pre.json .b{color:#C79BFF}
+.tool-actions{display:flex;gap:7px;margin-top:10px;align-items:center}
+.call-out{
+  font-size:11px;color:var(--ink-3);margin-left:auto;font-family:var(--mono);
+}
+.res-box{margin-top:10px;display:none}
+.res-box.on{display:block}
+.res-hd{
+  font-size:11px;font-weight:700;color:#00794A;display:flex;align-items:center;gap:6px;margin-bottom:5px;
+}
+.res-hd .t{margin-left:auto;font-weight:500;color:var(--ink-3);font-family:var(--mono)}
+
+/* Toast */
+#toasts{
+  position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:400;
+  display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;
+}
+.toast{
+  background:rgba(20,32,48,.94);color:#fff;font-size:12.5px;padding:9px 16px;border-radius:10px;
+  box-shadow:0 8px 22px rgba(0,0,0,.22);animation:tIn .25s;display:flex;align-items:center;gap:8px;
+  max-width:70vw;
+}
+.toast.ok{background:rgba(0,140,84,.95)}
+.toast.warn{background:rgba(200,120,0,.95)}
+.toast.err{background:rgba(200,40,52,.95)}
+.toast.out{animation:tOut .3s forwards}
+@keyframes tIn{from{opacity:0;transform:translateY(10px)}}
+@keyframes tOut{to{opacity:0;transform:translateY(8px)}}
+
+@media (max-width:1200px){
+  .app{grid-template-columns:230px 1fr;height:auto}
+  .app .panel.judge-panel{grid-column:1/-1;max-height:560px}
+  .band{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== 顶部栏 ===================== -->
+<header class="topbar">
+  <div class="logo">财</div>
+  <div>
+    <div class="product">财务报销智能执行平台</div>
+  </div>
+  <span class="badge">CASE 09 · 央企科研机构</span>
+  <span class="badge gray">钉钉机器人 · AI 判断 · 多模型监督 · RPA 执行</span>
+  <div class="spacer"></div>
+  <div class="top-stats">
+    <div class="top-stat"><b>1-2 天</b><span>报销周期（原半月）</span></div>
+    <div class="top-stat"><b>10 个</b><span>已落地场景</span></div>
+    <div class="top-stat"><b>91.4%</b><span>自动通过率</span></div>
+  </div>
+  <span class="env"><i class="dot"></i>私有化部署 · 内网可用</span>
+</header>
+
+<!-- ===================== 主工作区 ===================== -->
+<main class="app">
+
+  <!-- 左：钉钉式会话列表 -->
+  <section class="panel" aria-label="报销会话列表">
+    <div class="panel-hd">
+      <h2>待处理报销会话</h2>
+      <span class="sub" id="sessCount">6 条</span>
+    </div>
+    <div class="panel-bd">
+      <div class="sess" id="sessList"></div>
+    </div>
+  </section>
+
+  <!-- 中：聊天流 -->
+  <section class="panel" aria-label="AI 报销助手会话">
+    <div class="panel-hd">
+      <h2>财务报销助手</h2>
+      <span class="badge gray">钉钉机器人</span>
+      <span class="sub" id="chatSubject">差旅费报销</span>
+    </div>
+    <div class="panel-bd" id="chatBody">
+      <div class="chat-flow" id="chatFlow"></div>
+    </div>
+    <div class="composer">
+      <div class="chips" id="quickChips">
+        <button class="chip on" data-say="我要报销">我要报销</button>
+        <button class="chip" data-act="upload">上传发票</button>
+        <button class="chip" data-act="sample">加载样例</button>
+        <button class="chip" data-act="reset">重置会话</button>
+      </div>
+      <div class="input-row">
+        <textarea id="chatInput" placeholder="输入“我要报销”后回车，或在下方上传发票影像…"></textarea>
+        <button class="btn ghost" id="btnUpload" title="上传发票（本地读取，不上传服务器）">上传发票</button>
+        <button class="btn" id="btnSend">发送</button>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" hidden>
+    </div>
+  </section>
+
+  <!-- 右：判断详情 + RPA -->
+  <section class="panel judge-panel" aria-label="AI 判断详情">
+    <div class="panel-hd">
+      <h2>判断过程与执行详情</h2>
+      <span class="badge" id="riskBadge">低风险</span>
+    </div>
+    <div class="panel-bd judge-bd" id="judgeBody"></div>
+  </section>
+</main>
+
+<!-- ===================== 底部洞察带 ===================== -->
+<section class="band">
+
+  <!-- 风险监控池 -->
+  <div class="card">
+    <h3>风险监控池 <span class="r" id="riskCount"></span></h3>
+    <div id="riskPool"></div>
+  </div>
+
+  <!-- 10 场景矩阵 -->
+  <div class="card">
+    <h3>10 个落地场景覆盖矩阵 <span class="r" id="mxCount"></span></h3>
+    <div class="mini-tabs" id="mxFilter">
+      <button class="mini-tab on" data-f="all">全部</button>
+      <button class="mini-tab" data-f="live">已上线</button>
+      <button class="mini-tab" data-f="doing">进行中</button>
+      <button class="mini-tab" data-f="plan">规划中</button>
+    </div>
+    <div class="matrix" id="matrix"></div>
+  </div>
+
+  <!-- 处理时长对比 -->
+  <div class="card">
+    <h3>处理时长与效能对比 <span class="r">人工基准 vs AI+RPA</span></h3>
+    <div id="cmpBox"></div>
+    <div class="cmp-note" id="cmpNote"></div>
+  </div>
+</section>
+
+<footer>
+  财务报销智能执行平台 · FDE 企业 AI 落地案例集 CASE 09
+</footer>
+
+<!-- ===================== MCP 工具面板 ===================== -->
+<button class="mcp-fab" id="mcpFab" aria-label="打开 MCP 工具面板">MCP<span class="cnt" id="mcpCnt">7</span></button>
+
+<aside class="mcp-drawer" id="mcpDrawer" aria-label="MCP 工具接口清单">
+  <div class="mcp-hd">
+    <div>
+      <b>MCP 工具接口清单</b>
+      <div class="sub">finance-expense-mcp-server · v1.4.2 · 私有化内网</div>
+    </div>
+    <button class="x" id="mcpClose" aria-label="关闭">×</button>
+  </div>
+  <div class="mcp-bd">
+    <div class="mcp-intro">
+      本系统以 MCP（Model Context Protocol）向财务 Agent 暴露以下工具。Agent 编排顺序通常为
+      <code>invoice_recognize</code> → <code>biz_context_link</code> → <code>rule_judge</code> →
+      <code>supervisor_check</code> → <code>rpa_execute</code>。点击任一工具可展开参数 Schema 与返回示例，
+      并按当前选中案例执行「调用」。
+    </div>
+    <div id="toolList"></div>
+  </div>
+</aside>
+
+<div id="toasts"></div>
+
+<script>
+/* =====================================================================
+   CASE 09 · 财务报销智能执行 —— 演示脚本
+   结构与数据全部为前端模拟，无任何外部依赖。
+   ===================================================================== */
+
+/* ------------------------- 工具函数 ------------------------- */
+const $  = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const money = (n) => '¥' + n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+/* Toast 业务提示 */
+function toast(msg, type) {
+  const box = $('#toasts');
+  const el = document.createElement('div');
+  el.className = 'toast ' + (type || '');
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, 2600);
+}
+/* 数字滚动动画 */
+function countUp(el, from, to, ms, fmt) {
+  const t0 = performance.now();
+  (function tick(now) {
+    const p = Math.min(1, (now - t0) / (ms || 600));
+    const v = from + (to - from) * (1 - Math.pow(1 - p, 3));
+    el.textContent = fmt ? fmt(v) : Math.round(v);
+    if (p < 1) requestAnimationFrame(tick);
+  })(t0);
+}
+
+/* =====================================================================
+   一、模拟数据：6 条报销案例
+   ===================================================================== */
+const CASES = [
+  {
+    id: 'BX-2024-0301-01', name: '张工', initial: '张', color: '#0089FF',
+    dept: '材料科学研究所 · 高级工程师', time: '09:12',
+    subject: '差旅费报销', amount: 3860.00, determinism: 0.93, risk: 'low', auto: true,
+    invoice: {
+      code: '011002000411', no: '02537100', date: '2024-03-01',
+      type: '电子发票（普通发票）', seller: '中国铁路上海局集团有限公司',
+      buyer: '中国XX科学研究院', tax: 112.43, ocr: 0.987,
+      items: [
+        { name: '*运输服务*铁路旅客运输', qty: 1, price: 1245.00 },
+        { name: '*住宿服务*住宿费（3晚）', qty: 3, price: 780.00 },
+        { name: '*餐饮服务*伙食补助及市内交通', qty: 4, price: 230.00 }
+      ]
+    },
+    travel: {
+      id: 'CL-2024-0226-018', dest: '北京', range: '2024-02-26 ~ 2024-03-01', days: 4,
+      reason: '参加国家重点研发计划 2024 年度中期检查会',
+      approver: '王主任', status: '已审批', budget: '课题 2023NSF1128 · 差旅费预算余额 42,600 元'
+    },
+    approval: { by: '王主任', time: '2024-02-27 10:22', opinion: '同意赴京参加中期检查会，费用按院内差旅标准据实报销。' },
+    project: '国家自然科学基金 · 新型储能材料（课题号 2023NSF1128）',
+    candidates: [
+      { code: '6602.01', name: '差旅费—城市间交通费', score: 0.94, hit: '出差申请单 CL-2024-0226-018 行程区间完全吻合' },
+      { code: '6602.02', name: '差旅费—住宿费', score: 0.88, hit: '住宿明细 3 晚，符合三级标准' },
+      { code: '6602.05', name: '差旅费—伙食补助费', score: 0.71, hit: '按 4 天 × 100 元标准核算' },
+      { code: '6602.09', name: '其他—市内交通费', score: 0.36, hit: '金额占比低，未单独列支' }
+    ],
+    models: [
+      { id: 'AI-1', name: '执行判断模型', tag: '科目判定', verdict: '6602.01 差旅费—城市间交通费', conf: 0.94,
+        reason: '发票品名为铁路旅客运输，出行日期与出差申请单 CL-2024-0226-018 行程区间完全重合、出差人一致，判定为差旅费。' },
+      { id: 'AI-2', name: '监督模型', tag: '独立复核', verdict: '与 AI-1 判断一致', conf: 0.96,
+        reason: '复核出差申请、审批意见、发票行程三者一致；金额未超预算余额；未发现拆单报销与重复报销痕迹。' },
+      { id: 'AI-3', name: '风险识别模型', tag: '合规风险', verdict: '低风险', conf: 0.91,
+        reason: '发票查验状态正常，抬头与本机构一致，同一发票号历史库无重复；住宿标准符合院内标准。' }
+    ],
+    rpa: [
+      { step: '登录集团财务共享系统', t: '0.4s', detail: 'SSO 单点登录成功 · 账号 zhangg@inst' },
+      { step: '创建报销单据', t: '0.6s', detail: '单据类型：差旅费报销单 · 编号自动生成' },
+      { step: '填写费用明细', t: '1.1s', detail: '4 行明细 · 科目 6602.01 / 6602.02 · 合计 3,860.00 元' },
+      { step: '上传附件影像', t: '0.5s', detail: '发票影像 1 张 + 出差申请单 1 份' },
+      { step: '提交审批流', t: '0.3s', detail: '流向：所财务复核 → 院财务处 → 出纳支付' }
+    ]
+  },
+  {
+    id: 'BX-2024-0301-02', name: '李博', initial: '李', color: '#00A88F',
+    dept: '先进制造研究室 · 研究员', time: '09:48',
+    subject: '设备采购报销', amount: 128000.00, determinism: 0.62, risk: 'high', auto: false,
+    invoice: {
+      code: '031002100311', no: '41882550', date: '2024-02-28',
+      type: '电子发票（增值税专用发票）', seller: '上海精测仪器科技有限公司',
+      buyer: '中国XX科学研究院', tax: 14718.58, ocr: 0.972,
+      items: [
+        { name: '*通用设备*高精度激光位移传感器', qty: 2, price: 46800.00 },
+        { name: '*通用设备*数据采集控制器', qty: 1, price: 34400.00 }
+      ]
+    },
+    travel: {
+      id: '—（非差旅类）', dest: '—', range: '—', days: 0,
+      reason: '课题组自研装备采购，用于 2024 年度中试线搭建',
+      approver: '所资产管理岗', status: '待资产登记', budget: '课题 2022ZD0091 · 设备费预算余额 36,000 元'
+    },
+    approval: { by: '王主任', time: '2024-02-27 16:30', opinion: '同意采购，请同步办理固定资产验收入账手续后再行报销。' },
+    project: '院重点实验室建设专项 · 中试线搭建（课题号 2022ZD0091）',
+    candidates: [
+      { code: '1601.02', name: '固定资产—专用设备', score: 0.62, hit: '单价 ≥ 1,000 元且使用年限 > 1 年，应资本化' },
+      { code: '6602.06', name: '科研支出—设备费', score: 0.58, hit: '课题预算中列有设备费科目' },
+      { code: '1401.05', name: '存货—低值易耗品', score: 0.22, hit: '与单价标准不符' }
+    ],
+    models: [
+      { id: 'AI-1', name: '执行判断模型', tag: '科目判定', verdict: '6602.06 科研支出—设备费', conf: 0.62,
+        reason: '依据报销人填写的课题预算科目倾向判定为设备费列支；但未取得资产验收单，资本化与费用化存在冲突。' },
+      { id: 'AI-2', name: '监督模型', tag: '独立复核', verdict: '与 AI-1 存在分歧', conf: 0.79,
+        reason: '发票单价 46,800 元、使用年限超 1 年，应计入固定资产（1601.02）并按月计提折旧，而非直接费用化。审批意见亦要求先办理资产验收。' },
+      { id: 'AI-3', name: '风险识别模型', tag: '合规风险', verdict: '中高风险', conf: 0.84,
+        reason: '① 未附固定资产验收单；② 报销金额超出课题设备费预算余额 36,000 元；③ 同一供应商近 30 天内出现 3 笔同类采购，存在拆分采购规避招标的嫌疑。' }
+    ],
+    rpa: [
+      { step: '登录集团财务共享系统', t: '0.4s', detail: 'SSO 单点登录成功 · 账号 lib@inst' },
+      { step: '创建报销单据', t: '—', detail: '已暂停：等待人工确认科目与验收单' },
+      { step: '填写费用明细', t: '—', detail: '未执行' },
+      { step: '上传附件影像', t: '—', detail: '未执行（缺少固定资产验收单）' },
+      { step: '提交审批流', t: '—', detail: '未执行' }
+    ]
+  },
+  {
+    id: 'BX-2024-0301-03', name: '王主任', initial: '王', color: '#F5822A',
+    dept: '综合管理部 · 部门主任', time: '10:05',
+    subject: '业务招待费报销', amount: 6800.00, determinism: 0.58, risk: 'high', auto: false,
+    invoice: {
+      code: '031002000212', no: '19900432', date: '2024-02-25',
+      type: '电子发票（普通发票）', seller: '上海云庭餐饮管理有限公司',
+      buyer: '中国XX科学研究院', tax: 205.66, ocr: 0.958,
+      items: [
+        { name: '*餐饮服务*宴请餐费', qty: 1, price: 6800.00 }
+      ]
+    },
+    travel: {
+      id: '—（非差旅类）', dest: '—', range: '—', days: 0,
+      reason: '接待合作单位技术交流团组一行 8 人',
+      approver: '院办公室', status: '已审批', budget: '综合管理部 · 招待费年度预算余额 12,400 元'
+    },
+    approval: { by: '院办公室', time: '2024-02-24 17:05', opinion: '同意接待，请严格控制标准并按院内规定办理。' },
+    project: '院日常运行经费 · 综合管理部',
+    candidates: [
+      { code: '6602.11', name: '业务招待费', score: 0.58, hit: '餐饮发票且附接待事由说明' },
+      { code: '6602.12', name: '会议费—餐费', score: 0.41, hit: '若无会议通知则不可归入会议费' },
+      { code: '6602.05', name: '差旅费—伙食补助', score: 0.15, hit: '与本部门无出差记录匹配' }
+    ],
+    models: [
+      { id: 'AI-1', name: '执行判断模型', tag: '科目判定', verdict: '6602.11 业务招待费', conf: 0.58,
+        reason: '餐饮发票 + 接待事由说明，倾向归入业务招待费；但缺少被接待人员名单与陪同人数。' },
+      { id: 'AI-2', name: '监督模型', tag: '独立复核', verdict: '与 AI-1 存在分歧', conf: 0.66,
+        reason: '人均 850 元（8 人）超过院内业务招待人均标准 400 元；且未附来访单位公函，建议按会议费或据实核减。' },
+      { id: 'AI-3', name: '风险识别模型', tag: '合规风险', verdict: '高风险', conf: 0.88,
+        reason: '① 人均消费超标 112%；② 缺被接待人员名单与公函；③ 单笔金额接近 5,000 元审批权限上限，存在规避审批权限风险；④ 该供应商历史 90 天内出现 4 笔类似报销。' }
+    ],
+    rpa: [
+      { step: '登录集团财务共享系统', t: '0.4s', detail: 'SSO 单点登录成功 · 账号 wangzr@inst' },
+      { step: '创建报销单据', t: '—', detail: '已暂停：高风险，需财务人工复核' },
+      { step: '填写费用明细', t: '—', detail: '未执行' },
+      { step: '上传附件影像', t: '—', detail: '未执行（缺少来访公函与人员名单）' },
+      { step: '提交审批流', t: '—', detail: '未执行' }
+    ]
+  },
+  {
+    id: 'BX-2024-0301-04', name: '陈博士', initial: '陈', color: '#7B61FF',
+    dept: '能源环境研究所 · 博士后', time: '11:20',
+    subject: '会议费报销', amount: 24600.00, determinism: 0.90, risk: 'low', auto: true,
+    invoice: {
+      code: '031002000188', no: '20117766', date: '2024-02-22',
+      type: '电子发票（普通发票）', seller: '上海国际会议中心有限公司',
+      buyer: '中国XX科学研究院', tax: 743.40, ocr: 0.981,
+      items: [
+        { name: '*会议服务*场地租赁费', qty: 2, price: 8000.00 },
+        { name: '*会议服务*会议餐饮服务', qty: 90, price: 68.00 },
+        { name: '*会议服务*设备使用费', qty: 1, price: 2480.00 }
+      ]
+    },
+    travel: {
+      id: 'HY-2024-0219-003', dest: '上海', range: '2024-02-22 ~ 2024-02-23', days: 2,
+      reason: '承办「新型储能材料前沿论坛」，参会 86 人',
+      approver: '李所长', status: '已审批', budget: '学术交流专项 · 会议费预算余额 88,000 元'
+    },
+    approval: { by: '李所长', time: '2024-02-20 09:14', opinion: '同意承办，会议规模 90 人以内，费用标准按学术交流专项执行。' },
+    project: '学术交流专项 2024-AC-07',
+    candidates: [
+      { code: '6602.14', name: '会议费—会议场地及服务费', score: 0.90, hit: '会议通知 HY-2024-0219-003 与发票项目匹配' },
+      { code: '6602.11', name: '业务招待费', score: 0.28, hit: '有完整会议通知，不归入招待费' },
+      { code: '6602.12', name: '会议费—参会人员餐费', score: 0.63, hit: '餐费按 90 人 × 68 元核算' }
+    ],
+    models: [
+      { id: 'AI-1', name: '执行判断模型', tag: '科目判定', verdict: '6602.14 会议费—会议场地及服务费', conf: 0.90,
+        reason: '存在会议通知 HY-2024-0219-003，发票项目为场地租赁与会议服务，参会人数 86 人与餐费 90 人份基本匹配。' },
+      { id: 'AI-2', name: '监督模型', tag: '独立复核', verdict: '与 AI-1 判断一致', conf: 0.93,
+        reason: '会议通知、签到表、发票三者齐备；费用未超会议费预算余额；餐费单价 68 元未超标准。' },
+      { id: 'AI-3', name: '风险识别模型', tag: '合规风险', verdict: '低风险', conf: 0.89,
+        reason: '会议发票查验正常；无同日同类会议重复报销；承办会议已按规定备案。' }
+    ],
+    rpa: [
+      { step: '登录集团财务共享系统', t: '0.4s', detail: 'SSO 单点登录成功 · 账号 chenb@inst' },
+      { step: '创建报销单据', t: '0.6s', detail: '单据类型：会议费报销单' },
+      { step: '填写费用明细', t: '1.2s', detail: '3 行明细 · 科目 6602.14 · 合计 24,600.00 元' },
+      { step: '上传附件影像', t: '0.6s', detail: '发票 1 张 + 会议通知 1 份 + 签到表 1 份' },
+      { step: '提交审批流', t: '0.3s', detail: '流向：所财务复核 → 院财务处 → 出纳支付' }
+    ]
+  },
+  {
+    id: 'BX-2024-0301-05', name: '刘助理', initial: '刘', color: '#00A05F',
+    dept: '科研支撑中心 · 行政助理', time: '13:35',
+    subject: '办公用品报销', amount: 1280.00, determinism: 0.96, risk: 'low', auto: true,
+    invoice: {
+      code: '031002000301', no: '33001245', date: '2024-02-26',
+      type: '电子发票（普通发票）', seller: '上海得力办公用品有限公司',
+      buyer: '中国XX科学研究院', tax: 38.68, ocr: 0.994,
+      items: [
+        { name: '*文具*打印纸 A4 70g', qty: 20, price: 26.00 },
+        { name: '*文具*档案盒', qty: 30, price: 12.00 },
+        { name: '*耗材*硒鼓', qty: 2, price: 260.00 }
+      ]
+    },
+    travel: {
+      id: '—（非差旅类）', dest: '—', range: '—', days: 0,
+      reason: '科研支撑中心季度办公用品补充采购',
+      approver: '中心主管', status: '已审批', budget: '日常运行经费 · 办公费余额 9,800 元'
+    },
+    approval: { by: '中心主管', time: '2024-02-26 15:02', opinion: '同意，按季度采购计划执行。' },
+    project: '院日常运行经费 · 科研支撑中心',
+    candidates: [
+      { code: '6602.18', name: '办公费—办公用品', score: 0.96, hit: '低值易耗办公用品，季度采购计划内' },
+      { code: '1401.05', name: '存货—低值易耗品', score: 0.34, hit: '单价均低于 1,000 元' },
+      { code: '6602.06', name: '科研支出—设备费', score: 0.09, hit: '硒鼓属耗材，不资本化' }
+    ],
+    models: [
+      { id: 'AI-1', name: '执行判断模型', tag: '科目判定', verdict: '6602.18 办公费—办公用品', conf: 0.96,
+        reason: '全部明细单价低于 1,000 元且为消耗性物资，符合办公费列支范围；在季度采购计划内。' },
+      { id: 'AI-2', name: '监督模型', tag: '独立复核', verdict: '与 AI-1 判断一致', conf: 0.97,
+        reason: '金额小、票据合规、预算充足，无需人工介入。' },
+      { id: 'AI-3', name: '风险识别模型', tag: '合规风险', verdict: '低风险', conf: 0.95,
+        reason: '发票查验正常；供应商为政府采购定点单位；无异常重复报销。' }
+    ],
+    rpa: [
+      { step: '登录集团财务共享系统', t: '0.3s', detail: 'SSO 单点登录成功 · 账号 liuzl@inst' },
+      { step: '创建报销单据', t: '0.5s', detail: '单据类型：日常报销单' },
+      { step: '填写费用明细', t: '0.8s', detail: '3 行明细 · 科目 6602.18 · 合计 1,280.00 元' },
+      { step: '上传附件影像', t: '0.4s', detail: '发票影像 1 张' },
+      { step: '提交审批流', t: '0.3s', detail: '流向：院财务处 → 出纳支付（小额快捷通道）' }
+    ]
+  },
+  {
+    id: 'BX-2024-0301-06', name: '赵工', initial: '赵', color: '#E0533D',
+    dept: '技术转移中心 · 工程师', time: '14:10',
+    subject: '培训费报销', amount: 5200.00, determinism: 0.79, risk: 'mid', auto: false,
+    invoice: {
+      code: '031002000277', no: '50098821', date: '2024-02-20',
+      type: '电子发票（普通发票）', seller: '北京中科继续教育科技有限公司',
+      buyer: '中国XX科学研究院', tax: 157.28, ocr: 0.965,
+      items: [
+        { name: '*非学历教育服务*专业技术培训费', qty: 1, price: 5200.00 }
+      ]
+    },
+    travel: {
+      id: 'PX-2024-0218-011', dest: '线上', range: '2024-02-21 ~ 2024-02-23', days: 3,
+      reason: '参加「科技成果转化实务」专题培训（线上）',
+      approver: '中心主管', status: '已审批', budget: '职工教育经费 · 余额 24,000 元'
+    },
+    approval: { by: '中心主管', time: '2024-02-19 11:40', opinion: '同意参加，培训费从职工教育经费列支。' },
+    project: '职工教育经费 · 技术转移中心',
+    candidates: [
+      { code: '6602.21', name: '职工教育经费—培训费', score: 0.79, hit: '培训通知 PX-2024-0218-011 与发票项目一致' },
+      { code: '6602.22', name: '科研支出—技术培训费', score: 0.44, hit: '若与课题直接相关可归课题' },
+      { code: '6602.11', name: '业务招待费', score: 0.05, hit: '非接待性质' }
+    ],
+    models: [
+      { id: 'AI-1', name: '执行判断模型', tag: '科目判定', verdict: '6602.21 职工教育经费—培训费', conf: 0.79,
+        reason: '存在培训通知单且发票为专业技术培训费，审批意见明确从职工教育经费列支。' },
+      { id: 'AI-2', name: '监督模型', tag: '独立复核', verdict: '基本一致，建议补充材料', conf: 0.82,
+        reason: '判定科目一致；但未附培训结业证明与签到记录，且培训为线上形式，建议补充学习记录后放行。' },
+      { id: 'AI-3', name: '风险识别模型', tag: '合规风险', verdict: '中风险', conf: 0.76,
+        reason: '① 缺少结业/签到证明材料；② 该培训机构不在院内推荐名录；③ 单人培训费 5,200 元超过同类课程均价 3,800 元约 37%。' }
+    ],
+    rpa: [
+      { step: '登录集团财务共享系统', t: '0.4s', detail: 'SSO 单点登录成功 · 账号 zhaog@inst' },
+      { step: '创建报销单据', t: '—', detail: '已暂停：等待补充培训结业证明' },
+      { step: '填写费用明细', t: '—', detail: '未执行' },
+      { step: '上传附件影像', t: '—', detail: '未执行' },
+      { step: '提交审批流', t: '—', detail: '未执行' }
+    ]
+  }
+];
+
+/* =====================================================================
+   二、模拟数据：10 个落地场景覆盖矩阵
+   ===================================================================== */
+const SCENARIOS = [
+  { name: '差旅费报销（交通/住宿/补助）', status: 'live',  meta: '日均 320 单 · 自动通过率 94%' },
+  { name: '会议费报销',                 status: 'live',  meta: '日均 60 单 · 自动通过率 91%' },
+  { name: '培训费报销',                 status: 'live',  meta: '日均 45 单 · 自动通过率 86%' },
+  { name: '办公用品与低值易耗',         status: 'live',  meta: '日均 180 单 · 自动通过率 97%' },
+  { name: '业务招待费报销',             status: 'live',  meta: '日均 25 单 · 强制人工复核' },
+  { name: '劳务费 / 专家咨询费',        status: 'live',  meta: '日均 70 单 · 自动通过率 88%' },
+  { name: '设备/材料采购报销',          status: 'doing', meta: '试运行 · 覆盖 3 个研究所' },
+  { name: '论文版面费 / 知识产权费',    status: 'doing', meta: '联调中 · 预计下月上线' },
+  { name: '科研项目结转与预算调剂',     status: 'plan',  meta: '需求调研中' },
+  { name: '固定资产验收入账',           status: 'plan',  meta: '已立项 · 排期 Q3' }
+];
+
+/* =====================================================================
+   三、模拟数据：风险监控池
+   ===================================================================== */
+const RISK_POOL = [
+  { id: 'BX-2024-0301-02', who: '李博', text: '设备采购 · 资本化与费用化分歧', amount: 128000, level: '高', caseIdx: 1 },
+  { id: 'BX-2024-0301-03', who: '王主任', text: '业务招待人均超标 112%', amount: 6800, level: '高', caseIdx: 2 },
+  { id: 'BX-2024-0301-06', who: '赵工', text: '培训费缺结业证明 / 供应商非名录', amount: 5200, level: '中', caseIdx: 5 },
+  { id: 'BX-2024-0228-17', who: '孙工', text: '同一发票号重复提交（已拦截）', amount: 2140, level: '中', caseIdx: -1 },
+  { id: 'BX-2024-0227-09', who: '周工', text: '住宿超标 1 晚 180 元（已自动核减）', amount: 780, level: '低', caseIdx: -1 }
+];
+
+/* =====================================================================
+   四、模拟数据：时长对比（人工基准 vs AI+RPA）
+   ===================================================================== */
+const CMP_SETS = {
+  cycle: [
+    { lbl: '传统人工流程', val: 11.5, unit: ' 工作日', cls: 'b1', pct: 100, note: '纸质单流转 + 多层审批 + 人工录单，平均半月' },
+    { lbl: 'AI + RPA',    val: 1.5,  unit: ' 工作日', cls: 'b2', pct: 13,  note: 'AI 判断 + RPA 自动填单提交，仅异常件人工介入' }
+  ],
+  touch: [
+    { lbl: '传统人工流程', val: 7, unit: ' 次', cls: 'b1', pct: 100, note: '员工填单、找科目、跑签字、补材料、催审批…' },
+    { lbl: 'AI + RPA',    val: 1, unit: ' 次', cls: 'b2', pct: 14,  note: '员工仅需在钉钉发出「我要报销」并附发票' }
+  ],
+  vol: [
+    { lbl: '传统人工流程', val: 800, unit: ' 单/人月', cls: 'b1', pct: 100, note: '财务共享中心 6 人处理能力上限' },
+    { lbl: 'AI + RPA',    val: 9600, unit: ' 单/人月', cls: 'b2', pct: 100, note: '同等人力下吞吐量提升约 12 倍' }
+  ]
+};
+
+/* =====================================================================
+   五、MCP 工具清单（7 个）
+   ===================================================================== */
+const MCP_TOOLS = [
+  {
+    name: 'invoice_recognize',
+    desc: '对上传的发票影像执行 OCR 结构化识别，返回发票代码/号码、购销方、明细行、金额税额与识别置信度。',
+    params: {
+      type: 'object',
+      properties: {
+        image_url: { type: 'string', description: '发票影像地址或 base64（内网对象存储 URL）' },
+        engine: { type: 'string', enum: ['v4-general', 'v4-vat-special'], default: 'v4-general', description: '识别引擎' },
+        verify: { type: 'boolean', default: true, description: '是否调用税局查验接口验真' }
+      },
+      required: ['image_url']
+    },
+    result: (c) => ({
+      ok: true, invoice_code: c.invoice.code, invoice_no: c.invoice.no,
+      invoice_type: c.invoice.type, seller: c.invoice.seller, buyer: c.invoice.buyer,
+      total_amount: c.amount, tax_amount: c.invoice.tax, currency: 'CNY',
+      items: c.invoice.items.map(i => ({ name: i.name, qty: i.qty, unit_price: i.price })),
+      confidence: c.invoice.ocr, verified: true, verify_msg: '查验一致'
+    })
+  },
+  {
+    name: 'biz_context_link',
+    desc: '把发票与业务上下文关联：出差申请单、审批意见、所属部门、科研项目/课题、预算余额。',
+    params: {
+      type: 'object',
+      properties: {
+        employee_id: { type: 'string', description: '员工工号' },
+        invoice_no: { type: 'string', description: '发票号码' },
+        date_range: { type: 'string', default: '-15d/+5d', description: '业务单据检索时间窗' },
+        sources: { type: 'array', items: { type: 'string' }, description: '检索数据源', default: ['travel_apply', 'approval', 'hr_dept', 'project_budget'] }
+      },
+      required: ['employee_id', 'invoice_no']
+    },
+    result: (c) => ({
+      ok: true, matched: c.travel.id !== '—（非差旅类）',
+      travel_apply: { id: c.travel.id, destination: c.travel.dest, range: c.travel.range, days: c.travel.days, reason: c.travel.reason, status: c.travel.status },
+      approval: { approver: c.approval.by, time: c.approval.time, opinion: c.approval.opinion },
+      department: c.dept, project: c.project, budget: c.travel.budget,
+      link_confidence: c.determinism
+    })
+  },
+  {
+    name: 'rule_judge',
+    desc: '财务规则引擎判定会计科目与费用性质，返回候选科目、命中规则与打分排序。',
+    params: {
+      type: 'object',
+      properties: {
+        invoice: { type: 'object', description: 'invoice_recognize 的输出' },
+        context: { type: 'object', description: 'biz_context_link 的输出' },
+        rule_pack: { type: 'string', default: 'cas-research-2024', description: '规则包版本' },
+        top_k: { type: 'integer', default: 4, minimum: 1, maximum: 10 }
+      },
+      required: ['invoice', 'context']
+    },
+    result: (c) => ({
+      ok: true,
+      rule_pack: 'cas-research-2024',
+      candidates: c.candidates.map(x => ({ account_code: x.code, account_name: x.name, score: x.score, hit_rule: x.hit })),
+      selected: c.candidates[0].code + ' ' + c.candidates[0].name,
+      determinism_score: c.determinism
+    })
+  },
+  {
+    name: 'supervisor_check',
+    desc: '多模型监督：执行判断模型（AI-1）、监督模型（AI-2）、风险识别模型（AI-3）并行给出意见，并在分歧时触发兜底升级。',
+    params: {
+      type: 'object',
+      properties: {
+        judgement: { type: 'object', description: 'rule_judge 的输出' },
+        mode: { type: 'string', enum: ['parallel', 'cascade'], default: 'parallel' },
+        escalate_threshold: { type: 'number', default: 0.85, description: '一致性低于该阈值则升级人工' }
+      },
+      required: ['judgement']
+    },
+    result: (c) => ({
+      ok: true,
+      models: c.models.map(m => ({ model: m.id + ' ' + m.name, verdict: m.verdict, confidence: m.conf })),
+      consensus: c.models[0].verdict === c.models[1].verdict,
+      risk_level: c.risk === 'low' ? 'low' : (c.risk === 'mid' ? 'medium' : 'high'),
+      escalation: !c.auto,
+      escalate_reason: c.auto ? null : c.models[2].reason
+    })
+  },
+  {
+    name: 'rpa_execute',
+    desc: '驱动 RPA 机器人登录集团财务共享系统，创建单据、填写明细、挂接附件并提交审批流。',
+    params: {
+      type: 'object',
+      properties: {
+        bill_type: { type: 'string', enum: ['travel', 'meeting', 'general', 'assets'], description: '单据类型' },
+        payload: { type: 'object', description: '填单字段（科目、金额、明细行）' },
+        attachments: { type: 'array', items: { type: 'string' }, description: '附件影像 ID 列表' },
+        dry_run: { type: 'boolean', default: false, description: '空跑模式，仅生成填单预览不提交' }
+      },
+      required: ['bill_type', 'payload']
+    },
+    result: (c) => ({
+      ok: c.auto,
+      robot: 'RPA-CAS-FIN-03', session: 'SSO-' + c.id,
+      bill_no: c.auto ? 'BX' + c.id.replace(/\D/g, '').slice(-10) : null,
+      steps: c.rpa.map(s => ({ step: s.step, cost: s.t, detail: s.detail })),
+      submitted: c.auto,
+      message: c.auto ? '单据已提交，进入审批流' : '已暂停：等待人工确认后重放'
+    })
+  },
+  {
+    name: 'risk_monitor',
+    desc: '风险监控池查询与处置：列出触发人工复核的报销单，支持确认放行 / 退回修改 / 挂起观察。',
+    params: {
+      type: 'object',
+      properties: {
+        pool: { type: 'string', enum: ['pending', 'handled', 'all'], default: 'pending' },
+        min_amount: { type: 'number', default: 0 },
+        level: { type: 'string', enum: ['low', 'medium', 'high', 'all'], default: 'all' }
+      }
+    },
+    result: () => ({
+      ok: true, total: RISK_POOL.length,
+      items: RISK_POOL.map(r => ({ bill_id: r.id, employee: r.who, summary: r.text, amount: r.amount, level: r.level }))
+    })
+  },
+  {
+    name: 'scenario_matrix',
+    desc: '查询 10 个已落地/在建场景的覆盖状态、单量、自动通过率，用于评估推广排期。',
+    params: {
+      type: 'object',
+      properties: {
+        status: { type: 'string', enum: ['live', 'doing', 'plan', 'all'], default: 'all' },
+        with_metrics: { type: 'boolean', default: true }
+      }
+    },
+    result: () => ({
+      ok: true,
+      total: SCENARIOS.length,
+      live: SCENARIOS.filter(s => s.status === 'live').length,
+      doing: SCENARIOS.filter(s => s.status === 'doing').length,
+      plan: SCENARIOS.filter(s => s.status === 'plan').length,
+      scenarios: SCENARIOS.map(s => ({ name: s.name, status: s.status, meta: s.meta }))
+    })
+  }
+];
+
+/* =====================================================================
+   六、状态
+   ===================================================================== */
+const state = {
+  curIdx: 0,          // 当前选中案例
+  running: false,     // 处理流程是否进行中
+  decided: null,      // null | 'auto' | 'confirmed' | 'returned'
+  rpaDone: false,
+  mxFilter: 'all',
+  cmpTab: 'cycle',
+  mcpOpen: false
+};
+
+const cur = () => CASES[state.curIdx];
+
+/* =====================================================================
+   七、渲染：左侧会话列表
+   ===================================================================== */
+function renderSessions() {
+  const box = $('#sessList');
+  box.innerHTML = CASES.map((c, i) => `
+    <button class="sess-item ${i === state.curIdx ? 'on' : ''}" data-idx="${i}">
+      <div class="avt" style="background:${c.color}">${esc(c.initial)}</div>
+      <div class="sess-main">
+        <div class="sess-row">
+          <span class="sess-name">${esc(c.name)}</span>
+          <span class="sess-time">${esc(c.time)}</span>
+        </div>
+        <div class="sess-sub">${esc(c.subject)} · ${money(c.amount)}</div>
+        <span class="sess-tag ${c.risk === 'low' ? 'ok' : 'risk'}">
+          ${c.risk === 'low' ? '低风险 · 可自动执行' : (c.risk === 'mid' ? '中风险 · 需补材料' : '高风险 · 转人工')}
+        </span>
+      </div>
+    </button>`).join('');
+  $('#sessCount').textContent = CASES.length + ' 条';
+
+  $$('.sess-item', box).forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.idx);
+      if (state.running) { toast('当前正在处理，请稍候…', 'warn'); return; }
+      selectCase(idx, true);
+      toast('已切换到 ' + CASES[idx].name + ' 的「' + CASES[idx].subject + '」', 'ok');
+    });
+  });
+}
+
+/* =====================================================================
+   八、渲染：聊天流
+   ===================================================================== */
+function chatSay(text, who, cls) {
+  const flow = $('#chatFlow');
+  const div = document.createElement('div');
+  div.className = 'msg ' + (cls || '');
+  if (cls === 'sys') {
+    div.innerHTML = `<div class="bubble">${esc(text)}</div>`;
+  } else if (cls === 'me') {
+    div.innerHTML = `<div class="avt" style="background:#0089FF">我</div><div class="bubble">${text}</div>`;
+  } else {
+    const c = cur();
+    div.innerHTML = `<div class="avt" style="background:${c.color}">${esc(c.initial)}</div>
+      <div class="bubble"><div class="who">${esc(who || c.name + ' · ' + c.dept)}</div>${text}</div>`;
+  }
+  flow.appendChild(div);
+  scrollChat();
+  return div;
+}
+
+function scrollChat() {
+  const body = $('#chatBody');
+  body.scrollTop = body.scrollHeight;
+}
+
+/* 流式步骤：逐个执行，返回 Promise */
+async function runSteps(items, container) {
+  const flow = $('#chatFlow');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg';
+  const c = cur();
+  wrap.innerHTML = `<div class="avt" style="background:${c.color}">AI</div><div class="steps"></div>`;
+  const stepsBox = $('.steps', wrap);
+  flow.appendChild(wrap);
+  scrollChat();
+
+  for (let i = 0; i < items.length; i++) {
+    const el = document.createElement('div');
+    el.className = 'step';
+    el.innerHTML = `<i class="ico"></i><span>${esc(items[i])}</span>`;
+    stepsBox.appendChild(el);
+    scrollChat();
+    await sleep(i === 0 ? 700 : 520 + Math.random() * 320);
+    el.classList.add('done');
+    scrollChat();
+  }
+  await sleep(220);
+  return wrap;
+}
+
+/* 发票识别结果卡片 */
+function invoiceCardHTML(c, imgSrc) {
+  const items = c.invoice.items.map(i =>
+    `<div class="li"><span>${esc(i.name)} × ${i.qty}</span><b>${money(i.price * i.qty)}</b></div>`).join('');
+  return `
+    ${imgSrc ? `<img class="uploaded-thumb" src="${imgSrc}" alt="已上传发票影像">` : ''}
+    <div class="inv-card">
+      <div class="hd">
+        <b>发票识别结果</b>
+        <span class="pill">OCR 结构化</span>
+        <span class="pill g">已验真</span>
+      </div>
+      <dl class="inv-grid">
+        <dt>发票代码</dt><dd>${esc(c.invoice.code)}</dd>
+        <dt>发票号码</dt><dd>${esc(c.invoice.no)}</dd>
+        <dt>开票日期</dt><dd>${esc(c.invoice.date)}</dd>
+        <dt>票种</dt><dd>${esc(c.invoice.type)}</dd>
+        <dt>销售方</dt><dd>${esc(c.invoice.seller)}</dd>
+        <dt>购买方</dt><dd>${esc(c.invoice.buyer)}</dd>
+      </dl>
+      <div class="inv-items">${items}</div>
+      <div class="inv-total"><span>价税合计</span><span>${money(c.amount)}</span></div>
+      <div class="ocr-conf">税额 ${money(c.invoice.tax)} · 识别置信度 ${(c.invoice.ocr * 100).toFixed(1)}% · 税局查验状态：一致</div>
+    </div>`;
+}
+
+/* 业务关联卡片 */
+function linkCardHTML(c) {
+  return `
+    <div class="inv-card" style="background:linear-gradient(180deg,#F5FFF9,#fff);border-color:#B9ECD4">
+      <div class="hd"><b>业务信息关联结果</b><span class="pill g">已关联 ${c.travel.id === '—（非差旅类）' ? '审批+部门+项目' : '出差申请+审批+部门+项目'}</span></div>
+      <dl class="inv-grid">
+        <dt>出差申请</dt><dd>${esc(c.travel.id)}</dd>
+        <dt>行程</dt><dd>${esc(c.travel.dest)} · ${esc(c.travel.range)}${c.travel.days ? ' · ' + c.travel.days + ' 天' : ''}</dd>
+        <dt>事由</dt><dd>${esc(c.travel.reason)}</dd>
+        <dt>审批记录</dt><dd>${esc(c.approval.by)} · ${esc(c.approval.time)} · ${esc(c.travel.status)}</dd>
+        <dt>审批意见</dt><dd>${esc(c.approval.opinion)}</dd>
+        <dt>所属部门</dt><dd>${esc(c.dept)}</dd>
+        <dt>项目/课题</dt><dd>${esc(c.project)}</dd>
+        <dt>预算</dt><dd>${esc(c.travel.budget)}</dd>
+      </dl>
+    </div>`;
+}
+
+/* 渲染完整会话（按案例预置） */
+function renderCaseConversation(idx) {
+  const c = CASES[idx];
+  const flow = $('#chatFlow');
+  flow.innerHTML = '';
+  $('#chatSubject').textContent = c.subject + ' · ' + c.id;
+
+  chatSay('2024 年 3 月 1 日（今日）', null, 'sys');
+  chatSay('我要报销', null, 'me');
+  chatSay('收到，请把发票影像发给我（钉钉内可直接拍照/上传）。我会自动关联出差申请、审批记录、部门与科研项目，判断会计科目，并由监督模型复核后自动填单提交。');
+
+  const inv = chatSay(invoiceCardHTML(c, null));
+  inv.style.animation = 'stepIn .3s';
+  const link = chatSay(linkCardHTML(c));
+  link.style.animation = 'stepIn .3s';
+  chatSay('正在执行多模型监督判断（AI-1 执行 / AI-2 监督 / AI-3 风险）…', null, 'sys');
+
+  renderJudge();
+  state.decided = null;
+  state.rpaDone = false;
+}
+
+/* =====================================================================
+   九、渲染：判断详情面板
+   ===================================================================== */
+function renderJudge() {
+  const c = cur();
+  const riskText = c.risk === 'low' ? '低风险' : (c.risk === 'mid' ? '中风险' : '高风险');
+  const badge = $('#riskBadge');
+  badge.textContent = riskText;
+  badge.style.background = c.risk === 'low' ? '#E6F8F0' : (c.risk === 'mid' ? '#FFF3E3' : '#FFECEC');
+  badge.style.color = c.risk === 'low' ? '#00A05F' : (c.risk === 'mid' ? '#C97A00' : '#F5333F');
+  badge.style.borderColor = c.risk === 'low' ? '#B9ECD4' : (c.risk === 'mid' ? '#FFDCAE' : '#FFC9CC');
+
+  const modelsHTML = c.models.map((m, i) => {
+    const dis = (i === 1 && /分歧/.test(m.verdict));
+    const cls = m.conf >= 0.9 ? 'ok' : (m.conf >= 0.75 ? 'warn' : 'danger');
+    return `
+      <div class="model-card ${dis ? 'dis' : ''}" data-mi="${i}">
+        <div class="mh">
+          <span class="mtag">${esc(m.id)}</span>
+          <span class="mname">${esc(m.name)}</span>
+          <span class="mconf">${(m.conf * 100).toFixed(0)}%</span>
+        </div>
+        <div class="verdict">${esc(m.tag)}：${esc(m.verdict)}</div>
+        <div class="bar"><i class="${cls}" style="width:${(m.conf * 100).toFixed(0)}%"></i></div>
+        <div class="reason">${esc(m.reason)}</div>
+      </div>`;
+  }).join('');
+
+  const candHTML = c.candidates.map((x, i) => `
+    <div class="cand ${i === 0 ? 'on' : ''}" data-ci="${i}">
+      <div style="flex:1;min-width:0">
+        <code>${esc(x.code)}</code> ${esc(x.name)}
+        <span class="hit">${esc(x.hit)}</span>
+      </div>
+      <span class="sc" style="color:${x.score >= 0.8 ? '#00A05F' : (x.score >= 0.5 ? '#C97A00' : '#8A96A3')}">${(x.score * 100).toFixed(0)}%</span>
+    </div>`).join('');
+
+  const d = state.decided;
+  let decisionHTML = '';
+  if (!d) {
+    decisionHTML = c.auto
+      ? `<div class="decision auto"><b>确定性评分 ${(c.determinism * 100).toFixed(0)}% ≥ 85%，判定为可自动执行</b>
+           三模型意见一致，无需人工介入。点击下方「执行 RPA 填单提交」开始自动执行。</div>`
+      : `<div class="decision manual"><b>确定性评分 ${(c.determinism * 100).toFixed(0)}% < 85%，已进入风险监控池</b>
+           ${esc(c.models[2].reason)}</div>`;
+  } else if (d === 'auto' || d === 'confirmed') {
+    decisionHTML = `<div class="decision auto"><b>${d === 'auto' ? 'AI 自动通过' : '人工确认通过'} · 已生成报销单</b>
+      执行模型 ${esc(c.models[0].verdict)}；监督模型复核${/一致/.test(c.models[1].verdict) ? '通过' : '存在分歧但人工确认放行'}。</div>`;
+  } else {
+    decisionHTML = `<div class="decision reject"><b>已退回修改</b>已通过钉钉推送整改事项给 ${esc(c.name)}，单据未提交，原始影像保留在待办池。</div>`;
+  }
+
+  const rpaHTML = `
+    <div class="rpa">
+      <div class="rpa-hd"><span class="dot" style="background:${state.rpaDone ? '#00B36B' : '#C8D4E3'}"></span>
+        RPA 执行日志 · 集团财务共享系统（${state.rpaDone ? '已完成' : (d === 'auto' || d === 'confirmed' ? '执行中/待执行' : '未启动')}）</div>
+      ${c.rpa.map((s, i) => `
+        <div class="rpa-step ${s.t === '—' ? '' : ''}" data-ri="${i}">
+          <span class="n">${i + 1}</span>
+          <span style="flex:1">${esc(s.step)}<span class="d">${esc(s.detail)}</span></span>
+          <span class="tm">${esc(s.t)}</span>
+        </div>`).join('')}
+    </div>`;
+
+  $('#judgeBody').innerHTML = `
+    <div class="sec">
+      <div class="sec-t">报销单信息 <span class="r">${esc(c.id)}</span></div>
+      <dl class="kv">
+        <dt>报销人</dt><dd>${esc(c.name)} · ${esc(c.dept)}</dd>
+        <dt>报销事由</dt><dd>${esc(c.subject)}</dd>
+        <dt>金额</dt><dd style="font-weight:700">${money(c.amount)}</dd>
+        <dt>项目</dt><dd>${esc(c.project)}</dd>
+      </dl>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">确定性评分 <span class="r">阈值 85% · 低于阈值转人工</span></div>
+      <div style="display:flex;align-items:baseline;gap:8px">
+        <span id="detNum" style="font-size:26px;font-weight:800;color:${c.determinism >= 0.85 ? '#00B36B' : '#F5333F'}">0%</span>
+        <span style="font-size:11.5px;color:var(--ink-3)">规则命中 ${c.candidates.filter(x => x.score >= 0.7).length} 条 · 三模型一致性 ${/一致/.test(c.models[1].verdict) ? '高' : '低'}</span>
+      </div>
+      <div class="bar" style="height:9px"><i class="${c.determinism >= 0.85 ? 'ok' : (c.determinism >= 0.7 ? 'warn' : 'danger')}" id="detBar" style="width:0"></i></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">多模型监督意见 <span class="r">点击卡片展开理由</span></div>
+      ${modelsHTML}
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">候选会计科目 <span class="r">点击可切换采纳科目</span></div>
+      ${candHTML}
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">执行决策</div>
+      ${decisionHTML}
+      <div class="actions">
+        <button class="btn ok" id="btnPass" ${state.rpaDone ? 'disabled' : ''}>
+          ${state.rpaDone ? '已提交' : (c.auto ? '执行 RPA 填单提交' : '确认提交（人工放行）')}</button>
+        <button class="btn danger" id="btnReturn" ${state.rpaDone ? 'disabled' : ''}>退回修改</button>
+      </div>
+      ${rpaHTML}
+    </div>`;
+
+  /* 评分数字与进度条动画 */
+  const numEl = $('#detNum');
+  countUp(numEl, 0, Math.round(c.determinism * 100), 750, v => Math.round(v) + '%');
+  setTimeout(() => { $('#detBar').style.width = (c.determinism * 100).toFixed(0) + '%'; }, 60);
+
+  /* 模型卡片展开/收起 */
+  $$('.model-card', $('#judgeBody')).forEach(card => {
+    card.addEventListener('click', () => {
+      card.classList.toggle('open');
+    });
+  });
+
+  /* 候选科目切换 */
+  $$('.cand', $('#judgeBody')).forEach(el => {
+    el.addEventListener('click', () => {
+      $$('.cand', $('#judgeBody')).forEach(x => x.classList.remove('on'));
+      el.classList.add('on');
+      const i = Number(el.dataset.ci);
+      toast('已采纳科目：' + c.candidates[i].code + ' ' + c.candidates[i].name, 'ok');
+    });
+  });
+
+  /* 确认提交 */
+  const bp = $('#btnPass');
+  if (bp) bp.addEventListener('click', () => startRPA(!c.auto));
+  /* 退回修改 */
+  const br = $('#btnReturn');
+  if (br) br.addEventListener('click', () => {
+    if (state.running) return;
+    state.decided = 'returned';
+    renderJudge();
+    chatSay('已将报销单退回 ' + c.name + '，并推送整改清单：' + c.models[2].reason.slice(0, 40) + '…', null, 'sys');
+    toast('已退回修改，钉钉通知已发送给 ' + c.name, 'warn');
+  });
+}
+
+/* =====================================================================
+   十、RPA 执行动画
+   ===================================================================== */
+async function startRPA(needConfirm) {
+  if (state.running) { toast('正在执行中，请稍候…', 'warn'); return; }
+  const c = cur();
+  state.running = true;
+  const flowSteps = [
+    'RPA 机器人启动 · 打开集团财务共享系统',
+    '创建报销单据并填写费用明细',
+    '挂接发票影像与业务附件',
+    '提交审批流'
+  ];
+  const wrap = await runSteps(flowSteps, null);
+  /* 追加一条"执行完成"的收尾步骤 */
+  const okText = document.createElement('div');
+  okText.className = 'step done';
+  okText.innerHTML = '<i class="ico"></i><span>单据已提交，单据编号 <b>' +
+    ('BX' + c.id.replace(/\D/g, '').slice(-10)) + '</b></span>';
+  wrap.querySelector('.steps').appendChild(okText);
+  scrollChat();
+
+  /* 详情面板中的 RPA 步骤逐步点亮 */
+  const rpaNodes = $$('.rpa-step', $('#judgeBody'));
+  for (let i = 0; i < rpaNodes.length; i++) {
+    if (c.rpa[i].t === '—') continue;
+    rpaNodes[i].classList.add('run');
+    await sleep(520);
+    rpaNodes[i].classList.remove('run');
+    rpaNodes[i].classList.add('done');
+  }
+
+  state.decided = needConfirm ? 'confirmed' : 'auto';
+  state.rpaDone = true;
+  state.running = false;
+  renderJudge();
+  chatSay('✅ RPA 已完成自动填单并提交，单据进入审批流，预计 ' + (c.risk === 'low' ? '1' : '2') +
+    ' 个工作日内完成支付。整个流程耗时约 ' + (1.5 + Math.random() * 1.5).toFixed(1) + ' 秒（人工操作约需 25 分钟）。');
+  toast(needConfirm ? '人工确认通过，RPA 已完成填单提交' : 'AI 自动通过，RPA 已完成填单提交', 'ok');
+}
+
+/* =====================================================================
+   十一、主处理流水线（发送 / 上传后触发）
+   ===================================================================== */
+async function runPipeline(imgSrc) {
+  if (state.running) { toast('正在处理中，请稍候…', 'warn'); return; }
+  const c = cur();
+  state.running = true;
+  state.decided = null;
+  state.rpaDone = false;
+
+  if (imgSrc) {
+    /* 真实上传的图片：以"我"的气泡展示缩略图 */
+    chatSay(`<img class="uploaded-thumb" src="${imgSrc}" alt="上传的发票影像"><div style="font-size:11.5px;opacity:.85">已接收发票影像，正在识别…</div>`, null, 'me');
+  }
+
+  const steps = [
+    'invoice_recognize · 发票 OCR 识别与税局验真',
+    'biz_context_link · 关联出差申请 / 审批意见 / 部门 / 科研项目',
+    'rule_judge · 财务规则引擎判定会计科目与费用性质',
+    'supervisor_check · AI-1 执行判断 / AI-2 监督 / AI-3 风险识别',
+    '计算确定性评分并按阈值分流'
+  ];
+  await runSteps(steps, null);
+
+  chatSay(invoiceCardHTML(c, null));
+  await sleep(360);
+  chatSay(linkCardHTML(c));
+  await sleep(300);
+
+  if (c.auto) {
+    chatSay(`确定性评分 ${(c.determinism * 100).toFixed(0)}%（≥ 85%），三模型意见一致，<b>自动通过</b>，转 RPA 执行填单提交。`);
+    state.running = false;
+    renderJudge();
+    await startRPA(false);
+  } else {
+    chatSay(`确定性评分仅 ${(c.determinism * 100).toFixed(0)}%（< 85%），监督模型与执行模型<b>存在分歧</b>，已自动转入风险监控池并推送财务人工复核。`);
+    state.running = false;
+    renderJudge();
+    highlightRisk(c.id);
+    toast('已转入风险监控池，需财务人工确认', 'warn');
+  }
+}
+
+/* 风险池高亮 */
+function highlightRisk(billId) {
+  $$('.risk-item').forEach(el => {
+    const on = el.dataset.bill === billId;
+    el.style.outline = on ? '2px solid #F5333F' : 'none';
+    el.style.outlineOffset = '2px';
+  });
+  const node = $('.risk-item[data-bill="' + billId + '"]');
+  if (node) node.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+/* =====================================================================
+   十二、渲染：风险池 / 场景矩阵 / 时长对比
+   ===================================================================== */
+function renderRiskPool() {
+  $('#riskPool').innerHTML = RISK_POOL.map(r => `
+    <div class="risk-item" data-bill="${esc(r.id)}" data-idx="${r.caseIdx}">
+      <div class="ic">${esc(r.level)}</div>
+      <div style="flex:1;min-width:0">
+        <div class="t">${esc(r.who)} · ${esc(r.id)}</div>
+        <div class="s">${esc(r.text)}</div>
+      </div>
+      <div class="amt">${money(r.amount)}</div>
+    </div>`).join('') + `
+    <div class="risk-item clear">
+      <div class="ic">✓</div>
+      <div style="flex:1">
+        <div class="t">今日已自动拦截 / 核减</div>
+        <div class="s">重复报销 1 笔 · 超标核减 1 笔 · 合计挽回 2,920 元</div>
+      </div>
+    </div>`;
+  $('#riskCount').textContent = RISK_POOL.length + ' 条待处置';
+
+  $$('.risk-item[data-idx]').forEach(el => {
+    el.addEventListener('click', () => {
+      const i = Number(el.dataset.idx);
+      if (i < 0) { toast('该单据为历史已处置记录（模拟数据）', 'warn'); return; }
+      if (state.running) { toast('当前正在处理，请稍候…', 'warn'); return; }
+      selectCase(i, true);
+      toast('已定位到 ' + CASES[i].name + ' 的报销单', 'ok');
+    });
+  });
+}
+
+function renderMatrix() {
+  const box = $('#matrix');
+  box.innerHTML = SCENARIOS.map((s, i) => `
+    <div class="mx" data-st="${s.status}" data-dim="${state.mxFilter === 'all' || state.mxFilter === s.status ? 0 : 1}">
+      <span class="st ${s.status}">${s.status === 'live' ? '已上线' : (s.status === 'doing' ? '进行中' : '规划中')}</span>
+      <div class="nm">${esc(s.name)}</div>
+      <div class="mt">${esc(s.meta)}</div>
+    </div>`).join('');
+  const live = SCENARIOS.filter(s => s.status === 'live').length;
+  $('#mxCount').textContent = live + ' 已上线 / ' + SCENARIOS.length + ' 场景';
+
+  $$('.mx', box).forEach(el => {
+    el.addEventListener('click', () => {
+      const t = el.querySelector('.nm').textContent;
+      const st = el.dataset.st;
+      toast('场景「' + t + '」：' + (st === 'live' ? '已上线运行，日均处理正常' : (st === 'doing' ? '试运行中，正在采集规则样本' : '已立项排期，等待需求冻结')), 'ok');
+    });
+  });
+}
+
+function renderCmp() {
+  const set = CMP_SETS[state.cmpTab];
+  $('#cmpBox').innerHTML = set.map(x => `
+    <div class="cmp-row">
+      <span class="lbl">${esc(x.lbl)}</span>
+      <div class="cmp-bar"><i class="${x.cls}" data-pct="${x.pct}" style="width:0">${x.val}${esc(x.unit)}</i></div>
+    </div>
+    <div class="cmp-note" style="margin-left:85px;margin-bottom:9px">${esc(x.note)}</div>`).join('');
+  requestAnimationFrame(() => {
+    $$('#cmpBox .cmp-bar > i').forEach(el => { el.style.width = Math.max(14, Number(el.dataset.pct)) + '%'; });
+  });
+  $('#cmpNote').textContent = state.cmpTab === 'cycle'
+    ? '结论：报销周期由「半月」压缩至「1-2 天」，压缩幅度约 87%。'
+    : (state.cmpTab === 'touch'
+      ? '结论：员工操作触点由 7 次降为 1 次，几乎零填单。'
+      : '结论：同等人力下单据吞吐量提升约 12 倍（模拟测算）。');
+}
+
+/* =====================================================================
+   十三、MCP 工具面板
+   ===================================================================== */
+function jsonHTML(obj) {
+  const s = JSON.stringify(obj, null, 2);
+  return esc(s)
+    .replace(/&quot;([^&]+?)&quot;(\s*:)/g, '<span class="k">"$1"</span>$2')
+    .replace(/:\s&quot;(.*?)&quot;/g, ': <span class="s">"$1"</span>')
+    .replace(/:\s(true|false)/g, ': <span class="b">$1</span>')
+    .replace(/:\s(-?\d+\.?\d*)/g, ': <span class="n">$1</span>');
+}
+
+function renderTools() {
+  $('#toolList').innerHTML = MCP_TOOLS.map((t, i) => `
+    <div class="tool" data-ti="${i}">
+      <div class="tool-hd">
+        <span class="nm">${esc(t.name)}</span>
+        <span class="arrow">▶</span>
+      </div>
+      <div class="tool-desc">${esc(t.desc)}</div>
+      <div class="tool-bd">
+        <div class="tool-lbl">PARAMETERS · JSON SCHEMA</div>
+        <pre class="json">${jsonHTML(t.params)}</pre>
+        <div class="tool-lbl">RETURNS · 示例</div>
+        <pre class="json" data-role="ret">${jsonHTML(t.result(cur()))}</pre>
+        <div class="tool-actions">
+          <button class="btn sm" data-call="${i}">模拟调用</button>
+          <span class="call-out" data-role="callout">idle</span>
+        </div>
+        <div class="res-box" data-role="res">
+          <div class="res-hd">调用结果 <span class="t" data-role="rt"></span></div>
+          <pre class="json" data-role="rjson"></pre>
+        </div>
+      </div>
+    </div>`).join('');
+  $('#mcpCnt').textContent = MCP_TOOLS.length;
+
+  $$('.tool', $('#toolList')).forEach(el => {
+    $('.tool-hd', el).addEventListener('click', () => el.classList.toggle('open'));
+  });
+
+  $$('[data-call]', $('#toolList')).forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const i = Number(btn.dataset.call);
+      const tool = MCP_TOOLS[i];
+      const root = btn.closest('.tool');
+      const callout = $('[data-role="callout"]', root);
+      const resBox = $('[data-role="res"]', root);
+      const t0 = performance.now();
+      callout.textContent = 'calling…';
+      btn.disabled = true;
+      await sleep(360 + Math.random() * 420);
+      const payload = tool.result(cur());
+      const cost = (performance.now() - t0).toFixed(0);
+      $('[data-role="rjson"]', root).innerHTML = jsonHTML(payload);
+      $('[data-role="rt"]', root).textContent = cost + ' ms · 200 OK';
+      resBox.classList.add('on');
+      callout.textContent = 'ok · ' + cost + ' ms';
+      btn.disabled = false;
+      toast('MCP 调用成功：' + tool.name + '（' + cost + ' ms）', 'ok');
+    });
+  });
+}
+
+/* 切换案例时刷新工具返回示例 */
+function refreshToolReturns() {
+  $$('.tool', $('#toolList')).forEach((el, i) => {
+    const pre = $('[data-role="ret"]', el);
+    if (pre) pre.innerHTML = jsonHTML(MCP_TOOLS[i].result(cur()));
+    const resBox = $('[data-role="res"]', el);
+    if (resBox) resBox.classList.remove('on');
+    const callout = $('[data-role="callout"]', el);
+    if (callout) callout.textContent = 'idle';
+  });
+}
+
+/* =====================================================================
+   十四、事件绑定
+   ===================================================================== */
+function selectCase(idx, rebuild) {
+  state.curIdx = idx;
+  state.decided = null;
+  state.rpaDone = false;
+  $$('.sess-item').forEach((el, i) => el.classList.toggle('on', i === idx));
+  if (rebuild !== false) renderCaseConversation(idx);
+  renderJudge();
+  refreshToolReturns();
+}
+
+/* 发送消息 */
+function send() {
+  const ta = $('#chatInput');
+  const v = ta.value.trim();
+  if (state.running) { toast('正在处理中，请稍候…', 'warn'); return; }
+  if (!v) { toast('请先输入内容，例如「我要报销」', 'warn'); return; }
+  chatSay(esc(v), null, 'me');
+  ta.value = '';
+  if (/报销|发票|报账/.test(v)) {
+    runPipeline(null);
+  } else {
+    setTimeout(() => {
+      chatSay('我是财务报销助手。请发送「我要报销」并附上发票影像，我会自动完成科目判断与填单提交。支持的场景：差旅费、会议费、培训费、办公用品、招待费、设备采购等 10 类。');
+    }, 420);
+  }
+}
+
+/* 上传发票 */
+function uploadTrigger() {
+  if (state.running) { toast('正在处理中，请稍候…', 'warn'); return; }
+  $('#fileInput').click();
+}
+function onFile(e) {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  if (!/^image\//.test(f.type)) { toast('请上传图片格式的发票影像（jpg/png）', 'err'); return; }
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    toast('已读取本地影像：' + f.name + '（' + (f.size / 1024).toFixed(0) + ' KB），开始 OCR 识别…', 'ok');
+    chatSay('我要报销', null, 'me');
+    runPipeline(ev.target.result);
+  };
+  reader.onerror = () => toast('影像读取失败，请重试', 'err');
+  reader.readAsDataURL(f);
+  e.target.value = '';
+}
+
+/* 绑定 */
+function bind() {
+  $('#btnSend').addEventListener('click', send);
+  $('#chatInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+  });
+  $('#btnUpload').addEventListener('click', uploadTrigger);
+  $('#fileInput').addEventListener('change', onFile);
+
+  /* 快捷 chips */
+  $$('#quickChips .chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const act = chip.dataset.act;
+      if (chip.dataset.say) {
+        $$('#quickChips .chip').forEach(c => c.classList.remove('on'));
+        chip.classList.add('on');
+        $('#chatInput').value = chip.dataset.say;
+        send();
+      } else if (act === 'upload') {
+        uploadTrigger();
+      } else if (act === 'sample') {
+        $('#chatInput').value = '';
+        chatSay('我要报销', null, 'me');
+        toast('已载入模拟样例发票（' + cur().invoice.seller + '）', 'ok');
+        runPipeline(null);
+      } else if (act === 'reset') {
+        if (state.running) { toast('正在处理中，请稍候…', 'warn'); return; }
+        selectCase(state.curIdx, true);
+        toast('会话已重置为初始状态');
+      }
+    });
+  });
+
+  /* 场景矩阵筛选 */
+  $$('#mxFilter .mini-tab').forEach(t => {
+    t.addEventListener('click', () => {
+      $$('#mxFilter .mini-tab').forEach(x => x.classList.remove('on'));
+      t.classList.add('on');
+      state.mxFilter = t.dataset.f;
+      renderMatrix();
+      toast('场景筛选：' + t.textContent);
+    });
+  });
+
+  /* 时长对比 Tab */
+  const cmpTabs = document.createElement('div');
+  cmpTabs.className = 'mini-tabs';
+  cmpTabs.id = 'cmpTabs';
+  cmpTabs.innerHTML = `
+    <button class="mini-tab on" data-c="cycle">报销周期</button>
+    <button class="mini-tab" data-c="touch">员工操作触点</button>
+    <button class="mini-tab" data-c="vol">人月处理量</button>`;
+  $('#cmpBox').parentNode.insertBefore(cmpTabs, $('#cmpBox'));
+  $$('#cmpTabs .mini-tab').forEach(t => {
+    t.addEventListener('click', () => {
+      $$('#cmpTabs .mini-tab').forEach(x => x.classList.remove('on'));
+      t.classList.add('on');
+      state.cmpTab = t.dataset.c;
+      renderCmp();
+      toast('已切换对比维度：' + t.textContent);
+    });
+  });
+
+  /* MCP 抽屉 */
+  const drawer = $('#mcpDrawer');
+  const fab = $('#mcpFab');
+  function toggleMCP(force) {
+    const on = typeof force === 'boolean' ? force : !state.mcpOpen;
+    state.mcpOpen = on;
+    drawer.classList.toggle('on', on);
+    fab.classList.toggle('on', on);
+    fab.firstChild.textContent = on ? '关闭' : 'MCP';
+    if (on) fab.style.fontSize = '12px'; else fab.style.fontSize = '13px';
+  }
+  fab.addEventListener('click', () => toggleMCP());
+  $('#mcpClose').addEventListener('click', () => toggleMCP(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.mcpOpen) toggleMCP(false); });
+}
+
+/* =====================================================================
+   十五、初始化
+   ===================================================================== */
+function init() {
+  renderSessions();
+  renderRiskPool();
+  renderMatrix();
+  renderCmp();
+  renderTools();
+  bind();
+  renderCaseConversation(0);
+  setTimeout(() => toast('已加载 6 条报销案例，可直接点击左侧会话或发送「我要报销」体验', 'ok'), 500);
+}
+
+init();
+</script>
+</body>
+</html>

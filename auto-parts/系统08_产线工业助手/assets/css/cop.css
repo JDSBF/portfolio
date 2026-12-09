@@ -1,0 +1,117 @@
+/* ============================================================
+   成均AI · 产线工业助手 — 专属样式（代码绿 #4ade80 · 终端/IDE 质感）
+   ============================================================ */
+:root{
+  --accent:#4ade80; --accent-deep:#22c55e; --cyan:#4ade80;
+  --bg:#060a08; --bg2:#0a100c; --panel:#0e1510; --panel2:#121c15; --panel3:#17221a;
+  --line:#1b2a20; --line2:#28402f;
+  --text:#d8e4db; --text2:#93a898; --text3:#5f7266;
+  --green:#4ade80; --green-bg:rgba(74,222,128,.12);
+  --amber:#f5b03c; --amber-bg:rgba(245,176,60,.12);
+  --red:#f87171; --red-bg:rgba(248,113,113,.12);
+  --blue:#60a5fa; --blue-bg:rgba(96,165,250,.12);
+}
+body{
+  background-image:
+    radial-gradient(1100px 520px at 82% -8%, rgba(74,222,128,.07), transparent 60%),
+    radial-gradient(900px 460px at -8% 108%, rgba(74,222,128,.05), transparent 60%),
+    linear-gradient(rgba(74,222,128,.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(74,222,128,.022) 1px, transparent 1px);
+  background-size:auto,auto,40px 40px,40px 40px;
+}
+.brand .mark{background:linear-gradient(135deg,#16a34a,#4ade80);box-shadow:0 0 18px rgba(74,222,128,.4)}
+.avatar{background:linear-gradient(135deg,#86efac,#4ade80);color:#06100c}
+.btn.primary{
+  background:linear-gradient(135deg,#15803d,#22c55e);border-color:rgba(74,222,128,.45);color:#ecfff2;
+  box-shadow:0 2px 10px rgba(74,222,128,.25);
+}
+.btn.primary:hover{background:linear-gradient(135deg,#166534,#16a34a);box-shadow:0 2px 16px rgba(74,222,128,.4)}
+.nav-item.active{
+  background:linear-gradient(90deg,rgba(74,222,128,.16),rgba(74,222,128,.04));
+  color:#ecfff2;border-color:rgba(74,222,128,.26);
+}
+.nav-item.active::before{background:linear-gradient(180deg,#4ade80,#22c55e);box-shadow:0 0 8px rgba(74,222,128,.7)}
+.filter-chip.on{background:rgba(74,222,128,.15);border-color:rgba(74,222,128,.45);color:#ecfff2}
+.kpi::after{background:radial-gradient(circle,rgba(74,222,128,.1),transparent 70%)}
+.tab.on{color:#ecfff2;border-bottom-color:var(--accent)}
+.top-search input:focus{border-color:var(--accent-deep);box-shadow:0 0 0 3px rgba(74,222,128,.14)}
+.input:focus,.select:focus{border-color:var(--accent-deep);box-shadow:0 0 0 3px rgba(74,222,128,.12)}
+
+/* ---------- 终端代码块（IDE 质感） ---------- */
+.term{background:#050806;border:1px solid var(--line2);border-radius:10px;overflow:hidden;margin-bottom:12px}
+.term-head{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel2);font-family:var(--mono);font-size:11px;color:var(--text3)}
+.term-head .tdot{width:10px;height:10px;border-radius:50%;flex:none}
+.term-head .tpath{margin-left:auto;color:var(--green);opacity:.8}
+.term-body{padding:12px 14px;font-family:var(--mono);font-size:12.5px;line-height:1.7;white-space:pre-wrap;overflow-x:auto;color:#d8f2de}
+.term-body .ln{color:#3f5949;user-select:none}
+.code-kw{color:var(--accent)}
+.code-fn{color:#93c5fd}
+.code-cm{color:#5f7266}
+.code-str{color:#f5b03c}
+.code-num{color:#f0abfc}
+.copybar{display:flex;align-items:center;gap:8px;padding:6px 12px;border-top:1px solid var(--line);background:var(--panel2)}
+
+/* ---------- 对话 / 打字机 ---------- */
+.chat-body{background:var(--panel);flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.msg .bubble.code{font-family:var(--mono);font-size:12px;background:#050806;border-color:var(--line2)}
+.cursor-blink{display:inline-block;width:7px;height:14px;background:var(--accent);animation:pulse .8s infinite;vertical-align:-2px}
+
+/* ---------- diff 视图 ---------- */
+.diff-wrap{border:1px solid var(--line2);border-radius:10px;overflow:hidden;font-family:var(--mono);font-size:12px}
+.diff-head{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--panel2);border-bottom:1px solid var(--line);color:var(--text3);font-size:11px}
+.diff-line{display:flex;padding:2px 12px;white-space:pre-wrap;line-height:1.6}
+.diff-line .dl-no{width:34px;color:#3f5949;flex:none;user-select:none;text-align:right;padding-right:10px}
+.diff-line.del{background:rgba(248,113,113,.08);color:#fca5a5}
+.diff-line.del .dl-no{color:var(--red)}
+.diff-line.add{background:rgba(74,222,128,.08);color:#bbf7d0}
+.diff-line.add .dl-no{color:var(--green)}
+.diff-line.ctx{color:#93a898}
+
+/* ---------- 诊断步骤卡 ---------- */
+.step-card{display:flex;gap:11px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);margin-bottom:9px;cursor:pointer;transition:all .12s}
+.step-card:hover{border-color:rgba(74,222,128,.45)}
+.step-card.done{border-color:rgba(74,222,128,.4);background:rgba(74,222,128,.05)}
+.step-card .st-ic{width:28px;height:28px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;font-size:12px;background:var(--panel3);color:var(--text2)}
+.step-card.done .st-ic{background:rgba(74,222,128,.15);color:var(--green)}
+.step-card .st-body{flex:1;min-width:0}
+.step-card .st-t{font-size:12.5px;font-weight:600}
+.step-card .st-d{font-size:11.5px;color:var(--text2);margin-top:3px}
+
+/* ---------- 知识树 / 引用 ---------- */
+.ktree{font-size:12.5px}
+.ktree .kn{padding:7px 10px;border-radius:7px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .12s}
+.ktree .kn:hover{background:var(--panel2)}
+.ktree .kn.on{background:rgba(74,222,128,.1);color:#ecfff2}
+.ktree .kn .cnt{margin-left:auto;color:var(--text3);font-size:10.5px}
+.cite-tag{font-family:var(--mono);font-size:10px;color:var(--green);background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.25);border-radius:5px;padding:0 5px;margin-left:4px;cursor:pointer}
+
+/* ---------- 权限矩阵 ---------- */
+.perm-matrix{width:100%;border-collapse:collapse;font-size:12px}
+.perm-matrix th{font-size:10.5px;color:var(--text3);font-weight:600;padding:8px;border-bottom:1px solid var(--line2);text-align:center}
+.perm-matrix td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:center}
+.perm-matrix td.name{text-align:left;font-size:12px}
+.perm-cell{cursor:pointer;border:1px solid var(--line2);border-radius:6px;padding:3px 8px;font-size:10.5px;display:inline-block;min-width:44px;color:var(--text2);transition:all .12s}
+.perm-cell.grant{background:rgba(74,222,128,.15);border-color:rgba(74,222,128,.5);color:#c9f7d6}
+.perm-cell.lock{background:rgba(248,113,113,.15);border-color:rgba(248,113,113,.5);color:#fcd3d3}
+
+/* ---------- 审计行 ---------- */
+.audit-row{display:flex;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line);font-size:12px;align-items:baseline}
+.audit-row .at{color:var(--text3);font-size:11px;flex:none;width:72px;font-variant-numeric:tabular-nums}
+.audit-row .am{color:var(--text3);flex:none;width:80px;font-size:11px}
+.audit-row .aa{flex:1}
+
+/* 能力入口卡 */
+.cap-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.cap-card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden}
+.cap-card:hover{border-color:rgba(74,222,128,.45);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.cap-card .qi{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(74,222,128,.12);color:var(--accent);border:1px solid rgba(74,222,128,.3);margin-bottom:11px;box-shadow:0 0 14px rgba(74,222,128,.2)}
+.cap-card .qn{font-size:13.5px;font-weight:700}
+.cap-card .qd{font-size:11px;color:var(--text3);margin-top:4px}
+.cap-card .arr{position:absolute;right:12px;top:16px;color:var(--text3);opacity:0;transition:all .15s}
+.cap-card:hover .arr{opacity:1;color:var(--accent)}
+
+/* 角标闪烁 */
+.nav-item .badge.flash{animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+
+@media (max-width:1280px){ .cap-grid{grid-template-columns:repeat(2,1fr)} }

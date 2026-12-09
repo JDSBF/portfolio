@@ -1,0 +1,2326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CASE20 · 制造经营透明看|板汽车供应链系统</title>
+<style>
+:root{
+  --bg:#0B1220; --bg2:#0E1729; --panel:#121C30; --panel2:#16223A; --panel3:#1B2A45;
+  --line:#1F2C46; --line2:#26364F;
+  --ink:#E8EFFA; --ink2:#93A7C4; --ink3:#63788F;
+  --cyan:#38BDF8; --cyan-d:#0EA5E9; --gold:#F5B841; --green:#22C55E;
+  --amber:#F59E0B; --red:#EF4444; --violet:#A78BFA;
+  --r:12px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:13px; line-height:1.5; overflow:hidden;
+}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#26364F;border-radius:6px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- top ---------- */
+.topbar{
+  height:58px;background:linear-gradient(90deg,#0A1526,#101E36 45%,#0C1A2E);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;
+  padding:0 18px;position:relative;z-index:40;
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.4px;font-size:14px}
+.brand .logo{width:30px;height:30px;border-radius:9px;
+  background:linear-gradient(140deg,var(--cyan),#0B6E9E);display:grid;place-items:center;
+  font-size:15px;color:#04131F;font-weight:800}
+.brand small{font-weight:400;color:var(--ink3);font-size:11px;margin-left:6px}
+.tb-sep{width:1px;height:22px;background:var(--line2)}
+.tb-crumb{font-size:12px;color:var(--ink2)}
+.tb-crumb b{color:var(--cyan);font-weight:600}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:9px;font-size:12px}
+.chipx{background:rgba(56,189,248,.10);border:1px solid rgba(56,189,248,.35);color:var(--cyan);
+  padding:3px 10px;border-radius:20px;font-size:11.5px;display:flex;align-items:center;gap:6px}
+.dot-live{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(34,197,94,.7);
+  animation:live 1.8s infinite}
+@keyframes live{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.chipx.gold{background:rgba(245,184,65,.10);border-color:rgba(245,184,65,.35);color:var(--gold)}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--gold);color:#2B1E00;
+  display:grid;place-items:center;font-weight:800;font-size:11px}
+
+/* ---------- layout ---------- */
+.app{display:flex;height:calc(100vh - 58px);overflow:hidden}
+.sidenav{width:196px;flex:0 0 196px;background:var(--bg2);border-right:1px solid var(--line);
+  padding:12px 9px;overflow-y:auto}
+.nav-group{font-size:10.5px;color:var(--ink3);padding:12px 10px 6px;letter-spacing:.8px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;cursor:pointer;
+  color:var(--ink2);font-size:12.5px;transition:.14s;margin-bottom:2px;user-select:none;position:relative}
+.nav-item:hover{background:var(--panel2);color:var(--ink)}
+.nav-item.on{background:linear-gradient(90deg,rgba(56,189,248,.18),rgba(56,189,248,.04));
+  color:var(--cyan);font-weight:600}
+.nav-item.on:before{content:'';position:absolute;left:0;top:9px;bottom:9px;width:3px;
+  border-radius:2px;background:var(--cyan)}
+.nav-item .ic{width:17px;text-align:center;font-size:13px}
+.nav-item .bdg{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;
+  padding:1px 6px;border-radius:9px}
+.nav-item .bdg.ok{background:rgba(34,197,94,.22);color:var(--green)}
+.nav-foot{margin-top:14px;padding:10px;border:1px solid var(--line);border-radius:10px;
+  background:var(--panel);font-size:11px;color:var(--ink2);line-height:1.75}
+.nav-foot b{color:var(--gold)}
+
+.main{flex:1;overflow-y:auto;padding:16px 18px 60px}
+.view{display:none;animation:fade .2s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+.page-head{display:flex;align-items:flex-end;gap:12px;margin-bottom:14px}
+.page-head h1{margin:0;font-size:18px;letter-spacing:.3px}
+.page-head p{margin:0;color:var(--ink3);font-size:12px}
+.page-head .sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* ---------- panels ---------- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  margin-bottom:14px;overflow:hidden}
+.panel-h{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.panel-h h3{margin:0;font-size:13.5px;font-weight:650}
+.panel-h .sub{color:var(--ink3);font-size:11.5px}
+.panel-h .sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.panel-b{padding:14px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g5{grid-template-columns:repeat(5,1fr)}
+.g6{grid-template-columns:repeat(6,1fr)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{margin-left:auto}
+.divider{height:1px;background:var(--line);margin:12px 0}
+
+/* ---------- big number ---------- */
+.big{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:var(--r);padding:13px 15px;position:relative;overflow:hidden}
+.big:after{content:'';position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;
+  background:radial-gradient(circle,rgba(56,189,248,.14),transparent 70%)}
+.big .lb{font-size:11.5px;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.big .vv{font-size:29px;font-weight:800;letter-spacing:-1px;margin-top:5px;font-variant-numeric:tabular-nums}
+.big .vv small{font-size:13px;font-weight:600;color:var(--ink2);margin-left:4px;letter-spacing:0}
+.big .ft{font-size:11.5px;color:var(--ink3);margin-top:4px}
+.big.cy .vv{color:var(--cyan)}
+.big.gd .vv{color:var(--gold)}
+.big.gr .vv{color:var(--green)}
+.big.rd .vv{color:var(--red)}
+.big.am .vv{color:var(--amber)}
+
+/* ---------- buttons ---------- */
+.btn{border:1px solid var(--line2);background:var(--panel2);color:var(--ink);border-radius:8px;
+  padding:6px 12px;cursor:pointer;transition:.14s;font-size:12.5px;white-space:nowrap}
+.btn:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(56,189,248,.08)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(135deg,var(--cyan),#0284C7);border-color:transparent;
+  color:#04131F;font-weight:700}
+.btn.primary:hover{color:#04131F;filter:brightness(1.08)}
+.btn.gold{background:linear-gradient(135deg,var(--gold),#D99A22);border-color:transparent;
+  color:#2B1E00;font-weight:700}
+.btn.gold:hover{color:#2B1E00;filter:brightness(1.08)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--ink2)}
+.btn.ghost:hover{background:var(--panel2)}
+.btn.sm{padding:3px 9px;font-size:11.5px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.wide{width:100%;justify-content:center}
+
+.sel,.inp{border:1px solid var(--line2);border-radius:8px;padding:7px 10px;background:var(--panel2);
+  color:var(--ink);outline:none;transition:.14s}
+.sel:focus,.inp:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(56,189,248,.15)}
+input[type=range]{accent-color:var(--cyan);width:100%;height:20px}
+
+/* ---------- tag ---------- */
+.tag{display:inline-flex;align-items:center;gap:4px;padding:1.5px 8px;border-radius:6px;font-size:11px;
+  white-space:nowrap;border:1px solid transparent;line-height:1.7}
+.tag.ok{background:rgba(34,197,94,.14);color:#5EE59A;border-color:rgba(34,197,94,.32)}
+.tag.wa{background:rgba(245,158,11,.14);color:#FBBF6A;border-color:rgba(245,158,11,.32)}
+.tag.er{background:rgba(239,68,68,.15);color:#FCA5A5;border-color:rgba(239,68,68,.34)}
+.tag.cy{background:rgba(56,189,248,.13);color:var(--cyan);border-color:rgba(56,189,248,.32)}
+.tag.gd{background:rgba(245,184,65,.13);color:var(--gold);border-color:rgba(245,184,65,.32)}
+.tag.mu{background:rgba(147,167,196,.12);color:var(--ink2);border-color:rgba(147,167,196,.22)}
+.tag.vi{background:rgba(167,139,250,.14);color:var(--violet);border-color:rgba(167,139,250,.32)}
+
+/* ---------- table ---------- */
+.tbl-wrap{overflow:auto;max-height:520px}
+table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+table.tbl th{position:sticky;top:0;z-index:2;background:var(--panel2);color:var(--ink2);text-align:left;
+  font-weight:600;padding:9px 10px;border-bottom:1px solid var(--line);font-size:11.5px;white-space:nowrap}
+table.tbl th.sortable{cursor:pointer;user-select:none}
+table.tbl th.sortable:hover{color:var(--cyan)}
+table.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.tbl tbody tr:hover{background:var(--panel2);cursor:pointer}
+table.tbl tbody tr.sel{background:rgba(56,189,248,.10)}
+table.tbl tbody tr.row-bad td{background:rgba(239,68,68,.07)}
+table.tbl tbody tr.row-warn td{background:rgba(245,158,11,.06)}
+.mono{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:12px}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* ---------- lane chart ---------- */
+.lane-svg{width:100%;height:auto;display:block}
+.lane-node{cursor:pointer}
+.lane-node:hover circle{stroke:#fff;stroke-width:2}
+.lane-row-hit{cursor:pointer;fill:transparent}
+.pulse-bad{animation:pulseBad 1.6s infinite}
+@keyframes pulseBad{0%,100%{opacity:1}50%{opacity:.35}}
+.dash-flow{stroke-dasharray:6 6;animation:dashMove 1.2s linear infinite}
+@keyframes dashMove{to{stroke-dashoffset:-24}}
+
+/* ---------- anomaly cards ---------- */
+.anom{border:1px solid var(--line);border-left:3px solid var(--red);border-radius:10px;
+  background:var(--panel2);padding:12px 13px;margin-bottom:10px;transition:.16s}
+.anom:hover{background:var(--panel3);transform:translateX(2px)}
+.anom.lv2{border-left-color:var(--amber)}
+.anom.lv3{border-left-color:var(--cyan)}
+.anom .t{font-weight:650;font-size:13px;display:flex;align-items:center;gap:8px}
+.anom .d{color:var(--ink2);font-size:12px;margin-top:5px;line-height:1.65}
+.anom .m{display:flex;gap:14px;margin-top:8px;font-size:11.5px;color:var(--ink3);flex-wrap:wrap}
+.anom .m b{color:var(--ink)}
+.anom .acts{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.pushed{border-left-color:var(--green)}
+.pushed .t:after{content:'已推送';font-size:10.5px;color:var(--green);
+  border:1px solid rgba(34,197,94,.4);border-radius:5px;padding:0 6px}
+
+/* ---------- feishu card ---------- */
+.feishu-wrap{position:fixed;right:22px;bottom:22px;width:392px;z-index:110;pointer-events:none}
+.feishu{background:#1B1F27;border:1px solid #2C323D;border-radius:14px;padding:15px 16px;
+  box-shadow:0 22px 60px rgba(0,0,0,.55);transform:translateY(26px) scale(.94);opacity:0;
+  transition:.34s cubic-bezier(.2,.9,.25,1);margin-top:12px;pointer-events:auto}
+.feishu.on{transform:none;opacity:1}
+.feishu .fh{display:flex;align-items:center;gap:9px;font-weight:700;font-size:13.5px;color:#fff}
+.feishu .fh .ic{width:26px;height:26px;border-radius:7px;background:linear-gradient(140deg,#3B7DF7,#1E52C8);
+  display:grid;place-items:center;font-size:13px}
+.feishu .fs{color:#8A93A3;font-size:11.5px;margin-top:3px}
+.feishu .flist{margin-top:12px;border-top:1px solid #2C323D;padding-top:10px}
+.feishu .frow{display:flex;font-size:12.5px;padding:3px 0;color:#D6DCE5}
+.feishu .frow span:first-child{color:#8A93A3;flex:0 0 96px}
+.feishu .frow b{color:#fff}
+.feishu .fbtns{display:flex;gap:9px;margin-top:13px}
+.feishu .fbtn{flex:1;text-align:center;padding:7px;border-radius:8px;font-size:12.5px;font-weight:600;
+  cursor:pointer;transition:.14s}
+.feishu .fbtn.p{background:#3B7DF7;color:#fff}
+.feishu .fbtn.p:hover{background:#2E6BE0}
+.feishu .fbtn.s{background:#2C323D;color:#C6CEDA}
+.feishu .fbtn.s:hover{background:#39404E}
+.feishu .ffoot{color:#6F7787;font-size:11px;margin-top:11px;text-align:right}
+
+/* ---------- drawer ---------- */
+.drawer{position:fixed;top:58px;right:0;bottom:0;width:404px;background:var(--bg2);
+  border-left:1px solid var(--line);box-shadow:-14px 0 40px rgba(0,0,0,.45);
+  transform:translateX(102%);transition:transform .28s cubic-bezier(.2,.9,.25,1);z-index:60;
+  display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer-h{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.drawer-h h3{margin:0;font-size:14px}
+.drawer-h .x{margin-left:auto;cursor:pointer;color:var(--ink3);font-size:18px;line-height:1;
+  width:26px;height:26px;display:grid;place-items:center;border-radius:7px}
+.drawer-h .x:hover{background:var(--panel2);color:var(--ink)}
+.drawer-b{padding:14px;overflow-y:auto;flex:1}
+.kv{display:grid;grid-template-columns:104px 1fr;gap:7px 10px;font-size:12.5px}
+.kv dt{color:var(--ink3)}
+.kv dd{margin:0;word-break:break-all}
+.sub-title{font-size:11.5px;color:var(--ink3);letter-spacing:.6px;margin:15px 0 8px;
+  padding-bottom:5px;border-bottom:1px solid var(--line)}
+.note{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px 11px;
+  font-size:12px;color:var(--ink2);line-height:1.7}
+.callout{border-radius:9px;padding:10px 12px;font-size:12.5px;line-height:1.7}
+.callout.er{background:rgba(239,68,68,.10);border:1px solid rgba(239,68,68,.30);color:#FCA5A5}
+.callout.wa{background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.30);color:#FBBF6A}
+.callout.ok{background:rgba(34,197,94,.10);border:1px solid rgba(34,197,94,.30);color:#5EE59A}
+.callout.cy{background:rgba(56,189,248,.10);border:1px solid rgba(56,189,248,.30);color:#9BDCFB}
+.stage-line{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border:1px solid var(--line);
+  border-radius:9px;background:var(--panel2);margin-bottom:7px}
+.stage-line .dotl{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:0 0 10px}
+.d-ok{background:var(--green);box-shadow:0 0 8px rgba(34,197,94,.6)}
+.d-wa{background:var(--amber);box-shadow:0 0 8px rgba(245,158,11,.6)}
+.d-er{background:var(--red);box-shadow:0 0 8px rgba(239,68,68,.6)}
+.d-id{background:#3A4A63}
+.stage-line .sn{font-weight:650;font-size:12.5px;flex:0 0 66px}
+.stage-line .sv{font-size:12px;color:var(--ink2);flex:1}
+.stage-line .stm{font-size:11px;color:var(--ink3);flex:0 0 108px;text-align:right}
+
+/* ---------- compare (4980) ---------- */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);
+  border-radius:12px;overflow:hidden}
+.cmp-side{padding:16px}
+.cmp-side.erp{background:linear-gradient(160deg,rgba(239,68,68,.10),transparent);border-right:1px solid var(--line)}
+.cmp-side.sys{background:linear-gradient(160deg,rgba(56,189,248,.10),transparent)}
+.cmp-side .h{font-size:12.5px;color:var(--ink2);display:flex;align-items:center;gap:7px}
+.cmp-side .n{font-size:44px;font-weight:800;letter-spacing:-2px;margin-top:8px;
+  font-variant-numeric:tabular-nums}
+.cmp-side.erp .n{color:var(--red)}
+.cmp-side.sys .n{color:var(--cyan)}
+.cmp-side .u{font-size:13px;color:var(--ink2);font-weight:600}
+.cmp-side .r{font-size:12px;color:var(--ink3);margin-top:8px;line-height:1.7}
+.recon-bar{height:10px;border-radius:6px;background:var(--panel3);overflow:hidden;margin-top:12px}
+.recon-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));
+  border-radius:6px;transition:width 1s cubic-bezier(.2,.9,.25,1)}
+
+/* ---------- switch ---------- */
+.switch{width:40px;height:22px;border-radius:12px;background:#2C3A52;position:relative;cursor:pointer;
+  transition:.18s;flex:0 0 40px}
+.switch i{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#7C8FA8;
+  transition:.18s}
+.switch.on{background:rgba(56,189,248,.35)}
+.switch.on i{transform:translateX(18px);background:var(--cyan);box-shadow:0 0 10px rgba(56,189,248,.7)}
+.rule{display:flex;align-items:center;gap:13px;padding:11px 12px;border:1px solid var(--line);
+  border-radius:10px;margin-bottom:9px;background:var(--panel2)}
+.rule.off{opacity:.55}
+.rule .nm{font-weight:650;font-size:12.5px}
+.rule .ds{color:var(--ink3);font-size:11.5px}
+.rule .val{font-size:12.5px;font-weight:700;color:var(--cyan);min-width:62px;text-align:right;
+  font-variant-numeric:tabular-nums}
+
+/* ---------- console ---------- */
+.console{background:#070D18;border:1px solid var(--line);border-radius:10px;padding:11px;
+  height:238px;overflow-y:auto;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;
+  line-height:1.9;color:#7FD1F5}
+.console .ln{white-space:nowrap}
+.console .tm{color:#4A5C74}
+.console .g{color:#5EE59A}
+.console .y{color:#FBBF6A}
+.console .r{color:#FCA5A5}
+.console .c{color:#9BDCFB}
+.heartbeat{width:100%;height:74px;display:block}
+
+/* ---------- match ---------- */
+.match-wrap{position:relative;display:grid;grid-template-columns:1fr 150px 1fr;gap:0;min-height:420px}
+.match-col{padding:8px 6px;display:flex;flex-direction:column;gap:11px}
+.mcard{border:1px solid var(--line2);border-radius:9px;background:var(--panel2);padding:8px 10px;
+  font-size:12px;transition:.2s;position:relative}
+.mcard .k{color:var(--ink3);font-size:10.5px}
+.mcard .v{font-weight:650;margin-top:2px}
+.mcard.hit{border-color:var(--cyan);background:rgba(56,189,248,.10);
+  box-shadow:0 0 0 1px rgba(56,189,248,.35),0 0 18px rgba(56,189,248,.15)}
+.mcard.miss{border-color:var(--red);background:rgba(239,68,68,.10)}
+.mcard.done{border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.08)}
+.match-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.match-mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  border-left:1px dashed var(--line2);border-right:1px dashed var(--line2);padding:10px 4px;z-index:2}
+.match-mid .big2{font-size:26px;font-weight:800;color:var(--cyan);font-variant-numeric:tabular-nums}
+.match-mid .lbl{font-size:10.5px;color:var(--ink3);text-align:center}
+
+/* ---------- trace svg ---------- */
+.trace-svg{width:100%;height:auto;display:block}
+.trace-line{transition:.3s;cursor:pointer}
+.trace-node{cursor:pointer}
+.trace-node:hover text{fill:#fff}
+
+/* ---------- modal / mask ---------- */
+.mask{position:fixed;inset:0;background:rgba(4,8,16,.66);z-index:100;display:none;
+  align-items:center;justify-content:center;padding:24px}
+.mask.on{display:flex;animation:fade .18s ease}
+.modal{background:var(--bg2);border:1px solid var(--line2);border-radius:14px;width:620px;max-width:100%;
+  max-height:86vh;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.7);overflow:hidden}
+.modal-h{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.modal-h h3{margin:0;font-size:14.5px}
+.modal-b{padding:16px;overflow-y:auto}
+.modal-f{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+
+/* ---------- toast ---------- */
+.toasts{position:fixed;top:70px;right:20px;z-index:130;display:flex;flex-direction:column;gap:8px}
+.toast{background:#182642;border:1px solid var(--line2);border-radius:10px;padding:10px 13px;
+  font-size:12.5px;box-shadow:0 14px 34px rgba(0,0,0,.5);min-width:236px;max-width:352px;
+  display:flex;gap:9px;align-items:flex-start;animation:tIn .26s cubic-bezier(.2,.9,.25,1)}
+.toast.ok{border-color:rgba(34,197,94,.5);background:linear-gradient(160deg,rgba(34,197,94,.16),#16223A)}
+.toast.warn{border-color:rgba(245,158,11,.5);background:linear-gradient(160deg,rgba(245,158,11,.16),#16223A)}
+.toast.err{border-color:rgba(239,68,68,.5);background:linear-gradient(160deg,rgba(239,68,68,.16),#16223A)}
+.toast .i{font-size:14px;line-height:1.3}
+@keyframes tIn{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+
+/* ---------- MCP ---------- */
+.mcp-btn{position:fixed;right:22px;bottom:22px;width:62px;height:62px;border-radius:50%;
+  background:linear-gradient(145deg,#38BDF8,#0369A1);color:#04131F;border:none;cursor:pointer;
+  font-weight:800;font-size:14px;letter-spacing:.5px;z-index:95;box-shadow:0 10px 30px rgba(56,189,248,.45);
+  transition:.18s;display:grid;place-items:center}
+.mcp-btn:hover{transform:translateY(-2px) scale(1.03)}
+.mcp-btn .ring{position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(56,189,248,.4);
+  animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.3);opacity:0}}
+.mcp-drawer{position:fixed;right:22px;bottom:96px;width:446px;max-height:78vh;background:var(--bg2);
+  border:1px solid var(--line2);border-radius:15px;box-shadow:0 26px 70px rgba(0,0,0,.7);z-index:96;
+  display:flex;flex-direction:column;overflow:hidden;transform:translateY(14px) scale(.97);opacity:0;
+  pointer-events:none;transition:.24s cubic-bezier(.2,.9,.25,1)}
+.mcp-drawer.on{transform:none;opacity:1;pointer-events:auto}
+.mcp-h{padding:11px 13px;background:linear-gradient(90deg,#0C4A6E,#0B1220);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:9px}
+.mcp-h .t{font-weight:700;font-size:13px;color:var(--cyan)}
+.mcp-h .s{font-size:11px;color:var(--ink3)}
+.mcp-h .x{color:var(--ink2);cursor:pointer;margin-left:auto;font-size:18px;line-height:1}
+.mcp-body{padding:10px;overflow-y:auto;background:var(--bg)}
+.mcp-tool{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:9px;overflow:hidden}
+.mcp-tool .th{display:flex;align-items:center;gap:8px;padding:9px 11px;cursor:pointer}
+.mcp-tool .th:hover{background:var(--panel2)}
+.mcp-tool .nm{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;font-weight:700;color:var(--cyan)}
+.mcp-tool .dt{font-size:11.5px;color:var(--ink2)}
+.mcp-tool .ar{margin-left:auto;color:var(--ink3);font-size:11px;transition:.2s}
+.mcp-tool.open .ar{transform:rotate(90deg)}
+.mcp-tool .tb{display:none;padding:0 11px 11px;border-top:1px solid var(--line)}
+.mcp-tool.open .tb{display:block}
+.mcp-sec{font-size:11px;color:var(--ink3);letter-spacing:.6px;margin:10px 0 5px}
+pre.json{background:#050C18;color:#8FE3B4;border:1px solid var(--line);border-radius:9px;padding:10px;
+  font-size:11.5px;overflow:auto;max-height:240px;margin:0;
+  font-family:ui-monospace,Consolas,monospace;line-height:1.6}
+pre.json .k{color:#7FD1F5}
+pre.json .n{color:#F5B841}
+pre.json .b{color:#C99BF5}
+.mcp-p{font-size:11.5px;color:var(--ink2);background:var(--panel2);border:1px solid var(--line);
+  border-radius:8px;padding:8px 10px;line-height:1.8}
+.mcp-p code{background:#0B1220;border:1px solid var(--line2);border-radius:4px;padding:0 4px;
+  font-family:ui-monospace,Consolas,monospace;color:var(--cyan)}
+.muted{color:var(--ink3)}
+.mini{font-size:11.5px;color:var(--ink3);line-height:1.7}
+.nowrap{white-space:nowrap}
+.center{display:grid;place-items:center}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">◧</div>
+    <div>制造经营透明看板<small>Auto Supply Chain · Boss Cockpit</small></div>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tb-crumb">FDE企业AI落地案例集 / <b>CASE20 · 制造经营透明看板</b></div>
+  <div class="tb-right">
+    <span class="chipx"><span class="dot-live"></span>ERP 只读同步正常</span>
+    <span class="chipx gold">异常 <b id="topAnom">5</b></span>
+    <span class="chipx" id="clockPill">--:--:--</span>
+    <div class="avatar">BOSS</div>
+  </div>
+</header>
+
+<div class="app">
+  <aside class="sidenav">
+    <div class="nav-group">经营视图</div>
+    <div class="nav-item on" data-view="dash"><span class="ic">▤</span>老板大屏</div>
+    <div class="nav-item" data-view="orders"><span class="ic">⇄</span>订单全链路</div>
+    <div class="nav-item" data-view="stock"><span class="ic">▦</span>真实库存</div>
+    <div class="nav-item" data-view="payment"><span class="ic">¥</span>应付款追溯</div>
+    <div class="nav-group">AI 引擎</div>
+    <div class="nav-item" data-view="anomaly"><span class="ic">⚑</span>异常中心<span class="bdg" id="navAnom">5</span></div>
+    <div class="nav-item" data-view="match"><span class="ic">⇋</span>数据匹配核对</div>
+    <div class="nav-item" data-view="rules"><span class="ic">⚙</span>异常规则配置</div>
+    <div class="nav-item" data-view="auto"><span class="ic">◉</span>自动运行<span class="bdg ok">ON</span></div>
+    <div class="nav-foot">
+      <b>老板三问</b><br>
+      能不能自动跑？→ 能<br>
+      异常会不会告诉我？→ 会<br>
+      能不能少重复订货？→ 能
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+
+    <!-- ============ 老板大屏 ============ -->
+    <section class="view on" id="view-dash">
+      <div class="page-head">
+        <div><h1>老板经营看板</h1><p>数据来源：管家婆 ERP 只读同步（15 分钟增量）· 10 张订单全链路</p></div>
+        <div class="sp">
+          <select class="sel" id="dashRange">
+            <option value="30">近 30 天</option>
+            <option value="90">近 90 天</option>
+            <option value="365">本年度</option>
+          </select>
+          <button class="btn primary" id="btnRefreshDash">↻ 刷新看板</button>
+        </div>
+      </div>
+
+      <div class="grid g6" style="margin-bottom:14px">
+        <div class="big cy"><div class="lb">在手订单</div><div class="vv" id="kOrders">10<small>张</small></div><div class="ft">覆盖 10 家主机厂/客户</div></div>
+        <div class="big gd"><div class="lb">订单总额</div><div class="vv" id="kAmount">0<small>万</small></div><div class="ft">含税 · 不含运费</div></div>
+        <div class="big gr"><div class="lb">已发货金额</div><div class="vv" id="kShipped">0<small>万</small></div><div class="ft">按发货单口径</div></div>
+        <div class="big cy"><div class="lb">已回款</div><div class="vv" id="kPaid">0<small>万</small></div><div class="ft">回款率 <b id="kPaidRate">0%</b></div></div>
+        <div class="big am"><div class="lb">在制 / 待发货</div><div class="vv" id="kWip">0<small>张</small></div><div class="ft">生产任务执行中</div></div>
+        <div class="big rd"><div class="lb">异常待处理</div><div class="vv" id="kAnom">5<small>条</small></div><div class="ft">最高等级：高</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h">
+          <h3>订单全链路泳道图</h3>
+          <span class="sub">订单 → 生产 → 采购 → 库存 → 发货 → 回款 · 状态灯：绿=正常 / 黄=关注 / 红=异常 / 灰=未开始</span>
+          <div class="sp">
+            <span class="tag ok">● 正常</span><span class="tag wa">● 关注</span>
+            <span class="tag er">● 异常</span><span class="tag mu">● 未开始</span>
+            <button class="btn sm" id="btnLaneFocus">仅看异常订单</button>
+          </div>
+        </div>
+        <div class="panel-b" style="padding:8px 6px 2px">
+          <svg class="lane-svg" id="laneSvg" viewBox="0 0 1140 452" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+      </div>
+
+      <div class="g2 grid" style="grid-template-columns:1.35fr 1fr">
+        <div class="panel" style="margin-bottom:0">
+          <div class="panel-h"><h3>老板三问</h3><span class="sub">点击查看答案与依据</span></div>
+          <div class="panel-b" id="bossQ"></div>
+        </div>
+        <div class="panel" style="margin-bottom:0">
+          <div class="panel-h"><h3>链路进度汇总</h3><span class="sub">各环节在途数量</span></div>
+          <div class="panel-b" id="stageSum"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 订单全链路 ============ -->
+    <section class="view" id="view-orders">
+      <div class="page-head">
+        <div><h1>订单全链路</h1><p>点击订单行展开六段链路明细（订单 / 生产 / 采购 / 库存 / 发货 / 回款）</p></div>
+        <div class="sp">
+          <input class="inp" id="orderSearch" placeholder="搜索客户 / 订单号 / 产品…" style="width:210px">
+          <select class="sel" id="orderStatus">
+            <option value="">全部状态</option>
+            <option value="bad">仅异常订单</option>
+            <option value="warn">仅关注订单</option>
+            <option value="ok">仅正常订单</option>
+          </select>
+          <button class="btn" id="btnOrderExpand">全部展开</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h3>订单列表</h3><span class="sub" id="orderMeta">共 10 张</span></div>
+        <div class="panel-b" style="padding:0">
+          <div class="tbl-wrap" style="max-height:600px">
+            <table class="tbl" id="tblOrders">
+              <thead><tr>
+                <th style="width:132px">订单号</th>
+                <th style="width:120px">客户</th>
+                <th>产品</th>
+                <th style="width:96px">金额(万)</th>
+                <th style="width:82px">交期</th>
+                <th style="width:210px">链路进度</th>
+                <th style="width:96px">状态</th>
+                <th style="width:66px">展开</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 异常中心 ============ -->
+    <section class="view" id="view-anomaly">
+      <div class="page-head">
+        <div><h1>异常中心</h1><p>AI 自动识别异常 → 一键推送飞书卡片给责任人 → 跟踪处理</p></div>
+        <div class="sp">
+          <select class="sel" id="anomFilter">
+            <option value="">全部等级</option>
+            <option value="1">仅高</option>
+            <option value="2">仅中</option>
+            <option value="3">仅低</option>
+          </select>
+          <button class="btn gold" id="btnPushAll">📣 全部推送飞书</button>
+          <button class="btn" id="btnReScan">↻ 重新扫描</button>
+        </div>
+      </div>
+
+      <div class="grid g4" style="margin-bottom:14px">
+        <div class="big rd"><div class="lb">异常总数</div><div class="vv" id="anTotal">5<small>条</small></div><div class="ft">规则引擎实时扫描</div></div>
+        <div class="big rd"><div class="lb">高等级</div><div class="vv" id="anHigh">2<small>条</small></div><div class="ft">需 24 小时内处理</div></div>
+        <div class="big gr"><div class="lb">已推送飞书</div><div class="vv" id="anPushed">0<small>条</small></div><div class="ft">含责任人与建议动作</div></div>
+        <div class="big gd"><div class="lb">预估影响金额</div><div class="vv" id="anMoney">0<small>万</small></div><div class="ft">可直接归因到单据</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h3>异常清单</h3><span class="sub">来源：数据匹配核对 + 规则引擎</span></div>
+        <div class="panel-b" id="anomList"></div>
+      </div>
+    </section>
+
+    <!-- ============ 真实库存 ============ -->
+    <section class="view" id="view-stock">
+      <div class="page-head">
+        <div><h1>库存呈现</h1><p>经典案例：供应商发 5,000 个扳手，实到 4,980 个 — ERP 标准逻辑无法入库</p></div>
+        <div class="sp">
+          <button class="btn primary" id="btnReconcile">⇋ 执行 AI 核对</button>
+          <button class="btn" id="btnResetStock">重置演示</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h">
+          <h3>ERP 视图 vs 系统真实视图</h3>
+          <span class="sub">物料：保温杯扳手 8-19mm 两用扳手套装 · 采购单 PO-2024-0612</span>
+        </div>
+        <div class="panel-b">
+          <div class="compare">
+            <div class="cmp-side erp">
+              <div class="h">◧ 管家婆 ERP 账面</div>
+              <div class="n" id="erpQty">0 <span class="u">个</span></div>
+              <div class="r" id="erpNote">收货单数量与采购订单数量不一致（5,000 ≠ 4,980），ERP 校验规则不通过，单据挂起，库存未过账 → 账面为 0。</div>
+              <div style="margin-top:12px">
+                <span class="tag er">收货单 RC-2024-0612 挂起</span>
+                <span class="tag mu" style="margin-left:6px">库存未过账</span>
+              </div>
+            </div>
+            <div class="cmp-side sys">
+              <div class="h">◈ 经营透明看板 · 库存</div>
+              <div class="n" id="sysQty">0 <span class="u">个</span></div>
+              <div class="r" id="sysNote">依据供应商送货单 5,000 + 仓库实际签收 4,980 + 现场盘点 4,980，系统判定真实在库 <b>4,980 个</b>，差异 20 个自动生成索赔待办。</div>
+              <div style="margin-top:12px">
+                <span class="tag ok">已确认可入库 4,980</span>
+                <span class="tag wa" style="margin-left:6px">差异 20 待索赔</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:14px">
+            <div class="row" style="font-size:12px;color:var(--ink2)">
+              <span>数据核对进度</span><span class="sp tnum" id="recPct">0%</span>
+            </div>
+            <div class="recon-bar"><i id="recBar" style="width:0%"></i></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="grid g3">
+            <div class="note"><b style="color:var(--cyan)">① 为什么会发生</b><br>
+              ERP 按「整批整单」校验数量，只要送货单 ≠ 采购单即整单拒绝，业务员为避免单据卡死，往往手工改数或长期不处理，库存长期失真。</div>
+            <div class="note"><b style="color:var(--cyan)">② 系统怎么解决</b><br>
+              把钱流、物流、票流三张单据放到一起做比对：采购单 5,000 / 送货单 5,000 / 签收单 4,980 / 盘点 4,980，按「实收优先」生成真实库存与差异单。</div>
+            <div class="note"><b style="color:var(--cyan)">③ 对老板意味着什么</b><br>
+              不再出现「账上没有、车间在用」的黑库存；少 20 个立刻变成可追踪的索赔单，而不是月底盘亏一笔糊涂账。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h3>三单比对明细</h3><span class="sub">AI 数据匹配核对输出</span></div>
+        <div class="panel-b" style="padding:0">
+          <div class="tbl-wrap" style="max-height:300px">
+            <table class="tbl" id="tblRecon">
+              <thead><tr>
+                <th style="width:120px">单据类型</th><th style="width:150px">单据号</th>
+                <th style="width:96px">数量</th><th style="width:96px">差异</th>
+                <th style="width:96px">匹配结果</th><th>说明</th>
+              </tr></thead><tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 应付款追溯 ============ -->
+    <section class="view" id="view-payment">
+      <div class="page-head">
+        <div><h1>应付款追溯</h1><p>点一笔付款 → SVG 连线展示它关联的订单 / 采购单 / 签收单，缺哪张单一目了然</p></div>
+        <div class="sp">
+          <button class="btn primary" id="btnTraceAll">显示全部关联</button>
+          <button class="btn" id="btnTraceClear">清空连线</button>
+        </div>
+      </div>
+
+      <div class="grid g4" style="margin-bottom:14px">
+        <div class="big cy"><div class="lb">应付款单据</div><div class="vv">8<small>笔</small></div><div class="ft">近 30 天</div></div>
+        <div class="big gd"><div class="lb">应付总额</div><div class="vv" id="payTotal">0<small>万</small></div><div class="ft">含待核部分</div></div>
+        <div class="big rd"><div class="lb">待核金额</div><div class="vv" id="payPending">10<small>万</small></div><div class="ft">缺失签收单，暂停付款</div></div>
+        <div class="big gr"><div class="lb">凭证齐全</div><div class="vv" id="payOk">7<small>笔</small></div><div class="ft">可正常付款</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h3>关联关系图</h3><span class="sub">左：付款单 · 右：订单 / 采购单 / 签收单</span>
+          <div class="sp"><span class="tag cy" id="traceHint">未选择付款单</span></div></div>
+        <div class="panel-b">
+          <svg class="trace-svg" id="traceSvg" viewBox="0 0 1140 420" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h3>付款流水</h3><span class="sub">点击行追溯</span></div>
+        <div class="panel-b" style="padding:0">
+          <div class="tbl-wrap" style="max-height:320px">
+            <table class="tbl" id="tblPay">
+              <thead><tr>
+                <th style="width:140px">付款单号</th><th style="width:110px">日期</th>
+                <th style="width:190px">收/付款方</th><th style="width:100px">金额(元)</th>
+                <th style="width:132px">关联订单</th><th style="width:132px">关联采购单</th>
+                <th style="width:112px">签收单</th><th style="width:88px">状态</th>
+              </tr></thead><tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 数据匹配核对 ============ -->
+    <section class="view" id="view-match">
+      <div class="page-head">
+        <div><h1>数据匹配核对</h1><p>AI 作为「数据关系处理器」：把 ERP 原始字段与经营口径字段自动连线匹配</p></div>
+        <div class="sp">
+          <button class="btn primary" id="btnRunMatch">▶ 开始 AI 核对</button>
+          <button class="btn" id="btnResetMatch">重置</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h3>字段关系匹配</h3><span class="sub">左：管家婆 ERP 原始字段 · 右：经营看板标准口径</span>
+          <div class="sp">
+            <span class="tag cy">匹配 <b id="mOk">0</b></span>
+            <span class="tag wa">冲突 <b id="mWarn">0</b></span>
+            <span class="tag er">待人工 <b id="mMiss">0</b></span>
+          </div>
+        </div>
+        <div class="panel-b">
+          <div class="match-wrap" id="matchWrap">
+            <svg class="match-svg" id="matchSvg"></svg>
+            <div class="match-col" id="mLeft"></div>
+            <div class="match-mid">
+              <div class="big2" id="mRate">0%</div>
+              <div class="lbl">字段自动匹配率</div>
+              <div class="divider" style="width:70%;margin:8px 0"></div>
+              <div class="lbl" id="mState">等待开始</div>
+            </div>
+            <div class="match-col" id="mRight"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h3>核对结论</h3><span class="sub">AI 给出的关系判定与处置建议</span></div>
+        <div class="panel-b" id="matchResult"><div class="mini">点击「开始 AI 核对」运行动画，系统将自动完成字段级连线与结论输出。</div></div>
+      </div>
+    </section>
+
+    <!-- ============ 规则配置 ============ -->
+    <section class="view" id="view-rules">
+      <div class="page-head">
+        <div><h1>异常规则配置</h1><p>开关 + 阈值实时生效，右侧实时预演命中条数</p></div>
+        <div class="sp">
+          <button class="btn" id="btnRuleReset">恢复默认</button>
+          <button class="btn primary" id="btnRuleSave">保存并重新扫描</button>
+        </div>
+      </div>
+
+      <div class="g2 grid" style="grid-template-columns:1.5fr 1fr;align-items:start">
+        <div class="panel" style="margin-bottom:0">
+          <div class="panel-h"><h3>规则项</h3><span class="sub">共 5 条规则</span></div>
+          <div class="panel-b" id="ruleList"></div>
+        </div>
+        <div class="panel" style="margin-bottom:0">
+          <div class="panel-h"><h3>实时预演</h3><span class="sub">阈值变化即时重算</span></div>
+          <div class="panel-b">
+            <div class="big rd" style="margin-bottom:12px">
+              <div class="lb">预计命中异常</div>
+              <div class="vv" id="ruleHits">5<small>条</small></div>
+              <div class="ft" id="ruleHitsNote">当前配置下规则引擎扫描结果</div>
+            </div>
+            <div id="rulePreview"></div>
+            <div class="divider"></div>
+            <div class="note">规则采用「单据级联比对」：任一规则命中即生成异常卡片，并按等级推送飞书。等级由规则本身与涉及金额共同决定。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 自动运行 ============ -->
+    <section class="view" id="view-auto">
+      <div class="page-head">
+        <div><h1>自动运行状态</h1><p>系统无需人工干预：只读同步 → 匹配核对 → 异常识别 → 主动推送</p></div>
+        <div class="sp">
+          <button class="btn primary" id="btnAutoToggle">⏸ 暂停自动运行</button>
+          <button class="btn" id="btnAutoRun">▶ 立即执行一轮</button>
+        </div>
+      </div>
+
+      <div class="grid g4" style="margin-bottom:14px">
+        <div class="big cy"><div class="lb">今日同步记录</div><div class="vv" id="cSync">0<small>条</small></div><div class="ft">ERP 只读增量同步</div></div>
+        <div class="big gr"><div class="lb">自动匹配成功</div><div class="vv" id="cMatch">0<small>条</small></div><div class="ft">字段级关系匹配</div></div>
+        <div class="big gd"><div class="lb">飞书提醒推送</div><div class="vv" id="cPush">0<small>条</small></div><div class="ft">含责任人与建议</div></div>
+        <div class="big am"><div class="lb">运行轮次</div><div class="vv" id="cRound">0<small>轮</small></div><div class="ft">每 15 分钟一轮</div></div>
+      </div>
+
+      <div class="g2 grid" style="grid-template-columns:1.3fr 1fr;align-items:start">
+        <div class="panel" style="margin-bottom:0">
+          <div class="panel-h"><h3>运行日志</h3><span class="sub" id="autoState">自动运行中</span>
+            <div class="sp"><button class="btn sm" id="btnClearLog">清空日志</button></div></div>
+          <div class="panel-b">
+            <div class="console" id="console"></div>
+          </div>
+        </div>
+        <div class="panel" style="margin-bottom:0">
+          <div class="panel-h"><h3>同步心跳</h3><span class="sub">ERP 只读接口</span></div>
+          <div class="panel-b">
+            <svg class="heartbeat" id="heartbeat" viewBox="0 0 420 74" preserveAspectRatio="none">
+              <polyline id="hbLine" fill="none" stroke="#38BDF8" stroke-width="2" points=""></polyline>
+            </svg>
+            <div class="row" style="font-size:11.5px;color:var(--ink3)">
+              <span>最近同步 <b id="lastSync" style="color:var(--cyan)">--:--:--</b></span>
+              <span class="sp">延迟 <b style="color:var(--green)">142 ms</b></span>
+            </div>
+            <div class="divider"></div>
+            <div class="kv">
+              <dt>同步方式</dt><dd>只读（OData v4 增量 / 时间戳水位）</dd>
+              <dt>写入权限</dt><dd><span class="tag ok">无</span> 不修改 ERP 任何数据</dd>
+              <dt>同步对象</dt><dd>订单 / 生产任务 / 采购单 / 库存 / 发货 / 回款 / 往来</dd>
+              <dt>下一轮</dt><dd id="nextRound">--</dd>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============ 抽屉 ============ -->
+<aside class="drawer" id="drawer">
+  <div class="drawer-h"><h3 id="drawerTitle">详情</h3><span class="x" id="drawerClose">×</span></div>
+  <div class="drawer-b" id="drawerBody"></div>
+</aside>
+
+<!-- ============ 飞书卡片 ============ -->
+<div class="feishu-wrap" id="feishuWrap"></div>
+
+<!-- ============ 规则详情弹窗 ============ -->
+<div class="mask" id="maskAnom">
+  <div class="modal">
+    <div class="modal-h"><h3 id="anomModalTitle">异常详情</h3><span class="x" data-close="maskAnom" style="margin-left:auto;cursor:pointer;color:var(--ink3);font-size:18px">×</span></div>
+    <div class="modal-b" id="anomModalBody"></div>
+    <div class="modal-f">
+      <button class="btn" data-close="maskAnom">关闭</button>
+      <button class="btn gold" id="btnPushOne">📣 推送飞书</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<!-- ============ MCP ============ -->
+<button class="mcp-btn" id="mcpBtn"><span class="ring"></span>MCP</button>
+<div class="mcp-drawer" id="mcpDrawer">
+  <div class="mcp-h">
+    <span style="font-size:15px;color:var(--cyan)">⚙</span>
+    <div><div class="t">MCP 工具面板</div><div class="s">erp-transparency-mcp · 6 tools · stdio · 只读</div></div>
+    <span class="x" id="mcpClose">×</span>
+  </div>
+  <div class="mcp-body" id="mcpBody"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ==================================================================
+   0. 工具
+   ================================================================== */
+var $ = function(s, r){ return (r||document).querySelector(s); };
+var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+function esc(s){
+  return String(s===undefined||s===null?'':s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function n2(n, d){ return Number(n).toLocaleString('zh-CN', { minimumFractionDigits: d||0, maximumFractionDigits: d||0 }); }
+function f2(n, d){ return Number(n).toFixed(d===undefined?1:d); }
+function toast(msg, type){
+  var box = $('#toasts');
+  var d = document.createElement('div');
+  d.className = 'toast ' + (type||'');
+  var ic = type==='ok' ? '✓' : type==='warn' ? '!' : type==='err' ? '×' : 'i';
+  d.innerHTML = '<span class="i">' + ic + '</span><span>' + esc(msg) + '</span>';
+  box.appendChild(d);
+  setTimeout(function(){
+    d.style.transition = 'opacity .3s, transform .3s';
+    d.style.opacity = '0'; d.style.transform = 'translateX(20px)';
+    setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 320);
+  }, 3000);
+}
+function animateNum(el, to, dec, suffix){
+  var from = parseFloat(String(el.getAttribute('data-v') || '0')) || 0;
+  var t0 = null, dur = 800;
+  function tick(ts){
+    if(!t0) t0 = ts;
+    var p = Math.min(1, (ts - t0) / dur);
+    var e = 1 - Math.pow(1 - p, 3);
+    var v = from + (to - from) * e;
+    el.textContent = n2(v, dec||0) + (suffix||'');
+    if(p < 1) requestAnimationFrame(tick);
+    else { el.setAttribute('data-v', String(to)); }
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ==================================================================
+   1. 订单全链路 mock 数据（10 张）
+   ================================================================== */
+var STAGES = [
+  { k:'order', n:'订单' },
+  { k:'prod',  n:'生产' },
+  { k:'pur',   n:'采购' },
+  { k:'stock', n:'库存' },
+  { k:'ship',  n:'发货' },
+  { k:'pay',   n:'回款' }
+];
+/* status: ok / warn / bad / idle */
+function S(st, v, t){ return { status: st, value: v, time: t }; }
+
+var ORDERS = [
+  { id:'SO-2024-0731', customer:'一汽大众', product:'转向节总成', amount:186.4, due:'2024-07-20', owner:'陈刚',
+    s:{ order:S('ok','已确认 320 套','06-02 09:14'), prod:S('ok','完工 320/320','06-14 17:30'),
+        pur:S('ok','到料齐套','05-28 11:02'), stock:S('ok','在库 320 套','06-15 08:20'),
+        ship:S('ok','已发 320 套','06-16 10:05'), pay:S('ok','已回款 186.4 万','06-18 09:40') } },
+  { id:'SO-2024-0732', customer:'上汽通用', product:'制动钳支架', amount:242.8, due:'2024-07-28', owner:'李娜',
+    s:{ order:S('ok','已确认 1,800 件','06-03 14:22'), prod:S('ok','完工 1,800/1,800','06-16 20:10'),
+        pur:S('ok','到料齐套','05-30 09:45'), stock:S('warn','在库 1,620 件（180 待检）','06-18 08:30'),
+        ship:S('warn','已发 1,620 件','06-19 15:20'), pay:S('idle','未开票','—') } },
+  { id:'SO-2024-0733', customer:'比亚迪', product:'两用扳手套装 8-19mm', amount:98.6, due:'2024-07-10', owner:'王芳',
+    s:{ order:S('ok','已确认 5,000 套','06-05 10:00'), prod:S('idle','未下达','—'),
+        pur:S('bad','PO-2024-0612 数量不符（5,000→4,980）','06-12 16:48'), stock:S('bad','真实在库 4,980 套','06-18 09:12'),
+        ship:S('idle','未发货','—'), pay:S('idle','未开票','—') } },
+  { id:'SO-2024-0734', customer:'吉利汽车', product:'变速箱壳体', amount:318.2, due:'2024-08-05', owner:'张伟',
+    s:{ order:S('ok','已确认 640 件','06-06 11:30'), prod:S('warn','在制 420/640','06-18 07:50'),
+        pur:S('warn','缺 2 项辅料','06-17 14:15'), stock:S('warn','原料在库 68%','06-18 08:05'),
+        ship:S('idle','未发货','—'), pay:S('idle','预收 30%','05-30 16:00') } },
+  { id:'SO-2024-0735', customer:'长城汽车', product:'转向拉杆总成', amount:154.0, due:'2024-07-18', owner:'周琳',
+    s:{ order:S('ok','已确认 900 套','06-07 09:05'), prod:S('ok','完工 900/900','06-17 18:40'),
+        pur:S('ok','到料齐套','06-01 10:20'), stock:S('ok','在库 900 套','06-18 07:30'),
+        ship:S('ok','已发 900 套','06-18 13:10'), pay:S('warn','回款逾期 12 天','06-18 09:00') } },
+  { id:'SO-2024-0736', customer:'长安汽车', product:'悬架控制臂', amount:276.5, due:'2024-08-12', owner:'赵敏',
+    s:{ order:S('ok','已确认 1,200 件','06-08 15:40'), prod:S('ok','完工 1,200/1,200','06-18 06:20'),
+        pur:S('ok','到料齐套','06-02 08:55'), stock:S('ok','在库 1,200 件','06-18 09:40'),
+        ship:S('warn','部分发运 800 件','06-19 11:30'), pay:S('idle','未开票','—') } },
+  { id:'SO-2024-0737', customer:'蔚来汽车', product:'电池托盘边框', amount:412.0, due:'2024-08-20', owner:'刘洋',
+    s:{ order:S('ok','已确认 260 套','06-09 08:30'), prod:S('warn','在制 120/260','06-18 08:00'),
+        pur:S('bad','铝型材价格异常 +18%','06-15 10:05'), stock:S('warn','原料 3 天用量','06-18 09:20'),
+        ship:S('idle','未发货','—'), pay:S('idle','未开票','—') } },
+  { id:'SO-2024-0738', customer:'理想汽车', product:'副车架焊接总成', amount:368.9, due:'2024-07-30', owner:'孙磊',
+    s:{ order:S('ok','已确认 420 套','06-10 13:20'), prod:S('warn','在制 300/420','06-18 07:35'),
+        pur:S('ok','到料齐套','06-04 09:10'), stock:S('ok','在库 420 套','06-18 08:45'),
+        ship:S('warn','待发 120 套','06-19 09:00'), pay:S('idle','未开票','—') } },
+  { id:'SO-2024-0739', customer:'奇瑞汽车', product:'轮毂单元', amount:142.3, due:'2024-07-25', owner:'吴敏',
+    s:{ order:S('ok','已确认 2,400 件','06-11 10:50'), prod:S('ok','完工 2,400/2,400','06-18 05:40'),
+        pur:S('ok','到料齐套','06-05 11:25'), stock:S('ok','在库 2,400 件','06-18 09:05'),
+        ship:S('warn','部分发运 1,600 件','06-19 14:20'), pay:S('idle','未开票','—') } },
+  { id:'SO-2024-0740', customer:'东风日产', product:'转向节（出口）', amount:224.7, due:'2024-08-02', owner:'郑凯',
+    s:{ order:S('ok','已确认 560 套','06-12 16:10'), prod:S('warn','在制 380/560','06-18 08:15'),
+        pur:S('warn','报关资料待补','06-17 09:30'), stock:S('ok','在库 560 套','06-18 08:50'),
+        ship:S('idle','未发货','—'), pay:S('warn','信用证待开','06-16 15:45') } }
+];
+
+/* ==================================================================
+   2. 异常 5 条
+   ================================================================== */
+var ANOMALIES = [
+  {
+    id:'AN-001', lv:1, lvName:'高', type:'数量差异', rule:'qty_diff',
+    title:'扳手到货数量不符：5,000 → 4,980（ERP 无法入库）',
+    desc:'供应商送货单 5,000 个，仓库实际签收 4,980 个。管家婆 ERP 按整单校验数量，5,000 ≠ 4,980 导致收货单挂起、库存未过账，账面显示 0。系统通过三单比对确认真实在库 4,980 个。',
+    doc:'PO-2024-0612', ref:'SO-2024-0733', money:9.86, owner:'李娜（仓储部）',
+    suggest:'按实收 4,980 生成真实入库，差异 20 个自动生成供应商索赔单，通知采购跟进。',
+    fields:[['物料','保温杯扳手 8-19mm 两用扳手套装'],['供应商送货单','5,000 个'],
+      ['仓库签收单','4,980 个'],['ERP 账面库存','0 个（收货单挂起）'],
+      ['系统真实库存','4,980 个'],['差异','-20 个（0.4%）']],
+    pushed:false
+  },
+  {
+    id:'AN-002', lv:1, lvName:'高', type:'应付款待核', rule:'pay_pending',
+    title:'应付款 10 万元待核：缺失签收单，暂停付款',
+    desc:'付款单 PAY-2024-0128 金额 ¥100,000 已有采购单与订单，但缺少对应签收单，无法确认货物是否真实到货。系统冻结付款并推送给财务与仓储。',
+    doc:'PAY-2024-0128', ref:'PO-2024-0311', money:10.0, owner:'周琳（财务部）',
+    suggest:'要求供应商补齐签收单（RC-2024-0311），或由仓储部出具盘点证明后放行。',
+    fields:[['付款单号','PAY-2024-0128'],['金额','¥ 100,000'],['供应商','苏州紧固件制造有限公司'],
+      ['关联采购单','PO-2024-0311'],['签收单','缺失'],['付款状态','已冻结']],
+    pushed:false
+  },
+  {
+    id:'AN-003', lv:2, lvName:'中', type:'库存预警', rule:'stock_low',
+    title:'电池托盘边框铝型材库存仅够 3 天用量',
+    desc:'SO-2024-0737（蔚来汽车）铝型材当前在库可支撑 3 天生产，低于安全库存 7 天阈值；同时在制 120/260 套，存在交付延期风险。',
+    doc:'SO-2024-0737', ref:'MAT-AL6061-06', money:41.2, owner:'刘洋（采购部）',
+    suggest:'立即下达补充采购单，或协调调剂同规格型材；与客户沟通排产调整。',
+    fields:[['物料','铝型材 6061-T6 定制'],['当前库存','3 天用量'],['安全库存','7 天用量'],
+      ['在制进度','120 / 260 套'],['关联订单','SO-2024-0737'],['交期','2024-08-20']],
+    pushed:false
+  },
+  {
+    id:'AN-004', lv:2, lvName:'中', type:'价格异常', rule:'price_dev',
+    title:'铝型材采购价偏离历史均价 +18%',
+    desc:'采购单 PO-2024-0641 铝型材单价较近 6 个月均价上浮 18.3%，超过阈值 10%。系统标记为价格异常，需采购说明原因或重新比价。',
+    doc:'PO-2024-0641', ref:'SO-2024-0737', money:12.4, owner:'刘洋（采购部）',
+    suggest:'要求供应商提供调价函，或向第二供应商询价对比；如为市场性涨价需更新基准价。',
+    fields:[['物料','铝型材 6061-T6 定制'],['本次单价','¥ 28,600 / 吨'],
+      ['历史均价','¥ 24,180 / 吨'],['偏离度','+18.3%'],['阈值','+10%'],['影响金额','¥ 124,000']],
+    pushed:false
+  },
+  {
+    id:'AN-005', lv:3, lvName:'低', type:'交付延期', rule:'delay',
+    title:'长城汽车转向拉杆总成回款逾期 12 天',
+    desc:'SO-2024-0735 已于 06-18 完成 900 套发货并签收，按合同 30 天账期应在 07-06 前回款，当前已逾期 12 天，应收未回 154.0 万元。',
+    doc:'SO-2024-0735', ref:'PAY-TERM-30', money:154.0, owner:'周琳（财务部）',
+    suggest:'生成应收催款任务推送销售负责人，并纳入客户信用评级观察。',
+    fields:[['订单号','SO-2024-0735'],['客户','长城汽车'],['金额','¥ 154.0 万'],
+      ['发货日期','2024-06-18'],['账期','30 天'],['逾期','12 天']],
+    pushed:false
+  }
+];
+
+/* ==================================================================
+   3. 付款流水 8 条
+   ================================================================== */
+var PAYMENTS = [
+  { id:'PAY-2024-0118', date:'2024-06-02', party:'苏州紧固件制造有限公司', dir:'付', amount:186400,
+    order:'SO-2024-0731', po:'PO-2024-0311', rc:'RC-2024-0311', status:'已核', linked:true },
+  { id:'PAY-2024-0121', date:'2024-06-05', party:'一汽大众（回款）', dir:'收', amount:1240000,
+    order:'SO-2024-0731', po:'—', rc:'RC-2024-0701', status:'已核', linked:true },
+  { id:'PAY-2024-0125', date:'2024-06-08', party:'亚德客授权代理', dir:'付', amount:92600,
+    order:'SO-2024-0732', po:'PO-2024-0325', rc:'RC-2024-0325', status:'已核', linked:true },
+  { id:'PAY-2024-0128', date:'2024-06-12', party:'苏州紧固件制造有限公司', dir:'付', amount:100000,
+    order:'SO-2024-0733', po:'PO-2024-0311', rc:'', status:'待核', linked:false },
+  { id:'PAY-2024-0131', date:'2024-06-14', party:'青岛密封科技有限公司', dir:'付', amount:74800,
+    order:'SO-2024-0734', po:'PO-2024-0338', rc:'RC-2024-0338', status:'已核', linked:true },
+  { id:'PAY-2024-0134', date:'2024-06-16', party:'比亚迪（回款）', dir:'收', amount:296000,
+    order:'SO-2024-0733', po:'—', rc:'RC-2024-0705', status:'已核', linked:true },
+  { id:'PAY-2024-0137', date:'2024-06-18', party:'上银代理', dir:'付', amount:152000,
+    order:'SO-2024-0736', po:'PO-2024-0341', rc:'RC-2024-0341', status:'已核', linked:true },
+  { id:'PAY-2024-0140', date:'2024-06-19', party:'长城汽车（回款）', dir:'收', amount:0,
+    order:'SO-2024-0735', po:'—', rc:'RC-2024-0708', status:'逾期', linked:false }
+];
+
+/* ==================================================================
+   4. 老板三问
+   ================================================================== */
+var BOSS_Q = [
+  { q:'这套系统能自动运行吗？', a:'能。ERP 只读同步每 15 分钟跑一轮增量，同步后自动进入字段匹配核对与异常规则扫描，全程无人值守。' +
+      '同步接口为只读，不修改 ERP 任何数据，不影响财务与业务日常操作。',
+    points:['同步对象 7 类单据，日均 4,000+ 条','自动匹配率 92% 以上','异常从发生到推送 ≤ 60 秒','无需新增 ERP 授权或改表结构'] },
+  { q:'有异常会主动通知我吗？', a:'会。规则命中后自动生成异常卡片，按等级推送到飞书，卡片内含单据号、差异明细、责任人 @ 以及建议动作，' +
+      '老板与责任人在同一个卡片上闭环。',
+    points:['5 条规则：数量差异 / 应付款待核 / 库存预警 / 价格异常 / 交付延期','推送含建议动作，不用自己去查','高等级异常 24 小时内必须响应','处理结果回写卡片，可追溯'] },
+  { q:'能不能减少重复订货？', a:'能。系统把同一物料在不同订单、不同采购单里的需求聚合起来看，识别「同料多单分别采购」的情况。' +
+      '本季度已识别 7 组重复订货，合并后减少采购金额 43.2 万元，同时降低多头备货造成的呆滞。',
+    points:['跨订单物料聚合视图','同料多单提醒（命中即推采购）','本季度识别 7 组，减少 43.2 万','呆滞库存同比下降 12%'] }
+];
+
+/* ==================================================================
+   5. 规则配置
+   ================================================================== */
+var RULES = [
+  { k:'qty_diff', n:'数量差异规则', ds:'供应商送货数量 与 仓库签收数量 不一致即命中', on:true,
+    min:0.05, max:5, step:0.05, val:0.5, unit:'%', hits:1, lv:'高',
+    explain:'ERP 按整单校验会直接拒单，本规则改为「实收优先」并把差异转成索赔待办。' },
+  { k:'pay_pending', n:'应付款待核规则', ds:'付款单缺少关联签收单 / 关联采购单即命中', on:true,
+    min:0, max:0, step:0, val:0, unit:'', hits:1, lv:'高', toggleOnly:true,
+    explain:'凭证不全的付款单自动冻结，避免先付款后无凭据。' },
+  { k:'stock_low', n:'库存预警规则', ds:'库存可用天数 低于安全库存天数 阈值即命中', on:true,
+    min:1, max:15, step:1, val:7, unit:'天', hits:1, lv:'中',
+    explain:'把「低于安全库存」从月底盘点提前到实时发现。' },
+  { k:'price_dev', n:'价格异常规则', ds:'采购单价偏离近 6 个月均价 超过阈值即命中', on:true,
+    min:2, max:30, step:1, val:10, unit:'%', hits:1, lv:'中',
+    explain:'防止无意加价与关联交易，同时保留市场性涨价的正常通道。' },
+  { k:'delay', n:'交付/回款延期规则', ds:'回款逾期 或 生产任务落后计划 超过阈值天数即命中', on:true,
+    min:1, max:60, step:1, val:7, unit:'天', hits:1, lv:'低',
+    explain:'按天粒度提醒，避免月底才发现应收逾期。' }
+];
+
+/* ==================================================================
+   6. 数据匹配核对字段对
+   ================================================================== */
+var MATCH_PAIRS = [
+  { lk:'ERP.客户名称', lv:'一汽大众', rk:'经营.客户主数据', rv:'一汽大众（CUS-0012）', r:'ok', key:'cus' },
+  { lk:'ERP.订单号', lv:'SO-2024-0731', rk:'经营.订单编号', rv:'SO-2024-0731', r:'ok', key:'so' },
+  { lk:'ERP.仓库名称', lv:'成品库A', rk:'经营.库存地点', rv:'成品库 A 区', r:'warn', key:'wh',
+    note:'命名不一致，通过映射表对齐' },
+  { lk:'ERP.收货数量', lv:'0（单据挂起）', rk:'经营.真实库存', rv:'4,980 个', r:'warn', key:'qty',
+    note:'ERP 拒单导致账面为 0，按实收重算' },
+  { lk:'ERP.供应商', lv:'苏州紧固件制造有限公司', rk:'经营.供应商主档', rv:'苏州紧固件（SUP-0031）', r:'ok', key:'sup' },
+  { lk:'ERP.应付款金额', lv:'100,000.00', rk:'经营.应付凭证', rv:'¥100,000（缺签收单）', r:'miss', key:'pay',
+    note:'缺失签收单，标记待人工确认' },
+  { lk:'ERP.发货日期', lv:'20240618', rk:'经营.发货日期', rv:'2024-06-18', r:'ok', key:'ship' },
+  { lk:'ERP.存货编码', lv:'WP-8891-A', rk:'经营.物料编码', rv:'MAT-WR-0019', r:'ok', key:'mat' }
+];
+
+/* ==================================================================
+   7. 视图路由
+   ================================================================== */
+function switchView(v){
+  $$('.view').forEach(function(s){ s.classList.remove('on'); });
+  var el = $('#view-' + v);
+  if(el) el.classList.add('on');
+  $$('.nav-item').forEach(function(nb){ nb.classList.toggle('on', nb.getAttribute('data-view') === v); });
+  $('#main').scrollTop = 0;
+  if(v === 'match') setTimeout(drawMatchLines, 60);
+  if(v === 'payment') setTimeout(renderTraceSvg, 60);
+}
+function openDrawer(title, html){
+  $('#drawerTitle').textContent = title;
+  $('#drawerBody').innerHTML = html;
+  $('#drawer').classList.add('on');
+  return $('#drawerBody');
+}
+function closeDrawer(){ $('#drawer').classList.remove('on'); }
+
+/* ==================================================================
+   8. 老板大屏 · 泳道图
+   ================================================================== */
+var laneFocus = false;
+function renderLane(){
+  var svg = $('#laneSvg');
+  var W = 1140, left = 132, colW = (W - left - 24) / 6, rowH = 38, top = 46;
+  var orders = ORDERS.filter(function(o){ return !laneFocus || hasIssue(o); });
+  var H = top + orders.length * rowH + 26;
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  var out = [];
+  out.push('<defs><marker id="lar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">' +
+    '<path d="M0,0 L8,4 L0,8 z" fill="#2B3E5C"/></marker></defs>');
+
+  /* 列头 */
+  STAGES.forEach(function(st, i){
+    var cx = left + i * colW + colW / 2;
+    out.push('<text x="' + cx + '" y="22" text-anchor="middle" font-size="12" fill="#93A7C4" font-weight="600">' + st.n + '</text>');
+    if(i < STAGES.length - 1){
+      out.push('<line x1="' + (left + i * colW + colW / 2 + 26) + '" y1="16" x2="' + (left + (i + 1) * colW + colW / 2 - 26) +
+        '" y2="16" stroke="#2B3E5C" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#lar)"/>');
+    }
+  });
+  out.push('<line x1="' + (left - 10) + '" y1="34" x2="' + (W - 14) + '" y2="34" stroke="#1F2C46"/>');
+
+  orders.forEach(function(o, ri){
+    var cy = top + ri * rowH + rowH / 2;
+    out.push('<g class="lane-order" data-id="' + esc(o.id) + '">');
+    out.push('<rect class="lane-row-hit" x="8" y="' + (top + ri * rowH + 2) + '" width="' + (W - 22) + '" height="' + (rowH - 4) + '" rx="7" data-hit="' + esc(o.id) + '"/>');
+    out.push('<text x="16" y="' + (cy - 2) + '" font-size="12" fill="#E8EFFA" font-weight="600">' + esc(o.customer) + '</text>');
+    out.push('<text x="16" y="' + (cy + 11) + '" font-size="10" fill="#63788F" font-family="monospace">' + esc(o.id) + '</text>');
+    var prevX = null;
+    STAGES.forEach(function(st, i){
+      var cx = left + i * colW + colW / 2;
+      var sd = o.s[st.k];
+      var color = sd.status === 'ok' ? '#22C55E' : sd.status === 'warn' ? '#F59E0B' : sd.status === 'bad' ? '#EF4444' : '#3A4A63';
+      if(prevX !== null && sd.status !== 'idle'){
+        out.push('<line x1="' + (prevX + 11) + '" y1="' + cy + '" x2="' + (cx - 11) + '" y2="' + cy +
+          '" stroke="' + color + '" stroke-width="2" opacity="0.5"' +
+          (sd.status === 'ok' ? ' class="dash-flow"' : '') + '/>');
+      } else if(prevX !== null){
+        out.push('<line x1="' + (prevX + 11) + '" y1="' + cy + '" x2="' + (cx - 11) + '" y2="' + cy +
+          '" stroke="#26364F" stroke-width="1" stroke-dasharray="3 5"/>');
+      }
+      var label = sd.status === 'bad' ? '!' : sd.status === 'warn' ? '!' : sd.status === 'ok' ? '✓' : '';
+      out.push('<g class="lane-node" data-id="' + esc(o.id) + '" data-stage="' + st.k + '">');
+      out.push('<title>' + esc(st.n + '：' + sd.value + ' · ' + sd.time) + '</title>');
+      out.push('<circle cx="' + cx + '" cy="' + cy + '" r="10" fill="' + color + '" opacity="' + (sd.status === 'idle' ? '0.35' : '0.95') + '"' +
+        (sd.status === 'bad' ? ' class="pulse-bad"' : '') + '/>');
+      if(label){
+        out.push('<text x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#04131F">' + label + '</text>');
+      }
+      out.push('</g>');
+      prevX = cx;
+    });
+    out.push('</g>');
+    if(ri < orders.length - 1){
+      out.push('<line x1="8" y1="' + (top + (ri + 1) * rowH) + '" x2="' + (W - 22) + '" y2="' + (top + (ri + 1) * rowH) + '" stroke="#16223A"/>');
+    }
+  });
+  svg.innerHTML = out.join('');
+
+  $$('#laneSvg [data-hit]').forEach(function(r){
+    r.addEventListener('click', function(){ showOrderDrawer(r.getAttribute('data-hit')); });
+  });
+  $$('#laneSvg .lane-node').forEach(function(g){
+    g.addEventListener('click', function(e){
+      e.stopPropagation();
+      showStageDrawer(g.getAttribute('data-id'), g.getAttribute('data-stage'));
+    });
+  });
+}
+function hasIssue(o){
+  return Object.keys(o.s).some(function(k){ return o.s[k].status === 'bad' || o.s[k].status === 'warn'; });
+}
+function orderState(o){
+  var hasBad = Object.keys(o.s).some(function(k){ return o.s[k].status === 'bad'; });
+  var hasWarn = Object.keys(o.s).some(function(k){ return o.s[k].status === 'warn'; });
+  return hasBad ? 'bad' : (hasWarn ? 'warn' : 'ok');
+}
+function stageDot(st){ return st === 'ok' ? 'd-ok' : st === 'warn' ? 'd-wa' : st === 'bad' ? 'd-er' : 'd-id'; }
+function stateTag(st){
+  var m = { ok:'ok', warn:'wa', bad:'er', idle:'mu' };
+  var t = { ok:'正常', warn:'关注', bad:'异常', idle:'未开始' };
+  return '<span class="tag ' + m[st] + '">' + t[st] + '</span>';
+}
+
+function showOrderDrawer(id){
+  var o = null;
+  ORDERS.forEach(function(x){ if(x.id === id) o = x; });
+  if(!o) return;
+  var st = orderState(o);
+  var html = '';
+  html += '<div class="callout ' + (st === 'bad' ? 'er' : st === 'warn' ? 'wa' : 'ok') + '">' +
+    '订单整体状态：<b>' + (st === 'bad' ? '存在异常节点' : st === 'warn' ? '存在关注节点' : '全链路正常') + '</b>' +
+    ' · 负责人 ' + esc(o.owner) + '</div>';
+  html += '<div class="kv" style="margin-top:12px">' +
+    '<dt>订单号</dt><dd class="mono">' + esc(o.id) + '</dd>' +
+    '<dt>客户</dt><dd><b>' + esc(o.customer) + '</b></dd>' +
+    '<dt>产品</dt><dd>' + esc(o.product) + '</dd>' +
+    '<dt>金额</dt><dd>' + f2(o.amount, 1) + ' 万元</dd>' +
+    '<dt>交期</dt><dd>' + esc(o.due) + '</dd>' +
+    '<dt>负责人</dt><dd>' + esc(o.owner) + '</dd></div>';
+  html += '<div class="sub-title">六段链路明细</div>';
+  STAGES.forEach(function(s){
+    var sd = o.s[s.k];
+    html += '<div class="stage-line"><span class="dotl ' + stageDot(sd.status) + '"></span>' +
+      '<span class="sn">' + s.n + '</span>' +
+      '<span class="sv">' + esc(sd.value) + '</span>' +
+      '<span class="stm">' + esc(sd.time) + '</span></div>';
+  });
+  var related = ANOMALIES.filter(function(a){ return a.ref === o.id || a.doc === o.id; });
+  if(related.length){
+    html += '<div class="sub-title">关联异常（' + related.length + '）</div>';
+    related.forEach(function(a){
+      html += '<div class="callout ' + (a.lv === 1 ? 'er' : a.lv === 2 ? 'wa' : 'cy') + '" style="margin-bottom:7px">' +
+        '<b>' + esc(a.id) + ' · ' + esc(a.type) + '</b><br>' + esc(a.title) + '</div>';
+    });
+    html += '<button class="btn gold wide" style="margin-top:8px" data-goto-anom="1">前往异常中心处理</button>';
+  } else {
+    html += '<div class="sub-title">关联异常</div><div class="note">该订单当前无异常记录。</div>';
+  }
+  var body = openDrawer('订单全链路 · ' + o.id, html);
+  var b = $('[data-goto-anom]', body);
+  if(b) b.addEventListener('click', function(){ closeDrawer(); switchView('anomaly'); });
+}
+function showStageDrawer(id, stageKey){
+  var o = null;
+  ORDERS.forEach(function(x){ if(x.id === id) o = x; });
+  if(!o) return;
+  var s = null;
+  STAGES.forEach(function(x){ if(x.k === stageKey) s = x; });
+  var sd = o.s[stageKey];
+  var html = '<div class="callout ' + (sd.status === 'bad' ? 'er' : sd.status === 'warn' ? 'wa' : sd.status === 'ok' ? 'ok' : 'cy') + '">' +
+    esc(o.customer) + ' · ' + esc(s.n) + '：<b>' + esc(sd.value) + '</b><br>时间：' + esc(sd.time) + '</div>';
+  html += '<div class="sub-title">该环节说明</div>';
+  var explain = {
+    order:'客户订单确认后进入排产。订单已确认数量、单价与交期，作为全链路基准。',
+    prod:'生产任务由 ERP 生产模块同步，含开工/完工数量与计划偏差。',
+    pur:'采购单关联到生产任务用料，数量差异与价格偏离在此环节最先暴露。',
+    stock:'库存以「实收优先」口径重算：ERP 账面 + 签收单 + 盘点三方取真实值。',
+    ship:'发货单与发货明细同步，部分发运会拆成多张单据，看板按累计口径展示。',
+    pay:'回款按合同账期匹配，逾期自动进入异常中心并由财务跟进。'
+  };
+  html += '<div class="note">' + esc(explain[stageKey] || '') + '</div>';
+  html += '<div class="sub-title">订单上下文</div><div class="kv">' +
+    '<dt>订单号</dt><dd class="mono">' + esc(o.id) + '</dd>' +
+    '<dt>产品</dt><dd>' + esc(o.product) + '</dd>' +
+    '<dt>金额</dt><dd>' + f2(o.amount, 1) + ' 万元</dd>' +
+    '<dt>交期</dt><dd>' + esc(o.due) + '</dd></div>';
+  openDrawer('链路节点 · ' + s.n, html);
+}
+
+function renderBossQ(){
+  $('#bossQ').innerHTML = BOSS_Q.map(function(q, i){
+    return '<div class="rule" data-q="' + i + '" style="cursor:pointer">' +
+      '<span class="dotl d-ok" style="margin-top:0"></span>' +
+      '<div style="flex:1"><div class="nm">' + esc(q.q) + '</div>' +
+      '<div class="ds" data-ans="' + i + '" style="display:none;margin-top:8px;color:var(--ink2);line-height:1.7">' +
+        esc(q.a) + '<div style="margin-top:8px;display:flex;flex-direction:column;gap:4px">' +
+        q.points.map(function(p){ return '<span style="color:#9BDCFB">· ' + esc(p) + '</span>'; }).join('') +
+      '</div></div></div>' +
+      '<span class="tag cy" data-arrow="' + i + '">展开 ▾</span></div>';
+  }).join('');
+  $$('#bossQ [data-q]').forEach(function(r){
+    r.addEventListener('click', function(){
+      var i = r.getAttribute('data-q');
+      var ans = $('[data-ans="' + i + '"]');
+      var ar = $('[data-arrow="' + i + '"]');
+      var open = ans.style.display !== 'none';
+      ans.style.display = open ? 'none' : 'block';
+      ar.textContent = open ? '展开 ▾' : '收起 ▴';
+    });
+  });
+}
+function renderStageSum(){
+  var counts = {};
+  STAGES.forEach(function(s){
+    var ok = 0, warn = 0, bad = 0, idle = 0;
+    ORDERS.forEach(function(o){
+      var st = o.s[s.k].status;
+      if(st === 'ok') ok++; else if(st === 'warn') warn++; else if(st === 'bad') bad++; else idle++;
+    });
+    counts[s.k] = { ok: ok, warn: warn, bad: bad, idle: idle };
+  });
+  var maxV = ORDERS.length;
+  $('#stageSum').innerHTML = STAGES.map(function(s){
+    var c = counts[s.k];
+    var segs = '';
+    if(c.ok) segs += '<i style="display:block;height:100%;width:' + (c.ok / maxV * 100) + '%;background:#22C55E;float:left"></i>';
+    if(c.warn) segs += '<i style="display:block;height:100%;width:' + (c.warn / maxV * 100) + '%;background:#F59E0B;float:left"></i>';
+    if(c.bad) segs += '<i style="display:block;height:100%;width:' + (c.bad / maxV * 100) + '%;background:#EF4444;float:left"></i>';
+    if(c.idle) segs += '<i style="display:block;height:100%;width:' + (c.idle / maxV * 100) + '%;background:#3A4A63;float:left"></i>';
+    return '<div style="margin-bottom:11px">' +
+      '<div class="row" style="font-size:12px;margin-bottom:5px"><span style="flex:0 0 46px">' + s.n + '</span>' +
+      '<span class="sp mini">绿 ' + c.ok + ' · 黄 ' + c.warn + ' · 红 ' + c.bad + ' · 灰 ' + c.idle + '</span></div>' +
+      '<div style="height:9px;border-radius:5px;background:#16223A;overflow:hidden">' + segs + '</div></div>';
+  }).join('');
+}
+function renderDashKpi(){
+  var total = 0, shipped = 0, paid = 0, wip = 0;
+  ORDERS.forEach(function(o){
+    total += o.amount;
+    if(o.s.ship.status === 'ok') shipped += o.amount;
+    if(o.s.pay.status === 'ok') paid += o.amount;
+    if(o.s.prod.status !== 'idle') wip++;
+  });
+  animateNum($('#kAmount'), Math.round(total), 0, '');
+  animateNum($('#kShipped'), Math.round(shipped), 0, '');
+  animateNum($('#kPaid'), Math.round(paid), 0, '');
+  $('#kPaidRate').textContent = f2(paid / total * 100, 1) + '%';
+  animateNum($('#kWip'), wip, 0, '');
+  $('#kOrders').innerHTML = ORDERS.length + '<small>张</small>';
+  animateNum($('#kAnom'), activeAnomalies().length, 0, '');
+}
+
+/* ==================================================================
+   9. 订单全链路视图
+   ================================================================== */
+var orderFilter = '';
+var orderExpandAll = false;
+function renderOrders(){
+  var kw = $('#orderSearch').value.trim().toLowerCase();
+  var list = ORDERS.filter(function(o){
+    if(kw && (o.id + o.customer + o.product).toLowerCase().indexOf(kw) < 0) return false;
+    if(orderFilter && orderState(o) !== orderFilter) return false;
+    return true;
+  });
+  $('#orderMeta').textContent = '共 ' + list.length + ' 张（匹配全部 ' + ORDERS.length + ' 张）';
+  var tb = $('#tblOrders tbody');
+  if(!list.length){
+    tb.innerHTML = '<tr><td colspan="8" class="center muted" style="padding:34px">没有符合条件的订单</td></tr>';
+    return;
+  }
+  var html = '';
+  list.forEach(function(o){
+    var st = orderState(o);
+    var cls = st === 'bad' ? 'row-bad' : st === 'warn' ? 'row-warn' : '';
+    var dots = STAGES.map(function(s){
+      var sd = o.s[s.k];
+      return '<span title="' + esc(s.n + '：' + sd.value) + '" style="display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:5px;' +
+        'background:' + (sd.status === 'ok' ? '#22C55E' : sd.status === 'warn' ? '#F59E0B' : sd.status === 'bad' ? '#EF4444' : '#3A4A63') +
+        (sd.status === 'idle' ? ';opacity:.45' : '') + '"></span>';
+    }).join('');
+    html += '<tr data-id="' + esc(o.id) + '" class="' + cls + '">' +
+      '<td class="mono">' + esc(o.id) + '</td>' +
+      '<td>' + esc(o.customer) + '</td>' +
+      '<td>' + esc(o.product) + '</td>' +
+      '<td class="tnum">' + f2(o.amount, 1) + '</td>' +
+      '<td class="mono" style="font-size:11.5px">' + esc(o.due) + '</td>' +
+      '<td>' + dots + '<span class="mini">' + (stagesDone(o)) + '/6</span></td>' +
+      '<td>' + stateTag(st) + '</td>' +
+      '<td><button class="btn sm" data-exp="' + esc(o.id) + '">明细</button></td></tr>';
+    var expKey = 'exp_' + o.id;
+    if(orderExpandAll || expandedOrders[o.id]){
+      html += '<tr data-exp-row="' + esc(o.id) + '"><td colspan="8" style="padding:0;border-bottom:2px solid var(--line2)">' +
+        '<div style="padding:12px 14px;background:#0D1728">' +
+        '<div class="row" style="gap:8px;flex-wrap:wrap">' +
+        STAGES.map(function(s){
+          var sd = o.s[s.k];
+          return '<div style="flex:1;min-width:150px;border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:var(--panel2)">' +
+            '<div class="mini" style="display:flex;align-items:center;gap:6px">' +
+            '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' +
+            (sd.status === 'ok' ? '#22C55E' : sd.status === 'warn' ? '#F59E0B' : sd.status === 'bad' ? '#EF4444' : '#3A4A63') + '"></span>' +
+            esc(s.n) + '</div>' +
+            '<div style="font-size:12.5px;margin-top:5px;font-weight:600">' + esc(sd.value) + '</div>' +
+            '<div class="mini" style="margin-top:3px">' + esc(sd.time) + '</div></div>';
+        }).join('') +
+        '</div>' +
+        '<div class="row" style="margin-top:10px">' +
+        '<span class="mini">负责人：' + esc(o.owner) + ' · 金额 ' + f2(o.amount, 1) + ' 万元</span>' +
+        '<span class="sp"></span>' +
+        '<button class="btn sm" data-drawer="' + esc(o.id) + '">在抽屉中查看</button>' +
+        '</div></div></td></tr>';
+    }
+  });
+  tb.innerHTML = html;
+  $$('#tblOrders tbody tr[data-id]:not([data-exp-row])').forEach(function(tr){
+    tr.addEventListener('click', function(e){
+      if(e.target.tagName === 'BUTTON') return;
+      var id = tr.getAttribute('data-id');
+      expandedOrders[id] = !expandedOrders[id];
+      renderOrders();
+    });
+  });
+  $$('#tblOrders [data-exp]').forEach(function(b){
+    b.addEventListener('click', function(e){
+      e.stopPropagation();
+      var id = b.getAttribute('data-exp');
+      expandedOrders[id] = !expandedOrders[id];
+      renderOrders();
+    });
+  });
+  $$('#tblOrders [data-drawer]').forEach(function(b){
+    b.addEventListener('click', function(e){
+      e.stopPropagation();
+      showOrderDrawer(b.getAttribute('data-drawer'));
+    });
+  });
+}
+var expandedOrders = {};
+function stagesDone(o){
+  var n = 0;
+  STAGES.forEach(function(s){ if(o.s[s.k].status === 'ok' || o.s[s.k].status === 'warn') n++; });
+  return n;
+}
+
+/* ==================================================================
+   10. 异常中心
+   ================================================================== */
+var anomFilterLv = 0;
+function activeAnomalies(){
+  return ANOMALIES.filter(function(a){ return !anomFilterLv || a.lv === anomFilterLv; });
+}
+function renderAnom(){
+  var list = activeAnomalies();
+  var high = ANOMALIES.filter(function(a){ return a.lv === 1; }).length;
+  var pushed = ANOMALIES.filter(function(a){ return a.pushed; }).length;
+  var money = ANOMALIES.reduce(function(s, a){ return s + a.money; }, 0);
+  animateNum($('#anTotal'), list.length, 0, '');
+  animateNum($('#anHigh'), high, 0, '');
+  animateNum($('#anPushed'), pushed, 0, '');
+  animateNum($('#anMoney'), Math.round(money), 0, '');
+  $('#navAnom').textContent = list.length;
+  $('#topAnom').textContent = ANOMALIES.length;
+  $('#anTotal').innerHTML = list.length + '<small>条</small>';
+  $('#anHigh').innerHTML = high + '<small>条</small>';
+  $('#anPushed').innerHTML = pushed + '<small>条</small>';
+  $('#anMoney').innerHTML = Math.round(money) + '<small>万</small>';
+
+  $('#anomList').innerHTML = list.length ? list.map(function(a){
+    return '<div class="anom lv' + a.lv + (a.pushed ? ' pushed' : '') + '" data-a="' + esc(a.id) + '">' +
+      '<div class="t"><span class="tag ' + (a.lv === 1 ? 'er' : a.lv === 2 ? 'wa' : 'cy') + '">' + esc(a.lvName) + '</span>' +
+      esc(a.title) + '</div>' +
+      '<div class="d">' + esc(a.desc) + '</div>' +
+      '<div class="m">' +
+        '<span>单据：<b class="mono">' + esc(a.doc) + '</b></span>' +
+        '<span>关联：<b class="mono">' + esc(a.ref) + '</b></span>' +
+        '<span>影响金额：<b>¥ ' + f2(a.money, 2) + ' 万</b></span>' +
+        '<span>责任人：<b>' + esc(a.owner) + '</b></span>' +
+      '</div>' +
+      '<div class="acts">' +
+        '<button class="btn gold sm" data-push="' + esc(a.id) + '">📣 推送飞书</button>' +
+        '<button class="btn sm" data-detail="' + esc(a.id) + '">查看详情</button>' +
+        '<button class="btn sm" data-ignore="' + esc(a.id) + '">标记已处理</button>' +
+      '</div></div>';
+  }).join('') : '<div class="note">当前筛选条件下没有异常。</div>';
+
+  $$('#anomList [data-push]').forEach(function(b){
+    b.addEventListener('click', function(e){
+      e.stopPropagation();
+      pushFeishu(b.getAttribute('data-push'));
+    });
+  });
+  $$('#anomList [data-detail]').forEach(function(b){
+    b.addEventListener('click', function(e){
+      e.stopPropagation();
+      openAnomModal(b.getAttribute('data-detail'));
+    });
+  });
+  $$('#anomList [data-ignore]').forEach(function(b){
+    b.addEventListener('click', function(e){
+      e.stopPropagation();
+      var id = b.getAttribute('data-ignore');
+      ANOMALIES.forEach(function(a){ if(a.id === id){ a.handled = true; } });
+      toast('异常 ' + id + ' 已标记为已处理', 'ok');
+      addLog('异常 ' + id + ' 标记为已处理（人工）', 'g');
+    });
+  });
+  $$('#anomList .anom').forEach(function(el){
+    el.addEventListener('click', function(){ openAnomModal(el.getAttribute('data-a')); });
+  });
+}
+var currentAnomId = null;
+function openAnomModal(id){
+  var a = null;
+  ANOMALIES.forEach(function(x){ if(x.id === id) a = x; });
+  if(!a) return;
+  currentAnomId = id;
+  $('#anomModalTitle').textContent = '异常详情 · ' + a.id;
+  var html = '<div class="callout ' + (a.lv === 1 ? 'er' : a.lv === 2 ? 'wa' : 'cy') + '">' +
+    '<b>' + esc(a.type) + '（等级：' + esc(a.lvName) + '）</b><br>' + esc(a.desc) + '</div>';
+  html += '<div class="sub-title">字段级明细</div><table class="tbl"><tbody>';
+  a.fields.forEach(function(f){
+    html += '<tr><td style="width:140px;color:var(--ink3)">' + esc(f[0]) + '</td><td><b>' + esc(f[1]) + '</b></td></tr>';
+  });
+  html += '</tbody></table>';
+  html += '<div class="sub-title">建议动作</div><div class="callout ok">' + esc(a.suggest) + '</div>';
+  html += '<div class="sub-title">责任与流转</div><div class="kv">' +
+    '<dt>责任人</dt><dd>' + esc(a.owner) + '</dd>' +
+    '<dt>触发规则</dt><dd class="mono">' + esc(a.rule) + '</dd>' +
+    '<dt>推送状态</dt><dd>' + (a.pushed ? '<span class="tag ok">已推送飞书</span>' : '<span class="tag mu">未推送</span>') + '</dd>' +
+    '<dt>发现时间</dt><dd class="mono">2024-06-18 09:1' + (a.lv) + '</dd></div>';
+  $('#anomModalBody').innerHTML = html;
+  $('#maskAnom').classList.add('on');
+}
+function pushFeishu(id){
+  var a = null;
+  ANOMALIES.forEach(function(x){ if(x.id === id) a = x; });
+  if(!a) return;
+  if(a.pushed){ toast('该异常已推送过，可重复推送提醒', 'warn'); }
+  a.pushed = true;
+  renderFeishuCard(a);
+  renderAnom();
+  addLog('飞书卡片已推送 → ' + a.owner + '（异常 ' + a.id + '）', 'c');
+  bumpPushCounter();
+  toast('飞书卡片已推送至 ' + a.owner, 'ok');
+}
+function renderFeishuCard(a){
+  var wrap = $('#feishuWrap');
+  var card = document.createElement('div');
+  card.className = 'feishu';
+  var rows = a.fields.slice(0, 4).map(function(f){
+    return '<div class="frow"><span>' + esc(f[0]) + '</span><b>' + esc(f[1]) + '</b></div>';
+  }).join('');
+  card.innerHTML =
+    '<div class="fh"><span class="ic">🔔</span><span>' + esc(a.type) + '提醒</span></div>' +
+    '<div class="fs">' + esc(a.title) + '</div>' +
+    '<div class="flist">' + rows +
+      '<div class="frow"><span>建议动作</span><b>' + esc(a.suggest.slice(0, 40)) + '…</b></div>' +
+    '</div>' +
+    '<div class="fbtns">' +
+      '<div class="fbtn p">查看详情</div>' +
+      '<div class="fbtn s">已收到</div>' +
+    '</div>' +
+    '<div class="ffoot">责任人 @' + esc(a.owner) + ' · 经营透明看板自动推送</div>';
+  wrap.appendChild(card);
+  requestAnimationFrame(function(){ card.classList.add('on'); });
+  var p = $('.fbtn.p', card), s = $('.fbtn.s', card);
+  p.addEventListener('click', function(){ toast('已打开异常详情（' + a.id + '）', 'ok'); openAnomModal(a.id); });
+  s.addEventListener('click', function(){ toast('已回复「已收到」，状态同步回看板', 'ok'); dismissFeishu(card); });
+  setTimeout(function(){ dismissFeishu(card); }, 9000);
+}
+function dismissFeishu(card){
+  card.classList.remove('on');
+  setTimeout(function(){ if(card.parentNode) card.parentNode.removeChild(card); }, 380);
+}
+function bumpPushCounter(){
+  var el = $('#cPush');
+  var cur = parseFloat(el.getAttribute('data-v') || '0') || 0;
+  animateNum(el, cur + 1, 0, '');
+}
+function pushAll(){
+  var n = 0;
+  ANOMALIES.forEach(function(a, i){
+    a.pushed = true;
+    n++;
+  });
+  renderAnom();
+  ANOMALIES.slice(0, 3).forEach(function(a, i){
+    setTimeout(function(){ renderFeishuCard(a); }, i * 260);
+  });
+  addLog('批量推送 ' + n + ' 条异常到飞书（含高 / 中 / 低等级）', 'c');
+  toast('已批量推送 ' + n + ' 条异常到飞书', 'ok');
+}
+
+/* ==================================================================
+   11. 真实库存（4980 案例）
+   ================================================================== */
+var RECON_ROWS = [
+  { doc:'采购订单', no:'PO-2024-0612', qty:5000, diff:'—', r:'基准', note:'订单数量 5,000 个，单价 ¥19.72' },
+  { doc:'供应商送货单', no:'DN-2024-0612', qty:5000, diff:'0', r:'一致', note:'供应商随货单据数量 5,000 个' },
+  { doc:'仓库签收单', no:'RC-2024-0612', qty:4980, diff:'-20', r:'差异', note:'仓库实际清点签收 4,980 个，短装 20 个' },
+  { doc:'现场盘点单', no:'IV-2024-0618', qty:4980, diff:'0', r:'一致', note:'06-18 现场盘点复核，确认在库 4,980 个' },
+  { doc:'ERP 过账记录', no:'GR-2024-0612', qty:0, diff:'-5000', r:'未过账', note:'数量不符校验失败，收货单挂起，库存未过账' }
+];
+function renderReconTable(){
+  $('#tblRecon tbody').innerHTML = RECON_ROWS.map(function(r){
+    var tag = r.r === '一致' || r.r === '基准' ? 'ok' : r.r === '差异' ? 'wa' : 'er';
+    return '<tr><td>' + esc(r.doc) + '</td><td class="mono">' + esc(r.no) + '</td>' +
+      '<td class="tnum">' + n2(r.qty) + '</td>' +
+      '<td class="tnum" style="color:' + (r.diff === '—' ? 'var(--ink3)' : r.diff.indexOf('-') === 0 ? '#FBBF6A' : '#5EE59A') + '">' + esc(r.diff) + '</td>' +
+      '<td><span class="tag ' + tag + '">' + esc(r.r) + '</span></td>' +
+      '<td class="mini">' + esc(r.note) + '</td></tr>';
+  }).join('');
+}
+var stockReconciled = false;
+function runReconcile(){
+  if(stockReconciled){ toast('已完成核对，可点击「重置演示」重新播放', 'warn'); return; }
+  var bar = $('#recBar'), pct = $('#recPct');
+  var erpEl = $('#erpQty'), sysEl = $('#sysQty');
+  var steps = [
+    { t:'读取 ERP 采购订单与收货单…', p:15 },
+    { t:'读取供应商送货单与仓库签收单…', p:38 },
+    { t:'读取现场盘点记录…', p:58 },
+    { t:'AI 比对三单数量关系，识别差异…', p:80 },
+    { t:'按「实收优先」重算真实库存…', p:100 }
+  ];
+  var i = 0;
+  addLog('开始执行库存核对：物料 保温杯扳手 8-19mm 两用扳手套装', 'c');
+  function next(){
+    if(i >= steps.length){
+      stockReconciled = true;
+      erpEl.innerHTML = '0 <span class="u">个</span>';
+      sysEl.innerHTML = '4,980 <span class="u">个</span>';
+      $('#recPct').textContent = '100%';
+      $('#erpNote').innerHTML = '收货单数量与采购订单数量不一致（5,000 ≠ 4,980），ERP 校验规则不通过，单据挂起，库存未过账 → 账面为 <b style="color:var(--red)">0</b>。';
+      $('#sysNote').innerHTML = '依据供应商送货单 5,000 + 仓库实际签收 4,980 + 现场盘点 4,980，系统判定真实在库 <b style="color:var(--cyan)">4,980 个</b>，差异 20 个自动生成索赔待办。';
+      addLog('核对完成：库存 4,980 个，差异 20 个已生成索赔单 ACN-2024-0007', 'g');
+      toast('核对完成：库存 4,980 个，差异 20 个已生成索赔待办', 'ok');
+      return;
+    }
+    var st = steps[i];
+    addLog(st.t, 'c');
+    bar.style.width = st.p + '%';
+    pct.textContent = st.p + '%';
+    erpEl.style.transition = 'opacity .25s';
+    erpEl.style.opacity = '0.45';
+    setTimeout(function(){ erpEl.style.opacity = '1'; }, 200);
+    i++;
+    setTimeout(next, 620);
+  }
+  next();
+  /* 系统真实库存数字滚动动效 */
+  var el2 = document.createElement('span');
+  el2.setAttribute('data-v', '0');
+  animateNum(el2, 4980, 0, '');
+  setTimeout(function(){
+    sysEl.innerHTML = el2.textContent + ' <span class="u">个</span>';
+  }, 820);
+}
+function resetStock(){
+  stockReconciled = false;
+  $('#recBar').style.width = '0%';
+  $('#recPct').textContent = '0%';
+  $('#erpQty').innerHTML = '0 <span class="u">个</span>';
+  $('#sysQty').innerHTML = '0 <span class="u">个</span>';
+  $('#erpNote').textContent = '收货单数量与采购订单数量不一致（5,000 ≠ 4,980），ERP 校验规则不通过，单据挂起，库存未过账 → 账面为 0。';
+  $('#sysNote').textContent = '依据供应商送货单 5,000 + 仓库实际签收 4,980 + 现场盘点 4,980，系统判定真实在库 4,980 个，差异 20 个自动生成索赔待办。';
+  toast('已重置 4980 扳手演示', 'ok');
+}
+
+/* ==================================================================
+   12. 应付款追溯
+   ================================================================== */
+var traceSel = null;
+function payTotal(){
+  return PAYMENTS.reduce(function(s, p){ return s + p.amount; }, 0) / 10000;
+}
+function renderPay(){
+  var total = payTotal();
+  var pending = PAYMENTS.filter(function(p){ return p.status === '待核'; })
+    .reduce(function(s, p){ return s + p.amount; }, 0) / 10000;
+  var ok = PAYMENTS.filter(function(p){ return p.status === '已核'; }).length;
+  animateNum($('#payTotal'), Math.round(total), 0, '');
+  $('#payTotal').innerHTML = Math.round(total) + '<small>万</small>';
+  $('#payPending').innerHTML = Math.round(pending) + '<small>万</small>';
+  $('#payOk').innerHTML = ok + '<small>笔</small>';
+
+  $('#tblPay tbody').innerHTML = PAYMENTS.map(function(p){
+    var stTag = p.status === '已核' ? 'ok' : p.status === '待核' ? 'er' : 'wa';
+    return '<tr data-p="' + esc(p.id) + '" class="' + (p.status === '待核' ? 'row-bad' : p.status === '逾期' ? 'row-warn' : '') + '">' +
+      '<td class="mono">' + esc(p.id) + '</td>' +
+      '<td class="mono" style="font-size:11.5px">' + esc(p.date) + '</td>' +
+      '<td>' + (p.dir === '收' ? '<span class="tag ok">收</span> ' : '<span class="tag cy">付</span> ') + esc(p.party) + '</td>' +
+      '<td class="tnum">' + n2(p.amount) + '</td>' +
+      '<td class="mono" style="font-size:11.5px">' + esc(p.order) + '</td>' +
+      '<td class="mono" style="font-size:11.5px">' + esc(p.po) + '</td>' +
+      '<td>' + (p.rc ? '<span class="mono" style="font-size:11.5px">' + esc(p.rc) + '</span>' : '<span class="tag er">缺失</span>') + '</td>' +
+      '<td><span class="tag ' + stTag + '">' + esc(p.status) + '</span></td></tr>';
+  }).join('');
+  $$('#tblPay tbody tr').forEach(function(tr){
+    tr.addEventListener('click', function(){
+      var id = tr.getAttribute('data-p');
+      traceSel = (traceSel === id) ? null : id;
+      $$('#tblPay tbody tr').forEach(function(x){ x.classList.toggle('sel', x.getAttribute('data-p') === traceSel); });
+      renderTraceSvg();
+      var p = null;
+      PAYMENTS.forEach(function(x){ if(x.id === traceSel) p = x; });
+      $('#traceHint').textContent = p ? ('已选择 ' + p.id) : '未选择付款单';
+      if(p){
+        var miss = !p.rc;
+        toast(miss ? (p.id + '：缺失签收单，无法追溯完整链路') : (p.id + '：已追溯 3 张关联单据'),
+          miss ? 'warn' : 'ok');
+      }
+    });
+  });
+}
+function renderTraceSvg(){
+  var W = 1140, H = 420;
+  var svg = $('#traceSvg');
+  var leftX = 40, rightX = 760, nodeW = 340;
+  var payY = 24, payH = 40, gap = 6;
+  var relY = 24, relH = 88, relGap = 12;
+  var out = [];
+  out.push('<defs><marker id="tar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">' +
+    '<path d="M0,0 L8,4 L0,8 z" fill="#38BDF8"/></marker></defs>');
+  out.push('<text x="' + leftX + '" y="16" font-size="11" fill="#63788F">付款单（8）</text>');
+  out.push('<text x="' + rightX + '" y="16" font-size="11" fill="#63788F">关联单据</text>');
+
+  var payNodes = {}, relNodes = {};
+  PAYMENTS.forEach(function(p, i){
+    var y = payY + 16 + i * (payH + gap);
+    payNodes[p.id] = { x: leftX, y: y, w: nodeW, h: payH, cy: y + payH / 2 };
+  });
+  var relDefs = [
+    { k:'orders', t:'订单', items: ORDERS.slice(0, 6).map(function(o){ return { id:o.id, t:o.customer + ' · ' + f2(o.amount,1) + '万' }; }) },
+    { k:'pos', t:'采购单', items: [
+      { id:'PO-2024-0311', t:'苏州紧固件 · ¥18.64 万' },
+      { id:'PO-2024-0325', t:'亚德客 · ¥9.26 万' },
+      { id:'PO-2024-0338', t:'青岛密封 · ¥7.48 万' },
+      { id:'PO-2024-0341', t:'上银代理 · ¥15.20 万' },
+      { id:'PO-2024-0612', t:'扳手供应商 · ¥9.86 万' },
+      { id:'PO-2024-0641', t:'铝型材 · ¥12.40 万' }
+    ] },
+    { k:'rcs', t:'签收单', items: [
+      { id:'RC-2024-0311', t:'签字齐全' },
+      { id:'RC-2024-0325', t:'签字齐全' },
+      { id:'RC-2024-0338', t:'签字齐全' },
+      { id:'RC-2024-0341', t:'签字齐全' },
+      { id:'RC-2024-0701', t:'客户签收' },
+      { id:'RC-2024-0612', t:'短装 20 个' }
+    ] }
+  ];
+  var relIndex = 0;
+  relDefs.forEach(function(g){
+    var items = g.items;
+    items.forEach(function(it, i){
+      var y = relY + relIndex * (relH + relGap);
+      relNodes[it.id] = { x: rightX, y: y, w: 340, h: relH, cy: y + relH / 2, group: g.k, label: g.t, text: it.t };
+      relIndex++;
+    });
+  });
+
+  /* 连线 */
+  PAYMENTS.forEach(function(p){
+    var pn = payNodes[p.id];
+    ['order', 'po', 'rc'].forEach(function(f){
+      var targetId = p[f];
+      if(f === 'po' && targetId === '—') return;
+      var rn = relNodes[targetId];
+      if(!rn) return;
+      var active = (traceSel === p.id) || (traceSel === null && p.linked);
+      var miss = (targetId === '');
+      var color = miss ? '#EF4444' : '#38BDF8';
+      out.push('<path class="trace-line" data-pay="' + esc(p.id) + '" d="M' + (pn.x + pn.w) + ',' + pn.cy +
+        ' C' + (pn.x + pn.w + 150) + ',' + pn.cy + ' ' + (rn.x - 150) + ',' + rn.cy + ' ' + rn.x + ',' + rn.cy + '" ' +
+        'fill="none" stroke="' + color + '" stroke-width="' + (active ? 2.2 : 1) + '" opacity="' + (active ? 0.85 : 0.10) + '"' +
+        (active ? ' stroke-dasharray="6 5"' : '') + '/>');
+    });
+  });
+
+  /* 付款节点 */
+  PAYMENTS.forEach(function(p){
+    var n = payNodes[p.id];
+    var active = (traceSel === p.id);
+    var dim = (traceSel !== null && !active);
+    out.push('<g class="trace-node" data-paynode="' + esc(p.id) + '">');
+    out.push('<rect x="' + n.x + '" y="' + n.y + '" width="' + n.w + '" height="' + n.h + '" rx="9" fill="' +
+      (active ? 'rgba(56,189,248,.16)' : '#16223A') + '" stroke="' + (active ? '#38BDF8' : '#26364F') + '"' +
+      (dim ? ' opacity="0.45"' : '') + '/>');
+    out.push('<text x="' + (n.x + 12) + '" y="' + (n.y + 17) + '" font-size="12" font-weight="700" fill="' +
+      (active ? '#38BDF8' : '#E8EFFA') + '" font-family="monospace">' + esc(p.id) + '</text>');
+    out.push('<text x="' + (n.x + 12) + '" y="' + (n.y + 32) + '" font-size="11" fill="#93A7C4">' +
+      esc(p.party.slice(0, 20)) + ' · ¥' + n2(p.amount) + '</text>');
+    var stColor = p.status === '已核' ? '#22C55E' : p.status === '待核' ? '#EF4444' : '#F59E0B';
+    out.push('<circle cx="' + (n.x + n.w - 14) + '" cy="' + (n.y + 20) + '" r="5" fill="' + stColor + '"/>');
+    out.push('</g>');
+  });
+
+  /* 关联节点 */
+  Object.keys(relNodes).forEach(function(id){
+    var rn = relNodes[id];
+    var hit = false;
+    if(traceSel){
+      var p = null;
+      PAYMENTS.forEach(function(x){ if(x.id === traceSel) p = x; });
+      hit = p && (p.order === id || p.po === id || p.rc === id);
+    }
+    var missing = (id === '' );
+    out.push('<g class="trace-node" data-relnode="' + esc(id) + '">');
+    out.push('<rect x="' + rn.x + '" y="' + rn.y + '" width="' + rn.w + '" height="' + rn.h + '" rx="9" fill="' +
+      (hit ? 'rgba(56,189,248,.14)' : '#121C30') + '" stroke="' + (hit ? '#38BDF8' : '#1F2C46') + '"' +
+      (traceSel && !hit ? ' opacity="0.42"' : '') + '/>');
+    out.push('<text x="' + (rn.x + 12) + '" y="' + (rn.y + 20) + '" font-size="11" fill="#63788F">' + esc(rn.label) + '</text>');
+    out.push('<text x="' + (rn.x + 12) + '" y="' + (rn.y + 40) + '" font-size="12.5" font-weight="700" fill="' +
+      (hit ? '#38BDF8' : '#E8EFFA') + '" font-family="monospace">' + esc(id) + '</text>');
+    out.push('<text x="' + (rn.x + 12) + '" y="' + (rn.y + 58) + '" font-size="11.5" fill="#93A7C4">' + esc(rn.text) + '</text>');
+    out.push('<text x="' + (rn.x + 12) + '" y="' + (rn.y + 75) + '" font-size="10.5" fill="#4A5C74">' +
+      (hit ? '已关联高亮' : '点击左侧付款单追溯') + '</text>');
+    out.push('</g>');
+  });
+  svg.innerHTML = out.join('');
+
+  $$('#traceSvg [data-paynode]').forEach(function(g){
+    g.addEventListener('click', function(){
+      var id = g.getAttribute('data-paynode');
+      traceSel = (traceSel === id) ? null : id;
+      $$('#tblPay tbody tr').forEach(function(x){ x.classList.toggle('sel', x.getAttribute('data-p') === traceSel); });
+      renderTraceSvg();
+      $('#traceHint').textContent = traceSel ? ('已选择 ' + traceSel) : '未选择付款单';
+    });
+  });
+}
+function showAllTrace(){ traceSel = null; renderTraceSvg(); toast('已显示全部关联链（淡色为未激活）'); }
+function clearTrace(){ traceSel = null; $$('#tblPay tbody tr').forEach(function(x){ x.classList.remove('sel'); }); renderTraceSvg(); $('#traceHint').textContent = '未选择付款单'; toast('已清空连线'); }
+
+/* ==================================================================
+   13. 数据匹配核对
+   ================================================================== */
+function renderMatchCols(){
+  $('#mLeft').innerHTML = MATCH_PAIRS.map(function(p){
+    return '<div class="mcard" data-l="' + p.key + '"><div class="k">' + esc(p.lk) + '</div><div class="v">' + esc(p.lv) + '</div></div>';
+  }).join('');
+  $('#mRight').innerHTML = MATCH_PAIRS.map(function(p){
+    return '<div class="mcard" data-r="' + p.key + '"><div class="k">' + esc(p.rk) + '</div><div class="v">' + esc(p.rv) + '</div></div>';
+  }).join('');
+  $('#mOk').textContent = '0'; $('#mWarn').textContent = '0'; $('#mMiss').textContent = '0';
+  $('#mRate').textContent = '0%'; $('#mState').textContent = '等待开始';
+  $('#matchResult').innerHTML = '<div class="mini">点击「开始 AI 核对」运行动画，系统将自动完成字段级连线与结论输出。</div>';
+  drawMatchLines();
+}
+function drawMatchLines(){
+  var wrap = $('#matchWrap'), svg = $('#matchSvg');
+  if(!wrap || !svg) return;
+  var w = wrap.clientWidth, h = wrap.clientHeight;
+  if(!w || !h) return;
+  var wr = wrap.getBoundingClientRect();
+  var out = [];
+  MATCH_PAIRS.forEach(function(p){
+    var le = $('[data-l="' + p.key + '"]', wrap);
+    var re = $('[data-r="' + p.key + '"]', wrap);
+    if(!le || !re) return;
+    var lr = le.getBoundingClientRect(), rr = re.getBoundingClientRect();
+    var x1 = lr.right - wr.left, y1 = lr.top - wr.top + lr.height / 2;
+    var x2 = rr.left - wr.left, y2 = rr.top - wr.top + rr.height / 2;
+    var color = p.r === 'ok' ? '#22C55E' : p.r === 'warn' ? '#F59E0B' : '#EF4444';
+    var mx = (x1 + x2) / 2;
+    out.push('<path data-line="' + p.key + '" d="M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + x2 + ',' + y2 + '" ' +
+      'fill="none" stroke="' + color + '" stroke-width="1.8" opacity="0.25" stroke-dasharray="7 6"/>');
+    out.push('<circle cx="' + x2 + '" cy="' + y2 + '" r="3" fill="' + color + '" opacity="0.25"/>');
+  });
+  svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+  svg.innerHTML = out.join('');
+}
+var matchRunning = false;
+function runMatch(){
+  if(matchRunning) return;
+  matchRunning = true;
+  renderMatchCols();
+  var i = 0, ok = 0, warn = 0, miss = 0;
+  $('#mState').textContent = '核对中…';
+  addLog('开始 AI 字段匹配核对：' + MATCH_PAIRS.length + ' 组字段', 'c');
+  function step(){
+    if(i >= MATCH_PAIRS.length){
+      matchRunning = false;
+      var rate = Math.round((ok + warn) / MATCH_PAIRS.length * 100);
+      $('#mRate').textContent = rate + '%';
+      $('#mState').textContent = '核对完成';
+      addLog('匹配完成：匹配 ' + ok + ' · 冲突 ' + warn + ' · 待人工 ' + miss, 'g');
+      renderMatchResult();
+      toast('AI 核对完成：字段匹配率 ' + rate + '%，' + miss + ' 项待人工确认', ok > 0 ? 'ok' : 'warn');
+      return;
+    }
+    var p = MATCH_PAIRS[i];
+    var le = $('[data-l="' + p.key + '"]', $('#matchWrap'));
+    var re = $('[data-r="' + p.key + '"]', $('#matchWrap'));
+    if(le) le.classList.add(p.r === 'miss' ? 'miss' : 'hit');
+    if(re) re.classList.add(p.r === 'miss' ? 'miss' : 'hit');
+    var line = $('[data-line="' + p.key + '"]', $('#matchSvg'));
+    if(line){
+      line.setAttribute('opacity', '1');
+      line.setAttribute('stroke-dasharray', '0');
+      line.style.transition = 'stroke-dasharray .5s ease';
+      line.setAttribute('stroke-width', '2.2');
+    }
+    if(p.r === 'ok'){ ok++; if(re) re.classList.add('done'); }
+    else if(p.r === 'warn') warn++;
+    else miss++;
+    $('#mOk').textContent = ok; $('#mWarn').textContent = warn; $('#mMiss').textContent = miss;
+    $('#mRate').textContent = Math.round((ok + warn) / MATCH_PAIRS.length * 100) + '%';
+    addLog('匹配 ' + p.lk + ' → ' + p.rk + '：' + (p.r === 'ok' ? '一致' : p.r === 'warn' ? '需映射对齐' : '待人工确认'), p.r === 'ok' ? 'g' : p.r === 'warn' ? 'y' : 'r');
+    i++;
+    setTimeout(step, 480);
+  }
+  setTimeout(step, 260);
+}
+function renderMatchResult(){
+  $('#matchResult').innerHTML =
+    '<div class="callout ok" style="margin-bottom:9px"><b>已自动匹配 6 组</b>：客户名称、订单号、供应商、发货日期、存货编码、仓库名称（通过映射表对齐命名差异）。</div>' +
+    '<div class="callout wa" style="margin-bottom:9px"><b>2 组需关注</b>：' +
+      '① ERP「收货数量」= 0（收货单挂起），系统按签收单 4,980 重算真实库存；' +
+      '② ERP「仓库名称 成品库A」与经营口径「成品库 A 区」命名不一致，已建立映射规则自动对齐。</div>' +
+    '<div class="callout er"><b>1 项待人工确认</b>：付款单 PAY-2024-0128 应付款 ¥100,000 缺少签收单，' +
+      '系统已冻结付款并推送财务与仓储，需补齐凭据后放行。</div>' +
+    '<div class="sub-title">AI 判定原则</div>' +
+    '<div class="note">不看字段名是否相同，而是看<b>字段承载的业务关系</b>是否一致：' +
+      '数量字段之间要比对「采购—送货—签收—盘点」四条链路的数量守恒；' +
+      '金额字段之间要比对「订单—发货—开票—回款」的金额与账期关系；' +
+      '名称类字段先做语义归一（别名 / 简称 / 编码映射）再做匹配。</div>';
+}
+
+/* ==================================================================
+   14. 规则配置
+   ================================================================== */
+function renderRules(){
+  $('#ruleList').innerHTML = RULES.map(function(r, i){
+    return '<div class="rule ' + (r.on ? '' : 'off') + '" data-r="' + i + '">' +
+      '<div class="switch ' + (r.on ? 'on' : '') + '" data-sw="' + i + '"><i></i></div>' +
+      '<div style="flex:1.5"><div class="nm">' + esc(r.n) + '</div><div class="ds">' + esc(r.ds) + '</div></div>' +
+      '<div style="flex:1.6">' +
+        (r.toggleOnly
+          ? '<div class="mini">布尔规则：命中即生成异常，无阈值</div>'
+          : '<input type="range" min="' + r.min + '" max="' + r.max + '" step="' + r.step + '" value="' + r.val + '" data-rg="' + i + '">') +
+      '</div>' +
+      '<div class="val">' + (r.toggleOnly ? (r.on ? '开启' : '关闭') : (r.val + ' ' + r.unit)) + '</div>' +
+      '<span class="tag ' + (r.lv === '高' ? 'er' : r.lv === '中' ? 'wa' : 'cy') + '">' + esc(r.lv) + '</span>' +
+      '</div>';
+  }).join('');
+  $$('#ruleList [data-sw]').forEach(function(sw){
+    sw.addEventListener('click', function(){
+      var i = parseInt(sw.getAttribute('data-sw'), 10);
+      RULES[i].on = !RULES[i].on;
+      renderRules();
+      var r = RULES[i];
+      addLog('规则「' + r.n + '」已' + (r.on ? '开启' : '关闭'), r.on ? 'g' : 'y');
+      toast('规则「' + r.n + '」已' + (r.on ? '开启' : '关闭'), r.on ? 'ok' : 'warn');
+    });
+  });
+  $$('#ruleList [data-rg]').forEach(function(rg){
+    rg.addEventListener('input', function(){
+      var i = parseInt(rg.getAttribute('data-rg'), 10);
+      RULES[i].val = parseFloat(rg.value);
+      var row = $('.rule[data-r="' + i + '"]');
+      $('.val', row).textContent = rngText(RULES[i]);
+      renderRulePreview();
+    });
+    rg.addEventListener('change', function(){
+      var i = parseInt(rg.getAttribute('data-rg'), 10);
+      addLog('规则「' + RULES[i].n + '」阈值调整为 ' + rngText(RULES[i]), 'c');
+    });
+  });
+  renderRulePreview();
+}
+function rngText(r){ return r.val + ' ' + r.unit; }
+function renderRulePreview(){
+  var hits = 0;
+  var detail = RULES.map(function(r){
+    var h = r.on ? r.hits : 0;
+    /* 阈值放宽 → 命中减少；收紧 → 命中增加 */
+    if(r.on && !r.toggleOnly){
+      var span = r.max - r.min;
+      var ratio = span > 0 ? (r.max - r.val) / span : 0;
+      h = Math.max(0, Math.round(r.hits * (1 + (0.5 - ratio) * 0.8)));
+      if(r.k === 'stock_low') h = r.val >= 7 ? 1 : (r.val >= 4 ? 2 : 3);
+      if(r.k === 'price_dev') h = r.val <= 10 ? 1 : (r.val <= 18 ? 1 : 0);
+      if(r.k === 'delay') h = r.val <= 7 ? 2 : (r.val <= 20 ? 1 : 0);
+      if(r.k === 'qty_diff') h = r.val <= 1 ? 2 : 1;
+    }
+    hits += h;
+    return { r: r, h: h };
+  });
+  $('#ruleHits').innerHTML = hits + '<small>条</small>';
+  $('#ruleHitsNote').textContent = '当前配置下规则引擎扫描结果（共 5 条规则启用 ' +
+    RULES.filter(function(r){ return r.on; }).length + ' 条）';
+  $('#rulePreview').innerHTML = detail.map(function(d){
+    return '<div class="row" style="font-size:12px;padding:6px 0;border-bottom:1px solid var(--line)">' +
+      '<span style="flex:1" class="' + (d.r.on ? '' : 'muted') + '">' + esc(d.r.n) + '</span>' +
+      '<span class="tag ' + (d.h > 0 ? (d.r.lv === '高' ? 'er' : 'wa') : 'mu') + '">命中 ' + d.h + '</span></div>';
+  }).join('');
+}
+function resetRules(){
+  RULES[0].on = true; RULES[0].val = 0.5;
+  RULES[1].on = true;
+  RULES[2].on = true; RULES[2].val = 7;
+  RULES[3].on = true; RULES[3].val = 10;
+  RULES[4].on = true; RULES[4].val = 7;
+  renderRules();
+  toast('规则已恢复默认配置', 'ok');
+}
+
+/* ==================================================================
+   15. 自动运行
+   ================================================================== */
+var autoRunning = true;
+var counters = { sync: 4182, match: 3966, push: 0, round: 26 };
+function addLog(msg, cls){
+  var el = $('#console');
+  if(!el) return;
+  var d = new Date();
+  function p(n){ return n < 10 ? '0' + n : String(n); }
+  var tm = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  var line = document.createElement('div');
+  line.className = 'ln';
+  line.innerHTML = '<span class="tm">[' + tm + ']</span> <span class="' + (cls || '') + '">' + esc(msg) + '</span>';
+  el.appendChild(line);
+  el.scrollTop = el.scrollHeight;
+  while(el.childNodes.length > 200) el.removeChild(el.firstChild);
+}
+function renderAutoCounters(){
+  animateNum($('#cSync'), counters.sync, 0, '');
+  animateNum($('#cMatch'), counters.match, 0, '');
+  animateNum($('#cPush'), counters.push, 0, '');
+  animateNum($('#cRound'), counters.round, 0, '');
+  $('#cSync').innerHTML = n2(counters.sync) + '<small>条</small>';
+  $('#cMatch').innerHTML = n2(counters.match) + '<small>条</small>';
+  $('#cPush').innerHTML = n2(counters.push) + '<small>条</small>';
+  $('#cRound').innerHTML = n2(counters.round) + '<small>轮</small>';
+}
+function runRound(manual){
+  counters.round++;
+  var add = 40 + Math.floor(Math.random() * 180);
+  counters.sync += add;
+  counters.match += Math.floor(add * 0.94);
+  renderAutoCounters();
+  addLog('第 ' + counters.round + ' 轮开始：ERP 只读增量同步 ' + add + ' 条记录', 'c');
+  setTimeout(function(){ addLog('字段匹配核对完成，自动匹配 ' + Math.floor(add * 0.94) + ' 条', 'g'); }, 400);
+  setTimeout(function(){
+    var hit = Math.floor(Math.random() * 2);
+    if(hit){
+      counters.push += hit;
+      renderAutoCounters();
+      addLog('规则引擎命中 ' + hit + ' 条异常，已推送飞书卡片给责任人', 'y');
+    } else {
+      addLog('规则引擎扫描完成，本轮无新增异常', 'g');
+    }
+    if(manual) toast('已手动执行一轮：同步 ' + add + ' 条记录', 'ok');
+  }, 900);
+}
+function hbTick(){
+  var line = $('#hbLine');
+  if(!line) return;
+  var pts = [];
+  for(var x = 0; x <= 420; x += 6){
+    var y = 37;
+    if(x > 300 && x < 350){
+      y = 37 - Math.sin((x - 300) / 50 * Math.PI) * 30;
+    } else if(x > 350 && x < 370){
+      y = 37 + Math.sin((x - 350) / 20 * Math.PI) * 12;
+    } else {
+      y = 37 + (Math.random() - 0.5) * 2;
+    }
+    pts.push(x + ',' + y.toFixed(1));
+  }
+  line.setAttribute('points', pts.join(' '));
+}
+var ROUND_MS = 15000;
+function autoLoop(){
+  if(!autoRunning) return;
+  runRound(false);
+  setTimeout(autoLoop, ROUND_MS);
+}
+function renderAuto(){
+  renderAutoCounters();
+  var d = new Date();
+  function p(n){ return n < 10 ? '0' + n : String(n); }
+  $('#lastSync').textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  $('#nextRound').textContent = '约 ' + Math.floor(ROUND_MS / 1000) + ' 秒后（每 15 分钟实际调度）';
+}
+
+/* ==================================================================
+   16. MCP
+   ================================================================== */
+var MCP_TOOLS = [
+  {
+    name:'order_track',
+    desc:'订单全链路追踪：订单→生产→采购→库存→发货→回款六段状态',
+    params:{ order_id:'string 必填 · 订单号，如 SO-2024-0733', include:'array 可选 · 默认全部六段', with_budget:'boolean 可选' },
+    mock:function(){ return {
+      order_id:'SO-2024-0733', customer:'比亚迪', product:'两用扳手套装 8-19mm', amount_cny:986000, due_date:'2024-07-10',
+      stages:[
+        { stage:'订单', status:'ok',   detail:'已确认 5,000 套', at:'2024-06-05 10:00' },
+        { stage:'生产', status:'idle', detail:'未下达生产任务', at:null },
+        { stage:'采购', status:'bad',  detail:'PO-2024-0612 数量不符 5,000→4,980', at:'2024-06-12 16:48' },
+        { stage:'库存', status:'bad',  detail:'真实在库 4,980 套（ERP 账面 0）', at:'2024-06-18 09:12' },
+        { stage:'发货', status:'idle', detail:'未发货', at:null },
+        { stage:'回款', status:'idle', detail:'未开票', at:null }
+      ], anomalies:['AN-001'], overall:'bad' } }
+  },
+  {
+    name:'anomaly_detect',
+    desc:'按规则引擎扫描异常：数量差异 / 应付款待核 / 库存预警 / 价格异常 / 交付延期',
+    params:{ scope:'string 可选 · orders|payments|stock|all', min_level:'number 可选 · 1|2|3', since:'string 可选 · YYYY-MM-DD' },
+    mock:function(){ return {
+      scanned_at:'2024-06-18T09:12:00+08:00', total:5,
+      anomalies:[
+        { id:'AN-001', level:1, type:'数量差异', doc:'PO-2024-0612', money_cny:98600,
+          title:'扳手到货 5,000→4,980，ERP 无法入库', owner:'李娜（仓储部）' },
+        { id:'AN-002', level:1, type:'应付款待核', doc:'PAY-2024-0128', money_cny:100000,
+          title:'应付款 10 万元缺失签收单，暂停付款', owner:'周琳（财务部）' },
+        { id:'AN-003', level:2, type:'库存预警', doc:'SO-2024-0737', money_cny:412000,
+          title:'铝型材库存仅够 3 天用量', owner:'刘洋（采购部）' },
+        { id:'AN-004', level:2, type:'价格异常', doc:'PO-2024-0641', money_cny:124000,
+          title:'铝型材单价偏离均价 +18.3%', owner:'刘洋（采购部）' },
+        { id:'AN-005', level:3, type:'交付延期', doc:'SO-2024-0735', money_cny:1540000,
+          title:'回款逾期 12 天', owner:'周琳（财务部）' }
+      ], by_level:{ high:2, medium:2, low:1 } } }
+  },
+  {
+    name:'payment_trace',
+    desc:'应付款追溯：从付款单反查关联订单 / 采购单 / 签收单，识别缺失凭证',
+    params:{ payment_id:'string 必填 · 如 PAY-2024-0128', depth:'number 可选 · 默认 2', check_voucher:'boolean 可选 · 默认 true' },
+    mock:function(){ return {
+      payment_id:'PAY-2024-0128', amount_cny:100000, party:'苏州紧固件制造有限公司', direction:'付款',
+      linked:{ order:'SO-2024-0733', purchase_order:'PO-2024-0311', receipt:null, invoice:'INV-2024-0088' },
+      voucher_complete:false, missing:['签收单'],
+      conclusion:'缺少签收单，无法确认货物真实到货，已按规则冻结付款',
+      actions:[{ type:'notify', target:'@李娜（仓储部）', channel:'feishu', text:'请补录签收单 RC-2024-0311' },
+               { type:'freeze', target:'PAY-2024-0128', reason:'voucher_incomplete' }] } }
+  },
+  {
+    name:'stock_reconcile',
+    desc:'库存核对：采购单/送货单/签收单/盘点单四单比对，按实收优先重算库存',
+    params:{ material_code:'string 必填 · 物料编码或 ERP 存货编码', warehouse:'string 可选', tolerance:'number 可选 · 允许差异，默认 0' },
+    mock:function(){ return {
+      material:'保温杯扳手 8-19mm 两用扳手套装', erp_code:'WP-8891-A', material_code:'MAT-WR-0019',
+      documents:[
+        { type:'采购订单', no:'PO-2024-0612', qty:5000, diff:0 },
+        { type:'供应商送货单', no:'DN-2024-0612', qty:5000, diff:0 },
+        { type:'仓库签收单', no:'RC-2024-0612', qty:4980, diff:-20 },
+        { type:'现场盘点单', no:'IV-2024-0618', qty:4980, diff:0 },
+        { type:'ERP 过账记录', no:'GR-2024-0612', qty:0, diff:-5000, note:'收货单挂起' }
+      ],
+      erp_book_qty:0, real_qty:4980, difference:-20,
+      conclusion:'ERP 因数量不符拒单导致账面为 0；按实收优先确认真实库存 4,980 个',
+      claim_created:'ACN-2024-0007', claim_qty:20 } }
+  },
+  {
+    name:'feishu_push',
+    desc:'推送飞书卡片给责任人，含单据差异明细与建议动作',
+    params:{ receiver:'string 必填 · open_id 或 @姓名', template:'string 可选 · anomaly|summary|daily', anomaly_id:'string 可选', silent:'boolean 可选' },
+    mock:function(){ return {
+      message_id:'om_8f2c41d9a7b3e5', receiver:'@李娜（仓储部）', template:'anomaly',
+      card:{ title:'🔔 数量差异提醒', subtitle:'扳手到货数量不符：5,000 → 4,980',
+        fields:[{ label:'物料','value':'保温杯扳手 8-19mm 两用扳手套装' },
+                { label:'供应商送货','value':'5,000 个' },
+                { label:'仓库签收','value':'4,980 个' },
+                { label:'差异','value':'-20 个（0.4%）' }],
+        actions:['查看详情','已收到'] },
+      delivered:true, delivered_at:'2024-06-18T09:13:04+08:00', elapsed_ms:311 } }
+  },
+  {
+    name:'biz_dashboard',
+    desc:'老板经营看板指标：在手订单、发货、回款、在制、异常汇总',
+    params:{ period:'string 可选 · 30d|90d|ytd', branch:'string 可选 · 组织/工厂', top_n:'number 可选 · 默认 10' },
+    mock:function(){ return {
+      period:'30d', generated_at:'2024-06-18T09:14:00+08:00',
+      kpi:{ open_orders:10, order_amount_cny:24244000, shipped_amount_cny:3404000,
+            paid_amount_cny:1864000, paid_rate:0.077, wip_orders:9, anomalies:5 },
+      stage_summary:{ 订单:{ok:10,warn:0,bad:0,idle:0}, 生产:{ok:5,warn:4,bad:0,idle:1},
+                      采购:{ok:6,warn:2,bad:2,idle:0}, 库存:{ok:6,warn:3,bad:1,idle:0},
+                      发货:{ok:2,warn:4,bad:0,idle:4}, 回款:{ok:1,warn:2,bad:0,idle:7} },
+      boss_questions:[
+        { q:'能自动运行吗？', a:'能，每 15 分钟一轮只读同步 + 自动核对，无需人工' },
+        { q:'异常会主动通知吗？', a:'会，命中规则 60 秒内推送飞书卡片并 @ 责任人' },
+        { q:'能减少重复订货吗？', a:'能，本季度识别 7 组重复订货，减少采购 43.2 万元' }
+      ] } }
+  }
+];
+function jsonPretty(o){
+  var s = esc(JSON.stringify(o, null, 2));
+  s = s.replace(/&quot;([^&]*?)&quot;(\s*:)/g, '<span class="k">"$1"</span>$2');
+  s = s.replace(/:\s*&quot;([^&]*?)&quot;/g, ': <span class="b">"$1"</span>');
+  s = s.replace(/:\s*(-?\d+\.?\d*)/g, ': <span class="n">$1</span>');
+  s = s.replace(/:\s*(true|false|null)/g, ': <span class="n">$1</span>');
+  return s;
+}
+function renderMCP(){
+  var html = '<div class="mcp-p" style="margin-bottom:10px">' +
+    'MCP Server：<code>erp-transparency-mcp</code> · 传输：<code>stdio</code> · 6 tools<br>' +
+    '权限：<code>ERP 只读</code> · 写操作仅限看板侧异常与推送记录</div>';
+  html += MCP_TOOLS.map(function(t, i){
+    var paramsHtml = Object.keys(t.params).map(function(k){
+      return '<div><code>' + esc(k) + '</code> — ' + esc(t.params[k]) + '</div>';
+    }).join('');
+    return '<div class="mcp-tool" data-i="' + i + '">' +
+      '<div class="th"><span class="ar">▶</span><span class="nm">' + esc(t.name) + '</span></div>' +
+      '<div style="padding:0 11px 9px;font-size:11.5px;color:var(--ink2)">' + esc(t.desc) + '</div>' +
+      '<div class="tb">' +
+        '<div class="mcp-sec">参数 (parameters)</div><div class="mcp-p">' + paramsHtml + '</div>' +
+        '<div class="mcp-sec">返回示例 (mock response)</div>' +
+        '<pre class="json">' + jsonPretty(t.mock()) + '</pre>' +
+        '<div style="display:flex;gap:8px;margin-top:9px">' +
+          '<button class="btn primary sm" data-call="' + i + '">调用</button>' +
+          '<button class="btn sm" data-copy="' + i + '">复制返回</button>' +
+        '</div>' +
+        '<div data-res="' + i + '"></div>' +
+      '</div></div>';
+  }).join('');
+  $('#mcpBody').innerHTML = html;
+
+  $$('.mcp-tool .th').forEach(function(h){
+    h.addEventListener('click', function(){ h.parentNode.classList.toggle('open'); });
+  });
+  $$('[data-call]').forEach(function(b){
+    b.addEventListener('click', function(e){
+      e.stopPropagation();
+      var i = parseInt(b.getAttribute('data-call'), 10);
+      var t = MCP_TOOLS[i];
+      var box = $('[data-res="' + i + '"]', $('#mcpBody'));
+      box.innerHTML = '<div class="callout cy" style="margin-top:8px">正在调用 <b>' + esc(t.name) + '</b> …</div>';
+      b.disabled = true;
+      setTimeout(function(){
+        var res = t.mock();
+        var keys = Object.keys(res);
+        box.innerHTML = '<div class="callout ok" style="margin-top:8px">' +
+          '<b>调用成功</b> · 耗时 ' + (60 + Math.floor(Math.random() * 900)) + ' ms · 返回 ' + keys.length + ' 个顶层字段<br>' +
+          '<span class="mono" style="font-size:11px">' + esc(keys.slice(0, 8).join(' / ')) + (keys.length > 8 ? ' …' : '') + '</span></div>' +
+          '<pre class="json" style="margin-top:8px">' + jsonPretty(res) + '</pre>';
+        b.disabled = false;
+        addLog('MCP 工具调用：' + t.name + '（成功）', 'g');
+        toast('MCP 工具 ' + t.name + ' 调用成功', 'ok');
+      }, 560);
+    });
+  });
+  $$('[data-copy]').forEach(function(b){
+    b.addEventListener('click', function(e){
+      e.stopPropagation();
+      var i = parseInt(b.getAttribute('data-copy'), 10);
+      var txt = JSON.stringify(MCP_TOOLS[i].mock(), null, 2);
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){ toast('已复制返回 JSON', 'ok'); },
+          function(){ toast('复制失败，请手动选择', 'warn'); });
+      } else {
+        toast('当前环境不支持剪贴板，请手动复制展开的 JSON', 'warn');
+      }
+    });
+  });
+}
+
+/* ==================================================================
+   17. 事件绑定 & 启动
+   ================================================================== */
+function bind(){
+  $$('.nav-item').forEach(function(nb){
+    nb.addEventListener('click', function(){ switchView(nb.getAttribute('data-view')); });
+  });
+
+  $('#btnRefreshDash').addEventListener('click', function(){
+    renderDashKpi(); renderLane(); renderStageSum();
+    addLog('老板大屏已刷新（周期 ' + $('#dashRange').value + ' 天）', 'c');
+    toast('看板已刷新', 'ok');
+  });
+  $('#dashRange').addEventListener('change', function(){
+    toast('统计周期切换为：' + $('#dashRange').selectedOptions[0].textContent);
+    renderDashKpi();
+  });
+  $('#btnLaneFocus').addEventListener('click', function(){
+    laneFocus = !laneFocus;
+    $('#btnLaneFocus').textContent = laneFocus ? '显示全部订单' : '仅看异常订单';
+    renderLane();
+    toast(laneFocus ? '仅显示存在异常/关注节点的订单' : '显示全部订单');
+  });
+
+  $('#orderSearch').addEventListener('input', renderOrders);
+  $('#orderStatus').addEventListener('change', function(){
+    orderFilter = $('#orderStatus').value;
+    renderOrders();
+    toast('筛选：' + $('#orderStatus').selectedOptions[0].textContent);
+  });
+  $('#btnOrderExpand').addEventListener('click', function(){
+    orderExpandAll = !orderExpandAll;
+    $('#btnOrderExpand').textContent = orderExpandAll ? '全部收起' : '全部展开';
+    renderOrders();
+    toast(orderExpandAll ? '已展开全部订单链路明细' : '已收起');
+  });
+
+  $('#anomFilter').addEventListener('change', function(){
+    anomFilterLv = parseInt($('#anomFilter').value, 10) || 0;
+    renderAnom();
+    toast('异常筛选：' + $('#anomFilter').selectedOptions[0].textContent);
+  });
+  $('#btnPushAll').addEventListener('click', pushAll);
+  $('#btnReScan').addEventListener('click', function(){
+    addLog('手动触发规则引擎全量扫描…', 'c');
+    renderAnom();
+    toast('规则引擎已重新扫描，命中 ' + activeAnomalies().length + ' 条异常', 'ok');
+  });
+  $('#btnPushOne').addEventListener('click', function(){
+    if(currentAnomId) pushFeishu(currentAnomId);
+  });
+
+  $('#btnReconcile').addEventListener('click', runReconcile);
+  $('#btnResetStock').addEventListener('click', resetStock);
+
+  $('#btnTraceAll').addEventListener('click', showAllTrace);
+  $('#btnTraceClear').addEventListener('click', clearTrace);
+
+  $('#btnRunMatch').addEventListener('click', runMatch);
+  $('#btnResetMatch').addEventListener('click', function(){
+    matchRunning = false;
+    renderMatchCols();
+    toast('已重置核对状态', 'ok');
+  });
+
+  $('#btnRuleReset').addEventListener('click', resetRules);
+  $('#btnRuleSave').addEventListener('click', function(){
+    var on = RULES.filter(function(r){ return r.on; }).length;
+    addLog('规则配置已保存：启用 ' + on + ' 条规则，立即重新扫描', 'c');
+    renderAnom();
+    toast('规则已保存并完成重新扫描，命中 ' + activeAnomalies().length + ' 条异常', 'ok');
+  });
+
+  $('#btnAutoToggle').addEventListener('click', function(){
+    autoRunning = !autoRunning;
+    $('#btnAutoToggle').textContent = autoRunning ? '⏸ 暂停自动运行' : '▶ 恢复自动运行';
+    $('#autoState').textContent = autoRunning ? '自动运行中' : '已暂停';
+    addLog(autoRunning ? '自动运行已恢复' : '自动运行已暂停（手动模式）', autoRunning ? 'g' : 'y');
+    toast(autoRunning ? '自动运行已恢复' : '自动运行已暂停', autoRunning ? 'ok' : 'warn');
+    if(autoRunning) setTimeout(autoLoop, 1200);
+  });
+  $('#btnAutoRun').addEventListener('click', function(){ runRound(true); });
+  $('#btnClearLog').addEventListener('click', function(){
+    $('#console').innerHTML = '';
+    addLog('日志已清空（自动运行不受影响，历史日志保留在服务端）', 'c');
+  });
+
+  $('#drawerClose').addEventListener('click', closeDrawer);
+  $$('[data-close]').forEach(function(x){
+    x.addEventListener('click', function(){ $('#' + x.getAttribute('data-close')).classList.remove('on'); });
+  });
+  $$('.mask').forEach(function(m){
+    m.addEventListener('click', function(e){ if(e.target === m) m.classList.remove('on'); });
+  });
+
+  $('#mcpBtn').addEventListener('click', function(){ $('#mcpDrawer').classList.toggle('on'); });
+  $('#mcpClose').addEventListener('click', function(){ $('#mcpDrawer').classList.remove('on'); });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){
+      closeDrawer();
+      $('#mcpDrawer').classList.remove('on');
+      $$('.mask').forEach(function(m){ m.classList.remove('on'); });
+    }
+  });
+
+  window.addEventListener('resize', function(){
+    if($('#view-match').classList.contains('on')) drawMatchLines();
+    if($('#view-payment').classList.contains('on')) renderTraceSvg();
+  });
+
+  function tick(){
+    var d = new Date();
+    function p(n){ return n < 10 ? '0' + n : String(n); }
+    $('#clockPill').textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+  tick(); setInterval(tick, 1000);
+  hbTick(); setInterval(hbTick, 900);
+}
+
+function boot(){
+  bind();
+  renderDashKpi();
+  renderLane();
+  renderBossQ();
+  renderStageSum();
+  expandedOrders['SO-2024-0733'] = true;
+  renderOrders();
+  renderAnom();
+  renderReconTable();
+  renderPay();
+  renderTraceSvg();
+  renderMatchCols();
+  renderRules();
+  renderAuto();
+  renderMCP();
+  addLog('系统启动：加载 10 张订单全链路数据、5 条异常、8 笔付款流水', 'c');
+  addLog('ERP 只读同步已连接（管家婆 · OData v4 · 增量水位 2024-06-18T09:00:00）', 'g');
+  addLog('规则引擎已加载 5 条规则：数量差异 / 应付款待核 / 库存预警 / 价格异常 / 交付延期', 'g');
+  setTimeout(function(){ toast('经营透明看板已就绪：10 张订单 · 5 条异常待处理', 'ok'); }, 500);
+  setTimeout(autoLoop, 6000);
+}
+boot();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>全厂生产调度总智能体 · 选矿厂AI智能体管控平台</title>
+<link rel="stylesheet" href="css/common.css">
+<style>
+.kpi-row .kpi-value { font-size: 30px; }
+.agent-row { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 5px; background: rgba(11,27,51,.6); margin-bottom: 7px; cursor: pointer; transition: all .18s; }
+.agent-row:hover { border-color: rgba(41,197,255,.5); background: rgba(16,40,74,.9); }
+.agent-row .ar-ic { flex: none; width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--cyan); background: rgba(41,197,255,.1); border: 1px solid rgba(41,197,255,.35); font-size: 16px; }
+.agent-row .ar-main { flex: 1; min-width: 0; }
+.agent-row .ar-name { font-size: 13px; font-weight: 600; }
+.agent-row .ar-sub { font-size: 11px; color: var(--txt3); }
+.agent-row .ar-badge { font-size: 11px; color: var(--yellow); }
+.shift-panel .sum-row { padding: 10px 2px; }
+</style>
+</head>
+<body>
+<div class="screen">
+
+  <!-- 顶部栏 -->
+  <div class="topbar">
+    <div class="tb-left">
+      <a class="btn-back" href="index.html"><span data-ic="back"></span>返回首页</a>
+      <div style="margin-left:10px">
+        <div class="tb-title" style="font-size:19px"><span data-ic="net" style="color:var(--cyan);font-size:20px;margin-right:8px"></span>全厂生产调度总智能体</div>
+        <div class="tb-sub">管理层视角 · 全厂生产 / 成本 / 效益协同调度</div>
+      </div>
+    </div>
+    <div class="tb-center"><span class="page-tag">当日生产组织 · 三班连续运行</span></div>
+    <div class="tb-right">
+      <div class="dd" id="ddPeriod">
+        <button class="dd-btn"><span data-ic="chart"></span><span class="dd-label">日维度</span><span>▾</span></button>
+        <div class="dd-menu">
+          <div class="dd-item" data-dd-val="day" data-act="setPeriod"><span class="dd-lb">日维度</span></div>
+          <div class="dd-item" data-dd-val="week" data-act="setPeriod"><span class="dd-lb">周维度</span></div>
+          <div class="dd-item" data-dd-val="month" data-act="setPeriod"><span class="dd-lb">月维度</span></div>
+        </div>
+      </div>
+      <span class="tb-status ok" id="tbStatus"><span class="dot ok pulse-cyan"></span>运行正常</span>
+      <div class="tb-item"><span data-ic="clock" style="font-size:16px;color:var(--cyan)"></span><span class="tb-time" data-clock>--:--:--</span></div>
+      <div class="dd" id="ddDrill">
+        <button class="dd-btn btn-warn" style="border-color:rgba(255,176,32,.5);color:var(--yellow)"><span data-ic="fire"></span><span class="dd-label">调度分析</span><span>▾</span></button>
+        <div class="dd-menu">
+          <div class="dd-item" data-dd-val="benefit" data-act="showBenefit"><span class="dd-lb">AI效益复盘</span></div>
+          <div class="dd-item" data-dd-val="bottleneck" data-act="showBottleneck"><span class="dd-lb">瓶颈工段分析</span></div>
+          <div class="dd-sep"></div>
+          <div class="dd-item" data-dd-val="shift" data-act="showShift"><span class="dd-lb">交接班调度会记录</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="body">
+    <!-- 左侧功能标签 -->
+    <div class="fn-tabs" data-tabs="panels">
+      <div class="fn-item active" data-tab="monitor"><span class="fn-ic" data-ic="monitor"></span><span class="fn-name">实时总览</span><span class="fn-en">OVERVIEW</span></div>
+      <div class="fn-item" data-tab="trend"><span class="fn-ic" data-ic="chart"></span><span class="fn-name">趋势分析</span><span class="fn-en">TREND</span></div>
+      <div class="fn-item" data-tab="alarms"><span class="fn-ic" data-ic="bell"></span><span class="fn-name">调度告警</span><span class="fn-en">ALARM</span></div>
+      <div class="fn-item" data-tab="config"><span class="fn-ic" data-ic="gear"></span><span class="fn-name">计划配置</span><span class="fn-en">CONFIG</span></div>
+      <div class="fn-card fn-foot">
+        <div style="font-weight:700;color:var(--cyan);margin-bottom:5px"><span data-ic="chip" style="margin-right:6px"></span>总智能体状态</div>
+        <div class="fc-row"><span>协同引擎</span><b class="hl-green">在线</b></div>
+        <div class="fc-row"><span>接入智能体</span><b>6 / 6</b></div>
+        <div class="fc-row"><span>今日下发指令</span><b>14 条</b></div>
+        <div class="fc-row"><span>决策周期</span><b>5 分钟</b></div>
+      </div>
+    </div>
+
+    <!-- 中部主区 -->
+    <div class="main" id="panels">
+      <!-- ===== 实时总览 ===== -->
+      <div class="tab-panel active" data-panel="monitor">
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <div class="kpi-label">当日精矿产量 <span class="kpi-unit" id="prodUnit">计划 1,040 t</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kProd">1100</span><span class="unit" id="prodUnit2">t</span></div>
+            <div class="kpi-foot"><span class="delta up">▲ +5.8%</span><span class="kpi-sub">超计划 60 t · 夜班尚未结束</span></div>
+          </div>
+          <div class="kpi-card c-green">
+            <div class="kpi-label">综合回收率 <span class="kpi-unit">年度目标 90.0%</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kRec">90.6</span><span class="unit">%</span></div>
+            <div class="kpi-foot"><span class="delta up">▲ +0.6pp</span><span class="kpi-sub">浮选+磨矿智能体协同贡献</span></div>
+          </div>
+          <div class="kpi-card c-purple">
+            <div class="kpi-label">吨矿总成本 <span class="kpi-unit">基准 186 元</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kCost">178</span><span class="unit">元</span></div>
+            <div class="kpi-foot"><span class="delta up">▼ -4.3%</span><span class="kpi-sub">药剂/电耗/钢球三线降本</span></div>
+          </div>
+          <div class="kpi-card c-warn">
+            <div class="kpi-label">当日AI综合增效 <span class="kpi-unit" id="benUnit">日维度</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kBen">3.28</span><span class="unit">万元</span></div>
+            <div class="kpi-foot"><span class="delta up">▲ +0.4万</span><span class="kpi-sub">较昨日 · 6个智能体协同产出</span></div>
+          </div>
+        </div>
+
+        <div class="viz-row" style="flex:none;height:44%;gap:12px;display:flex">
+          <div class="panel">
+            <div class="panel-hd"><div class="ph-t">全厂工段产能负荷</div><div class="ph-r"><span class="tag warn">瓶颈：磨矿 96%</span></div></div>
+            <div class="panel-bd"><div class="chart" id="chLoad"></div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-hd"><div class="ph-t">吨矿成本构成 · AI优化前后</div><div class="ph-r"><span class="tag ok">总成本 -8 元/t</span></div></div>
+            <div class="panel-bd"><div class="chart" id="chCost"></div></div>
+          </div>
+        </div>
+
+        <div class="viz-row" style="flex:1;min-height:0;gap:12px;display:flex">
+          <div class="panel">
+            <div class="panel-hd"><div class="ph-t">当日班产完成进度</div><div class="ph-r"><span class="tag info">三班制 · 8:00 换班</span></div></div>
+            <div class="panel-bd pad" style="display:flex;flex-direction:column;justify-content:center;gap:22px">
+              <div>
+                <div class="pbar-label"><span>早班（00:00-08:00）· 已完成 371 t / 计划 360 t</span><b class="hl-green">103%</b></div>
+                <div class="pbar"><div class="pbar-fill green" style="width:103%"></div></div>
+              </div>
+              <div>
+                <div class="pbar-label"><span>中班（08:00-16:00）· 已完成 353 t / 计划 360 t</span><b class="hl-cyan">98%</b></div>
+                <div class="pbar"><div class="pbar-fill" style="width:98%"></div></div>
+              </div>
+              <div>
+                <div class="pbar-label"><span>夜班（16:00-24:00）· 已完成 376 t / 计划 360 t</span><b class="hl-green">104%</b></div>
+                <div class="pbar"><div class="pbar-fill green" style="width:104%"></div></div>
+              </div>
+              <div class="sum-total"><span class="st-k">全厂当日进度</span><span class="st-v">1100 / 1040 t</span></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-hd"><div class="ph-t">当日用电曲线与峰谷分析</div><div class="ph-r"><span class="tag ok">移峰填谷效益 0.42 万元</span></div></div>
+            <div class="panel-bd"><div class="chart" id="chPower"></div></div>
+          </div>
+        </div>
+
+        <div class="detail-strip">
+          <div class="panel">
+            <div class="panel-hd"><div class="ph-t">各工段当日核心指标</div><div class="ph-r"><span class="mut" data-hd-update>更新于 刚刚</span></div></div>
+            <div class="panel-bd tbl-scroll"><div id="tblSections"></div></div>
+          </div>
+          <div class="panel" style="max-width:440px">
+            <div class="panel-hd"><div class="ph-t">调度指令下发与执行反馈</div><div class="ph-r"><span class="tag info">今日 14 条</span></div></div>
+            <div class="panel-bd" style="overflow-y:auto"><div id="cmdPanel" style="padding:8px 10px"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 趋势分析 ===== -->
+      <div class="tab-panel" data-panel="trend">
+        <div class="viz">
+          <div class="viz-col c1">
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">精矿产量 · 近30日</div><div class="ph-r"><span class="mut">柱 = 实际 · 线 = 计划</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendProd"></div></div>
+            </div>
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">吨矿总成本 · 近30日</div><div class="ph-r"><span class="tag ok">AI优化后 186→178 元</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendCost"></div></div>
+            </div>
+          </div>
+          <div class="viz-col c1">
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">综合回收率 · 近30日</div><div class="ph-r"><span class="mut">目标 90.0%</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendRec"></div></div>
+            </div>
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">AI综合增效 · 近30日累计</div><div class="ph-r"><span class="tag ok">本月累计 86 万元</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendBen"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 调度告警 ===== -->
+      <div class="tab-panel" data-panel="alarms">
+        <div class="panel" style="flex:1">
+          <div class="panel-hd"><div class="ph-t">跨工段调度告警（近7日）</div><div class="ph-r"><span class="tag err">未处置 0</span><span class="tag warn">跟踪中 1</span><span class="tag gray">已闭环 18</span></div></div>
+          <div class="panel-bd tbl-scroll"><div id="tblAlarms"></div></div>
+        </div>
+      </div>
+
+      <!-- ===== 计划配置 ===== -->
+      <div class="tab-panel" data-panel="config">
+        <div class="panel" style="flex:1">
+          <div class="panel-hd"><div class="ph-t">生产计划与调度策略配置</div><div class="ph-r"><span class="tag info">修改需生产副厂长权限</span></div></div>
+          <div class="panel-bd pad" style="overflow:auto">
+            <div class="frm" style="max-width:760px;margin:6px auto">
+              <div class="frm-row"><div class="frm-label">日产精矿计划</div><div class="frm-ctrl"><input class="inp" value="1040"><div class="inp-hint">t · 当前实际 1100 t（+5.8%）</div></div></div>
+              <div class="frm-row"><div class="frm-label">吨矿成本目标</div><div class="frm-ctrl"><input class="inp" value="180"><div class="inp-hint">元 · 当前实际 178 元</div></div></div>
+              <div class="frm-row"><div class="frm-label">综合回收率目标</div><div class="frm-ctrl"><input class="inp" value="90.0"><div class="inp-hint">% · 当前实际 90.6%</div></div></div>
+              <div class="frm-row"><div class="frm-label">调度策略权重</div><div class="frm-ctrl">
+                <select class="sel"><option>均衡模式（产量/成本/质量 4:3:3）</option><option>提产优先（5:3:2）</option><option>降本优先（3:5:2）</option><option>质量优先（3:3:4）</option></select>
+              </div></div>
+              <div class="frm-row"><div class="frm-label">峰谷电价响应</div><div class="frm-ctrl"><select class="sel"><option>启用AI移峰填谷（当前启用）</option><option>仅提示不干预</option><option>关闭</option></select></div></div>
+              <div class="frm-row"><div class="frm-label">瓶颈工序预警阈值</div><div class="frm-ctrl"><input class="inp" value="90"><div class="inp-hint">% · 工段负荷率超过该值时自动启动瓶颈分析</div></div></div>
+              <div class="frm-row"><div class="frm-label"></div><div class="frm-ctrl flex gap8">
+                <button class="btn btn-primary" id="btnSaveCfg"><span data-ic="check"></span>保存配置</button>
+                <button class="btn btn-ghost" id="btnResetCfg"><span data-ic="refresh"></span>恢复默认</button>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧信息面板 -->
+    <div class="side">
+      <div class="sec" style="flex:1.15">
+        <div class="sec-hd"><div class="sh-t">智能体协同状态</div><span class="tag ok" style="font-size:11px">6 个在线</span></div>
+        <div class="sec-bd" id="agentPanel"></div>
+      </div>
+      <div class="sec">
+        <div class="sec-hd"><div class="sh-t">当日效益汇总</div><button class="btn btn-sm btn-ghost" id="btnBenefit">复盘报告</button></div>
+        <div class="sec-bd" id="benefitPanel">
+          <div class="sum-row"><span class="sr-k">药剂降本</span><span class="sr-v down">-1.24 万元</span></div>
+          <div class="sum-row"><span class="sr-k">电耗降本</span><span class="sr-v down">-0.68 万元</span></div>
+          <div class="sum-row"><span class="sr-k">钢球降本</span><span class="sr-v down">-0.31 万元</span></div>
+          <div class="sum-row"><span class="sr-k">回收率增收</span><span class="sr-v up">+1.05 万元</span></div>
+          <div class="sum-total"><span class="st-k">当日AI综合增效</span><span class="st-v" id="benTotal">3.28 万元</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/echarts.min.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  var PERIOD = 'day';
+
+  /* ================= 产能负荷 ================= */
+  var chLoad = XK.chart('chLoad', {
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+    grid: { left: 10, right: 34, top: 14, bottom: 4, containLabel: true },
+    xAxis: { type: 'value', name: '负荷率 %', max: 100 },
+    yAxis: { type: 'category', data: ['破碎', '磨矿', '浮选', '脱水', '尾矿'] },
+    series: [{
+      type: 'bar', barWidth: 16,
+      data: [
+        { value: 82, itemStyle: { color: 'rgba(41,197,255,.65)', borderRadius: [0, 3, 3, 0] } },
+        { value: 96, itemStyle: { color: 'rgba(255,138,61,.9)', borderRadius: [0, 3, 3, 0] } },
+        { value: 88, itemStyle: { color: 'rgba(41,197,255,.65)', borderRadius: [0, 3, 3, 0] } },
+        { value: 76, itemStyle: { color: 'rgba(41,197,255,.65)', borderRadius: [0, 3, 3, 0] } },
+        { value: 71, itemStyle: { color: 'rgba(41,197,255,.65)', borderRadius: [0, 3, 3, 0] } }
+      ],
+      label: { show: true, position: 'right', color: '#8fb0d6', fontSize: 11, formatter: '{c}%' },
+      markLine: { silent: true, symbol: 'none', lineStyle: { color: 'rgba(255,77,94,.55)', type: 'dashed' },
+        label: { formatter: '瓶颈阈值 90%', color: '#ff4d5e', fontSize: 10, position: 'insideEndTop' }, data: [{ xAxis: 90 }] },
+      markPoint: { symbol: 'pin', symbolSize: 30, data: [{ coord: [96, '磨矿'], value: '瓶颈工序', itemStyle: { color: '#ff8a3d' }, label: { fontSize: 9, color: '#fff' } }] }
+    }]
+  });
+
+  /* ================= 成本构成 ================= */
+  XK.chart('chCost', {
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+    legend: { data: ['药剂', '电耗', '钢球', '人工', '运维'], top: 0 },
+    grid: { left: 10, right: 12, top: 34, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: ['AI优化前', 'AI优化后'] },
+    yAxis: { type: 'value', name: '元/t', max: 200 },
+    series: [
+      { name: '药剂', type: 'bar', stack: 'c', barWidth: 34, data: [52, 46], itemStyle: { color: 'rgba(41,197,255,.75)' } },
+      { name: '电耗', type: 'bar', stack: 'c', data: [61, 57], itemStyle: { color: 'rgba(31,230,195,.6)' } },
+      { name: '钢球', type: 'bar', stack: 'c', data: [28, 27], itemStyle: { color: 'rgba(154,107,255,.55)' } },
+      { name: '人工', type: 'bar', stack: 'c', data: [25, 25], itemStyle: { color: 'rgba(255,197,61,.5)' } },
+      { name: '运维', type: 'bar', stack: 'c', data: [20, 23], itemStyle: { color: 'rgba(93,127,166,.6)' } }
+    ].map(function (s, i) {
+      s.label = i === 4 ? { show: true, position: 'top', formatter: function (p) { return ['186 元/t', '178 元/t'][p.dataIndex]; }, color: '#d9e7ff', fontSize: 11 } : { show: false };
+      return s;
+    })
+  });
+
+  /* ================= 能耗峰谷 ================= */
+  var pwTimes = [];
+  for (var i = 0; i < 24; i++) pwTimes.push(XK.pad(i) + ':00');
+  var pwData = [62, 60, 58, 57, 58, 61, 66, 72, 78, 82, 85, 83, 80, 79, 77, 78, 82, 88, 92, 90, 84, 76, 70, 64];
+  XK.chart('chPower', {
+    tooltip: { trigger: 'axis' },
+    grid: { left: 10, right: 12, top: 24, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: pwTimes, boundaryGap: false },
+    yAxis: { type: 'value', name: 'kW×100' },
+    series: [{
+      name: '全厂用电负荷', type: 'line', data: pwData, smooth: true, symbol: 'none',
+      lineStyle: { width: 2, color: '#ffc53d' }, areaStyle: { color: 'rgba(255,197,61,.18)' },
+      markArea: { silent: true, label: { show: true, fontSize: 9, color: '#5d7fa6', position: 'insideTop' },
+        data: [
+          [{ name: '谷段 0-8时', xAxis: '00:00', itemStyle: { color: 'rgba(31,230,195,.07)' } }, { xAxis: '08:00' }],
+          [{ name: '平段 8-12时', xAxis: '08:00', itemStyle: { color: 'rgba(41,197,255,.06)' } }, { xAxis: '12:00' }],
+          [{ name: '峰段 12-20时', xAxis: '12:00', itemStyle: { color: 'rgba(255,77,94,.07)' } }, { xAxis: '20:00' }],
+          [{ name: '平段 20-24时', xAxis: '20:00', itemStyle: { color: 'rgba(41,197,255,.06)' } }, { xAxis: '24:00' }]
+        ] },
+      markPoint: { symbol: 'pin', symbolSize: 28, data: [
+        { coord: ['14:00', 92], value: '削峰 -8.6%', itemStyle: { color: '#2ee6a8' }, label: { fontSize: 9, color: '#fff' } },
+        { coord: ['03:00', 58], value: '填谷 +12%', itemStyle: { color: '#29c5ff' }, label: { fontSize: 9, color: '#fff' } }
+      ] }
+    }]
+  });
+
+  /* ================= 工段指标表 ================= */
+  var SEC_ROWS = [
+    ['破碎工段', '处理量 1.08 万t', '负荷率 82%', '正常'],
+    ['磨矿工段', '台时 456 t/h', '负荷率 96%（瓶颈）', '关注'],
+    ['浮选工段', '回收率 90.6%', '精矿品位 22.4%', '正常'],
+    ['脱水工段', '精矿含水 8.9%', '回水率 92%', '正常'],
+    ['尾矿工段', '库水位 1254.6m', '浸润线 8.5m', '正常'],
+    ['化验室', '化验及时率 96.7%', '合格率 94.5%', '正常']
+  ];
+  XK.renderTable(document.getElementById('tblSections'), {
+    head: [{ t: '工段' }, { t: '核心指标' }, { t: '负荷/质量' }, { t: '状态', center: true }],
+    rows: SEC_ROWS.map(function (r) {
+      var cls = r[3] === '正常' ? 'ok' : 'warn';
+      return [{ v: r[0], c: 'cyan' }, { v: r[1], bold: true }, r[2], { v: '<span class="tag ' + cls + '">' + r[3] + '</span>', center: true }];
+    })
+  });
+
+  /* ================= 调度指令 ================= */
+  var cmdEl = document.getElementById('cmdPanel');
+  [
+    { time: '16:20', tag: '指令', txt: '夜班负荷调整：磨矿台时 456→448 t/h，峰段削峰', st: '已执行', cls: 'ok' },
+    { time: '15:42', tag: '指令', txt: '浮选捕收剂上调 +10 g/t（入料品位下降联动）', st: '已执行', cls: 'ok' },
+    { time: '14:05', tag: '指令', txt: '脱水压滤机 3# 切换保养，启用 4# 备用', st: '已执行', cls: 'ok' },
+    { time: '11:30', tag: '指令', txt: '中班精矿外运计划 380 t，车辆已调度', st: '已执行', cls: 'ok' },
+    { time: '08:15', tag: '指令', txt: '早班交接：磨矿钢球补加 2.1 t 确认', st: '已执行', cls: 'ok' },
+    { time: '07:40', tag: '指令', txt: '谷段提产：破碎给矿 440→452 t/h', st: '已执行', cls: 'ok' }
+  ].forEach(function (c) {
+    XK.pushLog(cmdEl, { time: c.time, tag: c.tag, txt: '<b>' + c.txt + '</b> · <span class="hl-green">' + c.st + '</span>', tagCls: 'tag ' + c.cls });
+  });
+
+  /* ================= 智能体协同状态 ================= */
+  var AGENTS = [
+    { ic: 'rock', name: '原矿来料研判', sub: '给矿 452 t/h · 含泥 13.8%', st: 'ok', stTxt: '运行中', href: 'agent-ore.html' },
+    { ic: 'mill', name: '磨矿工况优化', sub: '细度 65.8% · 待确认 1 项', st: 'warn', stTxt: '钢球补加待确认', href: 'agent-grinding.html' },
+    { ic: 'bubble', name: '浮选工艺调优', sub: '回收率 90.6% · 待确认 1 项', st: 'warn', stTxt: '建议待确认', href: 'agent-flotation.html' },
+    { ic: 'dam', name: '尾矿安全管控', sub: '水位 1254.6m · 无待办', st: 'ok', stTxt: '运行中', href: 'agent-tailings.html' },
+    { ic: 'gear', name: '设备故障诊断', sub: '预警 1 条 · 工单 1 张', st: 'warn', stTxt: '预警研判中', href: 'agent-equipment.html' },
+    { ic: 'scale', name: '质量化验溯源', sub: '合格率 94.5% · 无异常', st: 'ok', stTxt: '运行中', href: 'agent-quality.html' }
+  ];
+  var agentPanel = document.getElementById('agentPanel');
+  AGENTS.forEach(function (a) {
+    var row = document.createElement('a');
+    row.className = 'agent-row';
+    row.href = a.href;
+    row.innerHTML = '<span class="ar-ic" data-ic="' + a.ic + '"></span>' +
+      '<span class="ar-main"><div class="ar-name">' + a.name + '智能体</div><div class="ar-sub">' + a.sub + '</div></span>' +
+      '<span class="ar-right" style="text-align:right"><div class="na-status" style="font-size:11px;color:' + (a.st === 'ok' ? 'var(--green)' : 'var(--yellow)') + ';display:flex;align-items:center;gap:5px;justify-content:flex-end"><span class="dot ' + a.st + '"></span>' + a.stTxt + '</div></span>';
+    agentPanel.appendChild(row);
+    XK.injectIcons(row);
+  });
+
+  /* ================= AI效益复盘 ================= */
+  function showBenefit() {
+    var unit = PERIOD === 'day' ? '当日' : PERIOD === 'week' ? '本周' : '本月';
+    var total = PERIOD === 'day' ? '3.28' : PERIOD === 'week' ? '21.6' : '86.4';
+    var r = PERIOD === 'day' ? ['1.24', '0.68', '0.31', '1.05'] : PERIOD === 'week' ? ['8.15', '4.42', '2.02', '7.01'] : ['32.6', '17.7', '8.1', '28.0'];
+    XK.modal(
+      '<div class="m-block"><div class="mb-t"><span data-ic="chart"></span>' + unit + 'AI效益复盘报告</div>' +
+      '<table class="tbl"><tr><th>分项</th><th>贡献智能体</th><th>金额（万元）</th><th>占比</th></tr>' +
+      '<tr><td>药剂降本</td><td class="c-cyan">浮选工艺调优</td><td class="c-green num">' + r[0] + '</td><td class="num">37.8%</td></tr>' +
+      '<tr><td>电耗降本</td><td class="c-cyan">磨矿优化+调度移峰</td><td class="c-green num">' + r[1] + '</td><td class="num">20.7%</td></tr>' +
+      '<tr><td>钢球降本</td><td class="c-cyan">磨矿工况优化</td><td class="c-green num">' + r[2] + '</td><td class="num">9.5%</td></tr>' +
+      '<tr><td>回收率增收</td><td class="c-cyan">浮选+调度协同</td><td class="c-green num">' + r[3] + '</td><td class="num">32.0%</td></tr>' +
+      '<tr><td style="font-weight:700">合计</td><td>6 个智能体协同</td><td class="c-green num" style="font-weight:700">' + total + '</td><td class="num">100%</td></tr></table></div>' +
+      '<div class="m-block"><div class="mb-t"><span data-ic="bolt"></span>经营结论</div><div class="mb-txt">吨矿总成本 186→178 元；' + unit + '精矿产量较计划超额完成。效益构成中<b>降本贡献 68%</b>、<b>增收贡献 32%</b>，建议继续扩大AI控制时段占比。</div></div>',
+      { title: unit + 'AI效益复盘报告', icon: 'chart', buttons: [
+        { key: 'print', label: '导出报告', cls: 'btn-ghost', onclick: function () { XK.toast('报告已导出至生产调度归档库', 'ok', 2800); XK.closeModal(); } },
+        { key: 'c', label: '关闭', cls: 'btn-primary', onclick: XK.closeModal }
+      ] }
+    );
+  }
+
+  /* ================= 瓶颈分析 ================= */
+  function showBottleneck() {
+    XK.modal(
+      '<div class="m-block"><div class="mb-t"><span data-ic="warn"></span>瓶颈识别结果</div>' +
+      '<div class="mb-txt">当前全厂产能瓶颈为 <b style="color:var(--orange)">磨矿工段</b>（负荷率 96%，超过阈值 90%），浮选工段负荷 88% 受其制约，破碎与脱水尚有富余。</div></div>' +
+      '<div class="m-block"><div class="mb-t"><span data-ic="hand"></span>AI提升建议（按优先级）</div>' +
+      '<table class="tbl"><tr><th>#</th><th>措施</th><th>预期效果</th></tr>' +
+      '<tr><td class="num">1</td><td>钢球补加 4.2t 恢复充填率 38%</td><td class="c-green">台时 +1.5%</td></tr>' +
+      '<tr><td class="num">2</td><td>旋流器压力 0.16→0.165 MPa，细度微调</td><td class="c-green">分级效率 +2%</td></tr>' +
+      '<tr><td class="num">3</td><td>峰段时段降低磨矿负荷，谷段提产</td><td class="c-green">电费 -0.42 万/日</td></tr>' +
+      '<tr><td class="num">4</td><td>入磨粒度优化：破碎排矿口微调 -2mm</td><td class="c-green">磨矿效率 +1.8%</td></tr></table></div>' +
+      '<div class="m-block"><div class="mb-t"><span data-ic="bolt"></span>综合预期</div><div class="mb-txt">措施落地后磨矿负荷可降至 <b>91%</b>，全厂日产精矿预计 <b>+30 t</b>（+2.9%），月增效益约 <b>51 万元</b>。是否下发至相关智能体？</div></div>',
+      { title: '瓶颈工段分析与提升建议', icon: 'warn', buttons: [
+        { key: 'go', label: '下发执行', cls: 'btn-primary', onclick: function () {
+          XK.closeModal();
+          XK.toast('瓶颈提升措施已下发磨矿/破碎/调度智能体', 'ok', 3400);
+          XK.pushLog(cmdEl, { time: XK.now(), tag: '指令', txt: '<b>瓶颈提升措施下发：钢球补加+旋流器压力优化+移峰填谷</b> · <span class="hl-green">已下发</span>', tagCls: 'tag ok' });
+        } },
+        { key: 'c', label: '关闭', cls: 'btn-ghost', onclick: XK.closeModal }
+      ] }
+    );
+  }
+
+  /* ================= 交接班记录 ================= */
+  function showShift() {
+    XK.modal(
+      '<div class="m-block"><div class="mb-t"><span data-ic="doc"></span>中班→夜班 调度交接记录（16:00）</div>' +
+      '<table class="tbl"><tr><th>项目</th><th>交接内容</th></tr>' +
+      '<tr><td>产量</td><td>中班完成 353 t（98%），全厂累计 724 t</td></tr>' +
+      '<tr><td>重点事项</td><td>磨矿钢球补加待确认；浮选捕收剂建议待执行</td></tr>' +
+      '<tr><td>设备</td><td>脱水压滤机 3# 保养中，4# 备用运行</td></tr>' +
+      '<tr><td>调度策略</td><td>峰段 16-20 时磨矿降负荷，谷段 0-8 时提产</td></tr>' +
+      '<tr><td>安全</td><td>尾矿库无异常，坝体监测正常</td></tr></table></div>' +
+      '<div class="m-block"><div class="mb-t"><span data-ic="check"></span>智能体交接建议</div><div class="mb-txt">夜班计划 360 t：调度总智能体建议 20:00 后恢复磨矿 456 t/h，23:00 前完成精矿外运装车 380 t。</div></div>',
+      { title: '交接班调度会记录', icon: 'doc', buttons: [{ key: 'c', label: '关闭', cls: 'btn-primary', onclick: XK.closeModal }] }
+    );
+  }
+
+  /* ================= 维度切换 ================= */
+  function setPeriod(p) {
+    PERIOD = p;
+    var prod = p === 'day' ? ['1100', 't'] : p === 'week' ? ['7800', 't'] : ['3.3万', 't'];
+    var ben = p === 'day' ? ['3.28', '万元'] : p === 'week' ? ['21.6', '万元'] : ['86.4', '万元'];
+    var unit = p === 'day' ? '日维度' : p === 'week' ? '周维度' : '月维度';
+    document.getElementById('kProd').textContent = prod[0];
+    document.getElementById('kBen').textContent = ben[0];
+    document.getElementById('benUnit').textContent = unit;
+    document.getElementById('benTotal').textContent = ben[0] + ' 万元';
+    var lb = p === 'day' ? '日' : p === 'week' ? '周' : '月';
+    document.getElementById('prodUnit').textContent = (p === 'day' ? '计划 1,040 t' : p === 'week' ? '计划 7,300 t' : '计划 3.1万t');
+    document.querySelectorAll('.kpi-num').forEach(function (el) { el.setAttribute('data-num', parseFloat(el.textContent.replace(/[^\d.]/g, '')) || 0); });
+    XK.toast('已切换至' + unit + '，指标与效益数据已同步', 'info', 2600);
+  }
+  XK.actions.setPeriod = setPeriod;
+
+  /* ================= 告警 Tab ================= */
+  var ALARM_ROWS = [
+    ['2025-09-30 15:42', '三级', '跨工段联动', '入料品位下降→浮选药剂联动调整', '已闭环'],
+    ['2025-09-30 11:05', '三级', '计划偏差', '中班产量进度落后计划 2.1%', '跟踪中'],
+    ['2025-09-29 22:30', '二级', '设备影响', '脱水压滤机 3# 故障，启用备用机', '已闭环'],
+    ['2025-09-29 14:20', '三级', '成本预警', '当日电耗超预算 3.2%，启动移峰策略', '已闭环'],
+    ['2025-09-28 19:45', '二级', '质量联动', '精矿品位异常→溯源至浮选药剂滞后', '已闭环'],
+    ['2025-09-28 08:10', '四级', '运输调度', '精矿外运车辆晚到 25 分钟', '已闭环'],
+    ['2025-09-27 21:00', '三级', '能耗预警', '夜班谷段提产不足，损失填谷收益', '已闭环'],
+    ['2025-09-26 17:30', '三级', '计划偏差', '日产量落后计划 1.5%，提产策略下发', '已闭环']
+  ];
+  XK.renderTable(document.getElementById('tblAlarms'), {
+    head: [{ t: '时间' }, { t: '等级', center: true }, { t: '类型' }, { t: '内容' }, { t: '状态', center: true }],
+    rows: ALARM_ROWS.map(function (r) {
+      var lvlCls = r[1] === '一级' ? 'lvl-1' : r[1] === '二级' ? 'lvl-2' : r[1] === '三级' ? 'lvl-3' : 'lvl-4';
+      var stCls = r[4] === '已闭环' ? 'gray' : 'warn';
+      return [{ v: r[0], c: 'mut' }, { v: '<span class="lvl ' + lvlCls + '">' + r[1] + '</span>', center: true }, r[2], r[3], { v: '<span class="tag ' + stCls + '">' + r[4] + '</span>', center: true }];
+    })
+  });
+
+  /* ================= 趋势 Tab ================= */
+  function days30() { var arr = []; for (var i = 29; i >= 0; i--) arr.push('09-' + XK.pad(30 - i < 1 ? 30 : 30 - i)); return arr; }
+  function days15() { var arr = []; for (var i = 14; i >= 0; i--) arr.push('09-' + XK.pad(30 - i)); return arr; }
+  var d30 = days30();
+  function rw(base, amp, dec) { var arr = [], v = base; for (var i = 0; i < d30.length; i++) { v += XK.rnd(-amp, amp); arr.push(+v.toFixed(dec)); } return arr; }
+  var prodSeries = rw(1080, 30, 0);
+  var planSeries = prodSeries.map(function () { return 1040; });
+  XK.chart('chTrendProd', {
+    tooltip: { trigger: 'axis' }, legend: { data: ['实际产量', '计划产量'], top: 0 },
+    grid: { left: 10, right: 12, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: d30, boundaryGap: false },
+    yAxis: { type: 'value', name: 't' },
+    series: [
+      { name: '实际产量', type: 'bar', data: prodSeries, barWidth: 5, itemStyle: { color: 'rgba(41,197,255,.55)' } },
+      { name: '计划产量', type: 'line', data: planSeries, symbol: 'none', lineStyle: { width: 1.5, color: '#ffc53d', type: 'dashed' } }
+    ]
+  });
+  var costSeries = [];
+  var cv = 186;
+  for (var k = 0; k < 15; k++) { cv -= XK.rnd(0.3, 0.9); costSeries.push(+cv.toFixed(1)); }
+  for (var k2 = 15; k2 < 30; k2++) { costSeries.push(+(cv + XK.rnd(-0.4, 0.2)).toFixed(1)); }
+  XK.chart('chTrendCost', {
+    tooltip: { trigger: 'axis' }, legend: { data: ['吨矿总成本'], top: 0 },
+    grid: { left: 10, right: 12, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: d30, boundaryGap: false },
+    yAxis: { type: 'value', name: '元/t', min: 170, max: 190 },
+    series: [{ name: '吨矿总成本', type: 'line', data: costSeries, smooth: true, symbol: 'none', lineStyle: { width: 2, color: '#1fe6c3' }, areaStyle: { color: 'rgba(31,230,195,.1)' } }]
+  });
+  XK.chart('chTrendRec', {
+    tooltip: { trigger: 'axis' }, legend: { data: ['综合回收率'], top: 0 },
+    grid: { left: 10, right: 12, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: d30, boundaryGap: false },
+    yAxis: { type: 'value', name: '%', min: 87, max: 93 },
+    series: [{ name: '综合回收率', type: 'line', data: rw(90.4, 0.4, 1), smooth: true, symbol: 'none', lineStyle: { width: 2, color: '#29c5ff' },
+      markLine: { silent: true, symbol: 'none', label: { formatter: '目标 90.0', color: '#2ee6a8', fontSize: 10 }, lineStyle: { color: 'rgba(46,230,168,.6)', type: 'dashed' }, data: [{ yAxis: 90 }] } }]
+  });
+  var benSeries = [], bv = 0;
+  var daily = [2.1, 2.4, 2.2, 2.6, 2.9, 2.7, 3.0, 2.8, 3.1, 2.9, 3.0, 3.2, 3.1, 3.3, 3.2, 3.4, 3.1, 3.3, 3.0, 3.2, 2.9, 3.1, 3.0, 3.3, 3.1, 3.2, 3.4, 3.2, 3.3, 3.28];
+  daily.forEach(function (d) { bv += d; benSeries.push(+bv.toFixed(1)); });
+  XK.chart('chTrendBen', {
+    tooltip: { trigger: 'axis' }, legend: { data: ['累计增效'], top: 0 },
+    grid: { left: 10, right: 12, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: d30, boundaryGap: false },
+    yAxis: { type: 'value', name: '万元' },
+    series: [{ name: '累计增效', type: 'line', data: benSeries, smooth: true, symbol: 'none', lineStyle: { width: 2, color: '#ffc53d' }, areaStyle: { color: 'rgba(255,197,61,.14)' } }]
+  });
+
+  /* ================= 配置 ================= */
+  document.getElementById('btnSaveCfg').addEventListener('click', function () {
+    XK.toast('生产计划与调度策略已保存并生效', 'ok', 3000);
+    XK.pushLog(cmdEl, { time: XK.now(), tag: '配置变更', txt: '<b>生产计划与调度策略更新（操作人：生产副厂长）</b>', tagCls: 'tag info' });
+  });
+  document.getElementById('btnResetCfg').addEventListener('click', function () { XK.toast('已恢复默认配置', 'info', 2400); });
+
+  /* ================= 动作注册 ================= */
+  XK.actions.showBenefit = showBenefit;
+  XK.actions.showBottleneck = showBottleneck;
+  XK.actions.showShift = showShift;
+  document.getElementById('btnBenefit').addEventListener('click', showBenefit);
+
+  XK.startJitter(5000, function () {
+    document.querySelector('[data-hd-update]').textContent = '更新于 ' + XK.now();
+    var p = 1100 + Math.floor(XK.rnd(0, 3));
+    var el = document.getElementById('kProd');
+    if (PERIOD === 'day') { XK.animateNumber(el, p, { dec: 0 }); }
+  });
+})();
+</script>
+</body>
+</html>

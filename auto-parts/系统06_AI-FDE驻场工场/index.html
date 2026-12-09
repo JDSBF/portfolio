@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成均AI · AI-FDE 驻场工场</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23fb923c'/%3E%3Cpath d='M12 4l2 5.1L19 11l-5 1.9L12 18l-2-5.1L5 11l5-1.9z' fill='%23160d05'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/workshop.css">
+</head>
+<body>
+
+<div id="app">
+  <header id="topbar">
+    <div class="brand">
+      <div class="mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#160d05" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="t">成均AI <span style="font-weight:400;color:var(--text2)">· AI-FDE 驻场工场</span></div>
+        <div class="sub">AI-FDE RESIDENT WORKSHOP</div>
+      </div>
+      <span class="ver">WKS-FIELD v3.1.0</span>
+    </div>
+
+    <div class="top-search" id="search-area" style="margin-left:auto">
+      <span class="ic">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.4"/><path d="M15.6 15.6L21 21"/></svg>
+      </span>
+      <input id="global-search" placeholder="全局检索：项目 / 交付物 / 客户 / 合同…">
+      <kbd>Ctrl K</kbd>
+      <div id="search-drop" class="drop-panel"></div>
+    </div>
+
+    <button class="icon-btn" id="btn-bell" title="消息通知">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.5 1.6 5.5 1.6 5.5H4.4S6 14 6 9.5z"/><path d="M10 18.5a2.1 2.1 0 0 0 4 0"/></svg>
+      <span class="dot" id="notice-dot"></span>
+      <div id="notice-drop" class="drop-panel" style="width:340px"></div>
+    </button>
+
+    <div class="user-chip" id="user-chip">
+      <div class="avatar">成</div>
+      <div>
+        <div class="nm">王成均</div>
+        <div class="rl">驻场工场长</div>
+      </div>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--text3)"><path d="M7 10l5 5 5-5"/></svg>
+      <div id="user-menu" class="drop-panel" style="width:180px;right:0">
+        <div class="sd-item" style="cursor:default">
+          <div><div style="font-size:12.5px;font-weight:600">王成均</div><div class="sd-sub">CJ-E0827 · 驻场工场长</div></div>
+        </div>
+        <div class="sd-sep"></div>
+        <div class="sd-item" style="cursor:default">账号与权限</div>
+        <div class="sd-item" data-go="m12">操作审计日志</div>
+      </div>
+    </div>
+  </header>
+
+  <nav id="sidebar"></nav>
+
+  <div id="content-wrap">
+    <main id="content"></main>
+  </div>
+</div>
+
+<div id="overlay-root"></div>
+<div id="toast-root"></div>
+<div id="wks-pop-root"></div>
+
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/engine.js"></script>
+<script src="assets/js/modules/m01_overview.js"></script>
+<script src="assets/js/modules/m02_projects.js"></script>
+<script src="assets/js/modules/m03_methods.js"></script>
+<script src="assets/js/modules/m04_workbench.js"></script>
+<script src="assets/js/modules/m05_datagov.js"></script>
+<script src="assets/js/modules/m06_orchestration.js"></script>
+<script src="assets/js/modules/m07_effect.js"></script>
+<script src="assets/js/modules/m08_engineers.js"></script>
+<script src="assets/js/modules/m09_kb.js"></script>
+<script src="assets/js/modules/m10_contracts.js"></script>
+<script src="assets/js/modules/m11_agents.js"></script>
+<script src="assets/js/modules/m12_insights.js"></script>
+<script src="assets/js/app.js"></script>
+<!-- 平台门户 · 返回首页 -->
+<style>
+.cj-home-fab{position:fixed;left:18px;bottom:18px;z-index:420;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px 0 10px;border-radius:18px;background:rgba(13,23,38,.94);border:1px solid #24385a;color:#9db0c8;font-size:12px;cursor:pointer;text-decoration:none;box-shadow:0 10px 26px -10px rgba(0,0,0,.6);backdrop-filter:blur(8px);transition:all .15s;font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif}
+.cj-home-fab:hover{color:#f0cd7f;border-color:rgba(217,164,65,.55);transform:translateY(-2px)}
+.cj-home-fab svg{flex:none}
+</style>
+<a class="cj-home-fab" href="../首页_成均AI汽车和零配件行业智慧平台/index.html" title="返回平台首页">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/></svg>
+返回首页
+</a>
+</body>
+</html>

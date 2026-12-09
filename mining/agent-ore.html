@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>原矿来料研判智能体 · 选矿厂AI智能体管控平台</title>
+<link rel="stylesheet" href="css/common.css">
+<style>
+.ore-legend .vl-c { border-radius: 2px; }
+#beltVision .anno { pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="screen">
+
+  <!-- 顶部栏 -->
+  <div class="topbar">
+    <div class="tb-left">
+      <a class="btn-back" href="index.html"><span data-ic="back"></span>返回首页</a>
+      <div style="margin-left:10px">
+        <div class="tb-title" style="font-size:19px"><span data-ic="rock" style="color:var(--cyan);font-size:20px;margin-right:8px"></span>原矿来料研判智能体</div>
+        <div class="tb-sub">入厂皮带 · 矿性在线识别 / 波动预警 / 下游预调</div>
+      </div>
+    </div>
+    <div class="tb-center"><span class="page-tag">1#入厂皮带 · 给矿 452 t/h 在线研判</span></div>
+    <div class="tb-right">
+      <span class="tb-status ok" id="tbStatus"><span class="dot ok pulse-cyan"></span>运行正常</span>
+      <div class="tb-item"><span data-ic="clock" style="font-size:16px;color:var(--cyan)"></span><span class="tb-time" data-clock>--:--:--</span></div>
+      <div class="dd" id="ddRefresh">
+        <button class="dd-btn"><span data-ic="refresh"></span><span class="dd-label">刷新 5s</span><span>▾</span></button>
+        <div class="dd-menu">
+          <div class="dd-item" data-dd-val="5s" data-act="setRefresh"><span class="dd-lb">刷新 5s</span></div>
+          <div class="dd-item" data-dd-val="10s" data-act="setRefresh"><span class="dd-lb">刷新 10s</span></div>
+          <div class="dd-item" data-dd-val="30s" data-act="setRefresh"><span class="dd-lb">刷新 30s</span></div>
+        </div>
+      </div>
+      <div class="dd" id="ddDrill">
+        <button class="dd-btn btn-warn" style="border-color:rgba(255,176,32,.5);color:var(--yellow)"><span data-ic="fire"></span><span class="dd-label">场景演练</span><span>▾</span></button>
+        <div class="dd-menu">
+          <div class="dd-item" data-dd-val="wave" data-act="doDrill"><span class="dd-lb">矿性波动演练</span></div>
+          <div class="dd-sep"></div>
+          <div class="dd-item" data-dd-val="match" data-act="showMatch"><span class="dd-lb">历史相似矿性匹配</span></div>
+          <div class="dd-item" data-dd-val="model" data-act="showModel"><span class="dd-lb">识别模型信息</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="body">
+    <!-- 左侧功能标签 -->
+    <div class="fn-tabs" data-tabs="panels">
+      <div class="fn-item active" data-tab="monitor"><span class="fn-ic" data-ic="monitor"></span><span class="fn-name">实时监测</span><span class="fn-en">REALTIME</span></div>
+      <div class="fn-item" data-tab="trend"><span class="fn-ic" data-ic="chart"></span><span class="fn-name">趋势分析</span><span class="fn-en">TREND</span></div>
+      <div class="fn-item" data-tab="alarms"><span class="fn-ic" data-ic="bell"></span><span class="fn-name">告警记录</span><span class="fn-en">ALARM</span></div>
+      <div class="fn-item" data-tab="config"><span class="fn-ic" data-ic="gear"></span><span class="fn-name">参数配置</span><span class="fn-en">CONFIG</span></div>
+      <div class="fn-card fn-foot">
+        <div style="font-weight:700;color:var(--cyan);margin-bottom:5px"><span data-ic="chip" style="margin-right:6px"></span>智能体状态</div>
+        <div class="fc-row"><span>识别引擎</span><b class="hl-green">在线</b></div>
+        <div class="fc-row"><span>矿性识别准确率</span><b>95.8%</b></div>
+        <div class="fc-row"><span>图像帧率</span><b>25 FPS</b></div>
+        <div class="fc-row"><span>本次会话</span><b>4.1 h</b></div>
+      </div>
+    </div>
+
+    <!-- 中部主区 -->
+    <div class="main" id="panels">
+      <!-- ===== 实时监测 ===== -->
+      <div class="tab-panel active" data-panel="monitor">
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <div class="kpi-label">实时给矿量 <span class="kpi-unit">计划 450 t/h</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kFeed">452</span><span class="unit">t/h</span></div>
+            <div class="kpi-foot"><span class="delta up">▲ +3.2%</span><span class="kpi-sub">较昨日同期</span></div>
+          </div>
+          <div class="kpi-card c-green">
+            <div class="kpi-label">平均粒度 P80 <span class="kpi-unit">目标 ≤14 mm</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kP80">12.6</span><span class="unit">mm</span></div>
+            <div class="kpi-foot"><span class="delta up">▼ -0.8mm</span><span class="kpi-sub">粒度偏细，利于磨矿</span></div>
+          </div>
+          <div class="kpi-card c-warn">
+            <div class="kpi-label">含泥量 <span class="kpi-unit">一级警戒 20%</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kClay">13.8</span><span class="unit">%</span></div>
+            <div class="kpi-foot"><span class="delta flat" id="kClayDelta">◆ 正常区间</span><span class="kpi-sub">正常范围 10~15%</span></div>
+          </div>
+          <div class="kpi-card c-purple">
+            <div class="kpi-label">废石混入率 <span class="kpi-unit">预警 10%</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kWaste">8.2</span><span class="unit">%</span></div>
+            <div class="kpi-foot"><span class="delta up">▼ -0.5pp</span><span class="kpi-sub">较昨日 · 配矿优化</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">原矿铜品位 <span class="kpi-unit">波动警戒 ±15%</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kGrade">0.72</span><span class="unit">%</span></div>
+            <div class="kpi-foot"><span class="delta up">▲ +1.4%</span><span class="kpi-sub">较昨日 · 波动 2.1%</span></div>
+          </div>
+        </div>
+
+        <div class="viz-row" style="flex:none;height:46%;gap:12px;display:flex">
+          <!-- 皮带视觉识别 -->
+          <div class="panel" style="flex:5.4">
+            <div class="panel-hd">
+              <div class="ph-t">皮带原矿视觉识别</div>
+              <div class="ph-r">
+                <span class="tag info">1#入厂皮带 · CAM-01</span>
+                <span class="tag ok" id="recTag">识别置信度 95.8%</span>
+              </div>
+            </div>
+            <div class="panel-bd">
+              <div class="vision" id="beltVision">
+                <canvas id="beltCanvas"></canvas>
+                <div class="v-overlay">
+                  <div class="v-corner c1"></div><div class="v-corner c2"></div><div class="v-corner c3"></div><div class="v-corner c4"></div>
+                  <div class="scanline"></div>
+                  <div class="v-hud h-tl">CAM-01 · 皮带 2.4 m/s</div>
+                  <div class="v-hud h-tr" id="hudTime">--:--:--</div>
+                  <div class="v-hud h-bl" id="hudComposition">粒度分布：大块18% · 中块34% · 细粒38% · 矿泥10%</div>
+                  <div class="v-hud h-br" id="hudClay">含泥量 13.8%</div>
+                  <div class="v-legend ore-legend">
+                    <div class="vl-row"><span class="vl-c" style="background:#7d8ea6"></span>大块矿（&gt;30mm）</div>
+                    <div class="vl-row"><span class="vl-c" style="background:#5c6c82"></span>中块矿（15~30mm）</div>
+                    <div class="vl-row"><span class="vl-c" style="background:#455367"></span>细粒矿（&lt;15mm）</div>
+                    <div class="vl-row"><span class="vl-c" style="background:#8a6d4a"></span>含泥区域</div>
+                    <div class="vl-row"><span class="vl-c" style="background:#a9b6c6"></span>废石颗粒</div>
+                  </div>
+                  <div class="anno" style="left:8%;top:30%;width:15%;height:34%"><span class="anno-tag">大块 28~45mm</span></div>
+                  <div class="anno" style="left:30%;top:44%;width:14%;height:28%"><span class="anno-tag">中块 15~30mm</span></div>
+                  <div class="anno" style="left:55%;top:32%;width:16%;height:36%"><span class="anno-tag">细粒 &lt;15mm</span></div>
+                  <div class="anno" id="annoClay" style="left:72%;top:40%;width:13%;height:30%"><span class="anno-tag">含泥区 13.8%</span></div>
+                  <div class="anno warn" style="left:86%;top:26%;width:9%;height:26%"><span class="anno-tag">废石 2块</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- 粒度分布 -->
+          <div class="panel" style="flex:4.6">
+            <div class="panel-hd"><div class="ph-t">实时矿块粒度分布</div><div class="ph-r"><span class="mut">采样窗口 5 分钟</span></div></div>
+            <div class="panel-bd"><div class="chart" id="chSize"></div></div>
+          </div>
+        </div>
+
+        <div class="viz-row" style="flex:1;min-height:0;gap:12px;display:flex">
+          <div class="panel">
+            <div class="panel-hd"><div class="ph-t">矿性趋势（近2小时）</div><div class="ph-r"><span class="mut">含泥量 / 品位 / 给矿量</span></div></div>
+            <div class="panel-bd"><div class="chart" id="chTrend"></div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-hd"><div class="ph-t">多元素品位在线监测</div><div class="ph-r"><span class="tag ok">X荧光在线分析</span></div></div>
+            <div class="panel-bd" style="display:flex;flex-direction:column">
+              <div class="chart" id="chElement" style="position:absolute;inset:6px 10px 34% 10px"></div>
+              <div style="position:absolute;left:10px;right:10px;bottom:8px;height:30%"><div id="tblElement"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-strip">
+          <div class="panel">
+            <div class="panel-hd"><div class="ph-t">来料参数实时数据</div><div class="ph-r"><span class="mut" data-hd-update>更新于 刚刚</span></div></div>
+            <div class="panel-bd tbl-scroll"><div id="tblRealtime"></div></div>
+          </div>
+          <div class="panel" style="max-width:420px">
+            <div class="panel-hd"><div class="ph-t">预调指令下发记录</div><div class="ph-r"><span class="tag info">今日 6 次</span></div></div>
+            <div class="panel-bd" style="overflow-y:auto"><div id="logPanel" style="padding:8px 10px"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 趋势分析 ===== -->
+      <div class="tab-panel" data-panel="trend">
+        <div class="viz">
+          <div class="viz-col c1">
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">含泥量 / 给矿量 · 24小时</div><div class="ph-r"><span class="mut">红线 = 一级警戒 20%</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendClay"></div></div>
+            </div>
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">原矿铜品位 · 24小时</div><div class="ph-r"><span class="mut">波动警戒 ±15%</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendGrade"></div></div>
+            </div>
+          </div>
+          <div class="viz-col c1">
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">废石混入率 / 平均粒度 · 24小时</div><div class="ph-r"><span class="mut">双轴</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendWaste"></div></div>
+            </div>
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">来料矿性综合评分 · 近7日</div><div class="ph-r"><span class="tag ok">今日 86 分 · 良好</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendScore"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 告警记录 ===== -->
+      <div class="tab-panel" data-panel="alarms">
+        <div class="panel" style="flex:1">
+          <div class="panel-hd"><div class="ph-t">矿性波动告警记录（近7日）</div><div class="ph-r"><span class="tag err">未处置 0</span><span class="tag gray">已处置 14</span></div></div>
+          <div class="panel-bd tbl-scroll"><div id="tblAlarms"></div></div>
+        </div>
+      </div>
+
+      <!-- ===== 参数配置 ===== -->
+      <div class="tab-panel" data-panel="config">
+        <div class="panel" style="flex:1">
+          <div class="panel-hd"><div class="ph-t">矿性识别与预警参数</div><div class="ph-r"><span class="tag info">修改需工艺主管权限</span></div></div>
+          <div class="panel-bd pad" style="overflow:auto">
+            <div class="frm" style="max-width:760px;margin:6px auto">
+              <div class="frm-row"><div class="frm-label">含泥量一级预警阈值</div><div class="frm-ctrl"><input class="inp" value="20"><div class="inp-hint">% · 超过触发一级预警并联动下游预调</div></div></div>
+              <div class="frm-row"><div class="frm-label">品位波动警戒幅度</div><div class="frm-ctrl"><input class="inp" value="15"><div class="inp-hint">% · 超过 ±15% 触发二级预警</div></div></div>
+              <div class="frm-row"><div class="frm-label">废石混入率预警阈值</div><div class="frm-ctrl"><input class="inp" value="10"><div class="inp-hint">% · 超过后提示配矿与破碎排矿检查</div></div></div>
+              <div class="frm-row"><div class="frm-label">皮带图像采样频率</div><div class="frm-ctrl"><select class="sel"><option>2 秒/帧</option><option>5 秒/帧</option><option>10 秒/帧</option></select></div></div>
+              <div class="frm-row"><div class="frm-label">粒度分布统计窗口</div><div class="frm-ctrl"><select class="sel"><option>5 分钟</option><option>10 分钟</option><option>30 分钟</option></select></div></div>
+              <div class="frm-row"><div class="frm-label">下游预调联动</div><div class="frm-ctrl"><select class="sel"><option>自动下发（磨矿+浮选）</option><option>建议 + 人工确认</option><option>仅提示</option></select></div></div>
+              <div class="frm-row"><div class="frm-label"></div><div class="frm-ctrl flex gap8">
+                <button class="btn btn-primary" id="btnSaveCfg"><span data-ic="check"></span>保存配置</button>
+                <button class="btn btn-ghost" id="btnResetCfg"><span data-ic="refresh"></span>恢复默认</button>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧信息面板 -->
+    <div class="side">
+      <div class="sec">
+        <div class="sec-hd"><div class="sh-t">矿性波动预警</div><span class="tag ok" style="font-size:11px">当前无预警</span></div>
+        <div class="sec-bd" id="alertList"></div>
+      </div>
+      <div class="sec" style="flex:1.15">
+        <div class="sec-hd"><div class="sh-t">下游预调建议</div><span class="mut" style="font-size:11px">联动磨矿/浮选</span></div>
+        <div class="sec-bd" id="advicePanel">
+          <div class="advice-card">
+            <div class="ac-h">磨矿工段预调 <span class="tag info" id="acGrindTag">待确认</span></div>
+            <div class="ac-body">依据当前矿性：给矿量 <b>456→448 t/h</b>（-8）<br>补加水 <b>128→134 m³/h</b>（+6）<br>目标：稳定 -200目细度于 65±2%</div>
+            <div class="ac-foot"><button class="btn btn-sm btn-primary" id="btnSendGrind"><span data-ic="right"></span>下发预调指令</button></div>
+          </div>
+          <div class="advice-card">
+            <div class="ac-h">浮选工段预调 <span class="tag info" id="acFloatTag">待确认</span></div>
+            <div class="ac-body">依据当前矿性：捕收剂 <b>252→258 g/t</b>（+6）<br>抑制剂 <b>88→90 g/t</b>（+2）<br>目标：应对细粒含量上升，稳定回收率</div>
+            <div class="ac-foot"><button class="btn btn-sm btn-primary" id="btnSendFloat"><span data-ic="right"></span>下发预调指令</button></div>
+          </div>
+          <div class="advice-card green">
+            <div class="ac-h">配矿建议 <span class="tag ok">已采纳</span></div>
+            <div class="ac-body">低泥矿 : 高泥矿 = <b>60 : 40</b>，当前配比执行中，含泥量稳定于 13~15%。</div>
+          </div>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-hd"><div class="sh-t">研判价值</div><button class="btn btn-sm btn-ghost" id="btnValue">说明</button></div>
+        <div class="sec-bd">
+          <div class="sum-row"><span class="sr-k">今日提前预警</span><span class="sr-v cyan">3 次</span></div>
+          <div class="sum-row"><span class="sr-k">下游波动减少</span><span class="sr-v up">-41%</span></div>
+          <div class="sum-row"><span class="sr-k">预调指令采纳率</span><span class="sr-v cyan">92%</span></div>
+          <div class="sum-total"><span class="st-k">预计避免损失</span><span class="st-v">0.6 万元/日</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/echarts.min.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  var clayHigh = false;
+
+  /* ================= 皮带视觉画面 ================= */
+  var cv = document.getElementById('beltCanvas');
+  var ctx = cv.getContext('2d');
+  var rocks = [];
+  function sizeCanvas() {
+    var w = cv.parentElement.clientWidth, h = cv.parentElement.clientHeight;
+    if (w && h) { cv.width = w; cv.height = h; }
+  }
+  sizeCanvas();
+  window.addEventListener('resize', sizeCanvas);
+  function mkRock() {
+    var t = Math.random();
+    var r, color, kind;
+    if (t < 0.18) { r = 18 + Math.random() * 16; color = ['#7d8ea6', '#8696ac'][Math.floor(Math.random() * 2)]; kind = 'big'; }
+    else if (t < 0.52) { r = 9 + Math.random() * 9; color = ['#5c6c82', '#66778f'][Math.floor(Math.random() * 2)]; kind = 'mid'; }
+    else if (t < 0.90) { r = 3 + Math.random() * 6; color = ['#455367', '#4d5c71'][Math.floor(Math.random() * 2)]; kind = 'fine'; }
+    else { r = 10 + Math.random() * 10; color = '#a9b6c6'; kind = 'waste'; }
+    return { x: Math.random() * (cv.width + 200) - 100, y: cv.height * (0.30 + Math.random() * 0.52), r: r, color: color, kind: kind };
+  }
+  function initRocks(n) { rocks = []; for (var i = 0; i < n; i++) rocks.push(mkRock()); }
+  initRocks(46);
+  var clayBlobs = [];
+  function initClay(n) {
+    clayBlobs = [];
+    for (var i = 0; i < n; i++) {
+      clayBlobs.push({ x: Math.random() * cv.width * 1.3, y: cv.height * (0.32 + Math.random() * 0.5), r: 26 + Math.random() * 30, phase: Math.random() * 6 });
+    }
+  }
+  initClay(5);
+  var beltOffset = 0;
+  function drawBelt() {
+    var w = cv.width, h = cv.height;
+    ctx.clearRect(0, 0, w, h);
+    var g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#060d16'); g.addColorStop(1, '#0b1a2c');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    // 皮带
+    ctx.fillStyle = '#101b2a';
+    ctx.fillRect(0, h * 0.26, w, h * 0.62);
+    beltOffset = (beltOffset + 3) % 26;
+    ctx.strokeStyle = 'rgba(60,80,105,.5)';
+    ctx.lineWidth = 2;
+    for (var x = -26 + beltOffset; x < w; x += 26) {
+      ctx.beginPath(); ctx.moveTo(x, h * 0.26); ctx.lineTo(x - 14, h * 0.88); ctx.stroke();
+    }
+    // 含泥区域
+    var clayTarget = clayHigh ? 10 : 5;
+    while (clayBlobs.length < clayTarget) clayBlobs.push({ x: Math.random() * w * 1.3, y: h * (0.32 + Math.random() * 0.5), r: 26 + Math.random() * 30, phase: Math.random() * 6 });
+    while (clayBlobs.length > clayTarget) clayBlobs.pop();
+    clayBlobs.forEach(function (b) {
+      b.x -= 1.2;
+      if (b.x < -60) b.x = w + 60;
+      ctx.beginPath();
+      ctx.ellipse(b.x, b.y, b.r, b.r * 0.62, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(138,109,74,.5)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(160,130,90,.35)';
+      ctx.stroke();
+    });
+    // 矿块
+    rocks.forEach(function (rk) {
+      rk.x -= 2.4;
+      if (rk.x < -60) { var n = mkRock(); rk.x = w + Math.random() * 120; rk.y = n.y; rk.r = n.r; rk.color = n.color; rk.kind = n.kind; }
+      ctx.beginPath();
+      if (rk.kind === 'waste') {
+        ctx.rect(rk.x - rk.r * 0.7, rk.y - rk.r * 0.7, rk.r * 1.4, rk.r * 1.4);
+      } else {
+        ctx.moveTo(rk.x, rk.y - rk.r);
+        var pts = 6 + Math.floor(Math.random() * 3);
+        for (var p = 1; p <= pts; p++) {
+          var ang = p / pts * Math.PI * 2;
+          var rr = rk.r * (0.72 + Math.random() * 0.4);
+          ctx.lineTo(rk.x + Math.sin(ang) * rr, rk.y - Math.cos(ang) * rr);
+        }
+        ctx.closePath();
+      }
+      ctx.fillStyle = rk.color;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,.35)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+    requestAnimationFrame(drawBelt);
+  }
+  drawBelt();
+  setInterval(function () { document.getElementById('hudTime').textContent = XK.now(); }, 1000);
+  function setHudClay(v, cls) {
+    var el = document.getElementById('hudClay');
+    el.innerHTML = '含泥量 <b style="color:' + (cls === 'err' ? 'var(--red)' : 'var(--cyan)') + '">' + v + '%</b>';
+  }
+
+  /* ================= 粒度分布环形图 ================= */
+  var chSize = XK.chart('chSize', {
+    tooltip: { trigger: 'item', formatter: '{b}：{c}%（{d}%）' },
+    legend: { orient: 'vertical', right: 10, top: 'center', textStyle: { fontSize: 12 } },
+    series: [{
+      type: 'pie', radius: ['46%', '68%'], center: ['40%', '52%'],
+      label: { show: false },
+      itemStyle: { borderRadius: 4, borderColor: '#0b1c33', borderWidth: 2 },
+      data: [
+        { value: 18, name: '大块矿（>30mm）', itemStyle: { color: '#7d8ea6' } },
+        { value: 34, name: '中块矿（15~30mm）', itemStyle: { color: '#5c6c82' } },
+        { value: 38, name: '细粒矿（<15mm）', itemStyle: { color: '#29c5ff' } },
+        { value: 10, name: '矿泥（-0.074mm）', itemStyle: { color: '#8a6d4a' } }
+      ]
+    }],
+    graphic: [{
+      type: 'text', left: '31%', top: '43%',
+      style: { text: 'P80\n12.6mm', fill: '#d9e7ff', fontSize: 15, fontWeight: 700, lineHeight: 22, textAlign: 'center' }
+    }]
+  });
+  function updateSizeChart(big, mid, fine, mud) {
+    chSize.setOption({ series: [{ data: [
+      { value: big, name: '大块矿（>30mm）', itemStyle: { color: '#7d8ea6' } },
+      { value: mid, name: '中块矿（15~30mm）', itemStyle: { color: '#5c6c82' } },
+      { value: fine, name: '细粒矿（<15mm）', itemStyle: { color: '#29c5ff' } },
+      { value: mud, name: '矿泥（-0.074mm）', itemStyle: { color: '#8a6d4a' } }
+    ] }] });
+  }
+
+  /* ================= 矿性趋势 ================= */
+  function h2() { var arr = []; for (var i = 24; i >= 0; i--) arr.push(XK.hmOffset(-i * 5)); return arr; }
+  var trTimes = h2();
+  function walk(base, amp, dec) { var arr = [], v = base; for (var i = 0; i < trTimes.length; i++) { v += XK.rnd(-amp, amp); v = Math.max(base - amp * 3, v); arr.push(+v.toFixed(dec)); } return arr; }
+  var claySeries = walk(13.8, 0.5, 1), gradeSeries = walk(0.72, 0.008, 2), feedSeries = walk(452, 4, 0);
+  var chTrend = XK.chart('chTrend', {
+    tooltip: { trigger: 'axis' }, legend: { data: ['含泥量 %', '原矿品位 %', '给矿量 t/h'], top: 0 },
+    grid: { left: 10, right: 14, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: trTimes, boundaryGap: false },
+    yAxis: [{ type: 'value', name: '%', min: 8, max: 24 }, { type: 'value', name: 't/h', min: 400, max: 500, splitLine: { show: false } }],
+    series: [
+      { name: '含泥量 %', type: 'line', data: claySeries, smooth: true, symbol: 'none', lineStyle: { width: 2, color: '#ff8a3d' },
+        markLine: { silent: true, symbol: 'none', label: { formatter: '警戒 20%', color: '#ff4d5e', fontSize: 10 }, lineStyle: { color: 'rgba(255,77,94,.65)', type: 'dashed' }, data: [{ yAxis: 20 }] } },
+      { name: '原矿品位 %', type: 'line', data: gradeSeries, smooth: true, symbol: 'none', lineStyle: { width: 2, color: '#29c5ff' } },
+      { name: '给矿量 t/h', type: 'line', yAxisIndex: 1, data: feedSeries, smooth: true, symbol: 'none', lineStyle: { width: 1.5, color: '#1fe6c3' } }
+    ]
+  });
+  function tickTrend() {
+    trTimes.shift(); trTimes.push(XK.now().slice(0, 5));
+    claySeries.shift(); gradeSeries.shift(); feedSeries.shift();
+    var c = clayHigh ? claySeries[claySeries.length - 1] + XK.rnd(0.4, 0.8) : 13.8 + XK.rnd(-0.4, 0.4);
+    claySeries.push(+Math.max(8, c).toFixed(1));
+    gradeSeries.push(+(0.72 + XK.rnd(-0.006, 0.006)).toFixed(2));
+    feedSeries.push(+(452 + XK.rnd(-3, 3)).toFixed(0));
+    chTrend.setOption({ xAxis: { data: trTimes }, series: [{ data: claySeries }, { data: gradeSeries }, { data: feedSeries }] });
+  }
+  var trTimer = setInterval(tickTrend, 5000);
+
+  /* ================= 元素品位 ================= */
+  XK.chart('chElement', {
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+    grid: { left: 8, right: 10, top: 16, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: ['Cu', 'Fe', 'S', 'SiO₂'] },
+    yAxis: { type: 'value', name: '%', max: 40 },
+    series: [{
+      type: 'bar', barWidth: 26,
+      data: [
+        { value: 0.72, itemStyle: { color: '#29c5ff', borderRadius: [3, 3, 0, 0] } },
+        { value: 4.2, itemStyle: { color: '#1fe6c3', borderRadius: [3, 3, 0, 0] } },
+        { value: 2.8, itemStyle: { color: '#ffc53d', borderRadius: [3, 3, 0, 0] } },
+        { value: 32.5, itemStyle: { color: '#9a6bff', borderRadius: [3, 3, 0, 0] } }
+      ],
+      label: { show: true, position: 'top', fontSize: 11, color: '#8fb0d6', formatter: '{c}%' }
+    }]
+  });
+  XK.renderTable(document.getElementById('tblElement'), {
+    head: [{ t: '元素' }, { t: '含量' }, { t: '较昨日' }, { t: '对选别影响' }],
+    rows: [
+      [{ v: 'Cu', c: 'cyan' }, { v: '0.72 %', bold: true }, { v: '+1.4%', c: 'green' }, '主回收元素 · 正常'],
+      [{ v: 'Fe', c: 'cyan' }, { v: '4.2 %', bold: true }, { v: '-0.8%', c: 'green' }, '伴生 · 低干扰'],
+      [{ v: 'S', c: 'cyan' }, { v: '2.8 %', bold: true }, { v: '+2.1%', c: 'yellow' }, '含硫矿物 · 关注'],
+      [{ v: 'SiO₂', c: 'cyan' }, { v: '32.5 %', bold: true }, { v: '+0.3%', c: 'green' }, '脉石 · 正常']
+    ]
+  });
+
+  /* ================= 实时数据表 ================= */
+  var RT = [
+    ['1#皮带 · 电子秤', '给矿量', '452 t/h', '420~480', '正常'],
+    ['1#皮带 · 粒度仪', '平均粒度 P80', '12.6 mm', '≤ 14', '正常'],
+    ['1#皮带 · 视觉识别', '含泥量', '13.8 %', '10~15', '正常'],
+    ['1#皮带 · 视觉识别', '废石混入率', '8.2 %', '≤ 10', '正常'],
+    ['1#皮带 · X荧光', '原矿铜品位', '0.72 %', '0.65~0.85', '正常'],
+    ['1#皮带 · 水分仪', '矿石水分', '4.6 %', '3~6', '正常'],
+    ['矿仓 · 料位计', '原矿仓料位', '62 %', '≥ 30', '正常'],
+    ['配矿站 · 配比', '低泥:高泥', '60 : 40', '按矿性优化', '正常']
+  ];
+  function renderRT() {
+    XK.renderTable(document.getElementById('tblRealtime'), {
+      head: [{ t: '监测点位' }, { t: '参数' }, { t: '当前值' }, { t: '目标区间' }, { t: '状态', center: true }],
+      rows: RT.map(function (r) {
+        var cls = r[4] === '正常' ? 'ok' : 'warn';
+        return [r[0], r[1], { v: r[2], c: 'cyan', bold: true }, r[3], { v: '<span class="tag ' + cls + '">' + r[4] + '</span>', center: true }];
+      })
+    });
+  }
+  renderRT();
+
+  /* ================= 日志 ================= */
+  var logEl = document.getElementById('logPanel');
+  [
+    { time: '14:50', tag: 'AI研判', cls: 'ok', txt: '来料矿性稳定，无预调需求，进入常规监测' },
+    { time: '12:18', tag: '预调下发', cls: 'ok', txt: '浮选：抑制剂 +2 g/t（细粒含量上升）' },
+    { time: '09:42', tag: '预警', cls: 'warn', txt: '含泥量 16.8% 偏高一档，磨矿补水预调 +4' },
+    { time: '07:05', tag: '预调下发', cls: 'ok', txt: '磨矿：给矿量 -6 t/h（大块比例上升）' }
+  ].forEach(function (l) { XK.pushLog(logEl, { time: l.time, tag: l.tag, txt: '<b>' + l.txt + '</b>', tagCls: 'tag ' + l.cls }); });
+
+  /* ================= 告警 ================= */
+  var ALERTS = [
+    { lvl: 4, title: '粒度分布轻微右移', tag: '已处置', tagCls: 'gray', time: '12:18', desc: '大块比例 18%→21%，细粒减少；已预调磨矿给矿量。影响评估：磨矿细度 -0.5%。' },
+    { lvl: 4, title: '废石颗粒增多', tag: '已处置', tagCls: 'gray', time: '09:20', desc: '废石混入率升至 9.1%，已提示破碎排矿口检查。影响评估：处理量 -1%。' }
+  ];
+  function renderAlerts() {
+    XK.renderAlerts(document.getElementById('alertList'), ALERTS, function (it) {
+      XK.modal('<div class="m-block"><div class="mb-t"><span data-ic="bell"></span>' + it.title + '</div><div class="mb-txt">' + it.desc + '</div></div>',
+        { title: '预警详情', icon: 'bell', buttons: [{ key: 'c', label: '关闭', cls: 'btn-primary', onclick: XK.closeModal }] });
+    });
+  }
+  renderAlerts();
+
+  /* ================= 矿性波动演练 ================= */
+  var drillWave = false;
+  function doDrillWave() {
+    if (drillWave) return;
+    drillWave = true;
+    clayHigh = true;
+    XK.toast('检测到含泥量快速上升：13.8% → 23.1%', 'err', 4200);
+    XK.setStatus(document.getElementById('tbStatus'), 'err');
+    // KPI 含泥量上升动画
+    var clayEl = document.getElementById('kClay');
+    XK.animateNumber(clayEl, 23.1, { dec: 1 });
+    var delta = document.getElementById('kClayDelta');
+    delta.innerHTML = '▲ 超警戒 +3.1pp'; delta.className = 'delta down';
+    setHudClay(23.1, 'err');
+    var ac = document.getElementById('annoClay');
+    ac.className = 'anno err';
+    ac.querySelector('.anno-tag').textContent = '含泥区 23.1% ⚠';
+    document.getElementById('hudComposition').textContent = '粒度分布：大块15% · 中块30% · 细粒34% · 矿泥21%';
+    updateSizeChart(15, 30, 34, 21);
+    ALERTS.unshift({ lvl: 1, title: '含泥量超标预警', tag: '研判中', tagCls: 'err', alerting: true, time: XK.now(), desc: '含泥量 23.1% 超过一级警戒 20%。影响评估：磨矿细度预计 -1.5%，浮选回收率预计 -0.6%，药剂单耗预计 +5%。' });
+    renderAlerts();
+    XK.pushLog(logEl, { time: XK.now(), tag: '一级预警', txt: '<b>含泥量 23.1% 超警戒，启动下游预调研判</b>', tagCls: 'tag err' });
+    RT[2][2] = '23.1 %'; RT[2][4] = '超标';
+    renderRT();
+    setTimeout(function () {
+      XK.toast('AI预调方案已生成：磨矿补水+给矿调整，浮选药剂联动', 'info', 4200);
+      var acg = document.getElementById('acGrindTag'); acg.textContent = '已生成'; acg.className = 'tag warn';
+      document.querySelectorAll('.advice-card')[0].querySelector('.ac-body').innerHTML =
+        '依据矿泥激增：给矿量 <b>456→444 t/h</b>（-12）<br>补加水 <b>128→142 m³/h</b>（+14）<br>目标：对冲泥化影响，守住细度 65±2%';
+      var acf = document.getElementById('acFloatTag'); acf.textContent = '已生成'; acf.className = 'tag warn';
+      document.querySelectorAll('.advice-card')[1].querySelector('.ac-body').innerHTML =
+        '依据矿泥激增：捕收剂 <b>252→268 g/t</b>（+16）<br>抑制剂 <b>88→94 g/t</b>（+6）<br>目标：克服矿泥干扰，守住回收率 90%';
+      XK.pushLog(logEl, { time: XK.now(), tag: 'AI研判', txt: '<b>预调方案生成完毕（磨矿/浮选各 2 项参数）</b>', tagCls: 'tag info' });
+      setTimeout(function () {
+        clayHigh = false;
+        XK.animateNumber(clayEl, 15.2, { dec: 1 });
+        delta.innerHTML = '◆ 回落中'; delta.className = 'delta flat';
+        setHudClay(15.2);
+        ac.className = 'anno'; ac.querySelector('.anno-tag').textContent = '含泥区 15.2%';
+        document.getElementById('hudComposition').textContent = '粒度分布：大块17% · 中块33% · 细粒37% · 矿泥13%';
+        updateSizeChart(17, 33, 37, 13);
+        RT[2][2] = '15.2 %'; RT[2][4] = '正常';
+        renderRT();
+        XK.setStatus(document.getElementById('tbStatus'), 'ok');
+        ALERTS[0] = { lvl: 1, title: '含泥量超标预警', tag: '已处置', tagCls: 'gray', time: XK.now(), desc: '配矿比例调整 + 下游预调联动后，含泥量回落至 15.2%，处置闭环。' };
+        renderAlerts();
+        XK.pushLog(logEl, { time: XK.now(), tag: '处置完成', txt: '<b>配矿调整生效，含泥量回落至 15.2%</b>', tagCls: 'tag ok' });
+        drillWave = false;
+      }, 12000);
+    }, 2600);
+  }
+
+  /* ================= 历史相似矿性匹配 ================= */
+  function showMatch() {
+    XK.modal(
+      '<div class="m-block"><div class="mb-t"><span data-ic="search"></span>当前矿性画像</div>' +
+      '<div class="mb-txt">含泥量 <b>13.8%</b> · 品位 <b>0.72%</b> · P80 <b>12.6mm</b> · 废石率 <b>8.2%</b><br>检索历史工况库（近 2 年 · 3,842 条），匹配到 3 组高相似矿性：</div></div>' +
+      '<div class="m-block"><div class="mb-t"><span data-ic="layer"></span>历史相似矿性及最优参数</div>' +
+      '<table class="tbl"><tr><th>日期</th><th>矿性特征</th><th>相似度</th><th>历史最优参数</th><th>参考效果</th></tr>' +
+      '<tr><td class="num">2025-08-12</td><td>含泥 14.1% · 品位 0.74%</td><td class="c-green num">93.6%</td><td>磨矿 448t/h+136m³/h<br>浮选捕收 256g/t</td><td class="c-green">回收率 90.8%</td></tr>' +
+      '<tr><td class="num">2025-05-27</td><td>含泥 13.2% · 品位 0.71%</td><td class="c-green num">91.2%</td><td>磨矿 452t/h+130m³/h<br>浮选捕收 254g/t</td><td class="c-green">回收率 90.5%</td></tr>' +
+      '<tr><td class="num">2024-11-03</td><td>含泥 14.6% · 品位 0.69%</td><td class="c-green num">89.7%</td><td>磨矿 446t/h+138m³/h<br>浮选捕收 260g/t</td><td class="c-green">回收率 90.2%</td></tr></table></div>' +
+      '<div class="m-block"><div class="mb-t"><span data-ic="hand"></span>智能体结论</div><div class="mb-txt">综合 3 组历史工况，当前最优操作区间：磨矿给矿 <b>448~452 t/h</b>、补加水 <b>134~136 m³/h</b>、浮选捕收剂 <b>256~258 g/t</b>，与现行参数基本一致，维持现行控制即可。</div></div>',
+      { title: '历史相似矿性匹配', icon: 'search', buttons: [{ key: 'c', label: '关闭', cls: 'btn-primary', onclick: XK.closeModal }] }
+    );
+  }
+
+  /* ================= 识别模型信息 ================= */
+  function showModel() {
+    XK.modal(
+      '<div class="m-block"><div class="mb-t"><span data-ic="chip"></span>矿性识别模型信息</div>' +
+      '<table class="tbl"><tr><th>项目</th><th>信息</th></tr>' +
+      '<tr><td>模型名称</td><td class="c-cyan">OreSense-V3.2（视觉+多光谱融合）</td></tr>' +
+      '<tr><td>识别任务</td><td>粒度分级 / 含泥区域 / 废石识别 / 品位关联</td></tr>' +
+      '<tr><td>样本库规模</td><td class="num">42.6 万张标注图像</td></tr>' +
+      '<tr><td>识别准确率</td><td class="c-green num">95.8%</td></tr>' +
+      '<tr><td>模型更新时间</td><td class="num">2025-09-15</td></tr>' +
+      '<tr><td>运行载体</td><td>边缘计算盒 EK-2000 × 2（主备）</td></tr></table></div>',
+      { title: '识别模型信息', icon: 'chip', buttons: [{ key: 'c', label: '关闭', cls: 'btn-primary', onclick: XK.closeModal }] }
+    );
+  }
+
+  /* ================= 下发预调指令 ================= */
+  function sendAdvice(kind) {
+    var btn = kind === 'grind' ? document.getElementById('btnSendGrind') : document.getElementById('btnSendFloat');
+    var tag = kind === 'grind' ? document.getElementById('acGrindTag') : document.getElementById('acFloatTag');
+    btn.classList.add('disabled');
+    tag.textContent = '下发中…'; tag.className = 'tag warn';
+    XK.toast('预调指令下发中：' + (kind === 'grind' ? '磨矿智能体' : '浮选智能体'), 'info', 2600);
+    setTimeout(function () {
+      tag.textContent = '已联动' + (kind === 'grind' ? '磨矿' : '浮选') + '智能体';
+      tag.className = 'tag ok';
+      XK.pushLog(logEl, { time: XK.now(), tag: '预调下发', txt: '<b>' + (kind === 'grind' ? '磨矿：给矿 448 / 补水 134 已联动执行' : '浮选：捕收剂 258 / 抑制剂 90 已联动执行') + '</b>', tagCls: 'tag ok' });
+      XK.toast('预调指令已联动执行，下游智能体已确认', 'ok', 3000);
+    }, 2200);
+  }
+  document.getElementById('btnSendGrind').addEventListener('click', function () { sendAdvice('grind'); });
+  document.getElementById('btnSendFloat').addEventListener('click', function () { sendAdvice('float'); });
+
+  /* ================= 研判价值说明 ================= */
+  document.getElementById('btnValue').addEventListener('click', function () {
+    XK.modal('<div class="m-block"><div class="mb-t"><span data-ic="bolt"></span>“主动适配、超前干预”价值说明</div>' +
+      '<div class="mb-txt">原矿来料研判智能体通过皮带视觉+多光谱在线识别，将矿性变化发现时间由人工目测的 <b>30~60 分钟</b>缩短至 <b>≤2 分钟</b>，并自动联动下游工段预调参数，使矿性波动造成的回收率损失减少 <b>41%</b>，当日避免损失约 <b>0.6 万元</b>。</div></div>',
+      { title: '研判价值说明', icon: 'bolt', buttons: [{ key: 'c', label: '关闭', cls: 'btn-primary', onclick: XK.closeModal }] });
+  });
+
+  /* ================= 告警 Tab ================= */
+  var ALARM_ROWS = [
+    ['2025-09-30 12:18', '四级', '粒度分布右移', '大块比例 18%→21%，已预调磨矿', '已处置'],
+    ['2025-09-30 09:20', '四级', '废石颗粒增多', '废石率升至 9.1%，提示排矿口检查', '已处置'],
+    ['2025-09-29 20:40', '三级', '含泥量偏高', '含泥量 18.6%，磨矿补水预调', '已处置'],
+    ['2025-09-29 06:15', '三级', '品位下探', '品位 0.62%，低于波动下限', '已处置'],
+    ['2025-09-28 17:55', '二级', '含泥量超标', '含泥量 22.4% 超一级警戒', '已处置'],
+    ['2025-09-28 10:30', '四级', '给矿量波动', '给矿量 15min 波动 ±8%', '已处置'],
+    ['2025-09-27 21:10', '三级', '废石混入升高', '废石率 10.8% 超预警线', '已处置'],
+    ['2025-09-26 15:25', '四级', '水分升高', '矿石水分 6.4% 影响破碎', '已处置']
+  ];
+  XK.renderTable(document.getElementById('tblAlarms'), {
+    head: [{ t: '时间' }, { t: '等级', center: true }, { t: '类型' }, { t: '内容' }, { t: '状态', center: true }],
+    rows: ALARM_ROWS.map(function (r) {
+      var lvlCls = r[1] === '一级' ? 'lvl-1' : r[1] === '二级' ? 'lvl-2' : r[1] === '三级' ? 'lvl-3' : 'lvl-4';
+      return [{ v: r[0], c: 'mut' }, { v: '<span class="lvl ' + lvlCls + '">' + r[1] + '</span>', center: true }, r[2], r[3], { v: '<span class="tag gray">' + r[4] + '</span>', center: true }];
+    })
+  });
+
+  /* ================= 趋势 Tab ================= */
+  function h24() { var arr = []; for (var i = 24 * 12; i >= 0; i--) arr.push(XK.hmOffset(-i * 5)); return arr; }
+  var t24 = h24();
+  function w24(base, amp, dec) { var arr = [], v = base; for (var i = 0; i < t24.length; i++) { v += XK.rnd(-amp, amp); arr.push(+v.toFixed(dec)); } return arr; }
+  XK.chart('chTrendClay', {
+    tooltip: { trigger: 'axis' }, legend: { data: ['含泥量 %', '给矿量 t/h'], top: 0 },
+    grid: { left: 10, right: 14, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: t24, boundaryGap: false },
+    yAxis: [{ type: 'value', name: '%', min: 8, max: 24 }, { type: 'value', name: 't/h', min: 400, max: 500, splitLine: { show: false } }],
+    series: [
+      { name: '含泥量 %', type: 'line', data: w24(14, 1, 1), smooth: true, symbol: 'none', lineStyle: { width: 2, color: '#ff8a3d' }, areaStyle: { color: 'rgba(255,138,61,.1)' },
+        markLine: { silent: true, symbol: 'none', label: { formatter: '一级警戒 20%', color: '#ff4d5e', fontSize: 10 }, lineStyle: { color: 'rgba(255,77,94,.65)', type: 'dashed' }, data: [{ yAxis: 20 }] } },
+      { name: '给矿量 t/h', type: 'line', yAxisIndex: 1, data: w24(452, 5, 0), smooth: true, symbol: 'none', lineStyle: { width: 1.5, color: '#1fe6c3' } }
+    ]
+  });
+  XK.chart('chTrendGrade', {
+    tooltip: { trigger: 'axis' }, legend: { data: ['原矿铜品位 %'], top: 0 },
+    grid: { left: 10, right: 12, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: t24, boundaryGap: false },
+    yAxis: { type: 'value', name: '%', min: 0.55, max: 0.9 },
+    series: [{ name: '原矿铜品位 %', type: 'line', data: w24(0.72, 0.012, 2), smooth: true, symbol: 'none', lineStyle: { width: 2, color: '#29c5ff' }, areaStyle: { color: 'rgba(41,197,255,.12)' } }]
+  });
+  XK.chart('chTrendWaste', {
+    tooltip: { trigger: 'axis' }, legend: { data: ['废石率 %', 'P80 mm'], top: 0 },
+    grid: { left: 10, right: 14, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: t24, boundaryGap: false },
+    yAxis: [{ type: 'value', name: '%', min: 4, max: 12 }, { type: 'value', name: 'mm', min: 9, max: 16, splitLine: { show: false } }],
+    series: [
+      { name: '废石率 %', type: 'line', data: w24(8.2, 0.5, 1), smooth: true, symbol: 'none', lineStyle: { width: 2, color: '#9a6bff' } },
+      { name: 'P80 mm', type: 'line', yAxisIndex: 1, data: w24(12.6, 0.4, 1), smooth: true, symbol: 'none', lineStyle: { width: 1.5, color: '#ffc53d' } }
+    ]
+  });
+  XK.chart('chTrendScore', {
+    tooltip: { trigger: 'axis' },
+    grid: { left: 10, right: 12, top: 24, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: ['09-24', '09-25', '09-26', '09-27', '09-28', '09-29', '09-30'] },
+    yAxis: { type: 'value', name: '综合评分', min: 60, max: 100 },
+    series: [{ type: 'line', data: [78, 81, 84, 80, 83, 85, 86], smooth: true, symbol: 'circle', symbolSize: 8,
+      lineStyle: { width: 2.5, color: '#29c5ff' }, itemStyle: { color: '#29c5ff' }, areaStyle: { color: 'rgba(41,197,255,.14)' },
+      label: { show: true, fontSize: 11, color: '#8fb0d6' } }]
+  });
+
+  /* ================= 配置 ================= */
+  document.getElementById('btnSaveCfg').addEventListener('click', function () {
+    XK.toast('识别与预警参数已保存并生效', 'ok', 3000);
+    XK.pushLog(logEl, { time: XK.now(), tag: '配置变更', txt: '<b>矿性识别预警参数更新（操作人：工艺主管）</b>', tagCls: 'tag info' });
+  });
+  document.getElementById('btnResetCfg').addEventListener('click', function () { XK.toast('已恢复默认参数', 'info', 2400); });
+
+  /* ================= 动作注册 ================= */
+  XK.actions.setRefresh = function (val) {
+    var ms = val === '5s' ? 5000 : val === '10s' ? 10000 : 30000;
+    clearInterval(trTimer); trTimer = setInterval(tickTrend, ms);
+    XK.toast('数据刷新频率已切换为 ' + val, 'info', 2200);
+  };
+  XK.actions.doDrill = function (val) { if (val === 'wave') doDrillWave(); };
+  XK.actions.showMatch = showMatch;
+  XK.actions.showModel = showModel;
+
+  XK.startJitter(5000, function () {
+    document.querySelector('[data-hd-update]').textContent = '更新于 ' + XK.now();
+    if (!drillWave) {
+      var f = 452 + Math.round(XK.rnd(-3, 3));
+      XK.animateNumber(document.getElementById('kFeed'), f, { dec: 0 });
+      XK.animateNumber(document.getElementById('kGrade'), XK.rnd(0.705, 0.735, 2), { dec: 2 });
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CASE13 · 消防维保数字化 · FDE企业AI落地案例集</title>
+<style>
+/* ================= 全局重置与变量 ================= */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#D7263D;          /* 消防红 */
+  --red-dark:#A31B2C;
+  --red-soft:#FDECEE;
+  --gray:#2B2D33;         /* 深灰 */
+  --gray-2:#5B6067;
+  --gray-3:#8A9099;
+  --line:#E4E7EC;
+  --bg:#F4F5F7;
+  --ok:#1BA97B;
+  --warn:#E8940E;
+  --white:#fff;
+  --radius:10px;
+  --shadow:0 2px 10px rgba(43,45,51,.08);
+}
+html,body{height:100%}
+body{
+  font-family:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+  background:var(--bg);color:var(--gray);font-size:13px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;font-size:inherit;color:inherit}
+input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+ul,ol{list-style:none}
+
+/* ================= 顶部产品头 ================= */
+.topbar{
+  height:56px;background:var(--white);border-bottom:3px solid var(--red);
+  display:flex;align-items:center;gap:14px;padding:0 22px;
+  position:sticky;top:0;z-index:60;box-shadow:var(--shadow);
+}
+.logo{
+  width:30px;height:30px;border-radius:7px;background:var(--red);color:#fff;
+  display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:-1px;
+}
+.product-name{font-size:16px;font-weight:750;letter-spacing:.3px}
+.product-sub{font-size:11px;color:var(--gray-3);border-left:1px solid var(--line);padding-left:12px}
+.badge{
+  background:var(--red-soft);color:var(--red);border:1px solid #F7C9CF;
+  border-radius:20px;padding:2px 10px;font-size:11px;font-weight:700;
+}
+.badge.grey{background:#EEF0F3;color:var(--gray-2);border-color:var(--line)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.user-chip{display:flex;align-items:center;gap:7px;background:#F7F8FA;border:1px solid var(--line);border-radius:20px;padding:4px 11px 4px 5px}
+.avatar{width:22px;height:22px;border-radius:50%;background:var(--gray);color:#fff;display:grid;place-items:center;font-size:10px;font-weight:700}
+
+/* ================= 主体三栏布局 ================= */
+.stage{display:flex;gap:16px;padding:16px 22px 28px;align-items:flex-start;max-width:1600px;margin:0 auto}
+.col-phone{width:352px;flex:0 0 352px}
+.col-main{flex:1;min-width:0}
+
+/* ================= 手机壳（一线人员端） ================= */
+.phone{
+  background:var(--gray);border-radius:34px;padding:11px 11px 16px;
+  box-shadow:0 14px 34px rgba(43,45,51,.28);position:relative;
+}
+.phone::after{content:"";position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:96px;height:4px;border-radius:3px;background:#575A61}
+.screen{background:var(--white);border-radius:26px;overflow:hidden;height:640px;display:flex;flex-direction:column}
+.statusbar{
+  height:26px;background:var(--red);color:#fff;display:flex;align-items:center;
+  justify-content:space-between;padding:0 15px;font-size:10.5px;font-weight:600;letter-spacing:.4px;
+}
+.appbar{background:var(--red);color:#fff;padding:2px 15px 13px}
+.appbar h3{font-size:15px;font-weight:700}
+.appbar p{font-size:10.5px;opacity:.86;margin-top:2px}
+.screen-body{flex:1;overflow-y:auto;padding:13px;background:#FAFBFC}
+.screen-body::-webkit-scrollbar{width:5px}
+.screen-body::-webkit-scrollbar-thumb{background:#D3D7DD;border-radius:3px}
+
+/* 表单控件 */
+.field{margin-bottom:11px}
+.field label{display:block;font-size:11.5px;font-weight:700;color:var(--gray-2);margin-bottom:4px}
+.field label .req{color:var(--red)}
+.field select,.field input,.field textarea{
+  width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;
+  background:var(--white);outline:none;transition:.15s;
+}
+.field select:focus,.field input:focus,.field textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(215,38,61,.1)}
+.field textarea{resize:vertical;min-height:66px;line-height:1.5}
+.hint{font-size:10.5px;color:var(--gray-3);margin-top:3px}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border-radius:8px;padding:8px 14px;font-weight:700;font-size:12.5px;transition:.15s;
+}
+.btn:active{transform:translateY(1px)}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover{background:var(--red-dark)}
+.btn-ghost{background:var(--white);border:1px solid var(--line);color:var(--gray-2)}
+.btn-ghost:hover{border-color:var(--gray-3);background:#F7F8FA}
+.btn-full{width:100%}
+.btn-sm{padding:5px 10px;font-size:11.5px;border-radius:6px}
+.btn-ai{background:linear-gradient(135deg,#D7263D,#F0566B);color:#fff}
+.btn-ai:hover{filter:brightness(1.06)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+
+/* 设备状态选择（大按钮组） */
+.status-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.status-picker button{
+  border:1px solid var(--line);border-radius:8px;padding:8px 2px;font-size:11px;font-weight:700;
+  background:#fff;color:var(--gray-2);transition:.15s;
+}
+.status-picker button.on{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.status-picker button .dot{display:block;width:6px;height:6px;border-radius:50%;margin:0 auto 3px}
+
+/* AI 建议卡 */
+.ai-panel{
+  border:1px dashed #F0AEB7;background:#FFF7F8;border-radius:9px;padding:10px;margin-top:8px;
+  animation:fadeUp .25s ease;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.ai-panel h5{font-size:11.5px;color:var(--red);display:flex;align-items:center;gap:5px;margin-bottom:7px}
+.ai-item{
+  background:#fff;border:1px solid #F3D4D9;border-radius:7px;padding:7px 9px;margin-bottom:6px;
+  font-size:11.5px;color:var(--gray-2);cursor:pointer;transition:.15s;
+}
+.ai-item:hover{border-color:var(--red);background:#FFFBFB;transform:translateX(2px)}
+.ai-item .sim{float:right;font-size:10px;color:var(--ok);font-weight:700}
+.ai-item .src{display:block;font-size:10px;color:var(--gray-3);margin-top:3px}
+
+/* 今日记录列表 */
+.rec-item{
+  display:flex;gap:9px;align-items:flex-start;background:#fff;border:1px solid var(--line);
+  border-left:3px solid var(--red);border-radius:8px;padding:8px 10px;margin-bottom:7px;
+  animation:fadeUp .3s ease;
+}
+.rec-item.ok{border-left-color:var(--ok)}
+.rec-item .rec-meta{flex:1;min-width:0}
+.rec-item .rec-name{font-weight:700;font-size:12px}
+.rec-item .rec-desc{font-size:11px;color:var(--gray-3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{display:inline-block;border-radius:5px;padding:1px 6px;font-size:10px;font-weight:700}
+.tag.ok{background:#E7F7F1;color:var(--ok)}
+.tag.fault{background:var(--red-soft);color:var(--red)}
+.tag.warn{background:#FDF3E2;color:var(--warn)}
+
+/* ================= 桌面看板 ================= */
+.tabs{display:flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:5px;box-shadow:var(--shadow);margin-bottom:14px;overflow-x:auto}
+.tabs button{
+  padding:7px 15px;border-radius:7px;font-weight:700;font-size:12.5px;color:var(--gray-2);white-space:nowrap;transition:.15s;
+}
+.tabs button:hover{background:#F7F8FA}
+.tabs button.on{background:var(--red);color:#fff}
+.tabs .count{background:rgba(255,255,255,.28);border-radius:9px;padding:0 6px;font-size:10.5px;margin-left:5px}
+.tabs button:not(.on) .count{background:#EEF0F3;color:var(--gray-3)}
+
+.panel{display:none}
+.panel.on{display:block;animation:fadeUp .22s ease}
+
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:15px;margin-bottom:14px}
+.card-head{display:flex;align-items:center;gap:10px;margin-bottom:13px;flex-wrap:wrap}
+.card-head h4{font-size:14px;font-weight:750}
+.card-head .sub{font-size:11.5px;color:var(--gray-3)}
+.card-head .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+
+/* KPI 卡片 */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:14px}
+.kpi{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:13px 15px;
+  box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--red)}
+.kpi.g::before{background:var(--ok)}
+.kpi.w::before{background:var(--warn)}
+.kpi .k-label{font-size:11.5px;color:var(--gray-3);font-weight:600}
+.kpi .k-val{font-size:26px;font-weight:800;letter-spacing:-.6px;margin:2px 0 1px}
+.kpi .k-foot{font-size:10.5px;color:var(--gray-3)}
+.kpi .k-foot b{color:var(--red)}
+.kpi .k-foot b.up{color:var(--ok)}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead th{
+  text-align:left;font-size:11px;color:var(--gray-3);font-weight:700;text-transform:uppercase;
+  letter-spacing:.4px;padding:7px 9px;border-bottom:2px solid var(--line);background:#FAFBFC;
+}
+tbody td{padding:9px;border-bottom:1px solid #F1F3F5;vertical-align:middle}
+tbody tr{transition:.12s}
+tbody tr.clickable{cursor:pointer}
+tbody tr.clickable:hover{background:#FFF9FA}
+tbody tr:last-child td{border-bottom:none}
+
+/* 风险条 */
+.risk-row{
+  display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:9px;
+  background:#FFF8F8;border:1px solid #F7D5D9;margin-bottom:8px;cursor:pointer;transition:.15s;
+}
+.risk-row:hover{background:#FFF1F2;transform:translateX(3px)}
+.risk-dot{width:9px;height:9px;border-radius:50%;background:var(--red);flex:0 0 9px;box-shadow:0 0 0 4px rgba(215,38,61,.13);animation:pulse 1.8s infinite}
+.risk-row.done .risk-dot{background:var(--ok);box-shadow:0 0 0 4px rgba(27,169,123,.13);animation:none}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.risk-main{flex:1;min-width:0}
+.risk-title{font-weight:700;font-size:12.5px}
+.risk-sub{font-size:11px;color:var(--gray-3);margin-top:1px}
+.risk-row.done{background:#F5FBF8;border-color:#CDEADF}
+
+/* 设备网格 */
+.dev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px}
+.dev-card{
+  border:1px solid var(--line);border-radius:9px;padding:10px 11px;cursor:pointer;transition:.15s;background:#fff;
+}
+.dev-card:hover{border-color:var(--red);box-shadow:0 3px 12px rgba(215,38,61,.13);transform:translateY(-2px)}
+.dev-card .d-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.dev-card .d-name{font-weight:750;font-size:12.5px}
+.dev-card .d-code{font-size:10.5px;color:var(--gray-3);font-family:ui-monospace,Consolas,monospace}
+.dev-card .d-foot{display:flex;justify-content:space-between;font-size:10.5px;color:var(--gray-3);margin-top:6px;border-top:1px dashed var(--line);padding-top:5px}
+.led{width:7px;height:7px;border-radius:50%}
+
+/* 时间轴 */
+.timeline{position:relative;padding-left:20px}
+.timeline::before{content:"";position:absolute;left:5px;top:4px;bottom:4px;width:2px;background:var(--line)}
+.tl-item{position:relative;padding-bottom:13px}
+.tl-item::before{content:"";position:absolute;left:-19px;top:4px;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid var(--red)}
+.tl-item.ok::before{border-color:var(--ok)}
+.tl-item .tl-date{font-size:10.5px;color:var(--gray-3);font-family:ui-monospace,Consolas,monospace}
+.tl-item .tl-title{font-weight:700;font-size:12.5px;margin-top:1px}
+.tl-item .tl-desc{font-size:11.5px;color:var(--gray-2);margin-top:2px}
+
+/* 矩阵/条形图（纯CSS） */
+.bar-wrap{display:flex;align-items:center;gap:9px;margin-bottom:7px;font-size:12px}
+.bar-label{width:110px;flex:0 0 110px;color:var(--gray-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{flex:1;height:9px;background:#EEF0F3;border-radius:5px;overflow:hidden}
+.bar-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--red),#F0566B);transition:width .7s cubic-bezier(.2,.9,.3,1)}
+.bar-fill.g{background:linear-gradient(90deg,#1BA97B,#4FD3A8)}
+.bar-fill.w{background:linear-gradient(90deg,#E8940E,#F7C05A)}
+.bar-val{width:52px;text-align:right;font-weight:700;font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+
+/* 筛选条 */
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.filters select,.filters input{
+  border:1px solid var(--line);border-radius:7px;padding:6px 10px;background:#fff;outline:none;
+}
+.filters select:focus,.filters input:focus{border-color:var(--red)}
+.chip{
+  border:1px solid var(--line);background:#fff;border-radius:16px;padding:4px 12px;font-size:11.5px;
+  color:var(--gray-2);font-weight:600;transition:.15s;
+}
+.chip:hover{border-color:var(--red);color:var(--red)}
+.chip.on{background:var(--red);color:#fff;border-color:var(--red)}
+
+/* 抽屉 */
+.drawer-mask{position:fixed;inset:0;background:rgba(43,45,51,.42);opacity:0;pointer-events:none;transition:.22s;z-index:88}
+.drawer-mask.on{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;width:432px;max-width:92vw;background:#fff;z-index:90;
+  transform:translateX(102%);transition:transform .26s cubic-bezier(.3,.9,.3,1);
+  display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(43,45,51,.2);
+}
+.drawer.on{transform:translateX(0)}
+.drawer-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px}
+.drawer-head h4{font-size:14px;font-weight:750}
+.drawer-head .x{margin-left:auto;width:26px;height:26px;border-radius:7px;background:#F2F4F6;display:grid;place-items:center;font-size:15px;color:var(--gray-2)}
+.drawer-body{flex:1;overflow-y:auto;padding:14px 16px}
+
+/* ================= 右下角 MCP 圆钮 ================= */
+.mcp-fab{
+  position:fixed;right:22px;bottom:22px;width:56px;height:56px;border-radius:50%;
+  background:var(--red);color:#fff;font-weight:800;font-size:12.5px;letter-spacing:.5px;
+  box-shadow:0 8px 22px rgba(215,38,61,.42);z-index:80;display:grid;place-items:center;
+  transition:.18s;
+}
+.mcp-fab:hover{transform:scale(1.07) translateY(-2px)}
+.mcp-fab .ping{position:absolute;inset:0;border-radius:50%;border:2px solid var(--red);animation:ping 2.2s infinite}
+@keyframes ping{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.5);opacity:0}}
+
+/* MCP 抽屉面板 */
+.mcp-drawer{
+  position:fixed;right:0;top:0;bottom:0;width:494px;max-width:94vw;background:#1E2024;color:#E6E8EB;
+  z-index:92;transform:translateX(102%);transition:transform .26s cubic-bezier(.3,.9,.3,1);
+  display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.4);
+}
+.mcp-drawer.on{transform:translateX(0)}
+.mcp-head{padding:13px 16px;border-bottom:1px solid #32353B;display:flex;align-items:center;gap:9px;background:#17191C}
+.mcp-head .m-logo{width:26px;height:26px;border-radius:7px;background:var(--red);display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff}
+.mcp-head h4{font-size:13.5px;font-weight:700;color:#fff}
+.mcp-head .m-ver{font-size:10px;color:#8A9099;font-family:ui-monospace,Consolas,monospace}
+.mcp-head .x{margin-left:auto;width:25px;height:25px;border-radius:6px;background:#2A2D33;display:grid;place-items:center;color:#A9AFB8}
+.mcp-list{flex:1;overflow-y:auto;padding:11px 13px}
+.mcp-tool{border:1px solid #2E3238;border-radius:9px;margin-bottom:9px;overflow:hidden;background:#212429}
+.mcp-tool-hd{padding:9px 11px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.mcp-tool-hd:hover{background:#262A30}
+.mcp-tool-name{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#FF7A8A;font-weight:700}
+.mcp-tool-desc{font-size:11px;color:#A9AFB8;margin-top:2px;line-height:1.45}
+.mcp-caret{margin-left:auto;color:#6C727B;font-size:10px;transition:.2s}
+.mcp-tool.open .mcp-caret{transform:rotate(90deg)}
+.mcp-tool-bd{display:none;padding:0 11px 11px;border-top:1px solid #2E3238}
+.mcp-tool.open .mcp-tool-bd{display:block;animation:fadeUp .2s ease}
+.mcp-sec{font-size:10px;color:#6C727B;text-transform:uppercase;letter-spacing:.9px;font-weight:700;margin:9px 0 5px}
+pre{
+  background:#15171A;border:1px solid #2A2E34;border-radius:7px;padding:9px;overflow-x:auto;
+  font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:11px;line-height:1.5;color:#B7F0CE;
+}
+pre.out{color:#9FD8FF}
+.mcp-btn{
+  background:var(--red);color:#fff;border-radius:7px;padding:6px 13px;font-weight:700;font-size:11.5px;margin-top:9px;
+}
+.mcp-btn:hover{background:var(--red-dark)}
+.mcp-foot{padding:10px 14px;border-top:1px solid #32353B;font-size:10.5px;color:#6C727B;background:#17191C;display:flex;justify-content:space-between}
+
+/* Toast */
+.toast-wrap{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:120;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{
+  background:var(--gray);color:#fff;border-radius:9px;padding:9px 17px;font-size:12.5px;font-weight:600;
+  box-shadow:0 9px 26px rgba(43,45,51,.3);display:flex;align-items:center;gap:8px;
+  animation:toastIn .28s cubic-bezier(.2,.9,.3,1);
+}
+.toast.ok{background:var(--ok)}
+.toast.err{background:var(--red)}
+.toast.out{animation:toastOut .25s forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(-14px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-10px) scale(.96)}}
+
+/* 模态 */
+.modal-mask{position:fixed;inset:0;background:rgba(43,45,51,.5);z-index:100;display:none;place-items:center;padding:22px}
+.modal-mask.on{display:grid;animation:fadeUp .18s}
+.modal{background:#fff;border-radius:13px;width:520px;max-width:100%;max-height:86vh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.28)}
+.modal-hd{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px}
+.modal-hd h4{font-size:14.5px;font-weight:750}
+.modal-hd .x{margin-left:auto;width:26px;height:26px;border-radius:7px;background:#F2F4F6;display:grid;place-items:center;color:var(--gray-2)}
+.modal-bd{padding:16px 18px}
+.modal-ft{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:9px;background:#FAFBFC}
+
+.footnote{text-align:center;font-size:11px;color:var(--gray-3);padding:6px 0 20px}
+.empty{text-align:center;color:var(--gray-3);padding:26px;font-size:12px}
+.mono{font-family:ui-monospace,Consolas,monospace}
+@media(max-width:1180px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.stage{flex-direction:column}.col-phone{width:100%;flex:1 1 auto}}
+</style>
+</head>
+<body>
+
+<!-- ================= 顶部产品头 ================= -->
+<header class="topbar">
+  <div class="logo">消</div>
+  <div>
+    <div class="product-name">消防维保数字化平台</div>
+    <div class="product-sub">一线轻量化 · 月检电子化 · AI辅助填写 · 老板风险看板</div>
+  </div>
+  <span class="badge">CASE 13</span>
+  <span class="badge grey">飞书轻应用版 v1.4</span>
+  <div class="topbar-right">
+    <button class="btn btn-ghost btn-sm" id="btnRegReport">📄 监管报表导出</button>
+    <div class="user-chip"><span class="avatar">老</span><span style="font-weight:700">王建军 · 老板</span></div>
+  </div>
+</header>
+
+<div class="stage">
+
+  <!-- ============ 左栏：一线人员移动端 ============ -->
+  <aside class="col-phone">
+    <div class="phone">
+      <div class="screen">
+        <div class="statusbar">
+          <span>9:41</span>
+          <span>维保通 · 飞书小程序</span>
+          <span>📶 🔋82%</span>
+        </div>
+        <div class="appbar">
+          <h3>消防月检表</h3>
+          <p id="phoneSub">滨江国际大厦 · 2024年6月 · 第 3/12 台</p>
+        </div>
+        <div class="screen-body">
+
+          <div class="field">
+            <label>检查项目 <span class="req">*</span></label>
+            <select id="fProject"></select>
+            <div class="hint">默认带出当前排班项目，可手动切换</div>
+          </div>
+
+          <div class="field">
+            <label>受检设备 <span class="req">*</span></label>
+            <select id="fDevice"></select>
+          </div>
+
+          <div class="field">
+            <label>设备状态 <span class="req">*</span></label>
+            <div class="status-picker" id="fStatus">
+              <button data-v="正常" class="on"><span class="dot" style="background:#1BA97B"></span>正常</button>
+              <button data-v="异常"><span class="dot" style="background:#D7263D"></span>异常</button>
+              <button data-v="待复检"><span class="dot" style="background:#E8940E"></span>待复检</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>问题描述 / 检查备注</label>
+            <textarea id="fDesc" placeholder="例：压力表指针处于红区，喷淋管网压力偏低……"></textarea>
+            <div class="row2" style="margin-top:7px">
+              <button class="btn btn-ai btn-sm" id="btnAi">✨ AI辅助填写</button>
+              <button class="btn btn-ghost btn-sm" id="btnSampleDesc">加载样例</button>
+            </div>
+          </div>
+
+          <!-- AI 建议区 -->
+          <div id="aiBox"></div>
+
+          <div class="field">
+            <label>现场照片</label>
+            <input type="file" id="fPhoto" accept="image/*" style="padding:6px">
+            <div class="hint" id="photoHint">支持拍照上传，AI 自动识别设备铭牌与压力表读数</div>
+            <div id="photoPreview" style="margin-top:7px"></div>
+          </div>
+
+          <button class="btn btn-red btn-full" id="btnSubmit" style="margin:4px 0 14px">提交月检记录</button>
+
+          <div class="card-head" style="margin-bottom:8px">
+            <h4 style="font-size:12.5px">今日已提交</h4>
+            <span class="badge" id="todayCount">0 条</span>
+          </div>
+          <div id="todayList"><div class="empty" style="padding:14px;font-size:11.5px">暂无记录，提交后显示在此</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="footnote" style="text-align:left;padding-left:6px">← 一线人员手机端（飞书小程序），纸表转电子表单</div>
+  </aside>
+
+  <!-- ============ 右栏：桌面看板 ============ -->
+  <main class="col-main">
+    <nav class="tabs" id="tabs">
+      <button data-tab="board" class="on">老板看板</button>
+      <button data-tab="devices">设备档案</button>
+      <button data-tab="history">月检记录<span class="count" id="tabCountRec">8</span></button>
+      <button data-tab="payment">回款记录</button>
+      <button data-tab="lean">轻量化推进</button>
+    </nav>
+
+    <!-- ---------- 老板看板 ---------- -->
+    <section class="panel on" id="panel-board">
+      <div class="kpis">
+        <div class="kpi">
+          <div class="k-label">本月应检设备</div>
+          <div class="k-val" id="kpiDevices">36</div>
+          <div class="k-foot">已完成 <b class="up" id="kpiDone">28</b> 台 · 完成率 <b id="kpiRate">77.8%</b></div>
+        </div>
+        <div class="kpi w">
+          <div class="k-label">超期未检</div>
+          <div class="k-val" id="kpiOverdue">6</div>
+          <div class="k-foot">较上周 <b>↓ 4</b> 台（电子表督办生效）</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">未闭环风险项</div>
+          <div class="k-val" id="kpiRisk">3</div>
+          <div class="k-foot">故障未处置 <b>1</b> 项需关注</div>
+        </div>
+        <div class="kpi g">
+          <div class="k-label">本月已回款 / 应收</div>
+          <div class="k-val" style="font-size:22px" id="kpiPay">¥21.6万</div>
+          <div class="k-foot">应收 ¥34.2万 · 逾期 <b>2</b> 笔</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h4>项目执行状态</h4>
+          <span class="sub">按合同排期自动比对电子记录，超期自动红标</span>
+          <div class="right"><span class="badge grey" id="boardDate">数据更新：2024-06-18</span></div>
+        </div>
+        <div id="projStatus"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h4>风险预警清单</h4>
+          <span class="sub">点任意一条查看详情与处置</span>
+          <div class="right"><button class="btn btn-ghost btn-sm" id="btnAllRisk">仅看未处理</button></div>
+        </div>
+        <div id="riskList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h4>回款提醒</h4><span class="sub">按合同节点自动提醒，避免漏收</span></div>
+        <div id="payMini"></div>
+      </div>
+    </section>
+
+    <!-- ---------- 设备档案 ---------- -->
+    <section class="panel" id="panel-devices">
+      <div class="card">
+        <div class="card-head">
+          <h4>消防设备台账</h4>
+          <span class="sub" id="devCountLabel">共 36 台设备</span>
+        </div>
+        <div class="filters">
+          <select id="devProj"><option value="">全部项目</option></select>
+          <select id="devType"><option value="">全部设备类型</option></select>
+          <select id="devState">
+            <option value="">全部状态</option>
+            <option value="正常">正常</option>
+            <option value="异常">异常</option>
+            <option value="待复检">待复检</option>
+            <option value="超期">超期未检</option>
+          </select>
+          <input id="devSearch" placeholder="搜索设备编号 / 位置" style="width:190px">
+          <button class="btn btn-ghost btn-sm" id="btnDevReset">重置</button>
+          <span class="badge grey" id="devFilterHint" style="margin-left:auto">未筛选</span>
+        </div>
+        <div class="dev-grid" id="devGrid"></div>
+      </div>
+    </section>
+
+    <!-- ---------- 月检记录 ---------- -->
+    <section class="panel" id="panel-history">
+      <div class="card">
+        <div class="card-head">
+          <h4>月检表历史</h4>
+          <span class="sub">按月切换，电子表替代纸质归档，随时可查可导出</span>
+          <div class="right">
+            <select id="histMonth">
+              <option value="2024-06">2024年6月</option>
+              <option value="2024-05">2024年5月</option>
+              <option value="2024-04">2024年4月</option>
+            </select>
+            <button class="btn btn-red btn-sm" id="btnHistExport">导出本月月检表</button>
+          </div>
+        </div>
+        <div id="histTable"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h4>重复性问题聚类</h4><span class="sub">AI 归纳历史描述，识别反复出现的隐患</span></div>
+        <div id="repeatCluster"></div>
+      </div>
+    </section>
+
+    <!-- ---------- 回款记录 ---------- -->
+    <section class="panel" id="panel-payment">
+      <div class="card">
+        <div class="card-head">
+          <h4>回款记录管理</h4>
+          <span class="sub">合同金额 / 已回款 / 账期状态一目了然</span>
+          <div class="right"><button class="btn btn-red btn-sm" id="btnPayRemind">发送回款提醒</button></div>
+        </div>
+        <div id="payTable"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h4>月度回款趋势（万元）</h4></div>
+        <div id="payTrend"></div>
+      </div>
+    </section>
+
+    <!-- ---------- 轻量化推进 ---------- -->
+    <section class="panel" id="panel-lean">
+      <div class="card">
+        <div class="card-head"><h4>轻量化推进路线</h4><span class="sub">不推翻现有工具，拥抱飞书小模块迭代</span></div>
+        <div class="timeline" id="leanTimeline"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h4>流程减负成效</h4><span class="sub">纸质 → 电子的实际节省</span></div>
+        <div id="leanBars"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="footnote">FDE 企业 AI 落地案例集 · CASE 13 消防维保数字化系统</div>
+
+<!-- ================= 右下角 MCP 圆钮 ================= -->
+<button class="mcp-fab" id="mcpFab" title="打开 MCP 工具面板">
+  <span class="ping"></span>MCP
+</button>
+
+<!-- ================= MCP 工具面板 ================= -->
+<aside class="mcp-drawer" id="mcpDrawer">
+  <div class="mcp-head">
+    <div class="m-logo">M</div>
+    <div>
+      <h4>MCP 工具面板 · 消防维保服务</h4>
+      <div class="m-ver">server: fire-maint / 6 tools / stdio</div>
+    </div>
+    <button class="x" id="mcpClose">✕</button>
+  </div>
+  <div class="mcp-list" id="mcpList"></div>
+  <div class="mcp-foot"><span>MCP 协议 v2024-11-05</span><span id="mcpCallCount">已调用 0 次</span></div>
+</aside>
+
+<!-- 通用模态 -->
+<div class="modal-mask" id="modalMask">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* =========================================================================
+ * CASE13 消防维保数字化 —— 演示脚本
+ * 结构：① Mock 数据 ② 工具函数 ③ 渲染函数 ④ 交互绑定 ⑤ MCP 面板
+ * ========================================================================= */
+
+/* ---------------------------- ① Mock 数据 ---------------------------- */
+
+// 物业项目（客户项目档案）
+var PROJECTS = [
+  { id:'P01', name:'滨江国际大厦', type:'写字楼', addr:'滨江区江南大道 1188 号', contract:'HT-2023-011', lead:'李工', contact:'物业张经理 138****2211',
+    amount:186000, paid:130200, monthly:12, cycle:'每月 10 日前完成' },
+  { id:'P02', name:'阳光花园小区', type:'住宅小区', addr:'西湖区文一西路 66 号', contract:'HT-2023-027', lead:'陈工', contact:'业委会刘主任 139****7788',
+    amount:96000, paid:67200, monthly:12, cycle:'每月 15 日前完成' },
+  { id:'P03', name:'科创园一期', type:'产业园区', addr:'高新区科技大道 9 号', contract:'HT-2024-003', lead:'赵工', contact:'园区办周主管 137****5566',
+    amount:60000, paid:18000, monthly:12, cycle:'每月 20 日前完成' }
+];
+
+// 设备类型字典（含图标、标准月检要点）
+var DEV_TYPES = [
+  { name:'点型感烟探测器', short:'烟感', icon:'🔵', check:'吹烟测试报警响应、指示灯状态、底座紧固' },
+  { name:'自动喷水灭火喷头', short:'喷淋', icon:'💧', check:'外观无腐蚀、无遮挡、管网压力 0.35~0.5MPa' },
+  { name:'手提式干粉灭火器', short:'灭火器', icon:'🧯', check:'压力表指针在绿区、铅封完好、在有效期内' },
+  { name:'室内消火栓', short:'消火栓', icon:'🚒', check:'水枪水带齐全、栓口无渗漏、阀门启闭灵活' },
+  { name:'手动报警按钮', short:'手报', icon:'🔴', check:'按钮玻璃完好、按下报警信号上传正常' },
+  { name:'消防应急照明灯', short:'应急灯', icon:'💡', check:'按下试验按钮亮灯、持续供电≥30分钟' }
+];
+
+// 生成 3 项目 × 12 台 = 36 台设备
+function buildDevices(){
+  var list = [];
+  var seq = 0;
+  PROJECTS.forEach(function(p, pi){
+    for (var i = 0; i < 12; i++){
+      var t = DEV_TYPES[i % DEV_TYPES.length];
+      seq++;
+      // 用固定规则造状态，保证每次加载一致
+      var state = '正常';
+      var mod = (pi * 12 + i) % 11;
+      if (mod === 0) state = '异常';
+      else if (mod === 7) state = '待复检';
+      else if (mod === 3) state = '超期';
+      var days = 3 + ((pi * 7 + i * 5) % 40);
+      var last = new Date(2024, 5, 18 - days);
+      list.push({
+        id: p.id + '-D' + String(i + 1).padStart(2, '0'),
+        code: 'SB-' + p.id.slice(1) + String(i + 1).padStart(3, '0'),
+        name: t.name, short: t.short, icon: t.icon, check: t.check,
+        projectId: p.id, project: p.name,
+        floor: (1 + i) + 'F', loc: (1 + i) + 'F ' + ['东侧走廊','西侧楼梯间','大堂','设备间','电梯前室','地下车库'][i % 6],
+        state: state,
+        lastDate: fmt(last),
+        daysSince: days,
+        nextDue: fmt(new Date(2024, 5, 10)),
+        brand: ['海湾GST','青鸟消防','利达华信','泛海三江'][i % 4],
+        installDate: '2021-0' + (1 + (i % 8)) + '-15'
+      });
+    }
+  });
+  return list;
+}
+
+// 维保历史时间轴（按设备动态生成 + 固定补充）
+var HISTORY_TPL = [
+  { r:'清洗除尘并做灵敏度吹烟测试', res:'正常', by:'李工' },
+  { r:'更换老化底座并复核回路地址', res:'正常', by:'陈工' },
+  { r:'压力表指针偏低，现场补充氮气至 0.42MPa', res:'已处置', by:'赵工' },
+  { r:'外观检查 + 铅封核对，录入电子台账', res:'正常', by:'李工' },
+  { r:'管网轻微渗漏，缠绕生料带后复测无渗漏', res:'已处置', by:'外委施工' }
+];
+
+// 历史描述库（AI 辅助填写复用来源）
+var DESC_LIB = [
+  { text:'压力表指针处于红区，管网压力低于 0.30MPa，判断为稳压泵未正常启动', tag:'喷淋', times:7 },
+  { text:'指示灯不亮，吹烟后 15 秒未报警，初判探测器损坏需更换', tag:'烟感', times:5 },
+  { text:'筒体压力表指针在黄区边缘，剩余压力不足，建议更换灭火器', tag:'灭火器', times:9 },
+  { text:'栓口有轻微渗漏，水带卷盘转动不灵活，需现场维护', tag:'消火栓', times:4 },
+  { text:'按下手动报警按钮，主机无报警信号上传，回路通讯异常', tag:'手报', times:3 },
+  { text:'应急照明灯按试验按钮不亮，电池组失效，需更换电池', tag:'应急灯', times:6 },
+  { text:'探测器表面有装修粉尘覆盖，影响感烟灵敏度，已现场清理', tag:'烟感', times:8 },
+  { text:'喷头被装饰吊顶遮挡，影响布水，已通知物业整改', tag:'喷淋', times:2 }
+];
+
+// 月检记录（本月 8 条 + 历史月）
+var CHECKS = [
+  { id:'R2406-01', month:'2024-06', project:'滨江国际大厦', device:'SB-1011-003', devName:'自动喷水灭火喷头', state:'异常', desc:'压力表指针处于红区，管网压力低于 0.30MPa，判断为稳压泵未正常启动', by:'李工', time:'2024-06-11 09:22', photo:1 },
+  { id:'R2406-02', month:'2024-06', project:'滨江国际大厦', device:'SB-1011-007', devName:'点型感烟探测器', state:'正常', desc:'吹烟测试 8 秒报警，指示灯闪亮正常，底座紧固无松动', by:'李工', time:'2024-06-11 09:48', photo:0 },
+  { id:'R2406-03', month:'2024-06', project:'阳光花园小区', device:'SB-1012-001', state:'异常', devName:'手提式干粉灭火器', desc:'筒体压力表指针在黄区边缘，剩余压力不足，建议更换灭火器', by:'陈工', time:'2024-06-12 10:15', photo:1 },
+  { id:'R2406-04', month:'2024-06', project:'阳光花园小区', device:'SB-1012-004', devName:'室内消火栓', state:'正常', desc:'栓口无渗漏，水枪水带齐全，阀门启闭灵活', by:'陈工', time:'2024-06-12 10:41', photo:0 },
+  { id:'R2406-05', month:'2024-06', project:'科创园一期', device:'SB-1013-002', devName:'手动报警按钮', state:'异常', desc:'按下手动报警按钮，主机无报警信号上传，回路通讯异常', by:'赵工', time:'2024-06-14 14:05', photo:1 },
+  { id:'R2406-06', month:'2024-06', project:'科创园一期', device:'SB-1013-006', devName:'消防应急照明灯', state:'待复检', desc:'应急照明灯按试验按钮不亮，电池组失效，需更换电池', by:'赵工', time:'2024-06-14 14:33', photo:1 },
+  { id:'R2406-07', month:'2024-06', project:'滨江国际大厦', device:'SB-1011-009', devName:'点型感烟探测器', state:'正常', desc:'探测器表面有装修粉尘覆盖，影响感烟灵敏度，已现场清理', by:'李工', time:'2024-06-17 08:55', photo:0 },
+  { id:'R2406-08', month:'2024-06', project:'阳光花园小区', device:'SB-1012-008', devName:'自动喷水灭火喷头', state:'正常', desc:'喷头外观无腐蚀无遮挡，管网压力 0.42MPa 正常', by:'陈工', time:'2024-06-17 11:12', photo:0 },
+  { id:'R2405-01', month:'2024-05', project:'滨江国际大厦', device:'SB-1011-005', devName:'手提式干粉灭火器', state:'正常', desc:'铅封完好，压力表指针在绿区，编号与台账一致', by:'李工', time:'2024-05-09 09:10', photo:0 },
+  { id:'R2405-02', month:'2024-05', project:'阳光花园小区', device:'SB-1012-011', devName:'点型感烟探测器', state:'异常', desc:'指示灯不亮，吹烟后 15 秒未报警，初判探测器损坏需更换', by:'陈工', time:'2024-05-13 15:26', photo:1 },
+  { id:'R2405-03', month:'2024-05', project:'科创园一期', device:'SB-1013-009', devName:'室内消火栓', state:'正常', desc:'栓口有轻微渗漏，缠绕生料带后复测无渗漏，已闭环', by:'赵工', time:'2024-05-16 10:02', photo:1 },
+  { id:'R2404-01', month:'2024-04', project:'滨江国际大厦', device:'SB-1011-002', devName:'消防应急照明灯', state:'正常', desc:'按试验按钮亮灯，持续供电 32 分钟，符合要求', by:'李工', time:'2024-04-10 09:30', photo:0 }
+];
+
+// 风险项
+var RISKS = [
+  { id:'RK-01', level:'高', type:'故障未处置', title:'滨江国际大厦 3F 喷淋管网压力持续偏低', project:'滨江国际大厦',
+    device:'SB-1011-003', since:'2024-06-11', days:7, done:false,
+    detail:'6月11日月检发现管网压力 0.28MPa，低于规范下限 0.35MPa。现场初判稳压泵未正常启动，已上报物业但未安排整改。若持续低压，火灾时喷淋系统可能无法有效布水。',
+    action:'联系物业工程部 + 外委水泵厂家，2 日内完成稳压泵检修并复测压力' },
+  { id:'RK-02', level:'中', type:'超期未检', title:'科创园一期 6 台设备超过月检周期', project:'科创园一期',
+    device:'SB-1013-002 / 005 / 007 等', since:'2024-06-15', days:3, done:false,
+    detail:'按合同约定科创园一期应于每月 15 日前完成 12 台设备月检，截至今日仅完成 6 台，剩余 6 台超期 3 天。项目负责人赵工反馈园区门禁审批延迟。',
+    action:'协调园区办开通维保通道，本周内补齐剩余 6 台并补录电子表' },
+  { id:'RK-03', level:'中', type:'记录缺失', title:'阳光花园小区 5 月纸质表未电子化', project:'阳光花园小区',
+    device:'-', since:'2024-06-01', days:17, done:false,
+    detail:'4 月前遗留的纸质月检表尚有 5 张未录入系统，无法支撑监管报表导出与年度归档，审计时存在举证缺口。',
+    action:'安排陈工 3 日内完成 5 张纸表补录，AI 辅助填写复用历史描述提速' }
+];
+
+// 回款记录
+var PAYMENTS = [
+  { no:'HK-2401', project:'滨江国际大厦', contract:'HT-2023-011', amount:186000, paid:130200, period:'2024年1-6月', dueDate:'2024-06-20', status:'部分回款', last:'2024-06-05 到账 ¥21,700' },
+  { no:'HK-2402', project:'阳光花园小区', contract:'HT-2023-027', amount:96000, paid:67200, period:'2024年1-6月', dueDate:'2024-06-25', status:'部分回款', last:'2024-06-03 到账 ¥16,000' },
+  { no:'HK-2403', project:'科创园一期', contract:'HT-2024-003', amount:60000, paid:18000, period:'2024年1-6月', dueDate:'2024-06-30', status:'逾期预警', last:'2024-04-28 到账 ¥18,000' },
+  { no:'HK-2312', project:'阳光花园小区', contract:'HT-2023-027', amount:32000, paid:0, period:'2023年Q4尾款', dueDate:'2024-05-31', status:'已逾期', last:'未到账 · 逾期 18 天' }
+];
+
+// 重复性问题聚类（AI 归纳）
+var CLUSTERS = [
+  { label:'管网压力异常', count:9, trend:'↑ 反复出现', level:'高', tip:'建议将稳压泵纳入季度专项巡检' },
+  { label:'灭火器压力不足', count:7, trend:'→ 持平', level:'中', tip:'集中到期批次，提前 2 个月批量换新' },
+  { label:'探测器污染/灵敏度下降', count:6, trend:'↓ 下降', level:'低', tip:'装修期加装防尘罩可显著减少' },
+  { label:'回路通讯异常', count:3, trend:'↑ 新增', level:'中', tip:'需排查园区弱电改造施工影响' }
+];
+
+// 轻量化推进路线
+var LEAN = [
+  { date:'2024-02', title:'纸质月检表电子化（飞书多维表格）', desc:'把用了 6 年的纸质月检表搬进飞书多维表格，一线用手机填，无需培训 2 天全员上手。', done:true },
+  { date:'2024-03', title:'设备台账与二维码绑定', desc:'每台设备贴二维码，扫码即出档案与历史记录，杜绝"看错设备、填错编号"。', done:true },
+  { date:'2024-04', title:'AI 辅助填写上线（复用历史描述）', desc:'输入关键词即弹出历史相似描述，一键复用，一线填写时间从 4 分钟降到 50 秒。', done:true },
+  { date:'2024-05', title:'风险看板与超期自动督办', desc:'老板看板红标超期未检，自动 @ 项目负责人，督办从"人盯人"变成"系统提醒"。', done:true },
+  { date:'2024-06', title:'回款提醒模块（当前迭代）', desc:'按合同节点自动提醒财务与项目经理，减少漏收。', done:false, current:true },
+  { date:'2024-07（计划）', title:'监管报表一键导出', desc:'对接消防监管平台格式，一键生成可提交报表。', done:false }
+];
+
+// 流程减负成效（单位：分钟/次）
+var LEAN_BARS = [
+  { label:'月检表填写', before:240, after:50, unit:'秒' },
+  { label:'台账查询', before:180, after:8, unit:'秒' },
+  { label:'月度汇总统计', before:150, after:2, unit:'分钟' },
+  { label:'监管报表编制', before:210, after:5, unit:'分钟' },
+  { label:'超期督办跟进', before:90, after:6, unit:'分钟' }
+];
+
+/* ---------------------------- ② 工具函数 ---------------------------- */
+function fmt(d){
+  var y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + dd;
+}
+function $(sel, root){ return (root || document).querySelector(sel); }
+function $$(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' })[c]; }); }
+function stateColor(s){
+  if (s === '正常') return '#1BA97B';
+  if (s === '异常') return '#D7263D';
+  if (s === '待复检') return '#E8940E';
+  return '#8A9099';
+}
+
+// Toast 提示
+function toast(msg, type){
+  var wrap = $('#toastWrap');
+  var el = document.createElement('div');
+  el.className = 'toast ' + (type || '');
+  el.innerHTML = (type === 'ok' ? '✓ ' : type === 'err' ? '⚠ ' : 'ℹ ') + esc(msg);
+  wrap.appendChild(el);
+  setTimeout(function(){ el.classList.add('out'); setTimeout(function(){ el.remove(); }, 260); }, 2300);
+}
+
+/* ---------------------------- ③ 渲染函数 ---------------------------- */
+var DEVICES = buildDevices();
+var todayRecords = [];
+
+// 项目下拉 & 设备下拉
+function renderSelects(){
+  var fp = $('#fProject');
+  fp.innerHTML = PROJECTS.map(function(p){ return '<option value="' + p.id + '">' + p.name + '（' + p.type + '）</option>'; }).join('');
+  renderDeviceOptions();
+
+  $('#devProj').innerHTML = '<option value="">全部项目</option>' + PROJECTS.map(function(p){
+    return '<option value="' + p.id + '">' + p.name + '</option>';
+  }).join('');
+  var types = DEV_TYPES.map(function(t){ return '<option value="' + t.short + '">' + t.name + '</option>'; }).join('');
+  $('#devType').innerHTML = '<option value="">全部设备类型</option>' + types;
+
+  $('#devSearch').value = '';
+}
+function renderDeviceOptions(){
+  var pid = $('#fProject').value;
+  var list = DEVICES.filter(function(d){ return d.projectId === pid; });
+  $('#fDevice').innerHTML = list.map(function(d){
+    return '<option value="' + d.id + '">' + d.icon + ' ' + d.short + ' · ' + d.loc + '（' + d.code + '）</option>';
+  }).join('');
+  var p = PROJECTS.filter(function(x){ return x.id === pid; })[0];
+  $('#phoneSub').textContent = p.name + ' · 2024年6月 · 共 ' + list.length + ' 台';
+}
+
+// 老板看板
+function renderBoard(){
+  var done = CHECKS.filter(function(c){ return c.month === '2024-06'; }).length;
+  var total = DEVICES.length;
+  $('#kpiDevices').textContent = total;
+  $('#kpiDone').textContent = done;
+  $('#kpiRate').textContent = (done / total * 100).toFixed(1) + '%';
+  $('#kpiOverdue').textContent = DEVICES.filter(function(d){ return d.state === '超期'; }).length;
+  var openRisk = RISKS.filter(function(r){ return !r.done; }).length;
+  $('#kpiRisk').textContent = openRisk;
+  $('#projStatus').innerHTML = PROJECTS.map(function(p){
+    var devs = DEVICES.filter(function(d){ return d.projectId === p.id; });
+    var dDone = CHECKS.filter(function(c){ return c.month === '2024-06' && c.project === p.name; }).length;
+    var rate = Math.round(dDone / devs.length * 100);
+    var bad = devs.filter(function(d){ return d.state === '异常'; }).length;
+    var overdue = devs.filter(function(d){ return d.state === '超期'; }).length;
+    var barColor = rate >= 75 ? 'g' : rate >= 50 ? 'w' : '';
+    return '<div style="margin-bottom:13px">' +
+      '<div style="display:flex;align-items:center;gap:9px;margin-bottom:4px">' +
+        '<b style="font-size:13px">' + p.name + '</b>' +
+        '<span class="tag warn">' + p.type + '</span>' +
+        (overdue > 0 ? '<span class="tag fault">超期 ' + overdue + ' 台</span>' : '') +
+        (bad > 0 ? '<span class="tag fault">异常 ' + bad + ' 台</span>' : '') +
+        '<span style="margin-left:auto;font-size:11px;color:#8A9099">' + p.cycle + ' · 负责 ' + p.lead + '</span>' +
+      '</div>' +
+      '<div class="bar-wrap" style="margin-bottom:2px">' +
+        '<span class="bar-label" style="width:auto;flex:0 0 auto;font-size:11.5px">本月进度 ' + dDone + '/' + devs.length + '</span>' +
+        '<span class="bar-track"><span class="bar-fill ' + barColor + '" style="width:' + rate + '%"></span></span>' +
+        '<span class="bar-val">' + rate + '%</span>' +
+      '</div></div>';
+  }).join('');
+  renderRisks();
+  renderPayMini();
+}
+
+var onlyOpen = false;
+function renderRisks(){
+  var list = RISKS.filter(function(r){ return onlyOpen ? !r.done : true; });
+  if (!list.length){ $('#riskList').innerHTML = '<div class="empty">🎉 暂无未处理风险项</div>'; return; }
+  $('#riskList').innerHTML = list.map(function(r){
+    var cls = r.done ? 'risk-row done' : 'risk-row';
+    var tagCls = r.level === '高' ? 'fault' : 'warn';
+    return '<div class="' + cls + '" data-risk="' + r.id + '">' +
+      '<span class="risk-dot"></span>' +
+      '<div class="risk-main">' +
+        '<div class="risk-title">' + esc(r.title) + '</div>' +
+        '<div class="risk-sub">' + r.project + ' · ' + r.type + ' · 已持续 ' + r.days + ' 天 · 发现于 ' + r.since + '</div>' +
+      '</div>' +
+      '<span class="tag ' + tagCls + '">' + r.level + '风险</span>' +
+      (r.done ? '<span class="tag ok">已处置</span>' : '<span class="tag fault">待处置</span>') +
+    '</div>';
+  }).join('');
+}
+function renderPayMini(){
+  $('#payMini').innerHTML = PAYMENTS.map(function(p){
+    var rate = Math.round(p.paid / p.amount * 100);
+    var cls = p.status === '已逾期' ? 'fault' : p.status === '逾期预警' ? 'warn' : 'ok';
+    return '<div style="display:flex;align-items:center;gap:11px;padding:8px 0;border-bottom:1px solid #F1F3F5">' +
+      '<span class="tag ' + cls + '">' + p.status + '</span>' +
+      '<b style="font-size:12.5px">' + p.project + '</b>' +
+      '<span style="font-size:11.5px;color:#8A9099">' + p.period + ' · 账期 ' + p.dueDate + '</span>' +
+      '<span class="bar-track" style="max-width:130px"><span class="bar-fill ' + (rate === 100 ? 'g' : '') + '" style="width:' + rate + '%"></span></span>' +
+      '<span class="mono" style="margin-left:auto;font-size:12px">¥' + (p.paid / 10000).toFixed(1) + '万 / ¥' + (p.amount / 10000).toFixed(1) + '万</span>' +
+    '</div>';
+  }).join('');
+}
+
+// 设备网格
+function renderDevices(){
+  var pj = $('#devProj').value, ty = $('#devType').value, st = $('#devState').value, kw = $('#devSearch').value.trim();
+  var list = DEVICES.filter(function(d){
+    if (pj && d.projectId !== pj) return false;
+    if (ty && d.short !== ty) return false;
+    if (st && d.state !== st) return false;
+    if (kw && (d.code + d.loc + d.name).indexOf(kw) < 0) return false;
+    return true;
+  });
+  $('#devCountLabel').textContent = '共 ' + list.length + ' 台设备（筛选自 ' + DEVICES.length + ' 台）';
+  var fs = [];
+  if (pj) fs.push('项目');
+  if (ty) fs.push('类型');
+  if (st) fs.push('状态');
+  if (kw) fs.push('关键词');
+  $('#devFilterHint').textContent = fs.length ? '已筛选：' + fs.join(' / ') : '未筛选';
+  if (!list.length){ $('#devGrid').innerHTML = '<div class="empty">没有符合条件的设备</div>'; return; }
+  $('#devGrid').innerHTML = list.map(function(d){
+    return '<div class="dev-card" data-dev="' + d.id + '">' +
+      '<div class="d-top"><span class="d-name">' + d.icon + ' ' + d.short + '</span>' +
+        '<span class="led" style="background:' + stateColor(d.state) + '"></span></div>' +
+      '<div class="d-code">' + d.code + '</div>' +
+      '<div style="font-size:11.5px;color:#5B6067;margin-top:4px">' + d.project + ' · ' + d.loc + '</div>' +
+      '<div class="d-foot"><span>上次 ' + d.lastDate + '</span><span>' + (d.state === '超期' ? '⚠ 已超期' : d.daysSince + '天前') + '</span></div>' +
+    '</div>';
+  }).join('');
+}
+
+// 设备详情（含维保历史时间轴）
+function openDevice(id){
+  var d = DEVICES.filter(function(x){ return x.id === id; })[0];
+  if (!d) return;
+  var hist = HISTORY_TPL.slice(0, 4).map(function(h, i){
+    var dt = new Date(2024, 5, 18 - d.daysSince - i * 31);
+    return { date: fmt(dt), result: h.r, res: h.res, by: h.by };
+  });
+  var related = CHECKS.filter(function(c){ return c.device === d.code; });
+  var html = '<div class="modal-hd">' +
+      '<span style="font-size:18px">' + d.icon + '</span>' +
+      '<h4>' + d.name + '</h4>' +
+      '<span class="tag ' + (d.state === '正常' ? 'ok' : d.state === '异常' ? 'fault' : 'warn') + '">' + d.state + '</span>' +
+      '<button class="x" data-close="1">✕</button></div>' +
+    '<div class="modal-bd">' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px 18px;font-size:12.5px;margin-bottom:15px">' +
+        info('设备编号', d.code) + info('所属项目', d.project) + info('安装位置', d.loc) +
+        info('品牌型号', d.brand) + info('安装日期', d.installDate) + info('上次维保', d.lastDate) +
+      '</div>' +
+      '<div style="background:#FFF7F8;border:1px solid #F7D5D9;border-radius:8px;padding:9px 11px;font-size:12px;margin-bottom:15px">' +
+        '<b style="color:#D7263D">月检要点：</b>' + esc(d.check) + '</div>' +
+      '<h4 style="font-size:13px;margin-bottom:9px">维保历史时间轴</h4>' +
+      '<div class="timeline">' + hist.map(function(h){
+        return '<div class="tl-item ' + (h.res === '正常' ? 'ok' : '') + '">' +
+          '<div class="tl-date">' + h.date + ' · ' + h.by + '</div>' +
+          '<div class="tl-title">月检 · ' + h.res + '</div>' +
+          '<div class="tl-desc">' + esc(h.result) + '</div></div>';
+      }).join('') +
+      (related.length ? related.map(function(c){
+        return '<div class="tl-item ' + (c.state === '正常' ? 'ok' : '') + '">' +
+          '<div class="tl-date">' + c.time + ' · ' + c.by + '（电子表）</div>' +
+          '<div class="tl-title">' + c.id + ' · ' + c.state + '</div>' +
+          '<div class="tl-desc">' + esc(c.desc) + '</div></div>';
+      }).join('') : '') +
+      '</div>' +
+    '</div>' +
+    '<div class="modal-ft">' +
+      '<button class="btn btn-ghost" data-close="1">关闭</button>' +
+      '<button class="btn btn-red" id="btnDevCheck">为该设备新建月检</button>' +
+    '</div>';
+  showModal(html);
+  $('#btnDevCheck').onclick = function(){
+    hideModal();
+    $('#fProject').value = d.projectId;
+    renderDeviceOptions();
+    $('#fDevice').value = d.id;
+    switchTab('board');
+    toast('已定位到「' + d.short + ' · ' + d.loc + '」，请填写检查结果', 'ok');
+  };
+}
+function info(k, v){
+  return '<div><span style="color:#8A9099">' + k + '：</span><b>' + esc(v) + '</b></div>';
+}
+
+// 月检记录表
+function renderHistory(){
+  var m = $('#histMonth').value;
+  var list = CHECKS.filter(function(c){ return c.month === m; });
+  if (!list.length){ $('#histTable').innerHTML = '<div class="empty">该月暂无电子记录</div>'; }
+  else {
+    $('#histTable').innerHTML = '<table><thead><tr>' +
+      '<th>记录编号</th><th>项目</th><th>设备</th><th>状态</th><th>问题描述</th><th>检查人</th><th>时间</th></tr></thead><tbody>' +
+      list.map(function(c){
+        var tag = c.state === '正常' ? 'ok' : c.state === '异常' ? 'fault' : 'warn';
+        return '<tr><td class="mono">' + c.id + '</td><td>' + c.project + '</td>' +
+          '<td>' + c.devName + '<div class="mono" style="font-size:10.5px;color:#8A9099">' + c.device + '</div></td>' +
+          '<td><span class="tag ' + tag + '">' + c.state + '</span></td>' +
+          '<td style="max-width:340px">' + esc(c.desc) + (c.photo ? ' <span class="tag grey">📷</span>' : '') + '</td>' +
+          '<td>' + c.by + '</td><td class="mono" style="font-size:11.5px;color:#8A9099">' + c.time + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+  $('#repeatCluster').innerHTML = CLUSTERS.map(function(c){
+    var cls = c.level === '高' ? 'fault' : c.level === '中' ? 'warn' : 'ok';
+    return '<div style="display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid #F1F3F5">' +
+      '<span class="tag ' + cls + '">' + c.level + '</span>' +
+      '<b style="font-size:12.5px;width:190px">' + c.label + '</b>' +
+      '<span class="mono" style="font-size:12px;color:#D7263D;width:76px">' + c.count + ' 次</span>' +
+      '<span style="font-size:11.5px;color:#8A9099;width:96px">' + c.trend + '</span>' +
+      '<span style="font-size:12px;color:#5B6067">' + c.tip + '</span></div>';
+  }).join('');
+}
+
+// 回款
+function renderPayment(){
+  $('#payTable').innerHTML = '<table><thead><tr><th>单号</th><th>项目</th><th>合同号</th><th>金额</th><th>已回款</th><th>回款率</th><th>账期</th><th>状态</th><th>最近动态</th></tr></thead><tbody>' +
+    PAYMENTS.map(function(p){
+      var rate = Math.round(p.paid / p.amount * 100);
+      var tag = p.status === '已逾期' ? 'fault' : p.status === '逾期预警' ? 'warn' : 'ok';
+      return '<tr><td class="mono">' + p.no + '</td><td><b>' + p.project + '</b></td><td class="mono">' + p.contract + '</td>' +
+        '<td class="mono">¥' + p.amount.toLocaleString() + '</td>' +
+        '<td class="mono">¥' + p.paid.toLocaleString() + '</td>' +
+        '<td><div class="bar-wrap" style="margin:0"><span class="bar-track" style="max-width:80px"><span class="bar-fill ' + (rate === 100 ? 'g' : '') + '" style="width:' + rate + '%"></span></span><span class="bar-val" style="width:38px">' + rate + '%</span></div></td>' +
+        '<td class="mono" style="font-size:11.5px">' + p.dueDate + '</td>' +
+        '<td><span class="tag ' + tag + '">' + p.status + '</span></td>' +
+        '<td style="font-size:11.5px;color:#8A9099">' + p.last + '</td></tr>';
+    }).join('') + '</tbody></table>';
+
+  var months = ['1月','2月','3月','4月','5月','6月'];
+  var vals = [4.2, 5.8, 3.6, 4.9, 5.1, 6.3];
+  var max = Math.max.apply(null, vals);
+  $('#payTrend').innerHTML = months.map(function(mo, i){
+    var h = Math.round(vals[i] / max * 100);
+    return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px">' +
+      '<span class="mono" style="font-size:11px;color:#D7263D;font-weight:700">' + vals[i].toFixed(1) + '</span>' +
+      '<div style="width:100%;height:96px;display:flex;align-items:flex-end">' +
+        '<div style="width:100%;height:' + h + '%;background:linear-gradient(180deg,#D7263D,#F0566B);border-radius:6px 6px 0 0"></div>' +
+      '</div><span style="font-size:11.5px;color:#8A9099">' + mo + '</span></div>';
+  }).join('');
+  $('#payTrend').style.cssText = 'display:flex;gap:13px;align-items:flex-end;padding:8px 0';
+}
+
+// 轻量化
+function renderLean(){
+  $('#leanTimeline').innerHTML = LEAN.map(function(l){
+    var dot = l.current ? 'background:#D7263D;border-color:#D7263D' : '';
+    return '<div class="tl-item ' + (l.done ? 'ok' : '') + '">' +
+      '<div class="tl-date">' + l.date + (l.current ? ' · 进行中' : '') + (l.done ? ' · 已上线' : '') + '</div>' +
+      '<div class="tl-title">' + esc(l.title) + '</div>' +
+      '<div class="tl-desc">' + esc(l.desc) + '</div></div>';
+  }).join('');
+  $('#leanBars').innerHTML = LEAN_BARS.map(function(b){
+    var maxV = Math.max(b.before, b.after);
+    var bw = Math.round(b.before / maxV * 100), aw = Math.round(b.after / maxV * 100);
+    var cut = b.before > 0 ? Math.round((1 - b.after / b.before) * 100) : 0;
+    return '<div style="margin-bottom:11px">' +
+      '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">' +
+        '<b>' + b.label + '</b><span style="color:#1BA97B;font-weight:700">耗时 ↓' + cut + '%</span></div>' +
+      '<div class="bar-wrap" style="margin-bottom:3px"><span class="bar-label" style="width:56px;flex:0 0 56px;font-size:11px;color:#8A9099">纸质</span>' +
+        '<span class="bar-track"><span class="bar-fill" style="width:' + bw + '%;background:linear-gradient(90deg,#8A9099,#B4B9C0)"></span></span>' +
+        '<span class="bar-val" style="color:#8A9099">' + b.before + b.unit + '</span></div>' +
+      '<div class="bar-wrap"><span class="bar-label" style="width:56px;flex:0 0 56px;font-size:11px;color:#8A9099">电子+AI</span>' +
+        '<span class="bar-track"><span class="bar-fill g" style="width:' + Math.max(aw, 4) + '%"></span></span>' +
+        '<span class="bar-val" style="color:#1BA97B">' + b.after + b.unit + '</span></div></div>';
+  }).join('');
+}
+
+// 今日记录（手机端）
+function renderToday(){
+  var box = $('#todayList');
+  $('#todayCount').textContent = todayRecords.length + ' 条';
+  if (!todayRecords.length){ box.innerHTML = '<div class="empty" style="padding:14px;font-size:11.5px">暂无记录，提交后显示在此</div>'; return; }
+  box.innerHTML = todayRecords.map(function(r){
+    var tag = r.state === '正常' ? 'ok' : r.state === '异常' ? 'fault' : 'warn';
+    return '<div class="rec-item ' + (r.state === '正常' ? 'ok' : '') + '">' +
+      '<div class="rec-meta"><div class="rec-name">' + r.icon + ' ' + r.short + ' · ' + r.loc + '</div>' +
+      '<div class="rec-desc">' + esc(r.desc || '（无备注）') + '</div></div>' +
+      '<span class="tag ' + tag + '">' + r.state + '</span></div>';
+  }).join('');
+}
+
+/* ---------------------------- 模态控制 ---------------------------- */
+function showModal(html){ $('#modalBox').innerHTML = html; $('#modalMask').classList.add('on'); }
+function hideModal(){ $('#modalMask').classList.remove('on'); }
+$('#modalMask').addEventListener('click', function(e){
+  if (e.target === this || e.target.getAttribute('data-close')) hideModal();
+});
+
+/* ---------------------------- ④ 交互绑定 ---------------------------- */
+
+// Tab 切换
+function switchTab(name){
+  $$('#tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab === name); });
+  $$('.panel').forEach(function(p){ p.classList.toggle('on', p.id === 'panel-' + name); });
+}
+$('#tabs').addEventListener('click', function(e){
+  var b = e.target.closest('button');
+  if (!b) return;
+  switchTab(b.dataset.tab);
+});
+
+// 手机端：项目切换
+$('#fProject').addEventListener('change', renderDeviceOptions);
+
+// 手机端：设备状态大按钮
+$('#fStatus').addEventListener('click', function(e){
+  var b = e.target.closest('button');
+  if (!b) return;
+  $$('#fStatus button').forEach(function(x){ x.classList.remove('on'); });
+  b.classList.add('on');
+});
+
+// 手机端：加载模拟样例
+$('#btnSampleDesc').addEventListener('click', function(){
+  var samples = [
+    '压力表指针处于红区，管网压力低于 0.30MPa，判断为稳压泵未正常启动，已通知物业工程部复核',
+    '筒体压力表指针在黄区边缘，剩余压力不足，压力值 0.9MPa 低于 1.2MPa 标准值',
+    '探测器表面有装修粉尘覆盖，影响感烟灵敏度，吹烟后 12 秒报警，已现场清理'
+  ];
+  $('#fDesc').value = samples[Math.floor(Math.random() * samples.length)];
+  toast('已载入描述');
+});
+
+// 手机端：AI 辅助填写
+$('#btnAi').addEventListener('click', function(){
+  var cur = $('#fDesc').value.trim();
+  var devId = $('#fDevice').value;
+  var dev = DEVICES.filter(function(d){ return d.id === devId; })[0] || {};
+  var pool = DESC_LIB.slice();
+  // 若已输入内容，做关键词匹配优先排序（模拟相似度检索）
+  if (cur){
+    pool.sort(function(a, b){
+      var ka = (a.text.indexOf(cur.slice(0, 2)) >= 0 || a.tag === dev.short) ? 1 : 0;
+      var kb = (b.text.indexOf(cur.slice(0, 2)) >= 0 || b.tag === dev.short) ? 1 : 0;
+      return kb - ka;
+    });
+  } else {
+    pool.sort(function(a, b){
+      var ka = a.tag === dev.short ? 1 : 0, kb = b.tag === dev.short ? 1 : 0;
+      return kb - ka;
+    });
+  }
+  var top = pool.slice(0, 3);
+  var box = $('#aiBox');
+  box.innerHTML = '<div class="ai-panel">' +
+    '<h5>✨ AI 辅助填写 <span style="color:#8A9099;font-weight:400">· 从 128 条历史描述中检索相似</span></h5>' +
+    (cur ? '<div style="font-size:11px;color:#8A9099;margin-bottom:6px">输入关键词：「' + esc(cur.slice(0, 14)) + '」</div>' : '') +
+    top.map(function(t, i){
+      var sim = [96, 88, 81][i] - (cur ? 0 : 0);
+      return '<div class="ai-item" data-desc="' + esc(t.text) + '">' +
+        '<span class="sim">相似 ' + sim + '%</span>' + esc(t.text) +
+        '<span class="src">历史复用 ' + t.times + ' 次 · 分类：' + t.tag + '</span></div>';
+    }).join('') +
+    '<div class="hint">点击任意一条即可一键复用，仍可手动修改</div></div>';
+  toast('AI 已生成 3 条历史相似描述建议', 'ok');
+});
+
+// 点击 AI 建议 → 复用
+$('#aiBox').addEventListener('click', function(e){
+  var it = e.target.closest('.ai-item');
+  if (!it) return;
+  $('#fDesc').value = it.dataset.desc;
+  toast('已复用历史描述，可继续编辑', 'ok');
+});
+
+// 照片上传（FileReader 读取本地图片 + 模拟识别）
+$('#fPhoto').addEventListener('change', function(e){
+  var file = e.target.files && e.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev){
+    $('#photoPreview').innerHTML = '<img src="' + ev.target.result + '" style="width:100%;border-radius:8px;border:1px solid #E4E7EC">';
+    $('#photoHint').innerHTML = '<b style="color:#D7263D">AI 图像识别中…</b>';
+    setTimeout(function(){
+      var devId = $('#fDevice').value;
+      var dev = DEVICES.filter(function(d){ return d.id === devId; })[0] || {};
+      var guess = dev.state === '异常'
+        ? '识别到压力表指针处于红区（估读 0.28MPa）'
+        : '识别到设备铭牌：型号 ' + (dev.brand || 'GST') + '，外观无破损';
+      $('#photoHint').innerHTML = '✓ 识别完成：' + guess + '（已自动填入备注）';
+      var cur = $('#fDesc').value.trim();
+      $('#fDesc').value = cur ? cur : guess;
+      toast('图片识别完成，已辅助填入描述', 'ok');
+    }, 900);
+  };
+  reader.readAsDataURL(file);
+});
+
+// 提交月检记录
+$('#btnSubmit').addEventListener('click', function(){
+  var devId = $('#fDevice').value;
+  var dev = DEVICES.filter(function(d){ return d.id === devId; })[0];
+  if (!dev){ toast('请先选择受检设备', 'err'); return; }
+  var state = ($('#fStatus button.on') || {}).dataset ? $('#fStatus button.on').dataset.v : '正常';
+  var desc = $('#fDesc').value.trim();
+  if (state !== '正常' && !desc){ toast('异常/待复检必须填写问题描述', 'err'); return; }
+
+  var now = new Date();
+  var rec = {
+    id: 'R2406-' + String(CHECKS.length + 1).padStart(2, '0'),
+    month: '2024-06', project: dev.project, device: dev.code, devName: dev.name,
+    state: state, desc: desc, by: '王工（当前登录）',
+    time: fmt(now) + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0'),
+    photo: $('#photoPreview').innerHTML ? 1 : 0
+  };
+  CHECKS.push(rec);
+  todayRecords.push({ icon: dev.icon, short: dev.short, loc: dev.loc, state: state, desc: desc });
+  dev.state = state === '超期' ? '正常' : state;
+  if (state !== '超期'){ dev.lastDate = fmt(now); dev.daysSince = 0; }
+
+  renderToday();
+  renderBoard();
+  renderHistory();
+  renderDevices();
+  $('#tabCountRec').textContent = CHECKS.filter(function(c){ return c.month === '2024-06'; }).length;
+  $('#fDesc').value = '';
+  $('#aiBox').innerHTML = '';
+  $('#photoPreview').innerHTML = '';
+  $('#fPhoto').value = '';
+  toast('✓ 月检记录 ' + rec.id + ' 已提交，老板看板已同步', 'ok');
+});
+
+// 老板看板：仅看未处理
+$('#btnAllRisk').addEventListener('click', function(){
+  onlyOpen = !onlyOpen;
+  this.textContent = onlyOpen ? '显示全部' : '仅看未处理';
+  renderRisks();
+  toast(onlyOpen ? '已过滤：仅显示未处理风险' : '已显示全部风险项');
+});
+
+// 风险详情 + 处置
+$('#riskList').addEventListener('click', function(e){
+  var row = e.target.closest('[data-risk]');
+  if (!row) return;
+  var r = RISKS.filter(function(x){ return x.id === row.dataset.risk; })[0];
+  if (!r) return;
+  var html = '<div class="modal-hd">' +
+    '<span class="risk-dot"></span><h4>' + esc(r.title) + '</h4>' +
+    '<span class="tag ' + (r.done ? 'ok' : 'fault') + '">' + (r.done ? '已处置' : '待处置') + '</span>' +
+    '<button class="x" data-close="1">✕</button></div>' +
+    '<div class="modal-bd">' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px 18px;font-size:12.5px;margin-bottom:13px">' +
+        info('风险编号', r.id) + info('风险类型', r.type) +
+        info('所属项目', r.project) + info('涉及设备', r.device) +
+        info('发现日期', r.since) + info('已持续', r.days + ' 天') +
+      '</div>' +
+      '<div style="background:#FFF8F8;border:1px solid #F7D5D9;border-radius:8px;padding:11px;font-size:12.5px;line-height:1.7;margin-bottom:13px">' +
+        '<b style="color:#D7263D">风险说明</b><br>' + esc(r.detail) + '</div>' +
+      '<div style="background:#F5FBF8;border:1px solid #CDEADF;border-radius:8px;padding:11px;font-size:12.5px;line-height:1.7">' +
+        '<b style="color:#1BA97B">AI 建议处置动作</b><br>' + esc(r.action) + '</div>' +
+    '</div>' +
+    '<div class="modal-ft">' +
+      '<button class="btn btn-ghost" data-close="1">稍后处理</button>' +
+      '<button class="btn btn-red" id="btnRiskDone">' + (r.done ? '撤销处置标记' : '标记已处理') + '</button>' +
+    '</div>';
+  showModal(html);
+  $('#btnRiskDone').onclick = function(){
+    r.done = !r.done;
+    hideModal();
+    renderBoard();
+    toast(r.done ? '✓ 风险 ' + r.id + ' 已标记处理，看板风险数已更新' : '已撤销处置标记', r.done ? 'ok' : '');
+  };
+});
+
+// 设备筛选
+['#devProj', '#devType', '#devState'].forEach(function(s){
+  $(s).addEventListener('change', renderDevices);
+});
+$('#devSearch').addEventListener('input', renderDevices);
+$('#btnDevReset').addEventListener('click', function(){
+  $('#devProj').value = ''; $('#devType').value = ''; $('#devState').value = ''; $('#devSearch').value = '';
+  renderDevices();
+  toast('筛选条件已重置');
+});
+
+// 点击设备卡 → 详情
+$('#devGrid').addEventListener('click', function(e){
+  var c = e.target.closest('[data-dev]');
+  if (!c) return;
+  openDevice(c.dataset.dev);
+});
+
+// 月检记录月份切换
+$('#histMonth').addEventListener('change', function(){
+  renderHistory();
+  toast('已切换到 ' + this.selectedOptions[0].textContent);
+});
+$('#btnHistExport').addEventListener('click', function(){
+  var m = $('#histMonth').value;
+  var n = CHECKS.filter(function(c){ return c.month === m; }).length;
+  toast('正在生成《' + m + ' 消防设施月度检查表》(' + n + ' 条记录)…', '');
+  setTimeout(function(){ toast('✓ 月检表.xlsx 已导出至「维保归档」文件夹', 'ok'); }, 900);
+});
+
+// 回款提醒
+$('#btnPayRemind').addEventListener('click', function(){
+  var bad = PAYMENTS.filter(function(p){ return p.status !== '部分回款'; });
+  toast('正在向 ' + bad.length + ' 个项目的对接人发送回款提醒…');
+  setTimeout(function(){
+    toast('✓ 已通过飞书推送回款提醒：' + bad.map(function(p){ return p.project; }).join('、'), 'ok');
+  }, 900);
+});
+
+// 监管报表导出
+$('#btnRegReport').addEventListener('click', function(){
+  var ok = DEVICES.filter(function(d){ return d.state === '正常'; }).length;
+  var bad = DEVICES.length - ok;
+  toast('正在汇总 ' + DEVICES.length + ' 台设备巡检数据…');
+  setTimeout(function(){
+    showModal('<div class="modal-hd"><h4>监管报表生成完成</h4><button class="x" data-close="1">✕</button></div>' +
+      '<div class="modal-bd">' +
+        '<div style="font-size:12.5px;line-height:2">' +
+        '<div>报表名称：<b>《建筑消防设施月度维护保养记录表》</b></div>' +
+        '<div>统计周期：<b>2024-06-01 ~ 2024-06-30</b></div>' +
+        '<div>设备总数：<b>' + DEVICES.length + '</b> 台 · 正常 <b style="color:#1BA97B">' + ok + '</b> 台 · 异常/待复检 <b style="color:#D7263D">' + bad + '</b> 台</div>' +
+        '<div>电子记录：<b>' + CHECKS.filter(function(c){ return c.month === '2024-06'; }).length + '</b> 条（全部含时间戳与检查人）</div>' +
+        '<div>未闭环风险：<b style="color:#D7263D">' + RISKS.filter(function(r){ return !r.done; }).length + '</b> 项</div>' +
+        '</div>' +
+        '<div style="margin-top:13px;background:#F5FBF8;border:1px solid #CDEADF;border-radius:8px;padding:11px;font-size:12px;line-height:1.7">' +
+        '✓ 格式已按消防监管平台要求对齐，可直接提交；纸质表编制该项工作每月节省约 210 分钟。</div>' +
+      '</div>' +
+      '<div class="modal-ft"><button class="btn btn-ghost" data-close="1">关闭</button>' +
+      '<button class="btn btn-red" id="btnRegDownload">下载报表（.xlsx）</button></div>');
+    $('#btnRegDownload').onclick = function(){ hideModal(); toast('✓ 监管报表已导出并归档', 'ok'); };
+  }, 1000);
+});
+
+/* ---------------------------- ⑤ MCP 工具面板 ---------------------------- */
+var MCP_TOOLS = [
+  {
+    name: 'checklist_submit',
+    description: '提交一条消防设施月度检查记录，写入电子月检表并同步老板看板。',
+    code: 1,
+    input: {
+      type: 'object',
+      properties: {
+        project_id: { type: 'string', description: '项目编号，如 P01' },
+        device_code: { type: 'string', description: '设备编号，如 SB-1011-003' },
+        state: { type: 'string', enum: ['正常', '异常', '待复检'], description: '设备检查状态' },
+        description: { type: 'string', description: '问题描述 / 检查备注' },
+        photo_count: { type: 'integer', description: '现场照片数量', default: 0 }
+      },
+      required: ['project_id', 'device_code', 'state']
+    },
+    output: {
+      record_id: 'R2406-09',
+      project: '滨江国际大厦',
+      device_code: 'SB-1011-003',
+      state: '异常',
+      saved: true,
+      notify: ['项目负责人 李工', '老板看板已刷新']
+    }
+  },
+  {
+    name: 'ai_suggest',
+    description: '基于历史 128 条检查描述，为当前设备生成相似问题描述建议，供一线一键复用。',
+    code: 1,
+    input: {
+      type: 'object',
+      properties: {
+        device_type: { type: 'string', description: '设备类型，如 喷淋 / 烟感 / 灭火器' },
+        keywords: { type: 'string', description: '一线已输入的关键词' },
+        top_k: { type: 'integer', description: '返回建议条数', default: 3, maximum: 5 }
+      },
+      required: ['device_type']
+    },
+    output: {
+      suggestions: [
+        { text: '压力表指针处于红区，管网压力低于 0.30MPa，判断为稳压泵未正常启动', similarity: 0.96, reused_times: 7 },
+        { text: '管网稳压泵频繁启停，压力波动大，建议检查压力开关', similarity: 0.88, reused_times: 3 },
+        { text: '喷头被装饰吊顶遮挡，影响布水，已通知物业整改', similarity: 0.81, reused_times: 2 }
+      ],
+      source_count: 128
+    }
+  },
+  {
+    name: 'device_query',
+    description: '按项目、类型、状态查询消防设备台账，返回设备基本信息与上次维保时间。',
+    code: 1,
+    input: {
+      type: 'object',
+      properties: {
+        project_id: { type: 'string', description: '项目编号，留空表示全部' },
+        device_type: { type: 'string', description: '设备类型简称，如 烟感' },
+        state: { type: 'string', enum: ['正常', '异常', '待复检', '超期'], description: '设备状态' },
+        limit: { type: 'integer', default: 20 }
+      },
+      required: []
+    },
+    output: {
+      total: 12,
+      items: [
+        { code: 'SB-1011-003', name: '自动喷水灭火喷头', state: '异常', last_check: '2024-05-12', days_since: 37 },
+        { code: 'SB-1011-007', name: '点型感烟探测器', state: '正常', last_check: '2024-06-11', days_since: 7 }
+      ]
+    }
+  },
+  {
+    name: 'risk_alert',
+    description: '生成/查询风险预警清单，覆盖超期未检、故障未处置、记录缺失三类。',
+    code: 1,
+    input: {
+      type: 'object',
+      properties: {
+        level: { type: 'string', enum: ['高', '中', '低'], description: '风险等级筛选' },
+        type: { type: 'string', enum: ['超期未检', '故障未处置', '记录缺失'] },
+        only_open: { type: 'boolean', default: true, description: '仅返回未处置项' }
+      },
+      required: []
+    },
+    output: {
+      total: 3,
+      items: [
+        { id: 'RK-01', level: '高', type: '故障未处置', title: '滨江国际大厦 3F 喷淋管网压力持续偏低', days: 7 },
+        { id: 'RK-02', level: '中', type: '超期未检', title: '科创园一期 6 台设备超过月检周期', days: 3 },
+        { id: 'RK-03', level: '中', type: '记录缺失', title: '阳光花园小区 5 月纸质表未电子化', days: 17 }
+      ]
+    }
+  },
+  {
+    name: 'payment_remind',
+    description: '查询合同回款状态并发送回款提醒（经飞书推送对接人）。',
+    code: 0,
+    input: {
+      type: 'object',
+      properties: {
+        project_id: { type: 'string', description: '项目编号，留空表示全部' },
+        only_overdue: { type: 'boolean', default: false, description: '仅提醒已逾期/预警' },
+        channel: { type: 'string', enum: ['feishu', 'sms'], default: 'feishu' }
+      },
+      required: []
+    },
+    output: {
+      sent: 2,
+      items: [
+        { project: '科创园一期', contract: 'HT-2024-003', unpaid: 42000, due_date: '2024-06-30', status: '逾期预警' },
+        { project: '阳光花园小区', contract: 'HT-2023-027', unpaid: 32000, due_date: '2024-05-31', status: '已逾期' }
+      ],
+      channel: 'feishu'
+    }
+  },
+  {
+    name: 'report_export',
+    description: '一键导出监管报表或月度归档报表，输出格式对齐消防监管平台要求。',
+    code: 0,
+    input: {
+      type: 'object',
+      properties: {
+        month: { type: 'string', description: '统计月份，如 2024-06' },
+        template: { type: 'string', enum: ['regulatory', 'archive'], default: 'regulatory' },
+        format: { type: 'string', enum: ['xlsx', 'pdf'], default: 'xlsx' }
+      },
+      required: ['month']
+    },
+    output: {
+      file: '建筑消防设施月度维护保养记录表_202406.xlsx',
+      month: '2024-06',
+      device_total: 36,
+      record_total: 8,
+      open_risk: 3,
+      download_url: '/exports/202406-regulatory.xlsx'
+    }
+  }
+];
+
+var mcpCallCount = 0;
+function renderMcp(){
+  $('#mcpList').innerHTML = MCP_TOOLS.map(function(t, i){
+    return '<div class="mcp-tool" data-i="' + i + '">' +
+      '<div class="mcp-tool-hd">' +
+        '<div><div class="mcp-tool-name">' + t.name + '</div>' +
+        '<div class="mcp-tool-desc">' + esc(t.description) + '</div></div>' +
+        '<span class="mcp-caret">▶</span>' +
+      '</div>' +
+      '<div class="mcp-tool-bd">' +
+        '<div class="mcp-sec">parameters (JSON Schema)</div>' +
+        '<pre>' + esc(JSON.stringify(t.input, null, 2)) + '</pre>' +
+        '<div class="mcp-sec">返回示例</div>' +
+        '<pre class="out" data-out="' + i + '">' + esc(JSON.stringify(t.output, null, 2)) + '</pre>' +
+        '<button class="mcp-btn" data-call="' + i + '">▶ 调用</button>' +
+      '</div></div>';
+  }).join('');
+}
+function openMcp(){ $('#mcpDrawer').classList.add('on'); }
+function closeMcp(){ $('#mcpDrawer').classList.remove('on'); }
+$('#mcpFab').addEventListener('click', function(){
+  if ($('#mcpDrawer').classList.contains('on')) closeMcp(); else openMcp();
+});
+$('#mcpClose').addEventListener('click', closeMcp);
+$('#mcpList').addEventListener('click', function(e){
+  var callBtn = e.target.closest('[data-call]');
+  if (callBtn){
+    e.stopPropagation();
+    var i = +callBtn.dataset.call;
+    var t = MCP_TOOLS[i];
+    var out = $('[data-out="' + i + '"]');
+    out.textContent = '// 调用中…  tools/call ' + t.name;
+    callBtn.textContent = '⏳ 调用中…';
+    setTimeout(function(){
+      out.textContent = JSON.stringify(t.output, null, 2);
+      callBtn.textContent = '▶ 调用';
+      mcpCallCount++;
+      $('#mcpCallCount').textContent = '调用 ' + mcpCallCount + ' 次';
+      toast('MCP 工具 ' + t.name + ' 调用成功', 'ok');
+    }, 700);
+    return;
+  }
+  var hd = e.target.closest('.mcp-tool-hd');
+  if (hd) hd.parentElement.classList.toggle('open');
+});
+
+/* ---------------------------- 初始化 ---------------------------- */
+renderSelects();
+renderBoard();
+renderDevices();
+renderHistory();
+renderPayment();
+renderLean();
+renderToday();
+renderMcp();
+</script>
+</body>
+</html>

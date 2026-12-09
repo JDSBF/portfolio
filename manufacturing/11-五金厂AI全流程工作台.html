@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>成均AI · 五金厂AI全流程工作台</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f5f7fa;color:#1f2a3d;font:13px/1.55 "Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,-apple-system,sans-serif}
+button,input,select{font-family:inherit;font-size:12.5px;color:inherit}
+button{cursor:pointer;border:0;background:none}
+#app{display:flex;min-height:100vh}
+.side{width:212px;flex:0 0 212px;background:linear-gradient(180deg,#1b2a4a,#152039);color:#c9d5e8;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:9px;padding:14px 15px;border-bottom:1px solid rgba(255,255,255,.08)}
+.logo{width:27px;height:27px;border-radius:7px;background:linear-gradient(135deg,#3b82f6,#2563eb);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;flex:0 0 27px}
+.brand b{color:#fff;font-size:14px;letter-spacing:.6px;display:block;line-height:1.3}
+.brand i{font-size:10.5px;color:#8fa4c4;font-style:normal}
+.nav{flex:1;overflow:auto;padding:8px 8px 14px}
+.nav .grp{font-size:10px;color:#6d82a6;letter-spacing:1.4px;padding:12px 10px 5px}
+.nav a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:6px;color:#c2d0e6;cursor:pointer;font-size:13px;margin-bottom:2px}
+.nav a:hover{background:rgba(255,255,255,.075);color:#fff}
+.nav a.on{background:#2563eb;color:#fff;box-shadow:0 3px 10px rgba(37,99,235,.38)}
+.nav a .ic{width:16px;text-align:center;font-size:13px;flex:0 0 16px}
+.nav a .cnt{margin-left:auto;background:rgba(255,255,255,.15);border-radius:9px;font-size:10px;padding:0 6px;line-height:16px;min-width:18px;text-align:center}
+.nav a.on .cnt{background:rgba(255,255,255,.3);color:#fff}
+.sideft{padding:9px 14px 11px;border-top:1px solid rgba(255,255,255,.08);font-size:10.5px;color:#6d82a6;line-height:1.7}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{height:54px;background:#fff;border-bottom:1px solid #e3e8f0;display:flex;align-items:center;gap:14px;padding:0 18px;position:sticky;top:0;z-index:30}
+.tname{font-weight:700;font-size:14px;white-space:nowrap}
+.tname i{font-weight:400;color:#6b7a90;font-size:11.5px;font-style:normal;margin-left:7px;padding-left:7px;border-left:1px solid #e3e8f0}
+.search{flex:1;max-width:400px;display:flex;align-items:center;gap:7px;background:#f5f7fa;border:1px solid #e3e8f0;border-radius:6px;padding:0 10px;height:32px}
+.search:focus-within{border-color:#9dbcf5;background:#fff}
+.search svg{width:13px;height:13px;fill:#93a2b8;flex:0 0 13px}
+.search input{border:0;background:0 0;outline:none;flex:1;font-size:12.5px;min-width:0}
+.topright{margin-left:auto;display:flex;align-items:center;gap:6px}
+.bell{position:relative;width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#556682}
+.bell svg{width:16px;height:16px;fill:currentColor}
+.bell .dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#e5484d;border:1.5px solid #fff;display:none}
+.bell .dot.on{display:block}
+.user{display:flex;align-items:center;gap:8px;padding:4px 9px 4px 5px;border-radius:6px;border:1px solid transparent}
+.user:hover{background:#f0f4fa;border-color:#e3e8f0}
+.ava{width:26px;height:26px;border-radius:50%;background:#dbe7fb;color:#22509c;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;flex:0 0 26px}
+.user b{display:block;font-size:12.5px;font-weight:600;line-height:1.3}
+.user i{font-size:10.5px;color:#7b8aa1;font-style:normal}
+.umenu{position:absolute;top:50px;right:16px;width:172px;background:#fff;border:1px solid #e3e8f0;border-radius:8px;box-shadow:0 8px 26px rgba(28,48,84,.14);padding:5px;display:none;z-index:60}
+.umenu.on{display:block}
+.umenu .uh{padding:7px 9px 8px;border-bottom:1px solid #eef1f6;margin-bottom:4px}
+.umenu .uh b{font-size:12.5px;display:block}
+.umenu .uh i{font-size:10.5px;color:#7b8aa1;font-style:normal}
+.umenu button{display:block;width:100%;text-align:left;padding:7px 9px;border-radius:5px;font-size:12.5px;color:#34435c}
+.umenu button:hover{background:#f0f4fa}
+.crumb{height:38px;display:flex;align-items:center;gap:7px;padding:0 18px;font-size:12px;color:#7b8aa1;background:#f5f7fa;border-bottom:1px solid #e9edf4;position:sticky;top:54px;z-index:19}
+.crumb a{color:#556682;cursor:pointer;border-radius:4px;padding:1px 3px}
+.crumb a:hover{color:#2563eb;background:#e8f0fe}
+.crumb .sep{color:#c0ccdd}
+.crumb .now{color:#1f2a3d;font-weight:600}
+.crumb .bk{margin-left:auto;font-size:11.5px;color:#556682;padding:2px 8px;border:1px solid #dfe6f0;border-radius:5px;background:#fff}
+.crumb .bk:hover{border-color:#9dbcf5;color:#2563eb}
+.content{flex:1;padding:16px 18px 26px;min-width:0}
+.pghead{display:flex;align-items:flex-end;gap:10px;margin-bottom:12px}
+.pghead h2{font-size:15px;font-weight:700}
+.pghead p{font-size:11.5px;color:#7b8aa1}
+.card{background:#fff;border:1px solid #e6ebf3;border-radius:8px;margin-bottom:14px;overflow:hidden}
+.cardhd{display:flex;align-items:center;gap:9px;padding:9px 13px;border-bottom:1px solid #eef1f6;background:#fcfdff}
+.cardhd b{font-size:12.8px}
+.hint{font-size:11px;color:#8595ab}
+.rt{margin-left:auto;display:flex;gap:7px;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pad{padding:12px 13px}
+.tw{overflow-x:auto}
+.tb{width:100%;border-collapse:collapse;font-size:12.5px}
+.tb th{text-align:left;font-weight:600;color:#5a6b83;background:#f7f9fc;padding:7px 9px;border-bottom:1px solid #e3e8f0;white-space:nowrap;font-size:11.8px}
+.tb td{padding:6px 9px;border-bottom:1px solid #f0f3f8;white-space:nowrap}
+.tb tbody tr{cursor:pointer}
+.tb tbody tr:nth-child(even){background:#fafbfd}
+.tb tbody tr:hover{background:#eef4ff}
+.tb tbody tr.flat{cursor:default}
+.tb tbody tr.flat:hover{background:#fafbfd}
+.num{font-family:Consolas,Menlo,"Courier New",monospace;font-size:12px}
+.r{text-align:right}
+.b{font-weight:600}
+.muted{color:#7b8aa1}
+.sm{font-size:11.5px}
+.bd{display:inline-block;font-size:11px;line-height:17px;padding:0 7px;border-radius:9px;border:1px solid transparent;white-space:nowrap;font-weight:600}
+.bd.amber{background:#fff4e0;color:#a35f00;border-color:#fbe0b0}
+.bd.green{background:#e9f7ef;color:#1a7543;border-color:#c3e9d4}
+.bd.blue{background:#e9f1fe;color:#1c4fbd;border-color:#cbdcfb}
+.bd.indigo{background:#eeeefc;color:#3f3fa4;border-color:#d8d8f6}
+.bd.red{background:#fdebeb;color:#ad2027;border-color:#f7cfd1}
+.bd.gray{background:#f1f3f7;color:#66748a;border-color:#e2e7ef}
+.bd.teal{background:#e7f7f5;color:#0e6c67;border-color:#c2e8e4}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:10px 13px;border-bottom:1px solid #eef1f6;background:#fcfdff}
+.bar label{display:flex;align-items:center;gap:5px;font-size:11.5px;color:#6b7a90}
+.bar select,.bar input{height:28px;border:1px solid #dfe6f0;border-radius:5px;background:#fff;padding:0 7px;font-size:12px;outline:none}
+.bar .grow{flex:1;min-width:150px}
+.bar .grow input{width:100%}
+.btn{height:28px;padding:0 12px;border-radius:5px;background:#2563eb;color:#fff;font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.btn:hover{background:#1d4fc4}
+.btn.ghost{background:#fff;color:#3d4d66;border:1px solid #dfe6f0}
+.btn.ghost:hover{background:#f3f6fb;color:#1d4fc4}
+.btn.soft{background:#eef4ff;color:#1d4fc4;border:1px solid #d3e1fb}
+.btn.ok{background:#12945c}
+.btn.ok:hover{background:#0d7a4b}
+.btn.danger{background:#d93b3b}
+.btn.danger:hover{background:#bd2c2c}
+.btn.mini{height:23px;padding:0 8px;font-size:11.5px;border-radius:4px}
+.pager{display:flex;align-items:center;gap:6px;padding:9px 13px;font-size:12px;color:#6b7a90}
+.pager .sp{margin-left:auto;display:flex;gap:5px;align-items:center}
+.pager .pg{min-width:26px;height:26px;border-radius:5px;border:1px solid #dfe6f0;background:#fff;color:#3d4d66;font-size:12px;padding:0 6px}
+.pager .pg.on{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:600}
+.pager .pg[disabled]{opacity:.45;cursor:not-allowed}
+.ops{display:flex;gap:4px}
+.dl{display:grid;grid-template-columns:76px 1fr 76px 1fr;gap:7px 10px;font-size:12.3px}
+.dl dt{color:#7b8aa1}
+.dl dd{word-break:break-all}
+.sec{font-size:12px;font-weight:700;color:#3d4d66;padding:12px 0 7px;border-top:1px dashed #e6ebf3;margin-top:12px}
+.sec:first-child{border-top:0;margin-top:0;padding-top:0}
+.tl{list-style:none}
+.tl li{position:relative;padding:0 0 13px 17px;font-size:12px;color:#4a5a72;line-height:1.5}
+.tl li:before{content:"";position:absolute;left:2px;top:5px;width:6px;height:6px;border-radius:50%;background:#c7d2e2}
+.tl li:after{content:"";position:absolute;left:4.5px;top:14px;bottom:1px;width:1px;background:#e6ebf3}
+.tl li:last-child{padding-bottom:0}
+.tl li:last-child:after{display:none}
+.tl .tm{color:#93a2b8;font-size:11px;margin-left:6px}
+.mtb{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}
+.mtb th{text-align:left;color:#7b8aa1;font-weight:500;padding:4px 6px;border-bottom:1px solid #eef1f6;font-size:11.5px}
+.mtb td{padding:4px 6px;border-bottom:1px solid #f4f6fa}
+.mask{position:fixed;inset:0;background:rgba(19,31,53,.34);opacity:0;visibility:hidden;transition:.2s;z-index:70}
+.mask.on{opacity:1;visibility:visible}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:520px;max-width:94vw;background:#fff;box-shadow:-10px 0 32px rgba(19,31,53,.16);transform:translateX(104%);transition:transform .24s;z-index:80;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drhd{display:flex;align-items:center;gap:9px;padding:12px 15px;border-bottom:1px solid #e9edf4;background:#fcfdff}
+.drhd b{font-size:13.5px}
+.x{margin-left:auto;width:26px;height:26px;border-radius:5px;color:#7b8aa1;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center}
+.x:hover{background:#f0f4fa;color:#1f2a3d}
+.drbd{flex:1;overflow:auto;padding:14px 15px 20px}
+.drft{padding:10px 15px;border-top:1px solid #e9edf4;background:#fcfdff;display:flex;gap:8px;flex-wrap:wrap}
+.modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-46%) scale(.98);width:560px;max-width:94vw;max-height:88vh;background:#fff;border-radius:10px;box-shadow:0 18px 46px rgba(19,31,53,.22);z-index:85;display:none;flex-direction:column}
+.modal.on{display:flex;transform:translate(-50%,-50%) scale(1)}
+.mdhd{display:flex;align-items:center;gap:9px;padding:12px 15px;border-bottom:1px solid #e9edf4}
+.mdhd b{font-size:13.5px}
+.mdbd{padding:14px 15px 6px;overflow:auto}
+.mdfoot{padding:11px 15px;border-top:1px solid #e9edf4;display:flex;gap:8px;justify-content:flex-end;background:#fcfdff}
+.frow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.frow>label{width:84px;flex:0 0 84px;font-size:12.3px;color:#4a5a72;text-align:right}
+.frow em{color:#d93b3b;font-style:normal}
+.frow select,.frow input{flex:1;height:31px;border:1px solid #dfe6f0;border-radius:5px;padding:0 8px;font-size:12.5px;background:#fff;outline:none;min-width:0}
+.frow .hint{flex:0 0 auto}
+.calcbar{display:flex;align-items:center;gap:9px;background:#f5f9ff;border:1px solid #d7e5fb;border-radius:6px;padding:8px 11px;margin:4px 0 2px;font-size:12.3px;color:#3d4d66}
+.calcbar b{font-size:15px;color:#1d4fc4;font-family:Consolas,Menlo,monospace}
+.errline{font-size:11.8px;color:#c22a30;min-height:16px;padding-left:94px}
+.toasts{position:fixed;top:68px;right:20px;z-index:120;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:#fff;border:1px solid #e3e8f0;border-left:3px solid #12945c;border-radius:6px;box-shadow:0 8px 24px rgba(19,31,53,.14);padding:9px 13px;min-width:222px;max-width:340px;font-size:12.3px}
+.toast.err{border-left-color:#d93b3b}
+.toast.warn{border-left-color:#e0a020}
+.toast b{display:block;margin-bottom:1px}
+.toast span{color:#5a6b83;font-size:11.8px}
+.mlist{list-style:none}
+.mlist li{display:flex;gap:10px;padding:11px 13px;border-bottom:1px solid #f0f3f8;cursor:pointer}
+.mlist li:hover{background:#f7faff}
+.mlist li.un{background:#fbfdff}
+.mlist .mt{flex:1;min-width:0}
+.mlist .mt b{font-size:12.5px;display:flex;align-items:center;gap:6px}
+.mlist .mt b i{width:6px;height:6px;border-radius:50%;background:#e5484d;display:none;flex:0 0 6px}
+.mlist li.un .mt b i{display:block}
+.mlist .mt p{font-size:11.8px;color:#6b7a90;margin-top:2px}
+.mlist .tm{font-size:10.8px;color:#9aa8bd;margin-top:4px;font-family:Consolas,Menlo,monospace}
+.mlist .kt{font-size:10.5px;color:#556682;background:#f1f4f9;border-radius:4px;padding:1px 6px;align-self:flex-start}
+.flow{display:flex;align-items:center;flex-wrap:wrap;margin:2px 0 6px}
+.flow .st{font-size:11px;color:#8595ab;padding:2px 9px;border-radius:10px;background:#f2f5fa;white-space:nowrap}
+.flow .st.on{background:#2563eb;color:#fff;font-weight:600}
+.flow .st.done{background:#e9f7ef;color:#1a7543}
+.flow .ar{color:#c8d3e2;font-size:11px;padding:0 4px}
+.stepnote{font-size:11.5px;color:#8595ab;line-height:1.7;background:#f7f9fc;border:1px solid #eef1f6;border-radius:6px;padding:8px 10px;margin-top:8px}
+.foot{padding:12px 4px 0;font-size:11px;color:#9aa8bd;line-height:1.8;border-top:1px solid #e9edf4;margin-top:6px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.foot a{color:#556682;border-bottom:1px dotted #c3cfdd;cursor:pointer}
+.foot .srv{margin-left:auto;color:#8595ab}
+.help li{font-size:12.3px;color:#4a5a72;line-height:1.75;margin-left:16px}
+</style>
+</head>
+<body>
+<div id="app">
+<aside class="side">
+<div class="brand"><span class="logo">成</span><span><b>成均AI</b><i>五金厂运营后台</i></span></div>
+<a class="gohome" href="index.html" title="返回首页" style="display:inline-flex;align-items:center;gap:4px;flex:1 0 100%;margin-top:8px;padding:3px 10px;border:1px solid currentColor;border-radius:999px;font-size:11px;color:inherit;text-decoration:none;opacity:.7;white-space:nowrap;align-self:flex-start">← 返回首页</a>
+<nav class="nav" id="nav">
+<div class="grp">运营中心</div>
+<a data-act="nav" data-mod="home"><span class="ic">▦</span>工作台</a>
+<a data-act="nav" data-mod="orders"><span class="ic">▤</span>销售订单<span class="cnt" id="cntOrd">0</span></a>
+<a data-act="nav" data-mod="quote"><span class="ic">¥</span>智能报价</a>
+<div class="grp">生产执行</div>
+<a data-act="nav" data-mod="dispatch"><span class="ic">⚙</span>生产派工</a>
+<a data-act="nav" data-mod="qc"><span class="ic">✓</span>质检记录</a>
+<a data-act="nav" data-mod="ship"><span class="ic">➤</span>发货管理</a>
+<div class="grp">协同</div>
+<a data-act="nav" data-mod="msg"><span class="ic">✉</span>消息中心<span class="cnt" id="cntMsg">0</span></a>
+</nav>
+<div class="sideft">双丰五金制造 · 生产运营<br>成均AI 全流程版 v3.6</div>
+</aside>
+<div class="main">
+<header class="top">
+<div class="tname">成均AI<i>双丰五金 · 生产运营后台</i></div>
+<div class="search">
+<svg viewBox="0 0 24 24"><path d="M10 4a6 6 0 104.24 10.24l4.26 4.26 1.42-1.42-4.26-4.26A6 6 0 0010 4zm0 2a4 4 0 110 8 4 4 0 010-8z"/></svg>
+<input id="gsearch" type="text" placeholder="搜索订单号 / 客户 / 产品，回车定位">
+</div>
+<div class="topright">
+<button class="bell" data-act="nav" data-mod="msg" title="消息中心">
+<svg viewBox="0 0 24 24"><path d="M12 3a5 5 0 00-5 5v3.6L5.4 15h13.2L17 11.6V8a5 5 0 00-5-5zm0 18a2.6 2.6 0 002.5-2h-5A2.6 2.6 0 0012 21z"/></svg>
+<span class="dot" id="bellDot"></span>
+</button>
+<button class="user" data-act="user-menu">
+<span class="ava">梁</span>
+<span><b>梁芳</b><i>业务员 · 销售一部</i></span>
+</button>
+</div>
+<div class="umenu" id="umenu">
+<div class="uh"><b>梁芳</b><i>工号 SW-2087 · 销售一部</i></div>
+<button data-act="nav" data-mod="home">我的待办</button>
+<button data-act="nav" data-mod="msg">消息中心</button>
+<button data-act="account">账号设置</button>
+<button data-act="help">使用帮助</button>
+</div>
+</header>
+<nav class="crumb" id="crumb"></nav>
+<main class="content" id="content"></main>
+</div>
+</div>
+<div class="mask" id="drawerMask" data-act="close-drawer"></div>
+<aside class="drawer" id="drawer">
+<div class="drhd"><b id="drTitle">订单详情</b><button class="x" data-act="close-drawer">×</button></div>
+<div class="drbd" id="drawerBody"></div>
+<div class="drft" id="drawerFoot"></div>
+</aside>
+<div class="mask" id="modalMask" data-act="close-modal"></div>
+<div class="modal" id="modal">
+<div class="mdhd"><b id="mdTitle">表单</b><button class="x" data-act="close-modal">×</button></div>
+<div class="mdbd" id="modalBody"></div>
+<div class="mdfoot" id="modalFoot"></div>
+</div>
+<div class="toasts" id="toasts"></div>
+<script>
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+function pad(n,l){n=''+n;l=l||2;while(n.length<l)n='0'+n;return n}
+function money(n){return '¥'+Number(n).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function num(n){return Number(n).toLocaleString('zh-CN')}
+function esc(s){return (''+s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function d2(n){return Number(n).toFixed(2)}
+var CUSTOMERS=['海州机电','铭泰贸易','顺达五金商行','宏发门窗','恒越钢构','明辉工具箱'];
+var SALES=['梁芳','周磊','郑倩','陈曦'];
+var WORKSHOPS=['一车间 · 冲压','二车间 · 机加','三车间 · 表处'];
+var TEAMS=['冲压一班','冲压二班','机加A班','机加B班','表处班'];
+var EQUIPS=['160T 冲床','250T 冲床','CNC-01 加工中心','CNC-03 加工中心','自动镀锌线','喷塑线 2 号'];
+var LOGI=['恒通速运','盛达物流','联运快运','捷通运输','安顺货运'];
+var INSPECTORS=['何丽','谢峰','邓超群'];
+var PRODUCTS=[
+{name:'不锈钢合页',spec:'4寸 3.0mm',mat:'304不锈钢',sur:'拉丝',price:12.50},
+{name:'三节钢珠导轨',spec:'450mm 承重35kg',mat:'冷轧钢',sur:'镀锌',price:28.80},
+{name:'圆柱锁体',spec:'60mm 单舌',mat:'锌合金',sur:'喷砂',price:45.00},
+{name:'角型支架',spec:'90度 40×40',mat:'Q235钢',sur:'喷塑黑',price:6.20},
+{name:'橱柜铰链',spec:'直臂 全盖',mat:'冷轧钢',sur:'镀镍',price:4.80},
+{name:'门窗滑轮',spec:'单轮 静音',mat:'锌合金',sur:'本色',price:3.60},
+{name:'方管连接件',spec:'50×50 三通',mat:'Q235钢',sur:'热镀锌',price:9.40},
+{name:'弹簧合页',spec:'6寸 自闭',mat:'304不锈钢',sur:'镜面',price:32.00}];
+var ST={draft:{t:'草稿',c:'gray'},pend:{t:'待审核',c:'amber'},pass:{t:'已通过',c:'green'},prod:{t:'生产中',c:'indigo'},ship:{t:'已发货',c:'blue'},done:{t:'已完成',c:'teal'},reject:{t:'已驳回',c:'red'},back:{t:'返工中',c:'red'}};
+function bd(k){var m=ST[k]||{t:'未知',c:'gray'};return '<span class="bd '+m.c+'">'+m.t+'</span>'}
+function optList(arr,cur,blank){var h=blank?'<option value="">'+blank+'</option>':'';for(var i=0;i<arr.length;i++)h+='<option value="'+i+'"'+(String(cur)===String(i)?' selected':'')+'>'+esc(arr[i])+'</option>';return h}
+function optStatus(cur,blank){var h=blank?'<option value="">'+blank+'</option>':'';for(var k in ST)h+='<option value="'+k+'"'+(cur===k?' selected':'')+'>'+ST[k].t+'</option>';return h}
+var RAW=[
+[0,0,1200,0,'pend','11-06','10-21'],[1,1,800,1,'pass','11-08','10-21'],[2,4,3000,2,'prod','11-05','10-20'],[3,3,5000,0,'ship','11-03','10-20'],
+[4,2,600,3,'done','10-30','10-19'],[5,6,2400,1,'pend','11-10','10-21'],[0,5,4000,2,'pass','11-12','10-21'],[1,7,500,0,'prod','11-09','10-20'],
+[2,1,1500,3,'ship','11-02','10-19'],[3,0,2000,1,'done','10-28','10-18'],[4,4,6000,2,'pend','11-14','10-21'],[5,3,8000,0,'pass','11-15','10-20'],
+[4,0,900,3,'pass','11-18','10-20'],[5,1,1200,0,'prod','11-13','10-21'],[0,4,4500,1,'ship','11-04','10-19'],[1,3,7000,2,'done','10-29','10-18'],
+[2,6,2200,3,'pend','11-17','10-21'],[3,2,520,0,'reject','11-07','10-20'],[4,5,2800,1,'pass','11-19','10-20'],[5,7,360,2,'ship','11-08','10-19'],
+[0,1,1600,3,'prod','11-12','10-21'],[1,4,5200,0,'done','11-01','10-18'],[2,0,1300,1,'draft','11-20','10-21'],[3,6,2600,2,'pend','11-18','10-21'],
+[4,7,420,3,'pass','11-21','10-20'],[5,2,700,0,'ship','11-09','10-19'],[0,3,6000,1,'done','11-02','10-18'],[1,5,3200,2,'back','11-15','10-20'],
+[2,4,3800,3,'prod','11-14','10-21'],[3,1,1400,0,'done','11-05','10-19'],[4,6,2000,1,'draft','11-22','10-21'],[5,0,1100,2,'pend','11-20','10-21'],
+[0,4,4100,3,'pass','11-16','10-20'],[1,2,480,0,'ship','11-10','10-19'],[2,3,7500,1,'done','11-03','10-18'],[3,7,380,2,'back','11-18','10-21']];
+var orderSeq=1081,orders=[];
+for(var i=0;i<RAW.length;i++){(function(i){
+var r=RAW[i],p=PRODUCTS[r[1]];
+orders.push({id:'o'+i,no:'SO-20261021-'+pad(1042+i,4),customer:CUSTOMERS[r[0]],product:p.name,spec:p.spec,mat:p.mat,sur:p.sur,price:p.price,qty:r[2],amount:+(p.price*r[2]).toFixed(2),salesman:SALES[r[3]],status:r[4],due:'2026-'+r[5],createdAt:'2026-'+r[6],remark:'',quote:null,dispatch:null,qc:null,ship:null,hist:[{t:'2026-'+r[6]+' '+pad(9+i%8)+':'+pad(6+i*7%50),txt:'订单创建，业务员 '+SALES[r[3]]+' 录入'}]});
+})(i)}
+function getOrder(id){for(var i=0;i<orders.length;i++)if(orders[i].id===id)return orders[i];return null}
+var quoteSeq=2109,quotes=[];
+function calcQuote(o){var p=o.price,mat=+(p*0.42).toFixed(2),proc=+(p*0.16).toFixed(2),sur=+(p*0.12).toFixed(2),pack=+(p*0.05).toFixed(2),oth=+(p*0.03).toFixed(2),cost=+(mat+proc+sur+pack+oth).toFixed(2),gp=+(((p-cost)/p)*100).toFixed(2);
+return {mat:mat,proc:proc,sur:sur,pack:pack,oth:oth,cost:cost,price:p,gp:gp,matT:+(mat*o.qty).toFixed(2),procT:+(proc*o.qty).toFixed(2),surT:+(sur*o.qty).toFixed(2),packT:+(pack*o.qty).toFixed(2),othT:+(oth*o.qty).toFixed(2),costT:+(cost*o.qty).toFixed(2),totalT:+(p*o.qty).toFixed(2)}}
+function quoteOf(o){for(var i=0;i<quotes.length;i++)if(quotes[i].oid===o.id)return quotes[i];return null}
+for(var qi=0;qi<orders.length;qi++){(function(i){var o=orders[i];if(o.status==='draft')return;var c=calcQuote(o),q={id:'q'+i,no:'QT-20261021-'+(++quoteSeq),oid:o.id,orderNo:o.no,customer:o.customer,product:o.product,qty:o.qty,calc:c,status:o.status==='pend'?'待确认':'已确认',by:o.salesman,time:'2026-10-21 '+pad(9+i%9)+':'+pad(11+i%44)};quotes.push(q);o.quote=q})(qi)}
+var cap={};
+for(var wi=0;wi<WORKSHOPS.length;wi++)cap[WORKSHOPS[wi]]={total:400,used:168+wi*26,out:860+wi*55};
+var dispSeq=3019,disps=[];
+(function(){var n=0;for(var i=0;i<orders.length;i++){var o=orders[i];if(o.status!=='prod'&&o.status!=='ship'&&o.status!=='done'&&o.status!=='back')continue;
+var w=WORKSHOPS[n%3],d={id:'d'+n,no:'DG-20261021-'+(++dispSeq),oid:o.id,orderNo:o.no,customer:o.customer,product:o.product,qty:o.qty,ws:w,team:TEAMS[(n+1)%5],eq:EQUIPS[n%6],hours:8+(n%3)*4,plan:'2026-11-'+pad(4+n%12),status:o.status==='done'?'已完工':'进行中',by:'邱成',time:'2026-10-21 '+pad(8+n%6)+':'+pad(7+n%51)};
+disps.push(d);o.dispatch=d;cap[w].used=Math.min(cap[w].total,cap[w].used+d.hours);n++}})();
+var qcSeq=4017,qcs=[];
+(function(){var n=0;for(var i=0;i<orders.length;i++){var o=orders[i];if(o.status!=='prod'&&o.status!=='ship'&&o.status!=='done'&&o.status!=='back')continue;
+var v=(o.status==='prod'&&n%2===0)?'待检':(n%9===0?'返工':'合格');
+var q={id:'c'+n,no:'QC-20261021-'+(++qcSeq),oid:o.id,orderNo:o.no,product:o.product,batch:'B26'+pad(n+1,3),qty:o.qty,ok:v==='合格'?o.qty:0,rework:v==='返工'?o.qty:0,scrap:0,verdict:v,insp:INSPECTORS[n%3],time:'2026-10-21 '+pad(8+n%9)+':'+pad(12+n%43),reworkNo:''};
+qcs.push(q);o.qc=q;n++}})();
+var shipSeq=5013,ships=[];
+function trackNo(i){return ['HT','SD','LY','JT','AS'][i%5]+pad(708200000+i*137,9)}
+(function(){var n=0;for(var i=0;i<orders.length;i++){var o=orders[i];if(o.status!=='ship'&&o.status!=='done')continue;
+var s={id:'s'+n,no:'FH-20261021-'+(++shipSeq),oid:o.id,orderNo:o.no,customer:o.customer,product:o.product,qty:o.qty,logi:LOGI[n%5],track:trackNo(n),time:'2026-10-'+pad(19+n%3)+' '+pad(9+n%8)+':'+pad(6+n%48),status:'已签收'};
+ships.push(s);o.ship=s;n++}})();
+var msgSeq=210;
+var msgs=[
+{id:'m1',k:'审批',title:'销售订单 SO-20261021-1042 待审核',body:'梁芳提交的「不锈钢合页 1200 件」已进入审批队列，等待销售经理复核。',time:'2026-10-21 09:12',read:false},
+{id:'m2',k:'报价',title:'成均AI 智能报价已生成',body:'铭泰贸易的「三节钢珠导轨」报价完成，参考毛利率 22.0%，可一键推送客户。',time:'2026-10-21 09:31',read:false},
+{id:'m3',k:'生产',title:'二车间 CNC-01 排产提醒',body:'11 月 9 日计划负荷已达 92%，请确认是否将部分订单转至 CNC-03。',time:'2026-10-21 09:46',read:false},
+{id:'m4',k:'质检',title:'批次 B26004 首检结果',body:'检验员 何丽 完成首检：合格 600 件，外观无划伤，尺寸公差在允许区间内。',time:'2026-10-21 10:05',read:true},
+{id:'m5',k:'发货',title:'宏发门窗 发货完成',body:'恒通速运 HT708200274 已揽收，预计 11 月 3 日送达。',time:'2026-10-21 10:22',read:true},
+{id:'m6',k:'审批',title:'订单 SO-20261021-1063 已被驳回',body:'驳回原因：交期与本批冲压产能冲突，建议拆分两批交付。',time:'2026-10-21 10:40',read:true},
+{id:'m7',k:'系统',title:'成均AI 交期优化提示',body:'检测到多张订单交期集中在 11 月 12 日，建议提前释放冲压产能。',time:'2026-10-21 11:18',read:true}];
+var msgPool=[
+{k:'审批',title:'销售订单等待审核',body:'新的订单提交到审批队列，请在销售订单模块处理。'},
+{k:'报价',title:'成均AI 成本模型已刷新',body:'原材料价格指数更新，报价参考毛利率已按最新铜材、锌合金行情重算。'},
+{k:'生产',title:'车间产能占用提示',body:'冲压车间剩余产能低于日常需求量，建议调整排产顺序。'},
+{k:'质检',title:'返工单进度提醒',body:'返工批次完成表处，等待复检确认。'},
+{k:'发货',title:'物流节点更新',body:'盛达物流单号已更新运输节点，货物到达区域中转站。'}];
+var curMod='home',prevMod='home';
+var state={page:1,per:8,filter:{status:'',customer:'',from:'',to:'',kw:''}};
+var content=$('#content');
+function toast(text,type){var d=document.createElement('div');d.className='toast'+(type?' '+type:'');
+var t=type==='err'?'操作未通过':(type==='warn'?'请注意':'操作成功');
+d.innerHTML='<b>'+t+'</b><span>'+esc(text)+'</span>';$('#toasts').appendChild(d);
+setTimeout(function(){d.parentNode&&d.parentNode.removeChild(d)},2600)}
+function closeDrawer(){$('#drawer').classList.remove('on');$('#drawerMask').classList.remove('on')}
+function closeModal(){$('#modal').classList.remove('on');$('#modalMask').classList.remove('on')}
+function openModal(title,body,foot){$('#mdTitle').textContent=title;$('#modalBody').innerHTML=body;$('#modalFoot').innerHTML=foot||'';
+$('#modal').classList.add('on');$('#modalMask').classList.add('on')}
+function badges(){var pend=0,i,unread=0;
+for(i=0;i<orders.length;i++)if(orders[i].status==='pend'||orders[i].status==='draft')pend++;
+for(i=0;i<msgs.length;i++)if(!msgs[i].read)unread++;
+$('#cntOrd').textContent=pend;$('#cntMsg').textContent=unread||'';
+$('#bellDot').className='dot'+(unread?' on':'')}
+function paintNav(){$$('#nav a').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-mod')===curMod)})}
+var MODNAME={home:'工作台',orders:'销售订单',quote:'智能报价',dispatch:'生产派工',qc:'质检记录',ship:'发货管理',msg:'消息中心'};
+function paintCrumb(){var h='<a data-act="go" data-mod="home">工作台</a>';
+if(curMod!=='home'){h+='<span class="sep">/</span><span class="now">'+MODNAME[curMod]+'</span>';
+if(prevMod&&prevMod!==curMod)h+='<button class="bk" data-act="back">← 返回'+MODNAME[prevMod]+'</button>'}
+$('#crumb').innerHTML=h}
+function go(mod){if(mod===curMod)return;prevMod=curMod;curMod=mod;state.page=1;render();paintNav();paintCrumb();badges();window.scrollTo(0,0)}
+function footHTML(){return '<div class="foot"><a data-act="help">使用帮助</a><a data-act="nav" data-mod="msg">审批规则说明</a><span>实施成效：报价出单效率与订单准交率持续提升，营收保持稳步增长。</span><span class="srv">成均AI · 双丰五金 生产运营后台</span></div>'}
+function capRowsHTML(){
+return WORKSHOPS.map(function(w,i){var c=cap[w],left=c.total-c.used,d=disps.filter(function(x){return x.ws===w&&x.status==='进行中'}).length;
+return '<tr class="flat"><td>'+esc(w)+'</td><td>'+esc(TEAMS[i===1?2:i===2?4:0])+'</td><td class="num r">'+d+'</td><td class="num r">'+c.used+' / '+c.total+'</td><td class="num r b">'+left+'</td><td class="num r">'+num(c.out)+'</td></tr>'}).join('')}
+function renderHome(){
+var pend=orders.filter(function(o){return o.status==='pend'||o.status==='draft'}).slice(0,6);
+var rows=pend.map(function(o){var op=o.status==='draft'?'<button class="btn mini soft" data-act="submit-review" data-id="'+o.id+'">提交审核</button>':'<button class="btn mini ok" data-act="approve" data-id="'+o.id+'">通过</button>';
+return '<tr data-act="row" data-id="'+o.id+'"><td class="num">'+o.no+'</td><td>'+esc(o.customer)+'</td><td>'+esc(o.product)+'</td><td class="num r">'+num(o.qty)+'</td><td class="num r b">'+num(o.amount)+'</td><td>'+esc(o.salesman)+'</td><td>'+bd(o.status)+'</td><td><div class="ops">'+op+'<button class="btn mini ghost" data-act="row" data-id="'+o.id+'">详情</button></div></td></tr>'}).join('');
+if(!rows)rows='<tr class="flat"><td colspan="8" class="muted">当前没有待审批的订单</td></tr>';
+var recent=msgs.slice(0,5).map(function(m){return '<li class="'+(m.read?'':'un')+'" data-act="nav" data-mod="msg"><span class="kt">'+esc(m.k)+'</span><span class="mt"><b><i></i>'+esc(m.title)+'</b><p>'+esc(m.body)+'</p><span class="tm">'+m.time+'</span></span></li>'}).join('');
+return '<div class="pghead"><h2>工作台</h2><p>双丰五金 · 全流程生产运营概览</p></div><div class="grid2">'+
+'<div class="card"><div class="cardhd"><b>待我审批</b><span class="bd amber">'+pend.length+' 单</span><span class="rt"><button class="btn mini ghost" data-act="nav" data-mod="orders">查看全部订单</button></span></div>'+
+'<div class="tw"><table class="tb"><thead><tr><th>订单号</th><th>客户</th><th>产品</th><th class="r">数量</th><th class="r">金额</th><th>业务员</th><th>状态</th><th>操作</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>'+
+'<div class="card"><div class="cardhd"><b>车间产能与今日产量</b><span class="hint">成均AI 按班次实时测算</span><span class="rt"><button class="btn mini ghost" data-act="nav" data-mod="dispatch">派工管理</button></span></div>'+
+'<div class="tw"><table class="tb"><thead><tr><th>车间</th><th>主责班组</th><th class="r">在产工单</th><th class="r">已用工时</th><th class="r">剩余工时</th><th class="r">今日产量</th></tr></thead><tbody>'+capRowsHTML()+'</tbody></table></div>'+
+'<div class="pad"><div class="stepnote">剩余工时为 0 的车间将无法再接收新派工，成均AI 会在派工时自动校验产能占用。</div></div></div></div>'+
+'<div class="card"><div class="cardhd"><b>最新动态</b><span class="hint">点击进入消息中心</span></div><ul class="mlist">'+recent+'</ul></div>'+footHTML()}
+function filteredOrders(){var f=state.filter;
+return orders.filter(function(o){
+if(f.status&&o.status!==f.status)return false;
+if(f.customer&&o.customer!==f.customer)return false;
+if(f.from&&o.createdAt<f.from)return false;
+if(f.to&&o.createdAt>f.to)return false;
+if(f.kw){var k=f.kw.toLowerCase(),s=(o.no+o.customer+o.product+o.spec+o.salesman+o.mat).toLowerCase();if(s.indexOf(k)<0)return false}
+return true}).sort(function(a,b){return a.createdAt===b.createdAt?(a.no<b.no?1:-1):(a.createdAt<b.createdAt?1:-1)})}
+function renderOrders(){var f=state.filter;
+return '<div class="pghead"><h2>销售订单</h2><p>订单录入 · 审批 · 报价 · 派工全链路</p></div><div class="card">'+
+'<div class="bar"><label>状态<select id="fStatus">'+optStatus(f.status,'全部状态')+'</select></label>'+
+'<label>客户<select id="fCustomer">'+optList(CUSTOMERS,f.customer,'全部客户')+'</select></label>'+
+'<label>下单日期<input type="date" id="fFrom" value="'+f.from+'"> 至 <input type="date" id="fTo" value="'+f.to+'"></label>'+
+'<label class="grow">关键词<input type="text" id="kw" value="'+esc(f.kw)+'" placeholder="订单号 / 客户 / 产品 / 规格"></label>'+
+'<button class="btn ghost" data-act="reset-filter">重置筛选</button><button class="btn" data-act="new-order">+ 新建订单</button></div>'+
+'<div id="otable"></div></div>'+footHTML()}
+function renderOrderTable(){
+var list=filteredOrders(),per=state.per,total=list.length,pages=Math.max(1,Math.ceil(total/per));
+if(state.page>pages)state.page=pages;
+var rows=list.slice((state.page-1)*per,state.page*per).map(function(o){
+var ops='<button class="btn mini ghost" data-act="quote" data-id="'+o.id+'">报价</button>';
+if(o.status==='pass'||o.status==='pend')ops+='<button class="btn mini soft" data-act="dispatch-open" data-id="'+o.id+'">派工</button>';
+if(o.status==='prod')ops+='<button class="btn mini ok" data-act="ship-do" data-id="'+o.id+'">发货</button>';
+return '<tr data-act="row" data-id="'+o.id+'"><td class="num">'+o.no+'</td><td>'+esc(o.customer)+'</td><td>'+esc(o.product)+'</td><td class="muted sm">'+esc(o.spec)+'</td><td class="muted sm">'+esc(o.mat)+'</td><td class="muted sm">'+esc(o.sur)+'</td><td class="num r">'+num(o.qty)+'</td><td class="num r">'+d2(o.price)+'</td><td class="num r b">'+num(o.amount)+'</td><td class="num">'+o.due+'</td><td>'+esc(o.salesman)+'</td><td>'+bd(o.status)+'</td><td><div class="ops">'+ops+'</div></td></tr>'}).join('');
+if(!rows)rows='<tr class="flat"><td colspan="13" class="muted">没有符合条件的订单，请调整筛选条件</td></tr>';
+var pager='<div class="pager">共 <b>'+total+'</b> 条记录 · 第 '+state.page+' / '+pages+' 页<span class="sp"><button class="pg" data-act="page" data-p="'+(state.page-1)+'"'+(state.page<=1?' disabled':'')+'>上一页</button>';
+for(var i=1;i<=pages;i++)pager+='<button class="pg'+(i===state.page?' on':'')+'" data-act="page" data-p="'+i+'">'+i+'</button>';
+pager+='<button class="pg" data-act="page" data-p="'+(state.page+1)+'"'+(state.page>=pages?' disabled':'')+'>下一页</button></span></div>';
+$('#otable').innerHTML='<div class="tw"><table class="tb"><thead><tr><th>订单号</th><th>客户</th><th>产品</th><th>规格</th><th>材质</th><th>表面处理</th><th class="r">数量</th><th class="r">单价</th><th class="r">金额</th><th>交期</th><th>业务员</th><th>状态</th><th>操作</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+pager}
+function renderQuote(){
+var rows=quotes.slice().reverse().map(function(q){var c=q.calc;
+return '<tr class="flat"><td class="num">'+q.no+'</td><td class="num sm">'+q.orderNo+'</td><td>'+esc(q.customer)+'</td><td>'+esc(q.product)+'</td><td class="num r">'+num(q.qty)+'</td><td class="num r">'+money(c.mat)+'</td><td class="num r">'+money(c.proc)+'</td><td class="num r">'+money(c.sur)+'</td><td class="num r">'+money(c.pack)+'</td><td class="num r">'+money(c.cost)+'</td><td class="num r">'+d2(c.price)+'</td><td class="num r b">'+d2(c.gp)+'%</td><td><span class="bd '+(q.status==='已确认'?'green':'amber')+'">'+q.status+'</span></td><td><div class="ops"><button class="btn mini ghost" data-act="quote" data-id="'+q.oid+'">明细</button><button class="btn mini soft" data-act="quote-confirm" data-id="'+q.oid+'">推送客户</button></div></td></tr>'}).join('');
+if(!rows)rows='<tr class="flat"><td colspan="14" class="muted">暂无报价单</td></tr>';
+return '<div class="pghead"><h2>智能报价</h2><p>成均AI 智能报价 · 材料／冲压／表处／包装成本自动拆解</p></div><div class="card">'+
+'<div class="cardhd"><b>报价单列表</b><span class="hint">共 '+quotes.length+' 份</span><span class="rt"><button class="btn" data-act="quote-pick">+ 生成报价单</button></span></div>'+
+'<div class="tw"><table class="tb"><thead><tr><th>报价单号</th><th>关联订单</th><th>客户</th><th>产品</th><th class="r">数量</th><th class="r">材料</th><th class="r">冲压</th><th class="r">表处</th><th class="r">包装</th><th class="r">单件成本</th><th class="r">单价</th><th class="r">毛利率</th><th>状态</th><th>操作</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+'<div class="pad"><div class="stepnote">成本模型：材料 42% · 冲压加工 16% · 表面处理 12% · 包装 5% · 辅料与损耗 3%，按成均AI 当前原材料指数动态换算。</div></div></div>'+footHTML()}
+function renderDispatch(){
+var rows=disps.slice().reverse().map(function(d){
+return '<tr class="flat"><td class="num">'+d.no+'</td><td class="num sm">'+d.orderNo+'</td><td>'+esc(d.customer)+'</td><td>'+esc(d.product)+'</td><td class="num r">'+num(d.qty)+'</td><td>'+esc(d.ws)+'</td><td>'+esc(d.team)+'</td><td class="muted sm">'+esc(d.eq)+'</td><td class="num r">'+d.hours+'</td><td class="num">'+d.plan+'</td><td><span class="bd '+(d.status==='已完工'?'teal':'indigo')+'">'+d.status+'</span></td><td>'+esc(d.by)+'</td></tr>'}).join('');
+if(!rows)rows='<tr class="flat"><td colspan="12" class="muted">暂无派工单</td></tr>';
+var crows=WORKSHOPS.map(function(w){var c=cap[w];
+return '<tr class="flat"><td>'+esc(w)+'</td><td class="num r">'+c.total+'</td><td class="num r">'+c.used+'</td><td class="num r b">'+(c.total-c.used)+'</td><td class="num r">'+Math.round(c.used/c.total*100)+'%</td><td class="num r">'+num(c.out)+'</td></tr>'}).join('');
+return '<div class="pghead"><h2>生产派工</h2><p>车间主任 邱成 · 班组与设备排产</p></div>'+
+'<div class="card"><div class="cardhd"><b>车间产能占用</b><span class="hint">单位：工时 / 今日产量：件</span></div><div class="tw"><table class="tb"><thead><tr><th>车间</th><th class="r">日产能</th><th class="r">已占用</th><th class="r">剩余</th><th class="r">负荷率</th><th class="r">今日产量</th></tr></thead><tbody>'+crows+'</tbody></table></div></div>'+
+'<div class="card"><div class="cardhd"><b>派工单</b><span class="hint">共 '+disps.length+' 张</span><span class="rt"><button class="btn" data-act="dispatch-new">+ 新建派工</button></span></div>'+
+'<div class="tw"><table class="tb"><thead><tr><th>派工单号</th><th>订单号</th><th>客户</th><th>产品</th><th class="r">数量</th><th>车间</th><th>班组</th><th>设备</th><th class="r">工时</th><th>计划完成</th><th>状态</th><th>派工人</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>'+footHTML()}
+function renderQc(){
+var rows=qcs.slice().reverse().map(function(q){
+var cls=q.verdict==='合格'?'green':(q.verdict==='待检'?'amber':(q.verdict==='报废'?'gray':'red'));
+var ops=q.verdict==='待检'?'<div class="ops"><button class="btn mini ok" data-act="qc-pass" data-id="'+q.id+'">合格</button><button class="btn mini danger" data-act="qc-rework" data-id="'+q.id+'">返工</button><button class="btn mini ghost" data-act="qc-scrap" data-id="'+q.id+'">报废</button></div>':(q.reworkNo?'<span class="num sm muted">'+q.reworkNo+'</span>':'<span class="muted sm">已完成判定</span>');
+return '<tr class="flat"><td class="num">'+q.no+'</td><td class="num sm">'+q.orderNo+'</td><td>'+esc(q.product)+'</td><td class="num">'+q.batch+'</td><td class="num r">'+num(q.qty)+'</td><td class="num r">'+num(q.ok)+'</td><td class="num r">'+num(q.rework)+'</td><td class="num r">'+num(q.scrap)+'</td><td><span class="bd '+cls+'">'+q.verdict+'</span></td><td>'+esc(q.insp)+'</td><td class="num sm">'+q.time+'</td><td>'+ops+'</td></tr>'}).join('');
+if(!rows)rows='<tr class="flat"><td colspan="12" class="muted">暂无质检记录</td></tr>';
+var pending=qcs.filter(function(q){return q.verdict==='待检'}).length;
+return '<div class="pghead"><h2>质检记录</h2><p>首检 / 巡检 / 终检 · 合格、返工与报废判定</p></div><div class="card">'+
+'<div class="cardhd"><b>检验批次</b><span class="bd amber">'+pending+' 批待检</span><span class="rt"><button class="btn ghost" data-act="nav" data-mod="dispatch">查看派工</button></span></div>'+
+'<div class="tw"><table class="tb"><thead><tr><th>质检单号</th><th>订单号</th><th>产品</th><th>批次</th><th class="r">送检数</th><th class="r">合格</th><th class="r">返工</th><th class="r">报废</th><th>判定</th><th>检验员</th><th>检验时间</th><th>操作</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+'<div class="pad"><div class="stepnote">判定为「返工」时会自动生成返工单并写入订单轨迹，返工完成后可在生产派工模块重新排产。</div></div></div>'+footHTML()}
+function renderShip(){
+var wait=orders.filter(function(o){return o.status==='prod'});
+var wrows=wait.map(function(o){return '<tr class="flat"><td class="num">'+o.no+'</td><td>'+esc(o.customer)+'</td><td>'+esc(o.product)+'</td><td class="num r">'+num(o.qty)+'</td><td class="num">'+o.due+'</td><td>'+bd(o.status)+'</td><td><button class="btn mini ok" data-act="ship-do" data-id="'+o.id+'">生成发货单</button></td></tr>'}).join('');
+if(!wrows)wrows='<tr class="flat"><td colspan="7" class="muted">没有待发货的订单</td></tr>';
+var srows=ships.slice().reverse().map(function(s){return '<tr class="flat"><td class="num">'+s.no+'</td><td class="num sm">'+s.orderNo+'</td><td>'+esc(s.customer)+'</td><td>'+esc(s.product)+'</td><td class="num r">'+num(s.qty)+'</td><td>'+esc(s.logi)+'</td><td class="num">'+s.track+'</td><td class="num sm">'+s.time+'</td><td><span class="bd blue">'+s.status+'</span></td></tr>'}).join('');
+if(!srows)srows='<tr class="flat"><td colspan="9" class="muted">暂无发货记录</td></tr>';
+return '<div class="pghead"><h2>发货管理</h2><p>发货单生成 · 物流单号回填 · 状态流转</p></div>'+
+'<div class="card"><div class="cardhd"><b>待发货</b><span class="bd amber">'+wait.length+' 单</span><span class="hint">点击生成发货单后自动流转为「已发货」</span></div>'+
+'<div class="tw"><table class="tb"><thead><tr><th>订单号</th><th>客户</th><th>产品</th><th class="r">数量</th><th>交期</th><th>状态</th><th>操作</th></tr></thead><tbody>'+wrows+'</tbody></table></div></div>'+
+'<div class="card"><div class="cardhd"><b>发货记录</b><span class="hint">共 '+ships.length+' 单</span></div>'+
+'<div class="tw"><table class="tb"><thead><tr><th>发货单号</th><th>订单号</th><th>客户</th><th>产品</th><th class="r">数量</th><th>物流公司</th><th>物流单号</th><th>发货时间</th><th>状态</th></tr></thead><tbody>'+srows+'</tbody></table></div></div>'+footHTML()}
+function renderMsg(){
+var unread=msgs.filter(function(m){return !m.read}).length;
+var items=msgs.map(function(m){return '<li class="'+(m.read?'':'un')+'" data-act="msg-read" data-id="'+m.id+'"><span class="kt">'+esc(m.k)+'</span><span class="mt"><b><i></i>'+esc(m.title)+'</b><p>'+esc(m.body)+'</p><span class="tm">'+m.time+'</span></span></li>'}).join('');
+return '<div class="pghead"><h2>消息中心</h2><p>审批通知 · 生产提醒 · 成均AI 优化建议</p></div><div class="card">'+
+'<div class="cardhd"><b>全部消息</b><span class="bd '+(unread?'red':'gray')+'">'+unread+' 条未读</span><span class="rt"><button class="btn ghost" data-act="msg-allread">全部标为已读</button><button class="btn" data-act="nav" data-mod="orders">去处理订单</button></span></div>'+
+'<ul class="mlist">'+items+'</ul></div>'+footHTML()}
+function render(){var map={home:renderHome,orders:renderOrders,quote:renderQuote,dispatch:renderDispatch,qc:renderQc,ship:renderShip,msg:renderMsg};
+content.innerHTML=(map[curMod]||renderHome)();
+if(curMod==='orders')renderOrderTable();
+badges()}
+function drawerHTML(o){
+var q=o.quote,d=o.dispatch,c=o.qc,s=o.ship;
+var steps=[{k:'draft',t:'草稿'},{k:'pend',t:'待审核'},{k:'pass',t:'已通过'},{k:'prod',t:'生产中'},{k:'ship',t:'已发货'},{k:'done',t:'已完成'}];
+var curIdx=-1,i;
+for(i=0;i<steps.length;i++)if(steps[i].k===o.status)curIdx=i;
+var flow=steps.map(function(f,j){var cls=(curIdx>=0&&j<curIdx)?'st done':(j===curIdx?'st on':'st');
+var x='<span class="'+cls+'">'+f.t+'</span>';return j<steps.length-1?x+'<span class="ar">›</span>':x}).join('');
+var h='<div class="sec">基本信息</div><dl class="dl">'+
+'<dt>订单号</dt><dd class="num">'+o.no+'</dd><dt>状态</dt><dd>'+bd(o.status)+'</dd>'+
+'<dt>客户</dt><dd>'+esc(o.customer)+'</dd><dt>业务员</dt><dd>'+esc(o.salesman)+'</dd>'+
+'<dt>产品</dt><dd>'+esc(o.product)+'</dd><dt>规格</dt><dd>'+esc(o.spec)+'</dd>'+
+'<dt>材质</dt><dd>'+esc(o.mat)+'</dd><dt>表面处理</dt><dd>'+esc(o.sur)+'</dd>'+
+'<dt>数量</dt><dd class="num">'+num(o.qty)+' 件</dd><dt>单价</dt><dd class="num">'+money(o.price)+'</dd>'+
+'<dt>订单金额</dt><dd class="num b">'+money(o.amount)+'</dd><dt>交期</dt><dd class="num">'+o.due+'</dd>'+
+'<dt>下单日期</dt><dd class="num">'+o.createdAt+'</dd><dt>车间主任</dt><dd>邱成</dd></dl>'+
+'<div class="sec">状态流转</div><div class="flow">'+flow+'</div>';
+if(q)h+='<div class="sec">关联报价单</div><table class="mtb"><thead><tr><th>报价单号</th><th class="r">单件成本</th><th class="r">单价</th><th class="r">毛利率</th><th>状态</th></tr></thead><tbody><tr><td class="num">'+q.no+'</td><td class="num r">'+money(q.calc.cost)+'</td><td class="num r">'+money(q.calc.price)+'</td><td class="num r b">'+d2(q.calc.gp)+'%</td><td><span class="bd '+(q.status==='已确认'?'green':'amber')+'">'+q.status+'</span></td></tr></tbody></table>';
+if(d)h+='<div class="sec">关联派工单</div><dl class="dl"><dt>派工单号</dt><dd class="num">'+d.no+'</dd><dt>状态</dt><dd>'+esc(d.status)+'</dd><dt>车间</dt><dd>'+esc(d.ws)+'</dd><dt>班组</dt><dd>'+esc(d.team)+'</dd><dt>设备</dt><dd>'+esc(d.eq)+'</dd><dt>计划工时</dt><dd class="num">'+d.hours+' 小时</dd><dt>计划完成</dt><dd class="num">'+d.plan+'</dd><dt>派工人</dt><dd>'+esc(d.by)+'</dd></dl>';
+if(c){h+='<div class="sec">关联质检记录</div><dl class="dl"><dt>质检单号</dt><dd class="num">'+c.no+'</dd><dt>批次</dt><dd class="num">'+c.batch+'</dd><dt>合格</dt><dd class="num">'+num(c.ok)+'</dd><dt>返工</dt><dd class="num">'+num(c.rework)+'</dd><dt>报废</dt><dd class="num">'+num(c.scrap)+'</dd><dt>判定</dt><dd><span class="bd '+(c.verdict==='合格'?'green':(c.verdict==='待检'?'amber':(c.verdict==='报废'?'gray':'red')))+'">'+c.verdict+'</span></dd><dt>检验员</dt><dd>'+esc(c.insp)+'</dd><dt>时间</dt><dd class="num sm">'+c.time+'</dd></dl>';
+if(c.reworkNo)h+='<div class="stepnote">已生成返工单：<span class="num">'+c.reworkNo+'</span>，返工批次重新进入表处工序。</div>'}
+if(s)h+='<div class="sec">关联发货单</div><dl class="dl"><dt>发货单号</dt><dd class="num">'+s.no+'</dd><dt>物流公司</dt><dd>'+esc(s.logi)+'</dd><dt>物流单号</dt><dd class="num">'+s.track+'</dd><dt>发货时间</dt><dd class="num sm">'+s.time+'</dd></dl>';
+h+='<div class="sec">审批与操作轨迹</div><ul class="tl">'+o.hist.slice().reverse().map(function(x){return '<li><b>'+esc(x.txt)+'</b><span class="tm">'+x.t+'</span></li>'}).join('')+'</ul>';
+return h}
+function drawerFootHTML(o){var h='';
+if(o.status==='draft')h+='<button class="btn" data-act="submit-review" data-id="'+o.id+'">提交审核</button>';
+if(o.status==='pend')h+='<button class="btn ok" data-act="approve" data-id="'+o.id+'">审核通过</button><button class="btn danger" data-act="reject" data-id="'+o.id+'">驳回</button>';
+if(o.status==='pass')h+='<button class="btn" data-act="dispatch-open" data-id="'+o.id+'">安排派工</button>';
+if(o.status==='prod')h+='<button class="btn soft" data-act="qc-new" data-id="'+o.id+'">送检</button><button class="btn ok" data-act="ship-do" data-id="'+o.id+'">生成发货单</button>';
+h+='<button class="btn ghost" data-act="quote" data-id="'+o.id+'">成均AI 智能报价</button><button class="btn ghost" data-act="close-drawer">关闭</button>';
+return h}
+function openDrawer(id){var o=getOrder(id);if(!o)return;
+$('#drTitle').innerHTML='订单详情 <span class="num" style="font-size:12px;color:#7b8aa1">'+o.no+'</span>';
+$('#drawerBody').innerHTML=drawerHTML(o);$('#drawerFoot').innerHTML=drawerFootHTML(o);
+$('#drawer').classList.add('on');$('#drawerMask').classList.add('on')}
+function refreshDrawer(id){var o=getOrder(id);if(o&&$('#drawer').classList.contains('on'))openDrawer(id);render()}
+function openNewOrder(){
+var h='<div class="frow"><label>客户<em>*</em></label><select id="nc">'+CUSTOMERS.map(function(c,i){return '<option value="'+i+'">'+esc(c)+'</option>'}).join('')+'</select></div>'+
+'<div class="frow"><label>产品<em>*</em></label><select id="np">'+PRODUCTS.map(function(p,i){return '<option value="'+i+'">'+esc(p.name)+' · '+esc(p.spec)+'</option>'}).join('')+'</select></div>'+
+'<div class="frow"><label>数量<em>*</em></label><input type="number" id="nq" min="1" step="10" value="1000"><span class="hint">件</span></div>'+
+'<div class="frow"><label>交期<em>*</em></label><input type="date" id="nd" value="2026-11-28"></div>'+
+'<div class="frow"><label>业务员</label><select id="ns">'+SALES.map(function(s,i){return '<option value="'+i+'">'+esc(s)+'</option>'}).join('')+'</select></div>'+
+'<div class="frow"><label>备注</label><input type="text" id="nr" placeholder="交期 / 包装 / 表面处理补充"></div>'+
+'<div class="calcbar">成均AI 预估金额 <b id="namt">¥12,500.00</b><span class="hint">单价随产品联动，数量变更实时重算</span></div><div class="errline" id="nerr"></div>';
+openModal('新建销售订单',h,'<button class="btn ghost" data-act="close-modal">取消</button><button class="btn" data-act="create-order">保存并提交审核</button>');
+calcNewOrder()}
+function calcNewOrder(){var pi=$('#np')?+$('#np').value:0,qty=$('#nq')?+$('#nq').value||0:0,p=PRODUCTS[pi]||PRODUCTS[0],el=$('#namt');if(el)el.textContent=money(p.price*qty)}
+function createOrder(){
+var ci=+$('#nc').value,pi=+$('#np').value,qty=+$('#nq').value,due=$('#nd').value,si=+$('#ns').value,err=$('#nerr');
+if(!due){err.textContent='请选择交期日期';return}
+if(!qty||qty<=0){err.textContent='数量必须大于 0';return}
+if(qty>200000){err.textContent='单笔订单数量请控制在 200000 件以内';return}
+if(due<'2026-10-22'){err.textContent='交期不得早于下单日次日（2026-10-22）';return}
+err.textContent='';
+var p=PRODUCTS[pi];orderSeq++;
+var o={id:'o'+orderSeq+'x',no:'SO-20261021-'+pad(orderSeq,4),customer:CUSTOMERS[ci],product:p.name,spec:p.spec,mat:p.mat,sur:p.sur,price:p.price,qty:qty,amount:+(p.price*qty).toFixed(2),salesman:SALES[si],status:'pend',due:due,createdAt:'2026-10-21',remark:$('#nr').value||'',quote:null,dispatch:null,qc:null,ship:null,hist:[{t:'2026-10-21 14:'+pad(10+orders.length%40),txt:'订单创建，业务员 '+SALES[si]+' 录入并提交审核'}]};
+orders.unshift(o);closeModal();
+toast('订单 '+o.no+' 已创建，状态为待审核');
+msgs.unshift({id:'m'+(++msgSeq),k:'审批',title:'新订单 '+o.no+' 待审核',body:CUSTOMERS[ci]+' 的「'+p.name+' '+num(qty)+' 件」已提交，等待销售经理复核。',time:'2026-10-21 14:'+pad(10+orders.length%40),read:false});
+if(curMod!=='orders'){prevMod=curMod;curMod='orders';paintNav();paintCrumb()}
+state.filter={status:'',customer:'',from:'',to:'',kw:''};state.page=1;render()}
+function quoteModalHTML(o,c){
+return '<div class="frow"><label>关联订单</label><div class="num sm">'+o.no+' · '+esc(o.customer)+'</div></div>'+
+'<div class="frow"><label>产品</label><div class="sm">'+esc(o.product)+' · '+esc(o.spec)+' · '+esc(o.sur)+'</div></div>'+
+'<table class="mtb"><thead><tr><th>成本项</th><th class="r">单件</th><th class="r">小计（'+num(o.qty)+' 件）</th></tr></thead><tbody>'+
+'<tr><td>材料成本</td><td class="num r">'+money(c.mat)+'</td><td class="num r">'+money(c.matT)+'</td></tr>'+
+'<tr><td>冲压加工</td><td class="num r">'+money(c.proc)+'</td><td class="num r">'+money(c.procT)+'</td></tr>'+
+'<tr><td>表面处理</td><td class="num r">'+money(c.sur)+'</td><td class="num r">'+money(c.surT)+'</td></tr>'+
+'<tr><td>包装</td><td class="num r">'+money(c.pack)+'</td><td class="num r">'+money(c.packT)+'</td></tr>'+
+'<tr><td>辅料与损耗</td><td class="num r">'+money(c.oth)+'</td><td class="num r">'+money(c.othT)+'</td></tr>'+
+'<tr><td class="b">单件成本合计</td><td class="num r b">'+money(c.cost)+'</td><td class="num r b">'+money(c.costT)+'</td></tr></tbody></table>'+
+'<div class="calcbar">建议单价 <b>'+money(c.price)+'</b><span>毛利率 <b style="font-size:13px">'+d2(c.gp)+'%</b></span><span class="hint">订单总额 '+money(c.totalT)+'</span></div>'+
+'<div class="stepnote">报价由成均AI 按当前材料指数、工时单价与表面处理耗材自动测算；确认后写入报价单列表并回填订单金额。</div>'}
+function openQuote(id){var o=getOrder(id);if(!o)return;var c=calcQuote(o),exist=quoteOf(o);
+openModal('成均AI 智能报价 · '+o.no,quoteModalHTML(o,c),'<button class="btn ghost" data-act="close-modal">关闭</button>'+(exist?'<button class="btn ghost" data-act="quote-confirm" data-id="'+o.id+'">推送给客户</button>':'<button class="btn" data-act="quote-save" data-id="'+o.id+'">生成报价单</button>'))}
+function saveQuote(id){var o=getOrder(id);if(!o)return;
+if(quoteOf(o)){toast('该订单已存在报价单','warn');return}
+var c=calcQuote(o);quoteSeq++;
+var q={id:'q'+quoteSeq,no:'QT-20261021-'+quoteSeq,oid:o.id,orderNo:o.no,customer:o.customer,product:o.product,qty:o.qty,calc:c,status:'待确认',by:'成均AI',time:'2026-10-21 15:'+pad(6+quotes.length%50)};
+quotes.push(q);o.quote=q;
+o.hist.push({t:'2026-10-21 15:'+pad(6+quotes.length%50),txt:'成均AI 生成报价单 '+q.no+'，毛利率 '+d2(c.gp)+'%'});
+closeModal();toast('报价单 '+q.no+' 已生成，参考毛利率 '+d2(c.gp)+'%');
+msgs.unshift({id:'m'+(++msgSeq),k:'报价',title:'报价单 '+q.no+' 已生成',body:o.customer+' 的「'+o.product+'」报价完成，可推送给客户确认。',time:'2026-10-21 15:'+pad(6+quotes.length%50),read:false});
+refreshDrawer(o.id)}
+function dispatchModalHTML(o){
+return '<div class="frow"><label>订单</label><div class="num sm">'+o.no+' · '+esc(o.product)+' × '+num(o.qty)+'</div></div>'+
+'<div class="frow"><label>客户</label><div class="sm">'+esc(o.customer)+' · 交期 '+o.due+'</div></div>'+
+'<div class="frow"><label>车间<em>*</em></label><select id="dw">'+WORKSHOPS.map(function(w){return '<option value="'+esc(w)+'">'+esc(w)+'（剩余 '+(cap[w].total-cap[w].used)+' 工时）</option>'}).join('')+'</select></div>'+
+'<div class="frow"><label>班组<em>*</em></label><select id="dt2">'+TEAMS.map(function(t){return '<option value="'+esc(t)+'">'+esc(t)+'</option>'}).join('')+'</select></div>'+
+'<div class="frow"><label>设备<em>*</em></label><select id="de">'+EQUIPS.map(function(e){return '<option value="'+esc(e)+'">'+esc(e)+'</option>'}).join('')+'</select></div>'+
+'<div class="frow"><label>计划工时<em>*</em></label><input type="number" id="dh" min="1" max="120" step="1" value="12"><span class="hint">小时</span></div>'+
+'<div class="frow"><label>计划完成</label><input type="date" id="dd" value="2026-11-12"></div>'+
+'<div class="errline" id="derr"></div>'+
+'<div class="stepnote">提交后立即占用所选车间产能；产能不足时成均AI 会阻止派工并提示剩余工时。</div>'}
+function openDispatch(id){var o=getOrder(id);if(!o)return;
+if(o.status==='prod'||o.status==='ship'||o.status==='done'||o.status==='back'){toast('订单 '+o.no+' 已进入生产环节，无需重复派工','warn');return}
+openModal('生产派工 · '+o.no,dispatchModalHTML(o),'<button class="btn ghost" data-act="close-modal">取消</button><button class="btn" data-act="dispatch-do" data-id="'+o.id+'">确认派工</button>')}
+function doDispatch(id){var o=getOrder(id);if(!o)return;
+var w=$('#dw').value,team=$('#dt2').value,eq=$('#de').value,hours=+$('#dh').value,plan=$('#dd').value,err=$('#derr');
+if(!hours||hours<=0){err.textContent='计划工时必须大于 0';return}
+var left=cap[w].total-cap[w].used;
+if(hours>left){err.textContent='所选车间剩余工时不足（剩余 '+left+' 小时），请调整工时或更换车间';return}
+err.textContent='';dispSeq++;
+var d={id:'d'+dispSeq,no:'DG-20261021-'+dispSeq,oid:o.id,orderNo:o.no,customer:o.customer,product:o.product,qty:o.qty,ws:w,team:team,eq:eq,hours:hours,plan:plan||'2026-11-12',status:'进行中',by:'邱成',time:'2026-10-21 15:'+pad(8+disps.length%50)};
+disps.push(d);o.dispatch=d;cap[w].used=Math.min(cap[w].total,cap[w].used+hours);o.status='prod';
+o.hist.push({t:'2026-10-21 15:'+pad(8+disps.length%50),txt:'车间主任 邱成 安排派工 '+d.no+' → '+w+' / '+team+' / '+eq});
+closeModal();toast('派工单 '+d.no+' 已下达，'+w+' 剩余工时 '+(cap[w].total-cap[w].used)+' 小时');
+msgs.unshift({id:'m'+(++msgSeq),k:'生产',title:'派工单 '+d.no+' 已下达',body:o.product+' '+num(o.qty)+' 件 已排入 '+w+'，计划 '+(plan||'2026-11-12')+' 完成。',time:'2026-10-21 15:'+pad(8+disps.length%50),read:false});
+refreshDrawer(o.id)}
+function qcJudge(id,verdict){
+var q=null,i;for(i=0;i<qcs.length;i++)if(qcs[i].id===id)q=qcs[i];
+if(!q)return;
+if(q.verdict!=='待检'){toast('该批次已完成判定','warn');return}
+var o=getOrder(q.oid),now='2026-10-21 15:'+pad(12+qcs.length%40);
+if(verdict==='合格'){q.verdict='合格';q.ok=q.qty;q.rework=0;q.scrap=0;
+if(o){o.status='prod';o.hist.push({t:now,txt:'质检批次 '+q.batch+' 判定合格 '+num(q.qty)+' 件（检验员 '+q.insp+'）'})}
+toast('批次 '+q.batch+' 判定合格，'+num(q.qty)+' 件可入库')}
+else if(verdict==='返工'){qcSeq++;var rno='RG-20261021-'+qcSeq;
+q.verdict='返工';q.rework=q.qty;q.ok=0;q.reworkNo=rno;
+qcs.push({id:'r'+qcSeq,no:rno,oid:q.oid,orderNo:q.orderNo,product:q.product,batch:q.batch,qty:q.qty,ok:0,rework:q.qty,scrap:0,verdict:'返工单',insp:q.insp,time:now,reworkNo:''});
+if(o){o.status='back';o.hist.push({t:now,txt:'质检批次 '+q.batch+' 判定返工，已生成返工单 '+rno})}
+msgs.unshift({id:'m'+(++msgSeq),k:'质检',title:'返工单 '+rno+' 已生成',body:q.product+' 批次 '+q.batch+' 需返工 '+num(q.qty)+' 件，请车间重新安排表处工序。',time:now,read:false});
+toast('已生成返工单 '+rno+'，订单状态流转为返工中','warn')}
+else{q.verdict='报废';q.scrap=Math.max(1,Math.round(q.qty*0.02));q.rework=0;q.ok=q.qty-q.scrap;
+if(o)o.hist.push({t:now,txt:'质检批次 '+q.batch+' 判定报废 '+num(q.scrap)+' 件，其余让步接收'});
+toast('批次 '+q.batch+' 已登记报废 '+num(q.scrap)+' 件','warn')}
+render()}
+function openQcNew(id){var o=getOrder(id);if(!o)return;qcSeq++;
+var q={id:'c'+qcSeq,no:'QC-20261021-'+qcSeq,oid:o.id,orderNo:o.no,product:o.product,batch:'B26'+pad(qcs.length+21,3),qty:o.qty,ok:0,rework:0,scrap:0,verdict:'待检',insp:INSPECTORS[qcs.length%3],time:'2026-10-21 15:'+pad(20+qcs.length%30),reworkNo:''};
+qcs.push(q);o.qc=q;o.hist.push({t:q.time,txt:'提交送检，质检单 '+q.no+'（批次 '+q.batch+'）'});
+closeDrawer();
+if(curMod!=='qc'){prevMod=curMod;curMod='qc';paintNav();paintCrumb()}
+render();toast('已送检，质检单 '+q.no+' 等待判定')}
+function doShip(id){var o=getOrder(id);if(!o)return;
+if(o.status==='ship'||o.status==='done'){toast('订单 '+o.no+' 已发货','warn');return}
+if(o.status!=='prod'){toast('订单当前为「'+(ST[o.status]?ST[o.status].t:o.status)+'」，需在产完成后才能发货','err');return}
+shipSeq++;var idx=ships.length;
+var s={id:'s'+shipSeq,no:'FH-20261021-'+shipSeq,oid:o.id,orderNo:o.no,customer:o.customer,product:o.product,qty:o.qty,logi:LOGI[idx%5],track:trackNo(idx+11),time:'2026-10-21 16:'+pad(5+idx%50),status:'运输中'};
+ships.push(s);o.ship=s;o.status='ship';
+o.hist.push({t:s.time,txt:'生成发货单 '+s.no+'，'+s.logi+' 单号 '+s.track});
+toast('发货单 '+s.no+' 已生成，'+s.logi+' 单号 '+s.track);
+msgs.unshift({id:'m'+(++msgSeq),k:'发货',title:'订单 '+o.no+' 已发货',body:o.customer+' · '+o.product+' '+num(o.qty)+' 件 已交由 '+s.logi+'，单号 '+s.track+'。',time:s.time,read:false});
+refreshDrawer(o.id)}
+function submitReview(id){var o=getOrder(id);if(!o)return;
+if(o.status!=='draft'){toast('仅草稿订单可提交审核','warn');return}
+o.status='pend';var t='2026-10-21 16:'+pad(12+orders.length%40);
+o.hist.push({t:t,txt:'提交审核，进入销售经理审批队列'});
+toast('订单 '+o.no+' 已提交审核');
+msgs.unshift({id:'m'+(++msgSeq),k:'审批',title:'订单 '+o.no+' 已提交审核',body:o.customer+' 的「'+o.product+'」等待审批。',time:t,read:false});
+refreshDrawer(o.id)}
+function approveOrder(id){var o=getOrder(id);if(!o)return;
+if(o.status!=='pend'){toast('仅待审核订单可通过审批','warn');return}
+o.status='pass';var t='2026-10-21 16:'+pad(20+orders.length%30);
+o.hist.push({t:t,txt:'审核通过（销售经理 卢敏），可安排报价与派工'});
+toast('订单 '+o.no+' 审核通过，状态流转为已通过');
+msgs.unshift({id:'m'+(++msgSeq),k:'审批',title:'订单 '+o.no+' 审核通过',body:'可以进入派工环节，建议 '+o.customer+' 的单据优先安排冲压车间。',time:t,read:false});
+refreshDrawer(o.id)}
+function rejectOrder(id){var o=getOrder(id);if(!o)return;
+if(o.status!=='pend'){toast('仅待审核订单可驳回','warn');return}
+o.status='reject';var t='2026-10-21 16:'+pad(28+orders.length%30);
+o.hist.push({t:t,txt:'审核驳回：交期与本批冲压产能冲突，建议拆分交付'});
+toast('订单 '+o.no+' 已驳回，请与客户重新确认交期','warn');
+refreshDrawer(o.id)}
+function readMsg(id){for(var i=0;i<msgs.length;i++){if(msgs[i].id===id){
+if(msgs[i].read){toast('该消息此前已读','warn');return}
+msgs[i].read=true;render();badges();return}}}
+function allRead(){var n=0;for(var i=0;i<msgs.length;i++)if(!msgs[i].read){msgs[i].read=true;n++}
+render();badges();toast(n?'已将 '+n+' 条消息标为已读':'当前没有未读消息',n?'':'warn')}
+function openQuotePick(){
+var cand=orders.filter(function(o){return !o.quote&&o.status!=='reject'});
+if(!cand.length){toast('所有订单都已有报价单','warn');return}
+var h='<div class="frow"><label>选择订单</label><select id="qPick">'+cand.map(function(o){return '<option value="'+o.id+'">'+o.no+' · '+esc(o.customer)+' · '+esc(o.product)+'</option>'}).join('')+'</select></div>'+
+'<div class="stepnote">选定订单后，成均AI 会按材料、冲压、表面处理、包装四项成本自动测算单价与毛利率。</div>';
+openModal('选择要报价的订单',h,'<button class="btn ghost" data-act="close-modal">取消</button><button class="btn" data-act="quote-pick-go">下一步</button>')}
+function openDispatchPick(){
+var cand=orders.filter(function(o){return o.status==='pass'||o.status==='pend'});
+if(!cand.length){toast('当前没有可派工的订单','warn');return}
+var h='<div class="frow"><label>选择订单</label><select id="dPick">'+cand.map(function(o){return '<option value="'+o.id+'">'+o.no+' · '+esc(o.customer)+' · '+esc(o.product)+' × '+num(o.qty)+'</option>'}).join('')+'</select></div>'+
+'<div class="stepnote">待审核订单也可先排产，派工记录中会保留订单当时的状态。</div>';
+openModal('选择要派工的订单',h,'<button class="btn ghost" data-act="close-modal">取消</button><button class="btn" data-act="dispatch-pick-go">下一步</button>')}
+function openHelp(){
+var h='<ul class="help">'+
+'<li>左侧导航切换业务模块，面包屑可返回上一级；顶部搜索框输入订单号或客户名后回车，直接定位到销售订单列表。</li>'+
+'<li>销售订单：支持状态、客户、下单日期区间与关键词组合筛选，点击任意一行打开右侧详情抽屉。</li>'+
+'<li>审批流转：草稿 → 提交审核 → 待审核 → 审核通过／驳回；通过后订单进入已通过状态，可继续派工。</li>'+
+'<li>成均AI 智能报价：按材料、冲压加工、表面处理、包装、辅料损耗五项自动拆分成本，给出建议单价与毛利率。</li>'+
+'<li>生产派工：选择车间、班组与设备并填写计划工时，提交即占用对应车间产能，产能不足会被拦截。</li>'+
+'<li>质检记录：对「待检」批次执行合格、返工、报废判定；返工会自动生成返工单并写入订单轨迹。</li>'+
+'<li>发货管理：对待发货订单生成发货单，自动分配物流公司与物流单号，订单状态流转为已发货。</li>'+
+'<li>消息中心：审批、生产、质检、发货通知集中呈现，未读消息带红点，点击即标记为已读。</li></ul>'+
+'<div class="stepnote">本系统由 成均AI 提供，服务于 双丰五金 的销售、报价、派工、质检、发货全流程。</div>';
+openModal('使用帮助',h,'<button class="btn" data-act="close-modal">知道了</button>')}
+document.addEventListener('click',function(e){
+var t=e.target.closest?e.target.closest('[data-act]'):null;
+if(!t)return;
+var act=t.getAttribute('data-act'),id=t.getAttribute('data-id');
+if(act==='nav'){$('#umenu').classList.remove('on');go(t.getAttribute('data-mod'))}
+else if(act==='go')go(t.getAttribute('data-mod'));
+else if(act==='back')go(prevMod);
+else if(act==='row')openDrawer(id);
+else if(act==='close-drawer')closeDrawer();
+else if(act==='close-modal')closeModal();
+else if(act==='user-menu'){e.stopPropagation();$('#umenu').classList.toggle('on')}
+else if(act==='account'){$('#umenu').classList.remove('on');toast('账号与权限由成均AI 管理员统一维护')}
+else if(act==='help'){$('#umenu').classList.remove('on');openHelp()}
+else if(act==='page'){var p=+t.getAttribute('data-p');if(p<1)return;state.page=p;renderOrderTable()}
+else if(act==='reset-filter'){state.filter={status:'',customer:'',from:'',to:'',kw:''};state.page=1;render();toast('筛选条件已重置')}
+else if(act==='new-order')openNewOrder();
+else if(act==='create-order')createOrder();
+else if(act==='submit-review')submitReview(id);
+else if(act==='approve')approveOrder(id);
+else if(act==='reject')rejectOrder(id);
+else if(act==='quote')openQuote(id);
+else if(act==='quote-save')saveQuote(id);
+else if(act==='quote-confirm'){var qo=getOrder(id);
+if(qo&&qo.quote){qo.quote.status='已确认';toast('报价单 '+qo.quote.no+' 已推送客户确认');closeModal();render()}
+else toast('该订单还没有报价单，请先生成','warn')}
+else if(act==='quote-pick')openQuotePick();
+else if(act==='quote-pick-go'){var s1=$('#qPick');if(!s1)return;var o1=s1.value;closeModal();setTimeout(function(){openQuote(o1)},120)}
+else if(act==='dispatch-open')openDispatch(id);
+else if(act==='dispatch-new')openDispatchPick();
+else if(act==='dispatch-pick-go'){var s2=$('#dPick');if(!s2)return;var o2=s2.value;closeModal();setTimeout(function(){openDispatch(o2)},120)}
+else if(act==='dispatch-do')doDispatch(id);
+else if(act==='qc-pass')qcJudge(id,'合格');
+else if(act==='qc-rework')qcJudge(id,'返工');
+else if(act==='qc-scrap')qcJudge(id,'报废');
+else if(act==='qc-new')openQcNew(id);
+else if(act==='ship-do')doShip(id);
+else if(act==='msg-read')readMsg(id);
+else if(act==='msg-allread')allRead()});
+document.addEventListener('input',function(e){
+if(e.target.id==='kw'){state.filter.kw=e.target.value;state.page=1;renderOrderTable()}
+if(e.target.id==='nq'||e.target.id==='np')calcNewOrder()});
+document.addEventListener('change',function(e){
+var id=e.target.id;
+if(id==='fStatus'||id==='fCustomer'||id==='fFrom'||id==='fTo'){
+if(id==='fStatus')state.filter.status=e.target.value;
+if(id==='fCustomer')state.filter.customer=e.target.value;
+if(id==='fFrom')state.filter.from=e.target.value;
+if(id==='fTo')state.filter.to=e.target.value;
+state.page=1;renderOrderTable()}
+if(id==='np'||id==='nq')calcNewOrder()});
+document.addEventListener('keydown',function(e){
+if(e.key==='Escape'){closeDrawer();closeModal();$('#umenu').classList.remove('on')}
+if(e.key==='Enter'&&e.target.id==='gsearch'){
+var v=e.target.value.trim();
+state.filter={status:'',customer:'',from:'',to:'',kw:v};state.page=1;
+if(curMod!=='orders'){prevMod=curMod;curMod='orders';paintNav();paintCrumb()}
+render();toast(v?'已在销售订单中检索「'+v+'」':'已回到全部订单列表')}});
+document.addEventListener('click',function(e){
+if(!e.target.closest||!e.target.closest('.umenu,.user'))$('#umenu').classList.remove('on')},true);
+setInterval(function(){
+var p=msgPool[Math.floor(Math.random()*msgPool.length)];msgSeq++;
+msgs.unshift({id:'m'+msgSeq,k:p.k,title:p.title,body:p.body,time:'2026-10-21 '+pad(16+Math.floor(Math.random()*3))+':'+pad(Math.floor(Math.random()*60)),read:false});
+badges();
+if(curMod==='msg'||curMod==='home')render()},13000);
+setInterval(function(){
+var keys=Object.keys(cap),w=keys[Math.floor(Math.random()*keys.length)];
+cap[w].out+=3+Math.floor(Math.random()*6);
+if(curMod==='home'||curMod==='dispatch')render()},9000);
+paintNav();paintCrumb();render();
+</script>
+</body>
+</html>

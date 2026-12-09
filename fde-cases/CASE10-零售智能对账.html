@@ -1,0 +1,2525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CASE10 · 零售智能对账平台 | FDE 企业 AI 落地案例集</title>
+<style>
+/* =====================================================================
+   CASE 10 · 零售智能对账平台
+   视觉风格：零售暖橙小票风 —— 米白底 + 暖橙主色 + 小票纸质感
+   ===================================================================== */
+
+/* ------------------------- 设计令牌 ------------------------- */
+:root{
+  --bg:#FBF6EF;              /* 米白底 */
+  --paper:#FFFFFF;
+  --cream:#F6EEE2;
+  --cream-2:#F1E6D6;
+  --orange:#E86A17;          /* 暖橙主色 */
+  --orange-dk:#C4540C;
+  --orange-soft:#FDEBDF;
+  --amber:#F2A93B;
+  --ink:#2B2118;
+  --ink-2:#6E6154;
+  --ink-3:#9E9081;
+  --line:#EDE1CD;
+  --dash:#DCC9AC;
+  --ok:#2E9E5B;
+  --ok-soft:#E8F6EE;
+  --warn:#D98A05;
+  --warn-soft:#FDF3DF;
+  --danger:#D93A2B;
+  --danger-soft:#FDECEA;
+  --radius:16px;
+  --shadow:0 2px 0 rgba(212,190,158,.5), 0 10px 24px rgba(122,88,44,.07);
+  --font:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:var(--font);
+  color:var(--ink);
+  font-size:14px;
+  line-height:1.55;
+  background-color:var(--bg);
+  /* 纸面颗粒质感：两层点阵，纯 CSS 无外部资源 */
+  background-image:
+    radial-gradient(rgba(206,176,132,.17) 1px, transparent 1px),
+    radial-gradient(rgba(206,176,132,.10) 1px, transparent 1px);
+  background-size:22px 22px, 22px 22px;
+  background-position:0 0, 11px 11px;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;font-size:inherit;color:inherit}
+input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+svg{display:block}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#DCC9AC;border-radius:9px}
+::-webkit-scrollbar-thumb:hover{background:#C9B190}
+::-webkit-scrollbar-track{background:transparent}
+.mono{font-family:var(--mono)}
+
+/* ------------------------- 顶部栏 ------------------------- */
+.topbar{
+  display:flex;align-items:center;gap:14px;
+  padding:11px 22px;background:var(--paper);
+  border-bottom:2px dashed var(--dash);
+  position:sticky;top:0;z-index:80;
+}
+.logo{
+  width:38px;height:38px;border-radius:10px;flex:none;
+  background:linear-gradient(140deg,#F2913C,#E86A17 55%,#C4540C);
+  display:grid;place-items:center;
+  box-shadow:0 6px 14px rgba(232,106,23,.32);
+}
+.product{font-size:16.5px;font-weight:800;letter-spacing:.2px}
+.product small{display:block;font-size:10.5px;font-weight:500;color:var(--ink-3);letter-spacing:1.4px}
+.badge{
+  font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;
+  background:var(--orange-soft);color:var(--orange-dk);border:1px solid #F7D3B7;
+}
+.badge.gray{background:var(--cream);color:var(--ink-2);border-color:var(--line)}
+.topbar .spacer{flex:1}
+.top-stats{display:flex;gap:20px;align-items:center}
+.top-stat{text-align:right;line-height:1.15}
+.top-stat b{font-size:16px;color:var(--orange-dk);font-family:var(--mono)}
+.top-stat span{display:block;font-size:10.5px;color:var(--ink-3)}
+.env{
+  font-size:11.5px;color:var(--ink-2);background:var(--cream);border-radius:999px;
+  padding:4px 11px;display:flex;align-items:center;gap:6px;border:1px solid var(--line);
+}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(46,158,91,.16);display:inline-block}
+
+/* ------------------------- 主工作区三栏 ------------------------- */
+.app{
+  display:grid;
+  grid-template-columns:296px minmax(400px,1fr) 428px;
+  gap:14px;padding:14px 22px 0;
+  height:488px;
+}
+.panel{
+  background:var(--paper);border-radius:var(--radius);
+  box-shadow:var(--shadow);display:flex;flex-direction:column;
+  overflow:hidden;border:1px solid var(--line);
+}
+.panel-hd{
+  padding:10px 14px;border-bottom:2px dashed var(--dash);
+  display:flex;align-items:center;gap:9px;flex:none;background:linear-gradient(180deg,#FFFDF9,#FFF9F1);
+}
+.panel-hd h2{font-size:13.5px;font-weight:800}
+.panel-hd .sub{font-size:11px;color:var(--ink-3);margin-left:auto;font-family:var(--mono)}
+.panel-bd{flex:1;overflow-y:auto;min-height:0}
+
+/* ------------------------- 左栏：门店选择 ------------------------- */
+.store-list{padding:10px;display:flex;flex-direction:column;gap:8px}
+.store-card{
+  position:relative;width:100%;text-align:left;
+  border:1.5px dashed var(--dash);border-radius:12px;padding:9px 11px;
+  background:#FFFDF9;transition:.16s;
+}
+.store-card:hover{background:#FFF6EA;transform:translateX(2px)}
+.store-card.on{border-style:solid;border-color:var(--orange);background:linear-gradient(135deg,#FFF3E7,#FFFDF9);box-shadow:0 4px 12px rgba(232,106,23,.14)}
+.store-card.on::after{
+  content:"已选";position:absolute;right:10px;top:-8px;font-size:9.5px;font-weight:800;color:#fff;
+  background:var(--orange);padding:1px 7px;border-radius:999px;letter-spacing:.5px;
+}
+.store-card .sn{font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px}
+.store-card .sn i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.store-card .sm{font-size:11px;color:var(--ink-2);margin-top:2px}
+.store-card .sr{display:flex;gap:10px;margin-top:5px;font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
+.store-card .sr b{color:var(--orange-dk)}
+
+/* ------------------------- 左栏：定时任务 ------------------------- */
+.sched{padding:12px 13px}
+.field{margin-bottom:11px}
+.field > label{font-size:11.5px;color:var(--ink-2);display:block;margin-bottom:5px;font-weight:600}
+.selectbox{
+  width:100%;padding:7px 10px;border:1.5px solid var(--line);border-radius:9px;
+  background:#FFFDF9;outline:none;font-size:12.5px;
+}
+.selectbox:focus{border-color:var(--orange)}
+.switch-row{
+  display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:11px;
+  background:var(--cream);border:1px solid var(--line);
+}
+.switch-row .txt{flex:1}
+.switch-row .txt b{font-size:12.5px;display:block}
+.switch-row .txt span{font-size:10.5px;color:var(--ink-3)}
+.switch{
+  width:44px;height:24px;border-radius:999px;background:#D8C9B2;position:relative;flex:none;
+  transition:.2s;
+}
+.switch::after{
+  content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22);transition:.2s;
+}
+.switch.on{background:var(--orange)}
+.switch.on::after{transform:translateX(20px)}
+.next-run{
+  margin-top:11px;border:1.5px dashed var(--dash);border-radius:11px;padding:9px 11px;background:#FFFDF9;
+}
+.next-run .k{font-size:10.5px;color:var(--ink-3);letter-spacing:.4px}
+.next-run .v{font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--orange-dk);margin-top:2px}
+.run-log{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
+.run-log .li{
+  display:flex;gap:7px;font-size:11px;color:var(--ink-2);padding:3px 0;
+  font-family:var(--mono);
+}
+.run-log .li i{width:6px;height:6px;border-radius:50%;background:var(--ok);margin-top:6px;flex:none}
+.run-log .li.w i{background:var(--warn)}
+
+/* ------------------------- 中栏：Tab 与工作区 ------------------------- */
+.tabs{display:flex;gap:6px}
+.tab{
+  padding:5px 13px;border-radius:999px;border:1.5px dashed var(--dash);
+  background:#FFFDF9;font-size:12.5px;color:var(--ink-2);transition:.15s;white-space:nowrap;
+}
+.tab:hover{background:#FFF4E8}
+.tab.on{background:var(--orange);border-color:var(--orange);border-style:solid;color:#fff;font-weight:700}
+.work{padding:12px 14px}
+
+/* 门店抬头小票条 */
+.slip{
+  border:1.5px dashed var(--dash);border-radius:12px;padding:10px 12px;background:#FFFDF9;
+  display:flex;align-items:center;gap:12px;
+}
+.slip .big{font-size:15px;font-weight:800}
+.slip .sm2{font-size:11px;color:var(--ink-2);font-family:var(--mono)}
+.slip .right{margin-left:auto;text-align:right}
+.slip .right b{font-family:var(--mono);font-size:15px;color:var(--orange-dk);display:block}
+
+/* 对账阶段 */
+.stages{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 10px}
+.stage{
+  flex:1 1 46%;display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--ink-3);
+  background:#FFFDF9;border:1px solid var(--line);border-radius:9px;padding:6px 9px;transition:.2s;
+}
+.stage .ic{
+  width:14px;height:14px;border-radius:50%;border:2px solid #E4D6C0;flex:none;
+}
+.stage.run{color:var(--orange-dk);border-color:#F7D3B7;background:#FFF6EC}
+.stage.run .ic{border-color:#F7D3B7;border-top-color:var(--orange);animation:spin .7s linear infinite}
+.stage.done{color:var(--ink-2)}
+.stage.done .ic{border:none;background:var(--ok);position:relative}
+.stage.done .ic::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:2px solid #fff;border-top:0;border-left:0;transform:rotate(43deg)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* 总进度 */
+.prog-wrap{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.prog{flex:1;height:10px;border-radius:999px;background:var(--cream-2);overflow:hidden}
+.prog > i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#F2A93B,#E86A17);transition:width .18s linear}
+.prog-txt{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);flex:none;min-width:112px;text-align:right}
+
+/* 明细逐笔核对列表 */
+.toolrow{display:flex;gap:8px;align-items:center;margin-bottom:9px}
+.search{
+  flex:1;padding:6px 11px;border:1.5px solid var(--line);border-radius:9px;background:#FFFDF9;
+  outline:none;font-size:12px;
+}
+.search:focus{border-color:var(--orange)}
+.chk-head,.chk-row{
+  display:grid;grid-template-columns:22px 1fr 96px 92px;gap:8px;align-items:center;
+  font-size:11.5px;padding:5px 8px;border-radius:7px;
+}
+.chk-head{color:var(--ink-3);font-size:10.5px;letter-spacing:.4px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--paper);z-index:2}
+.chk-row{font-family:var(--mono);border-bottom:1px dashed #F3E9D9;transition:background .2s}
+.chk-row .ct{font-family:var(--font);color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chk-row .am{text-align:right}
+.chk-row .st{font-size:12px;text-align:center;color:var(--ink-3)}
+.chk-row.ok{background:#F7FCF9}
+.chk-row.ok .st{color:var(--ok);font-weight:800}
+.chk-row.bad{background:var(--danger-soft)}
+.chk-row.bad .st{color:var(--danger);font-weight:800}
+.chk-row.hi{box-shadow:inset 0 0 0 2px #F3BFA6}
+#chkList{max-height:236px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:2px 4px;background:#FFFDF9}
+
+/* 差异汇总三宫格 */
+.sum3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:11px}
+.sum-box{
+  border:1.5px dashed var(--dash);border-radius:12px;padding:9px 11px;background:#FFFDF9;
+}
+.sum-box .k{font-size:10.5px;color:var(--ink-3);letter-spacing:.4px}
+.sum-box .v{font-family:var(--mono);font-size:17px;font-weight:800;margin-top:2px}
+.sum-box .n{font-size:10.5px;color:var(--ink-3);font-family:var(--mono)}
+.sum-box.less{border-color:#F3BFA6;background:#FFF7F1}
+.sum-box.less .v{color:var(--danger)}
+.sum-box.more{border-color:#BDDFC9;background:#F7FCF9}
+.sum-box.more .v{color:var(--ok)}
+.sum-box.net{border-color:#F2D9A8;background:#FFFBF0}
+.sum-box.net .v{color:var(--amber)}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{
+  font-size:11.5px;padding:4px 11px;border-radius:999px;background:#FFFDF9;
+  color:var(--ink-2);border:1.5px dashed var(--dash);transition:.15s;
+}
+.chip:hover{background:#FFF4E8}
+.chip.on{background:var(--orange);color:#fff;border-color:var(--orange);border-style:solid;font-weight:600}
+
+/* 差异行 */
+.diff-row{
+  display:grid;grid-template-columns:6px 1fr 104px 72px;gap:10px;align-items:center;
+  border:1.5px solid var(--line);border-radius:11px;padding:8px 11px 8px 8px;
+  margin-bottom:7px;cursor:pointer;background:#FFFDF9;transition:.15s;text-align:left;width:100%;
+}
+.diff-row:hover{border-color:#F3BFA6;background:#FFF8F2;transform:translateX(2px)}
+.diff-row.on{border-color:var(--orange);background:#FFF4E9;box-shadow:0 4px 12px rgba(232,106,23,.13)}
+.diff-row .mark{width:6px;height:30px;border-radius:4px;background:var(--danger)}
+.diff-row.more .mark{background:var(--ok)}
+.diff-row.hid .mark{background:var(--amber)}
+.diff-row .t1{font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:6px;font-family:var(--mono)}
+.diff-row .t2{font-size:11px;color:var(--ink-2);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.diff-row .amt{font-family:var(--mono);font-size:13px;font-weight:800;text-align:right;color:var(--danger)}
+.diff-row.more .amt{color:var(--ok)}
+.diff-row.hid .amt{color:var(--amber)}
+.tk{font-size:9.5px;padding:1px 6px;border-radius:999px;font-weight:700;font-family:var(--font)}
+.tk.less{background:var(--danger-soft);color:var(--danger)}
+.tk.more{background:var(--ok-soft);color:var(--ok)}
+.tk.hid{background:var(--warn-soft);color:var(--warn)}
+.tk.st-wait{background:var(--cream);color:var(--ink-2)}
+.tk.st-ok{background:var(--ok-soft);color:var(--ok)}
+.tk.st-hold{background:var(--warn-soft);color:var(--warn)}
+.tk.st-rej{background:var(--danger-soft);color:var(--danger)}
+
+/* 人工确认台 */
+.cf-bar{margin-bottom:11px}
+.cf-card{
+  border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:9px;background:#FFFDF9;
+}
+.cf-card.done{border-color:#BDDFC9;background:#F9FDFB}
+.cf-card.rej{border-color:#F2C4BE;background:#FFFAF9}
+.cf-card.hold{border-color:#F2D9A8;background:#FFFCF3}
+.cf-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cf-top .no{font-family:var(--mono);font-size:12.5px;font-weight:700}
+.cf-top .amt{margin-left:auto;font-family:var(--mono);font-size:14px;font-weight:800}
+.cf-meta{font-size:11px;color:var(--ink-2);margin:5px 0 8px;font-family:var(--mono)}
+.cf-acts{display:flex;gap:7px}
+.cf-acts .btn{flex:1;justify-content:center}
+
+/* ------------------------- 按钮 ------------------------- */
+.btn{
+  background:var(--orange);color:#fff;border-radius:10px;padding:7px 14px;font-weight:700;
+  font-size:12.5px;transition:.15s;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;
+}
+.btn:hover{background:var(--orange-dk)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:#FFFDF9;color:var(--ink-2);border:1.5px dashed var(--dash)}
+.btn.ghost:hover{background:#FFF4E8}
+.btn.ok{background:var(--ok)}
+.btn.ok:hover{background:#25804A}
+.btn.warn{background:var(--amber)}
+.btn.warn:hover{background:#D98A05}
+.btn.rej{background:#FFFDF9;color:var(--danger);border:1.5px solid #F2C4BE}
+.btn.rej:hover{background:#FFF2F0}
+.btn.sm{padding:5px 11px;font-size:11.5px;border-radius:9px}
+.btn.block{width:100%;justify-content:center}
+.btn-row{display:flex;gap:8px;margin-top:11px}
+
+/* ------------------------- 右栏：差异详情 ------------------------- */
+.detail{padding:12px 13px}
+.dt-empty{text-align:center;padding:40px 16px;color:var(--ink-3)}
+.dt-empty .ic{font-size:34px;margin-bottom:8px}
+.sec{margin-bottom:14px}
+.sec-t{font-size:12px;font-weight:700;color:var(--ink-2);display:flex;align-items:center;gap:7px;margin-bottom:8px}
+.sec-t::before{content:"";width:3px;height:12px;border-radius:2px;background:var(--orange)}
+.sec-t .r{margin-left:auto;font-weight:500;font-size:10.5px;color:var(--ink-3);font-family:var(--mono)}
+
+/* 两侧对比表 */
+.cmp-tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.cmp-tbl th,.cmp-tbl td{border-bottom:1px dashed var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.cmp-tbl th{font-size:10.5px;color:var(--ink-3);letter-spacing:.4px;background:#FFFDF9}
+.cmp-tbl td.lbl{color:var(--ink-3);width:74px}
+.cmp-tbl td.v{font-family:var(--mono)}
+.cmp-tbl tr.diff td{background:var(--danger-soft)}
+.cmp-tbl .side-hd{font-weight:800;font-size:11px}
+.cmp-tbl .side-hd.a{color:#1F6FA8}
+.cmp-tbl .side-hd.b{color:var(--orange-dk)}
+.delta-box{
+  border:1.5px dashed #F3BFA6;border-radius:11px;background:#FFF7F1;padding:9px 11px;
+  display:flex;align-items:center;gap:10px;margin-top:9px;
+}
+.delta-box .d1{font-size:11px;color:var(--ink-2)}
+.delta-box .d2{margin-left:auto;font-family:var(--mono);font-size:18px;font-weight:800;color:var(--danger)}
+.delta-box.more{border-color:#BDDFC9;background:#F7FCF9}
+.delta-box.more .d2{color:var(--ok)}
+.delta-box.hid{border-color:#F2D9A8;background:#FFFBF0}
+.delta-box.hid .d2{color:var(--amber)}
+
+.why{
+  border-left:3px solid var(--orange);background:#FFF9F3;border-radius:0 10px 10px 0;
+  padding:9px 11px;font-size:11.5px;color:var(--ink-2);line-height:1.7;
+}
+.why b{color:var(--ink)}
+.conf-line{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:var(--ink-2)}
+.conf-line .bar{flex:1;height:7px;border-radius:999px;background:var(--cream-2);overflow:hidden}
+.conf-line .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,#F2A93B,#E86A17);transition:width .7s ease}
+
+/* 小票纸张容器 */
+.paper{
+  position:relative;background:var(--paper);border-radius:4px;
+  padding:8px;margin-bottom:14px;
+  box-shadow:0 3px 0 rgba(212,190,158,.55), 0 12px 24px rgba(122,88,44,.1);
+}
+.paper::after{ /* 底部撕口锯齿 */
+  content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;
+  background:radial-gradient(circle at 7px 0, transparent 7px, var(--paper) 7.2px) 0 0/14px 8px repeat-x;
+}
+.paper .cap{
+  font-size:10px;color:var(--ink-3);letter-spacing:.6px;margin-bottom:5px;display:flex;align-items:center;gap:6px;
+}
+.paper svg{width:100%;height:auto}
+.receipt-box{max-height:262px;overflow:hidden;position:relative;border-radius:3px}
+.receipt-box.full{max-height:none}
+.receipt-box .fade{
+  position:absolute;left:0;right:0;bottom:0;height:38px;pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,.96));
+}
+.scanline{
+  position:absolute;left:4px;right:4px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg, rgba(232,106,23,0), #E86A17, rgba(232,106,23,0));
+  box-shadow:0 0 12px rgba(232,106,23,.6);opacity:0;
+}
+.scanline.on{animation:scan 1.5s ease-in-out infinite}
+@keyframes scan{0%{top:6%;opacity:1}100%{top:94%;opacity:1}}
+
+/* ------------------------- 底部洞察带 ------------------------- */
+.band{
+  display:grid;grid-template-columns:1.05fr 1.1fr 1fr;gap:14px;
+  padding:14px 22px 0;
+}
+.card{
+  background:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:13px 14px;border:1px solid var(--line);display:flex;flex-direction:column;
+}
+.card > h3{
+  font-size:13px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:7px;flex:none;
+}
+.card > h3::before{content:"";width:3px;height:13px;border-radius:2px;background:var(--orange)}
+.card > h3 .r{margin-left:auto;font-size:10.5px;font-weight:500;color:var(--ink-3);font-family:var(--mono)}
+
+/* 收益看板 */
+.rev-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.rev-tile{border:1.5px dashed var(--dash);border-radius:11px;padding:8px 10px;background:#FFFDF9}
+.rev-tile .k{font-size:10.5px;color:var(--ink-3)}
+.rev-tile .v{font-family:var(--mono);font-size:16px;font-weight:800;color:var(--orange-dk);margin-top:1px}
+.rev-tile .n{font-size:10px;color:var(--ink-3);font-family:var(--mono)}
+.cmp-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:11px}
+.cmp-row .lbl{width:80px;flex:none;color:var(--ink-2)}
+.cmp-bar{flex:1;height:20px;border-radius:6px;background:var(--cream-2);overflow:hidden;position:relative}
+.cmp-bar > i{
+  display:block;height:100%;border-radius:6px;width:0;transition:width .9s cubic-bezier(.22,.9,.3,1);
+  display:flex;align-items:center;justify-content:flex-end;padding-right:7px;
+  color:#fff;font-size:10.5px;font-weight:700;font-family:var(--mono);
+}
+.cmp-bar > i.b1{background:linear-gradient(90deg,#E9D3B4,#D8BC95)}
+.cmp-bar > i.b2{background:linear-gradient(90deg,#F2A93B,#E86A17)}
+.rev-note{
+  font-size:10.5px;color:var(--ink-2);border-top:1px dashed var(--line);padding-top:8px;margin-top:auto;line-height:1.65;
+}
+.rev-note b{color:var(--orange-dk);font-family:var(--mono)}
+
+/* 上传 / OCR */
+.ocr-wrap{display:flex;gap:11px;flex:1;min-height:0}
+.ocr-preview{
+  width:132px;flex:none;border:1.5px dashed var(--dash);border-radius:10px;background:#FFFDF9;
+  position:relative;overflow:hidden;min-height:150px;
+}
+.ocr-preview .ph{
+  position:absolute;inset:0;display:grid;place-items:center;text-align:center;
+  font-size:10.5px;color:var(--ink-3);padding:10px;line-height:1.6;
+}
+.ocr-preview .holder{position:absolute;inset:0;overflow:hidden}
+.ocr-preview svg,.ocr-preview img{width:100%;height:auto;display:block}
+.ocr-side{flex:1;min-width:0;display:flex;flex-direction:column}
+.ocr-res{
+  flex:1;border:1px solid var(--line);border-radius:10px;background:#FFFDF9;padding:8px 10px;
+  font-size:11px;overflow-y:auto;min-height:96px;
+}
+.ocr-res .ph2{color:var(--ink-3);text-align:center;padding-top:26px;font-size:11px}
+.ocr-line{display:flex;gap:7px;padding:2.5px 0;font-family:var(--mono)}
+.ocr-line .k{color:var(--ink-3);width:62px;flex:none;font-family:var(--font);font-size:10.5px}
+.ocr-line .v{color:var(--ink);font-weight:600;word-break:break-all}
+.ocr-hit{
+  margin-top:6px;padding:6px 8px;border-radius:8px;font-size:10.5px;display:flex;gap:6px;align-items:flex-start;
+}
+.ocr-hit.y{background:var(--ok-soft);color:#1E7A44;border:1px solid #BDDFC9}
+.ocr-hit.n{background:var(--danger-soft);color:#A32B1E;border:1px solid #F2C4BE}
+
+/* 规模化冗余 */
+.scale-kv{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+.scale-kv .kv2{border:1.5px dashed var(--dash);border-radius:10px;padding:7px 9px;background:#FFFDF9}
+.scale-kv .kv2 .k{font-size:10px;color:var(--ink-3)}
+.scale-kv .kv2 .v{font-family:var(--mono);font-size:14.5px;font-weight:800;color:var(--orange-dk)}
+.slider{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:999px;background:var(--cream-2);outline:none;margin:4px 0 2px}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--orange);border:3px solid #fff;box-shadow:0 1px 5px rgba(232,106,23,.5);cursor:pointer}
+.slider::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--orange);border:3px solid #fff;cursor:pointer}
+.retry-row{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--ink-2);margin:8px 0}
+.queue-bar{height:9px;border-radius:999px;background:var(--cream-2);overflow:hidden;margin-top:4px}
+.queue-bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,#F2A93B,#E86A17);transition:width .25s linear}
+.q-label{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-3);font-family:var(--mono)}
+
+/* ------------------------- 页脚 ------------------------- */
+footer{
+  text-align:center;font-size:11px;color:var(--ink-3);padding:16px 22px 22px;
+}
+footer .fsep{display:inline-block;width:28px;height:0;border-top:2px dashed var(--dash);vertical-align:middle;margin:0 9px}
+
+/* ------------------------- MCP 抽屉 ------------------------- */
+.mcp-fab{
+  position:fixed;right:22px;bottom:22px;z-index:200;
+  width:60px;height:60px;border-radius:50%;
+  background:linear-gradient(140deg,#F2913C,#E86A17 55%,#B44C08);color:#fff;
+  font-weight:800;font-size:13px;letter-spacing:.5px;
+  box-shadow:0 10px 26px rgba(196,84,12,.42);transition:.2s;
+  display:grid;place-items:center;
+}
+.mcp-fab:hover{transform:scale(1.07) rotate(-4deg)}
+.mcp-fab.on{background:linear-gradient(140deg,#8A7A66,#4B4034)}
+.mcp-fab .cnt{
+  position:absolute;top:-3px;right:-3px;background:var(--danger);color:#fff;font-size:10px;
+  min-width:20px;height:20px;border-radius:999px;display:grid;place-items:center;
+  border:2px solid #fff;padding:0 4px;
+}
+.mcp-drawer{
+  position:fixed;right:0;top:0;bottom:0;width:534px;max-width:94vw;background:#FFFDF9;
+  box-shadow:-12px 0 38px rgba(90,62,28,.2);z-index:210;
+  transform:translateX(102%);transition:transform .32s cubic-bezier(.3,.9,.3,1);
+  display:flex;flex-direction:column;
+}
+.mcp-drawer.on{transform:none}
+.mcp-hd{
+  padding:13px 16px;display:flex;align-items:center;gap:9px;
+  background:linear-gradient(135deg,#3A2A18,#6B4A22);color:#fff;
+  border-bottom:2px dashed rgba(255,255,255,.24);
+}
+.mcp-hd b{font-size:14px}
+.mcp-hd .sub{font-size:10.5px;opacity:.75;font-family:var(--mono)}
+.mcp-hd .x{margin-left:auto;font-size:20px;opacity:.85;line-height:1;padding:2px 8px;border-radius:8px}
+.mcp-hd .x:hover{background:rgba(255,255,255,.16)}
+.mcp-bd{flex:1;overflow-y:auto;padding:12px;background:#F8F2E8}
+.mcp-intro{
+  font-size:11.5px;color:var(--ink-2);background:#FFFDF9;border:1.5px dashed var(--dash);
+  border-radius:11px;padding:10px 11px;margin-bottom:11px;line-height:1.7;
+}
+.mcp-intro code{font-family:var(--mono);background:var(--cream);padding:1px 5px;border-radius:4px;font-size:10.5px;color:var(--orange-dk)}
+.tool{background:#FFFDF9;border:1px solid var(--line);border-radius:12px;margin-bottom:9px;overflow:hidden}
+.tool-hd{padding:10px 11px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.tool-hd:hover{background:#FFF7EE}
+.tool-hd .nm{font-family:var(--mono);font-size:12px;font-weight:800;color:var(--orange-dk)}
+.tool-hd .idx{
+  font-size:9.5px;font-weight:800;background:var(--orange-soft);color:var(--orange-dk);
+  padding:1px 6px;border-radius:5px;font-family:var(--mono);
+}
+.tool-hd .arrow{margin-left:auto;color:var(--ink-3);font-size:11px;transition:.2s}
+.tool.open .tool-hd .arrow{transform:rotate(90deg)}
+.tool-desc{font-size:11.5px;color:var(--ink-2);padding:0 11px 9px}
+.tool-bd{display:none;padding:0 11px 12px;border-top:1px dashed var(--line)}
+.tool.open .tool-bd{display:block}
+.tool-lbl{font-size:10px;font-weight:800;color:var(--ink-3);margin:10px 0 5px;letter-spacing:.7px}
+pre.json{
+  font-family:var(--mono);font-size:10.5px;line-height:1.62;background:#2A2118;color:#F3D9B8;
+  padding:10px;border-radius:10px;overflow:auto;white-space:pre;max-height:238px;
+}
+pre.json .k{color:#8FD9B6}
+pre.json .s{color:#F7C88B}
+pre.json .n{color:#F5A3A3}
+pre.json .b{color:#C4A6F0}
+.tool-actions{display:flex;gap:7px;margin-top:10px;align-items:center}
+.call-out{font-size:11px;color:var(--ink-3);margin-left:auto;font-family:var(--mono)}
+.res-box{margin-top:10px;display:none}
+.res-box.on{display:block}
+.res-hd{font-size:11px;font-weight:800;color:#1E7A44;display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.res-hd .t{margin-left:auto;font-weight:500;color:var(--ink-3);font-family:var(--mono)}
+
+/* ------------------------- Toast ------------------------- */
+#toasts{
+  position:fixed;left:50%;bottom:32px;transform:translateX(-50%);z-index:400;
+  display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;
+}
+.toast{
+  background:rgba(43,33,24,.95);color:#FFF6E9;font-size:12.5px;padding:9px 16px;border-radius:999px;
+  box-shadow:0 10px 26px rgba(60,40,16,.3);animation:tIn .26s;display:flex;align-items:center;gap:8px;
+  max-width:74vw;border:1px solid rgba(255,255,255,.14);
+}
+.toast.ok{background:rgba(38,132,76,.96)}
+.toast.warn{background:rgba(196,132,12,.96)}
+.toast.err{background:rgba(190,50,38,.96)}
+.toast.out{animation:tOut .3s forwards}
+@keyframes tIn{from{opacity:0;transform:translateY(12px) scale(.96)}}
+@keyframes tOut{to{opacity:0;transform:translateY(10px)}}
+
+/* ------------------------- 响应式 ------------------------- */
+@media (max-width:1360px){
+  .app{grid-template-columns:266px 1fr 392px}
+  .band{grid-template-columns:1fr 1fr}
+  .band .card:last-child{grid-column:1/-1}
+}
+@media (max-width:1150px){
+  .app{grid-template-columns:1fr 1fr;height:auto}
+  .app .panel.detail-panel{grid-column:1/-1;max-height:520px}
+  .band{grid-template-columns:1fr}
+  .band .card:last-child{grid-column:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== 顶部栏 ===================== -->
+<header class="topbar">
+  <div class="logo" aria-hidden="true">
+    <!-- 内联 SVG 小票图标 -->
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+      <path d="M4 2h14v18l-2.3-1.6L13.4 20l-2.4-1.6L8.6 20 6.3 18.4 4 20V2z" fill="#fff" opacity=".95"/>
+      <path d="M7 6h8M7 9h8M7 12h5" stroke="#E86A17" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div>
+    <div class="product">零售智能对账平台<small>RETAIL RECONCILIATION · AI FIRST</small></div>
+  </div>
+  <span class="badge">CASE 10 · 线下零售集团</span>
+  <span class="badge gray">收银 POS × 商场结算 · 全量逐笔核对</span>
+  <div class="spacer"></div>
+  <div class="top-stats">
+    <div class="top-stat"><b>1-2 人天 → 3.2 h</b><span>单周期对账工时</span></div>
+    <div class="top-stat"><b>1,024 店</b><span>千店并发核对</span></div>
+    <div class="top-stat"><b>1.51%</b><span>隐藏差异占差异额</span></div>
+  </div>
+  <span class="env"><i class="dot"></i>私有化部署 · 离线可用</span>
+</header>
+
+<!-- ===================== 主工作区 ===================== -->
+<main class="app">
+
+  <!-- 左栏：门店选择 + 定时任务 -->
+  <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+    <section class="panel" aria-label="门店选择器" style="flex:1;min-height:0">
+      <div class="panel-hd">
+        <h2>门店选择</h2>
+        <span class="sub" id="storeCount">5 家</span>
+      </div>
+      <div class="panel-bd">
+        <div class="store-list" id="storeList"></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="定时对账工作流" style="flex:none">
+      <div class="panel-hd">
+        <h2>定时对账工作流</h2>
+        <span class="badge gray" id="schedBadge">已启用</span>
+      </div>
+      <div class="sched" id="schedBox"></div>
+    </section>
+  </div>
+
+  <!-- 中栏：对账工作台 -->
+  <section class="panel" aria-label="对账工作台">
+    <div class="panel-hd">
+      <h2 id="workTitle">对账执行</h2>
+      <div class="tabs" style="margin-left:8px">
+        <button class="tab on" data-tab="exec">对账执行</button>
+        <button class="tab" data-tab="diff">差异清单</button>
+        <button class="tab" data-tab="confirm">人工确认台</button>
+      </div>
+      <span class="sub" id="workSub">未开始</span>
+    </div>
+    <div class="panel-bd">
+      <div class="work" id="workBody"></div>
+    </div>
+  </section>
+
+  <!-- 右栏：差异详情 -->
+  <section class="panel detail-panel" aria-label="差异详情">
+    <div class="panel-hd">
+      <h2>差异详情</h2>
+      <span class="sub" id="detailSub">未选中</span>
+    </div>
+    <div class="panel-bd">
+      <div class="detail" id="detailBody"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ===================== 底部洞察带 ===================== -->
+<section class="band">
+
+  <!-- 收益看板 -->
+  <div class="card">
+    <h3>收益看板 <span class="r" id="revSub">本周期 · 5 店</span></h3>
+    <div class="mini-tabs" id="revTabs" style="display:flex;gap:6px;margin-bottom:10px">
+      <button class="chip on" data-rev="money">金额视角</button>
+      <button class="chip" data-rev="effort">效率视角</button>
+    </div>
+    <div id="revBody"></div>
+  </div>
+
+  <!-- 上传单据 OCR -->
+  <div class="card">
+    <h3>纸质单据上传与 OCR <span class="r" id="ocrSub">bill_ocr</span></h3>
+    <div class="ocr-wrap">
+      <div class="ocr-preview" id="ocrPreview">
+        <div class="ph" id="ocrPh">点击「加载样例」<br>或用 FileReader 读取本地图片</div>
+        <div class="holder" id="ocrHolder"></div>
+        <div class="scanline" id="ocrScan"></div>
+      </div>
+      <div class="ocr-side">
+        <div class="ocr-res" id="ocrRes"><div class="ph2">尚未识别 · 识别结果将在此展示</div></div>
+        <div class="btn-row" style="flex-wrap:wrap">
+          <button class="btn sm" id="btnOcrSample">加载样例</button>
+          <button class="btn sm ghost" id="btnOcrUpload">上传图片</button>
+          <button class="btn sm warn" id="btnOcrRun">开始识别</button>
+        </div>
+      </div>
+    </div>
+    <input type="file" id="ocrFile" accept="image/*" hidden>
+  </div>
+
+  <!-- 规模化冗余状态 -->
+  <div class="card">
+    <h3>规模化冗余状态 <span class="r" id="scaleSub">auto_reconcile · 集群</span></h3>
+    <div class="scale-kv">
+      <div class="kv2"><div class="k">门店并发数</div><div class="v" id="scConc">256</div></div>
+      <div class="kv2"><div class="k">平均单店耗时</div><div class="v" id="scCost">2.4 min</div></div>
+      <div class="kv2"><div class="k">失败自动重试</div><div class="v" id="scRetry">开启</div></div>
+      <div class="kv2"><div class="k">任务队列深度</div><div class="v" id="scQue">0</div></div>
+    </div>
+    <label for="concRange" style="font-size:11px;color:var(--ink-2);font-weight:600">并发度调节（1 ~ 1024 店）</label>
+    <input class="slider" type="range" id="concRange" min="1" max="1024" step="1" value="256">
+    <div class="retry-row">
+      <span class="switch on" id="retrySwitch" role="switch" aria-checked="true" tabindex="0"></span>
+      <span id="retryTxt">失败任务自动重试（最多 3 次 · 指数退避）</span>
+    </div>
+    <div>
+      <div class="q-label"><span>队列消费进度</span><span id="qTxt">0 / 1024</span></div>
+      <div class="queue-bar"><i id="qBar"></i></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn sm ok block" id="btnStress">启动千店并发压测</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span class="fsep"></span>零售智能对账平台 · FDE 企业 AI 落地案例集 CASE 10<span class="fsep"></span>
+</footer>
+
+<!-- ===================== MCP 工具面板 ===================== -->
+<button class="mcp-fab" id="mcpFab" aria-label="打开 MCP 工具面板">MCP<span class="cnt" id="mcpCnt">8</span></button>
+
+<aside class="mcp-drawer" id="mcpDrawer" aria-label="MCP 工具接口清单">
+  <div class="mcp-hd">
+    <div>
+      <b>MCP 工具接口清单</b>
+      <div class="sub">retail-reconcile-mcp-server · v2.1.0 · 私有化内网</div>
+    </div>
+    <button class="x" id="mcpClose" aria-label="关闭">×</button>
+  </div>
+  <div class="mcp-bd">
+    <div class="mcp-intro">
+      本平台以 MCP（Model Context Protocol）向对账 Agent 暴露以下工具。标准编排链路为
+      <code>data_pull</code> → <code>bill_ocr</code> → <code>auto_reconcile</code> →
+      <code>diff_list</code> → <code>revenue_insight</code> → <code>confirm_action</code> →
+      <code>schedule_run</code>。点击任一工具可展开参数 Schema 与返回示例，并按<b>当前选中门店</b>执行「模拟调用」。
+    </div>
+    <div id="toolList"></div>
+  </div>
+</aside>
+
+<div id="toasts"></div>
+
+<script>
+/* =====================================================================
+   CASE 10 · 零售智能对账平台 —— 演示脚本
+   全部数据为前端模拟生成，无任何外部依赖、无网络请求。
+   ===================================================================== */
+
+/* =====================================================================
+   一、基础工具函数
+   ===================================================================== */
+const $  = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+/* 金额格式化（千分位 + 两位小数） */
+const money = (n) => '¥' + Number(n).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/* 大额金额简写，用于看板 */
+function moneyShort(n) {
+  const v = Number(n);
+  if (Math.abs(v) >= 1e8) return '¥' + (v / 1e8).toFixed(2) + ' 亿';
+  if (Math.abs(v) >= 1e4) return '¥' + (v / 1e4).toFixed(2) + ' 万';
+  return money(v);
+}
+const pct = (n, d) => Number(n).toFixed(d === undefined ? 1 : d) + '%';
+
+/* HTML 转义，所有动态文本均经此处理 */
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+/* 业务提示（Toast） */
+function toast(msg, type) {
+  const box = $('#toasts');
+  const el = document.createElement('div');
+  el.className = 'toast ' + (type || '');
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 320); }, 2700);
+}
+/* 数字滚动动画 */
+function countUp(el, from, to, ms, fmt) {
+  const t0 = performance.now();
+  (function tick(now) {
+    const p = Math.min(1, (now - t0) / (ms || 700));
+    const v = from + (to - from) * (1 - Math.pow(1 - p, 3));
+    el.textContent = fmt ? fmt(v) : Math.round(v);
+    if (p < 1) requestAnimationFrame(tick);
+  })(t0);
+}
+/* 线性同余伪随机，保证每次打开数据完全一致（对账数据必须可复现） */
+function makeRng(seed) {
+  let s = (seed >>> 0) || 1;
+  return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+}
+
+/* =====================================================================
+   二、静态字典
+   ===================================================================== */
+
+/* 5 家门店（同一结算周期 2024-06-03 ~ 2024-06-09） */
+const STORES = [
+  { id: 'SHJA', name: '上海静安店', mall: '静安嘉里中心 · 2F 中庭', pos: 18, counters: 14, rate: 18, tone: '#E86A17' },
+  { id: 'SHXH', name: '上海徐汇店', mall: '徐家汇美罗城 · B1 层',    pos: 14, counters: 11, rate: 16, tone: '#D9532B' },
+  { id: 'SHPD', name: '上海浦东店', mall: '陆家嘴中心 L+Mall · 3F', pos: 16, counters: 12, rate: 17, tone: '#B8761F' },
+  { id: 'SHHP', name: '上海黄浦店', mall: '新天地广场 · 1F',        pos: 12, counters: 10, rate: 19, tone: '#A8560F' },
+  { id: 'SHCN', name: '上海长宁店', mall: '龙之梦购物中心 · 4F',    pos: 15, counters: 12, rate: 15, tone: '#C4622A' }
+];
+
+/* 专柜字典：名称 / 商品类别 / 主力支付方式 */
+const COUNTER_POOL = [
+  { code: 'ZJ01', name: '黄金珠宝专柜', cat: '珠宝首饰', pay: '银行卡' },
+  { code: 'FS02', name: '女装轻奢专柜', cat: '服装服饰', pay: '微信' },
+  { code: 'YD03', name: '运动潮牌专柜', cat: '运动户外', pay: '支付宝' },
+  { code: 'HZ04', name: '护肤美妆专柜', cat: '美妆个护', pay: '微信' },
+  { code: 'SM05', name: '数码影音专柜', cat: '数码电器', pay: '银行卡' },
+  { code: 'SP06', name: '进口食品专柜', cat: '食品生鲜', pay: '支付宝' },
+  { code: 'MY07', name: '母婴生活馆',   cat: '母婴童装', pay: '微信' },
+  { code: 'JJ08', name: '家居生活专柜', cat: '家居日用', pay: '云闪付' },
+  { code: 'XH09', name: '鞋履皮具专柜', cat: '鞋帽箱包', pay: '支付宝' },
+  { code: 'CY10', name: '餐饮轻食档口', cat: '餐饮服务', pay: '微信' },
+  { code: 'TS11', name: '图书文创专柜', cat: '文创杂货', pay: '现金' },
+  { code: 'YP12', name: '钟表眼镜专柜', cat: '钟表眼镜', pay: '储值卡' }
+];
+
+/* 差异规格：按门店声明差异所在的明细序号、类型、差额与原因猜测
+   delta = 商场结算金额 - 收银流水金额；delta < 0 记为「少收」，delta > 0 记为「多收」
+   hidden = true 表示该笔差异落在合同约定的容忍区间（±0.5%）内，历史上被人工整批放行 */
+const DIFF_SPEC = {
+  SHJA: [
+    { idx: 7,  kind: '少收', delta: -1280.00, cause: '漏录',
+      reason: '门店 POS 存在该笔完整流水（含终端号与收银员），商场结算单中无对应记录，判定为商场侧漏录。',
+      action: '向商场发起补录申请，附 POS 流水与纸质小票扫描件。' },
+    { idx: 41, kind: '多收', delta: 220.00, cause: '跨日',
+      reason: '该笔交易发生于 6/5 23:58，商场按 T+1 结算日归集到 6/6 结算单，与本周期形成重复计量。',
+      action: '确认下一周期结算单中是否已扣减该笔，避免重复计入。' },
+    { idx: 52, kind: '隐藏', delta: -32.60, cause: '抹零',
+      reason: '门店按四舍五入去分位，商场按抹零规则截断，单笔差异率 0.42%，落在 ±0.5% 容忍区间内，人工核对时被整批放行。',
+      action: '纳入容忍区间累计台账，按月与商场统一轧差。', hidden: true }
+  ],
+  SHXH: [
+    { idx: 11, kind: '少收', delta: -2340.00, cause: '退货未同步',
+      reason: '门店 6/5 已办理退货冲销并生成红字流水，商场结算单中仍按原销售单全额计入，形成单向高估。',
+      action: '要求商场以退货单号冲销，并回传冲销凭证。' },
+    { idx: 35, kind: '多收', delta: 640.00, cause: '券分摊',
+      reason: '商场承担型优惠券的冲减口径不一致：商场按全额冲减销售额，门店按实收金额记账，差额为券面额分摊部分。',
+      action: '核对券分摊协议条款，确认冲减基数，调整本笔。' },
+    { idx: 58, kind: '隐藏', delta: -18.35, cause: '抹零',
+      reason: '分位抹零差异，差异率 0.31%，位于容忍区间内，历史 6 个周期均被放行且未累计。',
+      action: '纳入容忍区间累计台账，按月轧差。', hidden: true }
+  ],
+  SHPD: [
+    { idx: 19, kind: '少收', delta: -1960.00, cause: '扣点错',
+      reason: '商场按 12% 扣点计提，而合同约定该专柜扣点为 17%，扣点差额导致应付门店结算金额偏低。',
+      action: '提交合同条款比对证据，要求商场按 17% 重算并补付差额。' },
+    { idx: 46, kind: '多收', delta: 315.20, cause: '换货单',
+      reason: '顾客换货产生差价补收，商场将补收金额单独计入结算单，而门店已在原单中冲抵，形成重复计量。',
+      action: '要求商场合并至原单核算，撤销重复计量。' },
+    { idx: 55, kind: '隐藏', delta: -16.80, cause: '抹零',
+      reason: '抹零差异，差异率 0.28%，人工整批放行。',
+      action: '纳入容忍区间累计台账。', hidden: true }
+  ],
+  SHHP: [
+    { idx: 28, kind: '少收', delta: -880.00, cause: '漏录',
+      reason: '门店 POS 存在该笔餐饮档口订单，商场结算单缺失，初步判断为档口手工报单遗漏。',
+      action: '要求档口补报该笔单据并重新出具结算单。' },
+    { idx: 50, kind: '隐藏', delta: -14.15, cause: '抹零',
+      reason: '抹零差异，差异率 0.36%，落于容忍区间内。',
+      action: '纳入容忍区间累计台账。', hidden: true }
+  ],
+  SHCN: [
+    { idx: 33, kind: '少收', delta: -1520.00, cause: '漏录',
+      reason: '商场漏录数码专柜一笔分期付款订单，门店 POS 与银行到账记录均存在。',
+      action: '附银行到账凭证要求商场补录。' },
+    { idx: 57, kind: '隐藏', delta: -22.40, cause: '抹零',
+      reason: '抹零差异，差异率 0.45%，落于容忍区间内。',
+      action: '纳入容忍区间累计台账。', hidden: true }
+  ]
+};
+
+/* 容忍区间配置（合同约定：单笔差异率 ≤ 0.5% 且金额 ≤ 50 元时视为容忍区间） */
+const TOLERANCE = { rateLimit: 0.5, amountLimit: 50 };
+
+/* 对账周期配置（默认每周一 02:00 自动跑） */
+const SCHEDULE = {
+  on: true,
+  cycle: '每周一',
+  time: '02:00',
+  retry: 3,
+  notify: '企业微信 + 邮件',
+  logs: [
+    { t: '2024-06-03 02:00:11', ok: true,  msg: '周期任务启动 · 5 家门店 · 用时 3h07m · 差异 13 条' },
+    { t: '2024-05-27 02:00:09', ok: true,  msg: '周期任务启动 · 5 家门店 · 用时 3h21m · 差异 11 条' },
+    { t: '2024-05-20 02:00:08', ok: true,  msg: '周期任务启动 · 5 家门店 · 用时 2h58m · 差异 15 条' },
+    { t: '2024-05-13 02:00:14', ok: false, msg: '商场接口限流，2 家门店进入重试队列（第 2 次重试后成功）' }
+  ]
+};
+
+/* OCR 模拟样例：3 张不同版式的纸质小票扫描件 */
+const OCR_SAMPLES = [
+  { variant: 'pos',  label: '热敏收银小票（门店 POS 打印件）',
+    no: 'SHJA20240605-1023', date: '2024-06-05', time: '15:42', amount: 2688.00,
+    counter: '黄金珠宝专柜', pay: '银行卡', cat: '珠宝首饰',
+    terminal: 'POS-07', cashier: '收银员C', conf: 0.978 },
+  { variant: 'mall', label: '商场结算单（商场方出具）',
+    no: 'SHXH20240606-1031', date: '2024-06-06', time: '19:08', amount: 1560.50,
+    counter: '护肤美妆专柜', pay: '微信', cat: '美妆个护',
+    terminal: 'POS-03', cashier: '收银员A', conf: 0.964 },
+  { variant: 'scan', label: '泛黄扫描件（专柜手工报单）',
+    no: 'SHPD20240607-1044', date: '2024-06-07', time: '11:26', amount: 4980.00,
+    counter: '数码影音专柜', pay: '支付宝', cat: '数码电器',
+    terminal: 'POS-11', cashier: '收银员D', conf: 0.931 }
+];
+
+const WEEKDAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+
+/* =====================================================================
+   三、内联 SVG：小票 / 条码 / 印章
+   ===================================================================== */
+
+/* 条码竖线：按种子生成不等宽黑白条 */
+function svgBarcode(seed, x, y, w, h, color) {
+  const rnd = makeRng(seed);
+  let s = '', cx = x;
+  while (cx < x + w - 3) {
+    const bw = 1 + Math.floor(rnd() * 3);
+    if (rnd() > 0.34) {
+      s += '<rect x="' + cx.toFixed(1) + '" y="' + y + '" width="' + bw + '" height="' + h + '" fill="' + color + '"/>';
+    }
+    cx += bw + 1 + Math.floor(rnd() * 2);
+  }
+  return s;
+}
+
+/* 印章：双圈 + 旋转文字 + 五角星，模拟财务已核章 */
+function svgStamp(cx, cy, r, main, sub) {
+  return '<g transform="rotate(-14 ' + cx + ' ' + cy + ')" opacity=".72">' +
+    '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#C0392B" stroke-width="2.4"/>' +
+    '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r - 5) + '" fill="none" stroke="#C0392B" stroke-width="0.9"/>' +
+    '<text x="' + cx + '" y="' + (cy + 2) + '" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" ' +
+      'font-size="11" font-weight="700" fill="#C0392B">' + esc(main) + '</text>' +
+    '<text x="' + cx + '" y="' + (cy + 14) + '" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" ' +
+      'font-size="7.5" fill="#C0392B">' + esc(sub) + '</text>' +
+    '</g>';
+}
+
+/* 小票 SVG 生成器
+   variant: 'pos' 热敏收银小票 | 'mall' 商场结算单 | 'scan' 泛黄扫描件
+   o: { title, sub, no, date, time, counter, cat, pay, amount, terminal, cashier, item } */
+function receiptSVG(o, variant) {
+  const W = 320;
+  const scan = variant === 'scan';
+  const mall = variant === 'mall';
+  const H = mall ? 398 : (scan ? 462 : 442);
+
+  const paper = scan ? '#F6EDDA' : '#FFFDF8';
+  const ink   = scan ? '#4A3B2C' : '#2B2118';
+  const edge  = scan ? '#C3AF8E' : '#D6C5A9';
+  const mono  = 'ui-monospace,Consolas,monospace';
+  const sans  = 'system-ui,Microsoft YaHei,sans-serif';
+
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="纸质小票扫描件">';
+
+  /* 纸底 + 扫描件阴影/噪点 */
+  s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="' + paper + '" rx="3"/>';
+  if (scan) {
+    /* 泛黄斑点与折痕，模拟扫描件 */
+    const rnd = makeRng(20240610);
+    for (let i = 0; i < 46; i++) {
+      s += '<circle cx="' + (rnd() * W).toFixed(1) + '" cy="' + (rnd() * H).toFixed(1) + '" r="' +
+           (0.6 + rnd() * 1.5).toFixed(1) + '" fill="#B9A17C" opacity="' + (0.06 + rnd() * 0.13).toFixed(2) + '"/>';
+    }
+    s += '<line x1="0" y1="' + (H * 0.34).toFixed(0) + '" x2="' + W + '" y2="' + (H * 0.35).toFixed(0) +
+         '" stroke="#C9B79A" stroke-width="1" opacity=".5"/>';
+    s += '<line x1="0" y1="' + (H * 0.68).toFixed(0) + '" x2="' + W + '" y2="' + (H * 0.67).toFixed(0) +
+         '" stroke="#C9B79A" stroke-width="1" opacity=".5"/>';
+  }
+  /* 虚线边框（小票纸质感核心元素） */
+  s += '<rect x="5" y="5" width="' + (W - 10) + '" height="' + (H - 10) + '" fill="none" stroke="' + edge +
+       '" stroke-width="1.4" stroke-dasharray="6 4" rx="2"/>';
+
+  const dashed = (y) => '<line x1="16" y1="' + y + '" x2="' + (W - 16) + '" y2="' + y +
+    '" stroke="' + edge + '" stroke-width="1" stroke-dasharray="4 3"/>';
+  const row = (y, k, v, opt) => {
+    opt = opt || {};
+    const fs = opt.fs || 10.5;
+    return '<text x="17" y="' + y + '" font-family="' + mono + '" font-size="' + fs + '" fill="' + ink + '" opacity=".68">' + esc(k) + '</text>' +
+           '<text x="' + (W - 17) + '" y="' + y + '" text-anchor="end" font-family="' + mono + '" font-size="' + fs +
+           '" font-weight="' + (opt.bold ? 700 : 400) + '" fill="' + ink + '">' + esc(v) + '</text>';
+  };
+  const center = (y, txt, fs, weight, op) =>
+    '<text x="' + (W / 2) + '" y="' + y + '" text-anchor="middle" font-family="' + sans + '" font-size="' + fs +
+    '" font-weight="' + (weight || 400) + '" fill="' + ink + '" opacity="' + (op === undefined ? 1 : op) + '">' + esc(txt) + '</text>';
+
+  /* ---------- 抬头 ---------- */
+  if (mall) {
+    s += center(30, o.mallName || '商场结算单', 13.5, 800);
+    s += center(45, 'MALL SETTLEMENT STATEMENT', 7.5, 400, .5);
+    s += center(60, '上海 · 联营扣点结算', 9, 400, .7);
+  } else if (scan) {
+    s += center(30, o.title || '专柜销售报单', 14, 800);
+    s += center(45, '手 工 报 单 · 存 根 联', 8.5, 400, .62);
+  } else {
+    s += center(30, o.title || '零售销售小票', 14, 800);
+    s += center(45, 'RETAIL SALES RECEIPT', 7.5, 400, .5);
+    s += center(59, o.storeName || '门店', 9.5, 600, .85);
+  }
+  s += center(mall ? 74 : 73, o.mallAddr || '上海市 · 门店专柜', 8.5, 400, .62);
+  s += dashed(84);
+
+  /* ---------- 单据信息 ---------- */
+  s += row(100, '单号 NO.', o.no);
+  s += row(117, '日期 DATE', o.date + '  ' + (o.time || ''));
+  if (mall) {
+    s += row(134, '结算周期', o.period || '2024-06-03 ~ 06-09');
+    s += row(151, '扣点比例', o.rate + '%');
+  } else {
+    s += row(134, '专柜', o.counter);
+    s += row(151, scan ? '报单员' : '收银员', o.cashier || '—');
+  }
+  s += dashed(mall ? 166 : 166);
+
+  /* ---------- 商品明细 ---------- */
+  const items = o.items || [
+    { name: o.cat + ' · 商品', qty: 1, price: Number(o.amount) * 0.62 },
+    { name: o.cat + ' · 配件', qty: 1, price: Number(o.amount) * 0.38 }
+  ];
+  s += '<text x="17" y="182" font-family="' + mono + '" font-size="9.5" fill="' + ink + '" opacity=".55">商品 ITEM</text>';
+  s += '<text x="' + (W - 17) + '" y="182" text-anchor="end" font-family="' + mono + '" font-size="9.5" fill="' + ink + '" opacity=".55">金额</text>';
+  let y = 199;
+  items.forEach(it => {
+    const nm = String(it.name).slice(0, 15);
+    s += '<text x="17" y="' + y + '" font-family="' + mono + '" font-size="10" fill="' + ink + '">' + esc(nm) + '</text>';
+    s += '<text x="' + (W - 17) + '" y="' + y + '" text-anchor="end" font-family="' + mono + '" font-size="10" fill="' + ink + '">' +
+         esc(Number(it.price).toFixed(2)) + '</text>';
+    s += '<text x="17" y="' + (y + 12) + '" font-family="' + mono + '" font-size="8.5" fill="' + ink + '" opacity=".5">x' + it.qty + '</text>';
+    y += 27;
+  });
+  y += 2;
+  s += dashed(y);
+  y += 17;
+
+  /* ---------- 合计 ---------- */
+  s += '<text x="17" y="' + y + '" font-family="' + sans + '" font-size="11.5" font-weight="700" fill="' + ink + '">合计 TOTAL</text>';
+  s += '<text x="' + (W - 17) + '" y="' + y + '" text-anchor="end" font-family="' + mono + '" font-size="16" font-weight="800" fill="' + ink + '">' +
+       esc(Number(o.amount).toFixed(2)) + '</text>';
+  y += 18;
+  s += row(y, mall ? '扣点后应付' : '支付方式', mall ? (Number(o.amount) * (1 - (o.rate || 17) / 100)).toFixed(2) : o.pay);
+  y += 17;
+  s += row(y, mall ? '商场承担费用' : '实收金额', mall ? '—' : Number(o.amount).toFixed(2));
+  y += 17;
+  if (!mall) {
+    s += row(y, '找零 CHANGE', '0.00');
+    y += 17;
+  }
+  s += dashed(y + 4);
+  y += 20;
+
+  /* ---------- 条码 ---------- */
+  s += svgBarcode(o.no.length * 977 + 31, 40, y, W - 80, 34, ink);
+  y += 46;
+  s += '<text x="' + (W / 2) + '" y="' + y + '" text-anchor="middle" font-family="' + mono + '" font-size="9.5" fill="' + ink + '" letter-spacing="1.6">' +
+       esc(String(o.no).replace(/\D/g, '')) + '</text>';
+  y += 20;
+
+  /* ---------- 尾语 ---------- */
+  s += center(y, mall ? '本结算单经双方核对后生效' : (scan ? '报单人签字：______________' : '谢谢惠顾 · 请保存好小票'), 9, 400, .62);
+  if (!scan) s += center(y + 14, '退换货请于 7 日内凭本小票办理', 8, 400, .45);
+
+  /* ---------- 印章 ---------- */
+  s += svgStamp(mall ? 250 : 248, mall ? H - 92 : H - 108, 40, mall ? '商场结算章' : (scan ? '专柜报单章' : '门店收银章'), '2024-06 已核');
+
+  s += '</svg>';
+  return s;
+}
+
+/* =====================================================================
+   四、构建对账数据集（每家门店 60 条收银 + 60 条商场结算）
+   ===================================================================== */
+function buildDataset(store, si) {
+  const rnd = makeRng(0x10CA5E + si * 7919);
+  const cashier = [], mall = [];
+
+  for (let i = 0; i < 60; i++) {
+    const c = COUNTER_POOL[(i * 5 + si * 3) % COUNTER_POOL.length];
+    const day = 3 + Math.floor(i / 10);                     // 06-03 ~ 06-08
+    const date = '2024-06-' + String(day).padStart(2, '0');
+    const time = String(10 + (i % 12)).padStart(2, '0') + ':' + String((i * 13 + si * 7) % 60).padStart(2, '0');
+    const no = store.id + date.replace(/-/g, '') + '-' + String(1001 + i);
+    const amount = Math.round((168 + rnd() * 4200) * 100) / 100;
+    const qty = 1 + (i % 3);
+
+    cashier.push({
+      no, date, time, amount, qty,
+      pay: c.pay,
+      counter: c.name,
+      counterCode: c.code,
+      cat: c.cat,
+      item: c.cat + '·' + qty + '件',
+      terminal: 'POS-' + String(1 + (i % store.pos)).padStart(2, '0'),
+      cashierName: '收银员' + 'ABCDE'[i % 5],
+      settled: null            // null 未核对 | true 一致 | false 差异
+    });
+  }
+
+  /* 商场侧先复制收银流水（正常情况下逐笔一致），再按差异规格改写 */
+  for (let i = 0; i < 60; i++) {
+    const cs = cashier[i];
+    mall.push({
+      mno: 'M' + cs.no,
+      ref: cs.no,
+      date: cs.date,
+      time: cs.time,
+      amount: cs.amount,
+      pay: cs.pay,
+      counter: cs.counter,
+      cat: cs.cat,
+      item: cs.item,
+      settleNo: store.id + '-ST-2024W23',
+      rate: store.rate,
+      note: '正常结算'
+    });
+  }
+
+  /* 写入差异并生成差异记录 */
+  const spec = DIFF_SPEC[store.id] || [];
+  const diffs = [];
+  spec.forEach((sp, k) => {
+    const cs = cashier[sp.idx];
+    const ml = mall[sp.idx];
+    ml.amount = Math.round((ml.amount + sp.delta) * 100) / 100;
+    ml.note = sp.cause;
+
+    /* 按原因做细节改写，使两侧数据可对比 */
+    if (sp.cause === '跨日') {
+      ml.date = '2024-06-06';
+      ml.time = '00:0' + (k + 1);
+      ml.note = '商场归集至 T+1 结算日';
+    } else if (sp.cause === '退货未同步') {
+      ml.item = cs.cat + '·退货冲销未同步';
+      cs.item = cs.cat + '·已退货冲销';
+    } else if (sp.cause === '券分摊') {
+      ml.pay = cs.pay;
+      ml.item = cs.cat + '·含商场券 ¥' + Math.abs(sp.delta).toFixed(2);
+    } else if (sp.cause === '扣点错') {
+      ml.rate = 12;
+      ml.note = '扣点按 12% 计提（合同 17%）';
+    } else if (sp.cause === '换货单') {
+      ml.item = cs.cat + '·换货差价单列';
+    } else if (sp.cause === '漏录') {
+      ml.note = '商场结算单缺该笔记录';
+    }
+
+    const d = Math.round((ml.amount - cs.amount) * 100) / 100;
+    const rate = Math.abs(d) / cs.amount * 100;
+
+    diffs.push({
+      id: 'D' + store.id + '-' + String(k + 1).padStart(2, '0'),
+      storeId: store.id,
+      storeName: store.name,
+      idx: sp.idx,
+      no: cs.no,
+      mno: ml.mno,
+      settleNo: ml.settleNo,
+      date: cs.date,
+      time: cs.time,
+      counter: cs.counter,
+      counterCode: cs.counterCode,
+      cat: cs.cat,
+      item: cs.item,
+      itemMall: ml.item,
+      payCash: cs.pay,
+      payMall: ml.pay,
+      cashAmount: cs.amount,
+      mallAmount: ml.amount,
+      delta: d,
+      rate: rate,
+      kind: sp.kind,                 // 少收 / 多收 / 隐藏
+      cause: sp.cause,
+      reason: sp.reason,
+      action: sp.action,
+      hidden: !!sp.hidden,
+      status: '待确认',              // 待确认 / 已确认 / 已挂起 / 已驳回
+      confidence: Math.min(0.99, 0.87 + (k % 4) * 0.031),
+      terminal: cs.terminal,
+      cashierName: cs.cashierName,
+      mallRate: ml.rate
+    });
+  });
+
+  return { store, cashier, mall, diffs };
+}
+
+/* 五家门店数据集（构建一次，全局复用） */
+const DATASETS = {};
+STORES.forEach((st, i) => { DATASETS[st.id] = buildDataset(st, i); });
+
+/* 全量指标（用于收益看板 / 定时任务面板） */
+function aggregate() {
+  let grossAll = 0, diffSum = 0, hiddenSum = 0, lessSum = 0, moreSum = 0, n = 0, hiddenN = 0;
+  STORES.forEach(st => {
+    const ds = DATASETS[st.id];
+    ds.cashier.forEach(r => { grossAll += r.amount; });
+    ds.diffs.forEach(d => {
+      n++;
+      diffSum += Math.abs(d.delta);
+      if (d.hidden) { hiddenSum += Math.abs(d.delta); hiddenN++; }
+      else if (d.delta < 0) lessSum += Math.abs(d.delta);
+      else moreSum += d.delta;
+    });
+  });
+  return {
+    grossAll, diffSum, hiddenSum, hiddenN, lessSum, moreSum,
+    diffN: n,
+    netLess: lessSum - moreSum,
+    diffRate: diffSum / grossAll * 100,
+    hiddenShare: diffSum ? hiddenSum / diffSum * 100 : 0
+  };
+}
+const AGG = aggregate();
+
+/* =====================================================================
+   五、状态
+   ===================================================================== */
+const state = {
+  storeIdx: 0,          // 当前选中门店
+  tab: 'exec',          // exec | diff | confirm
+  diffFilter: 'all',    // 差异清单筛选
+  selDiff: null,        // 当前选中的差异 ID
+  running: false,       // 对账动画进行中
+  reconciled: false,    // 当前门店是否已跑过对账
+  keyword: '',          // 明细搜索关键字
+  revView: 'money',     // 收益看板视角
+  schedOn: SCHEDULE.on,
+  schedCycle: SCHEDULE.cycle,
+  schedTime: SCHEDULE.time,
+  conc: 256,            // 门店并发数
+  retry: true,          // 失败自动重试
+  queue: 0,             // 队列消费进度
+  stressing: false,
+  ocrSampleIdx: 0,
+  ocrPayload: null,     // 当前预览的单据数据
+  ocrImage: null,       // FileReader 读到的真实图片 data URL
+  ocrBusy: false,
+  mcpOpen: false
+};
+
+const curStore = () => STORES[state.storeIdx];
+const curDs    = () => DATASETS[curStore().id];
+const curDiffs = () => curDs().diffs;
+const diffById = (id) => curDiffs().filter(d => d.id === id)[0] || null;
+
+/* =====================================================================
+   六、渲染：左栏门店选择器
+   ===================================================================== */
+function renderStores() {
+  const box = $('#storeList');
+  box.innerHTML = STORES.map((st, i) => {
+    const ds = DATASETS[st.id];
+    const diffs = ds.diffs;
+    const less = diffs.filter(d => !d.hidden && d.delta < 0).length;
+    const more = diffs.filter(d => !d.hidden && d.delta > 0).length;
+    const hid  = diffs.filter(d => d.hidden).length;
+    const gross = ds.cashier.reduce((a, r) => a + r.amount, 0);
+    return '<button class="store-card ' + (i === state.storeIdx ? 'on' : '') + '" data-si="' + i + '">' +
+      '<div class="sn"><i style="background:' + st.tone + '"></i>' + esc(st.name) + '</div>' +
+      '<div class="sm">' + esc(st.mall) + '</div>' +
+      '<div class="sr"><span>流水<b>' + ds.cashier.length + '</b>笔</span>' +
+        '<span>销售额<b>' + (gross / 1e4).toFixed(1) + '万</b></span></div>' +
+      '<div class="sr"><span>少收<b>' + less + '</b></span><span>多收<b>' + more + '</b></span>' +
+        '<span>隐藏<b>' + hid + '</b></span></div>' +
+      '</button>';
+  }).join('');
+  $('#storeCount').textContent = STORES.length + ' 家';
+
+  $$('.store-card', box).forEach(btn => {
+    btn.addEventListener('click', () => {
+      const i = Number(btn.dataset.si);
+      if (state.running) { toast('对账执行中，请等待本轮完成后再切换门店', 'warn'); return; }
+      if (i === state.storeIdx) { toast('当前已是 ' + STORES[i].name); return; }
+      selectStore(i);
+      toast('已切换至 ' + STORES[i].name + ' · ' + STORES[i].mall, 'ok');
+    });
+  });
+}
+
+/* 切换门店：重置对账状态与详情面板 */
+function selectStore(i) {
+  state.storeIdx = i;
+  state.reconciled = false;
+  state.selDiff = null;
+  state.diffFilter = 'all';
+  state.keyword = '';
+  curDs().cashier.forEach(r => { r.settled = null; });
+  $$('.store-card').forEach((el, k) => el.classList.toggle('on', k === i));
+  renderWork();
+  renderDetail();
+  refreshToolReturns();
+}
+
+/* =====================================================================
+   七、渲染：定时对账工作流
+   ===================================================================== */
+function renderSchedule() {
+  const box = $('#schedBox');
+  box.innerHTML =
+    '<div class="field"><label for="schedCycle">对账周期</label>' +
+      '<select class="selectbox" id="schedCycle">' +
+        ['每周一', '每周三', '每周五', '每日', '每月 1 日'].map(c =>
+          '<option value="' + esc(c) + '"' + (c === state.schedCycle ? ' selected' : '') + '>' + esc(c) + '</option>').join('') +
+      '</select></div>' +
+    '<div class="field"><label for="schedTime">执行时间（门店闭店后）</label>' +
+      '<select class="selectbox" id="schedTime">' +
+        ['01:00', '02:00', '03:00', '04:00'].map(t =>
+          '<option value="' + t + '"' + (t === state.schedTime ? ' selected' : '') + '>' + t + ' · 次日 03:00 前出报告</option>').join('') +
+      '</select></div>' +
+    '<div class="switch-row"><div class="txt">' +
+      '<b>自动对账工作流</b><span>' + (state.schedOn ? '已启用 · 无人值守' : '已停用 · 需人工手动触发') + '</span>' +
+      '</div><span class="switch ' + (state.schedOn ? 'on' : '') + '" id="schedSwitch" role="switch" ' +
+      'aria-checked="' + (state.schedOn ? 'true' : 'false') + '" tabindex="0"></span></div>' +
+    '<div class="next-run">' +
+      '<div class="k">NEXT RUN · 下次执行</div>' +
+      '<div class="v" id="nextRun">' + esc(nextRunText()) + '</div>' +
+    '</div>' +
+    '<div class="run-log">' +
+      '<div class="k" style="font-size:10px;color:var(--ink-3);letter-spacing:.6px;margin-bottom:5px">RECENT RUNS · 最近执行</div>' +
+      SCHEDULE.logs.map(l => '<div class="li ' + (l.ok ? '' : 'w') + '"><i></i><span>' + esc(l.t) + ' ' + esc(l.msg) + '</span></div>').join('') +
+    '</div>' +
+    '<div class="btn-row"><button class="btn sm ghost block" id="btnRunNow">立即触发一次全量对账</button></div>';
+
+  $('#schedBadge').textContent = state.schedOn ? '已启用' : '已停用';
+  $('#schedBadge').style.background = state.schedOn ? 'var(--orange-soft)' : 'var(--cream)';
+  $('#schedBadge').style.color = state.schedOn ? 'var(--orange-dk)' : 'var(--ink-2)';
+
+  $('#schedCycle').addEventListener('change', (e) => {
+    state.schedCycle = e.target.value;
+    renderSchedule();
+    toast('对账周期已调整为「' + state.schedCycle + '」，已同步至调度中心', 'ok');
+  });
+  $('#schedTime').addEventListener('change', (e) => {
+    state.schedTime = e.target.value;
+    renderSchedule();
+    toast('执行时间已调整为 ' + state.schedTime, 'ok');
+  });
+  const sw = $('#schedSwitch');
+  sw.addEventListener('click', toggleSchedule);
+  sw.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSchedule(); } });
+  $('#btnRunNow').addEventListener('click', runAllStores);
+}
+
+function nextRunText() {
+  const d = new Date(2024, 5, 10, 2, 0, 0);   // 演示固定为 2024-06-10（周一）02:00
+  const cyc = state.schedCycle;
+  let target = '2024-06-10（周一）';
+  if (cyc === '每周三') target = '2024-06-12（周三）';
+  else if (cyc === '每周五') target = '2024-06-14（周五）';
+  else if (cyc === '每日') target = '2024-06-11（周二）';
+  else if (cyc === '每月 1 日') target = '2024-07-01（周一）';
+  if (!state.schedOn) return '已停用';
+  return target + ' ' + state.schedTime + ' · ' + (d ? '5 家门店' : '');
+}
+
+function toggleSchedule() {
+  state.schedOn = !state.schedOn;
+  renderSchedule();
+  toast(state.schedOn ? '定时对账工作流已启用，' + nextRunText() + ' 自动执行' : '定时对账工作流已停用，需人工手动触发', state.schedOn ? 'ok' : 'warn');
+}
+
+/* 立即触发全量对账：走一遍所有门店的比对，最后回到当前门店 */
+async function runAllStores() {
+  if (state.running) { toast('已有对账任务执行中，请稍候', 'warn'); return; }
+  state.running = true;
+  toast('已向调度中心提交全量对账任务（5 家门店 · 600 笔流水）', 'ok');
+  const bar = $('#qBar'), qt = $('#qTxt'), que = $('#scQue');
+  if (bar) {
+    state.queue = 0;
+    for (let p = 0; p <= 100; p += 5) {
+      state.queue = Math.round(p / 100 * 1024);
+      bar.style.width = p + '%';
+      if (qt) qt.textContent = state.queue + ' / 1024';
+      if (que) que.textContent = (1024 - state.queue) + ' 店待处理';
+      await sleep(38);
+    }
+  }
+  STORES.forEach(st => { DATASETS[st.id].cashier.forEach(r => { r.settled = true; }); });
+  /* 差异行保持 false，供对账动画复现 */
+  STORES.forEach(st => {
+    DATASETS[st.id].diffs.forEach(d => { DATASETS[st.id].cashier[d.idx].settled = false; });
+  });
+  state.reconciled = true;
+  state.running = false;
+  renderStores();
+  renderWork();
+  renderRevenue();
+  renderScale();
+  toast('全量对账完成：5 家门店 · 差异 ' + AGG.diffN + ' 条 · 用时 3h07m（原 1.5 人天）', 'ok');
+}
+
+/* =====================================================================
+   八、渲染：中栏工作台（三 Tab 分发）
+   ===================================================================== */
+const TAB_TITLE = { exec: '对账执行', diff: '差异清单', confirm: '人工确认台' };
+
+function renderWork() {
+  $('#workTitle').textContent = TAB_TITLE[state.tab];
+  $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === state.tab));
+  if (state.tab === 'exec') renderExec();
+  else if (state.tab === 'diff') renderDiffList();
+  else renderConfirm();
+}
+
+/* ---------- Tab 1：对账执行 ---------- */
+const STAGES = [
+  'data_pull · 拉取收银 POS 流水',
+  'data_pull · 拉取商场结算单',
+  'bill_ocr · 纸质小票扫描件校验',
+  'auto_reconcile · 逐笔比对（总额 + 分项）',
+  'diff_list · 差异归类与原因推断',
+  'revenue_insight · 容忍区间隐藏差异扫描'
+];
+
+function renderExec() {
+  const st = curStore();
+  const ds = curDs();
+  const gross = ds.cashier.reduce((a, r) => a + r.amount, 0);
+  const diffN = ds.diffs.length;
+
+  $('#workSub').textContent = state.reconciled ? '已完成 · ' + diffN + ' 条差异' : '未开始';
+
+  $('#workBody').innerHTML =
+    '<div class="slip">' +
+      '<div><div class="big">' + esc(st.name) + '</div>' +
+      '<div class="sm2">' + esc(st.mall) + ' · 合同扣点 ' + st.rate + '%</div></div>' +
+      '<div class="right"><b>' + (gross / 1e4).toFixed(2) + ' 万</b>' +
+      '<span style="font-size:10.5px;color:var(--ink-3)">本周期销售额（60 笔）</span></div>' +
+    '</div>' +
+    '<div class="stages" id="stageBox">' +
+      STAGES.map((s, i) => '<div class="stage' + (state.reconciled ? ' done' : '') + '" data-st="' + i + '">' +
+        '<span class="ic"></span><span>' + esc(s) + '</span></div>').join('') +
+    '</div>' +
+    '<div class="prog-wrap">' +
+      '<div class="prog"><i id="progBar"></i></div>' +
+      '<div class="prog-txt" id="progTxt">' + (state.reconciled ? '60 / 60 笔已核对' : '0 / 60 笔已核对') + '</div>' +
+    '</div>' +
+    '<div class="toolrow">' +
+      '<input class="search" id="searchInput" placeholder="搜索单号 / 专柜 / 商品类别，例如 珠宝、POS-03、1055" value="' + esc(state.keyword) + '">' +
+      '<button class="btn" id="btnRun">' + (state.running ? '对账中…' : (state.reconciled ? '重新对账' : '开始对账')) + '</button>' +
+    '</div>' +
+    '<div class="chk-head"><span></span><span>单号 / 专柜</span><span style="text-align:right">收银金额</span><span style="text-align:right">核对结果</span></div>' +
+    '<div id="chkList"></div>';
+
+  renderChkList();
+
+  $('#btnRun').addEventListener('click', () => {
+    if (state.running) { toast('对账执行中，请稍候…', 'warn'); return; }
+    startReconcile();
+  });
+  $('#searchInput').addEventListener('input', (e) => {
+    state.keyword = e.target.value.trim();
+    renderChkList();
+  });
+  /* 已对账完成时把进度条与阶段条补齐 */
+  if (state.reconciled) {
+    requestAnimationFrame(() => {
+      $('#progBar').style.width = '100%';
+      $('#progTxt').textContent = '60 / 60 笔已核对';
+    });
+  }
+}
+
+/* 逐笔核对明细列表 */
+function renderChkList() {
+  const ds = curDs();
+  const box = $('#chkList');
+  if (!box) return;
+  const kw = state.keyword.toLowerCase();
+  const rows = ds.cashier.map((r, i) => ({ r, i })).filter(x => {
+    if (!kw) return true;
+    return (x.r.no + x.r.counter + x.r.cat + x.r.terminal).toLowerCase().indexOf(kw) >= 0;
+  });
+  if (!rows.length) {
+    box.innerHTML = '<div style="text-align:center;color:var(--ink-3);font-size:11.5px;padding:22px">未匹配到明细 · 请调整关键字</div>';
+    return;
+  }
+  box.innerHTML = rows.map(x => {
+    const r = x.r;
+    let cls = '', mark = '·', txt = '待核对';
+    if (r.settled === true) { cls = 'ok'; mark = '✓'; txt = '一致'; }
+    else if (r.settled === false) { cls = 'bad'; mark = '✗'; txt = '差异'; }
+    const isSel = state.selDiff && diffById(state.selDiff) && diffById(state.selDiff).idx === x.i;
+    return '<div class="chk-row ' + cls + (isSel ? ' hi' : '') + '" data-ci="' + x.i + '">' +
+      '<span class="st">' + mark + '</span>' +
+      '<span>' + esc(r.no) + ' <span class="ct">' + esc(r.counter) + '</span></span>' +
+      '<span class="am">' + Number(r.amount).toFixed(2) + '</span>' +
+      '<span style="text-align:right;font-size:10.5px;color:' +
+        (r.settled === false ? 'var(--danger)' : (r.settled === true ? 'var(--ok)' : 'var(--ink-3)')) + '">' + txt + '</span>' +
+    '</div>';
+  }).join('');
+
+  /* 点击明细行：跳转到对应差异详情 */
+  $$('.chk-row', box).forEach(el => {
+    el.addEventListener('click', () => {
+      const i = Number(el.dataset.ci);
+      const d = curDiffs().filter(x => x.idx === i)[0];
+      if (!d) { toast('该笔明细两侧完全一致，无差异可查看', 'ok'); return; }
+      state.selDiff = d.id;
+      renderDiffList();
+      renderDetail();
+      toast('已定位到差异 ' + d.id + '：' + d.cause, 'ok');
+    });
+  });
+}
+
+/* =====================================================================
+   九、对账比对动画引擎
+   ===================================================================== */
+async function startReconcile() {
+  if (state.running) return;
+  const ds = curDs();
+  state.running = true;
+  state.reconciled = false;
+  state.selDiff = null;
+  ds.cashier.forEach(r => { r.settled = null; });
+
+  const btn = $('#btnRun');
+  if (btn) { btn.disabled = true; btn.textContent = '对账中…'; }
+
+  /* 阶段条逐个点亮 */
+  const stages = $$('#stageBox .stage');
+  stages.forEach(s => s.classList.remove('done', 'run'));
+
+  const diffIdx = {};
+  ds.diffs.forEach(d => { diffIdx[d.idx] = d; });
+
+  for (let s = 0; s < stages.length; s++) {
+    stages[s].classList.add('run');
+    await sleep(320);
+    stages[s].classList.remove('run');
+    stages[s].classList.add('done');
+
+    /* 前两个阶段伴随逐笔核对动画 */
+    if (s === 3) {
+      const bar = $('#progBar'), txt = $('#progTxt');
+      const rowsVisible = $$('#chkList .chk-row');
+      for (let i = 0; i < ds.cashier.length; i++) {
+        const r = ds.cashier[i];
+        r.settled = !diffIdx[i];
+        /* 只更新可见行，避免整表重绘 */
+        const node = rowsVisible.filter(el => Number(el.dataset.ci) === i)[0];
+        if (node) {
+          node.classList.remove('ok', 'bad');
+          node.classList.add(r.settled ? 'ok' : 'bad');
+          const cells = node.children;
+          cells[0].textContent = r.settled ? '✓' : '✗';
+          cells[3].textContent = r.settled ? '一致' : '差异';
+          cells[3].style.color = r.settled ? 'var(--ok)' : 'var(--danger)';
+          if (i % 14 === 0) node.scrollIntoView({ block: 'nearest' });
+        }
+        if (bar) bar.style.width = ((i + 1) / ds.cashier.length * 100).toFixed(1) + '%';
+        if (txt) txt.textContent = (i + 1) + ' / 60 笔已核对';
+        await sleep(26);
+      }
+    } else {
+      await sleep(180);
+    }
+  }
+
+  state.reconciled = true;
+  state.running = false;
+  if (btn) { btn.disabled = false; }
+
+  renderStores();
+  renderWork();
+  renderRevenue();
+  renderDetail();
+  refreshToolReturns();
+
+  const less = ds.diffs.filter(d => !d.hidden && d.delta < 0).length;
+  const more = ds.diffs.filter(d => !d.hidden && d.delta > 0).length;
+  const hid = ds.diffs.filter(d => d.hidden).length;
+  toast(esc(curStore().name) + ' 对账完成：少收 ' + less + ' 条 / 多收 ' + more + ' 条 / 容忍区间隐藏 ' + hid + ' 条', 'ok');
+  if (hid) setTimeout(() => toast('注意：' + hid + ' 条差异落在容忍区间内，人工核对时会被整批放行', 'warn'), 900);
+}
+
+/* =====================================================================
+   十、Tab 2：差异清单
+   ===================================================================== */
+const DIFF_FILTERS = [
+  { k: 'all',   t: '全部' },
+  { k: 'less',  t: '少收' },
+  { k: 'more',  t: '多收' },
+  { k: 'hid',   t: '隐藏差异' },
+  { k: 'wait',  t: '待确认' },
+  { k: 'done',  t: '已处理' }
+];
+
+function diffFilterMatch(d, f) {
+  if (f === 'all') return true;
+  if (f === 'less') return !d.hidden && d.delta < 0;
+  if (f === 'more') return !d.hidden && d.delta > 0;
+  if (f === 'hid') return d.hidden;
+  if (f === 'wait') return d.status === '待确认';
+  if (f === 'done') return d.status !== '待确认';
+  return true;
+}
+
+function renderDiffList() {
+  const diffs = curDiffs();
+  const less = diffs.filter(d => !d.hidden && d.delta < 0);
+  const more = diffs.filter(d => !d.hidden && d.delta > 0);
+  const hid  = diffs.filter(d => d.hidden);
+  const lessSum = less.reduce((a, d) => a + Math.abs(d.delta), 0);
+  const moreSum = more.reduce((a, d) => a + d.delta, 0);
+  const hidSum  = hid.reduce((a, d) => a + Math.abs(d.delta), 0);
+
+  $('#workSub').textContent = diffs.length + ' 条差异';
+
+  const list = diffs.filter(d => diffFilterMatch(d, state.diffFilter));
+
+  $('#workBody').innerHTML =
+    '<div class="sum3">' +
+      '<div class="sum-box less"><div class="k">少收（商场少结算）</div>' +
+        '<div class="v">-' + lessSum.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) + '</div>' +
+        '<div class="n">' + less.length + ' 笔</div></div>' +
+      '<div class="sum-box more"><div class="k">多收（商场多计）</div>' +
+        '<div class="v">+' + moreSum.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) + '</div>' +
+        '<div class="n">' + more.length + ' 笔</div></div>' +
+      '<div class="sum-box net"><div class="k">净差异（对门店影响）</div>' +
+        '<div class="v">' + (lessSum - moreSum).toLocaleString('zh-CN', { minimumFractionDigits: 2 }) + '</div>' +
+        '<div class="n">隐藏差异 ' + hidSum.toFixed(2) + '（' + hid.length + ' 笔）</div></div>' +
+    '</div>' +
+    '<div class="chips" id="diffChips">' +
+      DIFF_FILTERS.map(f => '<button class="chip' + (state.diffFilter === f.k ? ' on' : '') + '" data-f="' + f.k + '">' +
+        esc(f.t) + '</button>').join('') +
+    '</div>' +
+    '<div id="diffRows">' + (list.length ? list.map(diffRowHTML).join('') :
+      '<div style="text-align:center;color:var(--ink-3);font-size:11.5px;padding:28px">当前筛选条件下没有差异记录</div>') + '</div>';
+
+  $$('#diffChips .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      state.diffFilter = c.dataset.f;
+      renderDiffList();
+      const n = curDiffs().filter(d => diffFilterMatch(d, state.diffFilter)).length;
+      toast('筛选「' + c.textContent + '」：' + n + ' 条记录');
+    });
+  });
+
+  $$('#diffRows .diff-row').forEach(el => {
+    el.addEventListener('click', () => {
+      state.selDiff = el.dataset.did;
+      $$('#diffRows .diff-row').forEach(x => x.classList.toggle('on', x.dataset.did === state.selDiff));
+      renderDetail();
+      const d = diffById(state.selDiff);
+      if (d) toast('差异详情：' + d.cause + ' · ' + (d.delta < 0 ? '少收 ' : '多收 ') + Math.abs(d.delta).toFixed(2) + ' 元', 'ok');
+    });
+  });
+}
+
+function diffRowHTML(d) {
+  const cls = d.kind === '多收' ? 'more' : (d.hidden ? 'hid' : 'less');
+  const tk = d.kind === '多收' ? 'more' : (d.hidden ? 'hid' : 'less');
+  const stCls = d.status === '待确认' ? 'st-wait' : (d.status === '已确认' ? 'st-ok' : (d.status === '已挂起' ? 'st-hold' : 'st-rej'));
+  return '<button class="diff-row ' + cls + (state.selDiff === d.id ? ' on' : '') + '" data-did="' + esc(d.id) + '">' +
+    '<span class="mark"></span>' +
+    '<span style="min-width:0">' +
+      '<span class="t1">' + esc(d.no) +
+        '<span class="tk ' + tk + '">' + esc(d.kind) + '</span>' +
+        '<span class="tk ' + stCls + '">' + esc(d.status) + '</span>' +
+      '</span>' +
+      '<div class="t2">' + esc(d.counter) + ' · ' + esc(d.cause) + ' · ' + esc(d.date) + ' ' + esc(d.time) + '</div>' +
+    '</span>' +
+    '<span class="amt">' + (d.delta < 0 ? '-' : '+') + Math.abs(d.delta).toLocaleString('zh-CN', { minimumFractionDigits: 2 }) + '</span>' +
+    '<span style="text-align:right;font-size:10.5px;color:var(--ink-3);font-family:var(--mono)">' + d.rate.toFixed(2) + '%</span>' +
+  '</button>';
+}
+
+/* =====================================================================
+   十一、Tab 3：人工确认台
+   ===================================================================== */
+function renderConfirm() {
+  const diffs = curDiffs();
+  const done = diffs.filter(d => d.status === '已确认').length;
+  const hold = diffs.filter(d => d.status === '已挂起').length;
+  const rej  = diffs.filter(d => d.status === '已驳回').length;
+  const processed = done + hold + rej;
+  const p = diffs.length ? processed / diffs.length * 100 : 0;
+
+  $('#workSub').textContent = processed + ' / ' + diffs.length + ' 已处理';
+
+  $('#workBody').innerHTML =
+    '<div class="cf-bar">' +
+      '<div class="prog-wrap" style="margin-bottom:6px">' +
+        '<div class="prog"><i style="width:' + p.toFixed(1) + '%"></i></div>' +
+        '<div class="prog-txt">' + processed + ' / ' + diffs.length + ' 条已处理</div>' +
+      '</div>' +
+      '<div style="display:flex;gap:12px;font-size:11px;color:var(--ink-2);font-family:var(--mono)">' +
+        '<span>已确认 <b style="color:var(--ok)">' + done + '</b></span>' +
+        '<span>已挂起 <b style="color:var(--warn)">' + hold + '</b></span>' +
+        '<span>已驳回 <b style="color:var(--danger)">' + rej + '</b></span>' +
+        '<span style="margin-left:auto">AI 首轮已全部定位 · 人工仅需复核差异</span>' +
+      '</div>' +
+    '</div>' +
+    diffs.map(cfCardHTML).join('');
+
+  /* 确认 / 挂起 / 驳回 */
+  $$('#workBody [data-act]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.did;
+      const act = btn.dataset.act;
+      const d = diffById(id);
+      if (!d) return;
+      if (act === 'ok')   { d.status = '已确认'; toast(d.id + ' 已确认 · 将纳入向商场发起的差异函（' + Math.abs(d.delta).toFixed(2) + ' 元）', 'ok'); }
+      if (act === 'hold') { d.status = '已挂起'; toast(d.id + ' 已挂起 · 需商场补充凭证后再判定', 'warn'); }
+      if (act === 'rej')  { d.status = '已驳回'; toast(d.id + ' 已驳回 · 判定门店侧记账有误，转门店财务复核', 'err'); }
+      state.selDiff = id;
+      renderConfirm();
+      renderDetail();
+      renderStores();
+      renderRevenue();
+    });
+  });
+
+  /* 点击卡片标题区查看详情 */
+  $$('#workBody .cf-top').forEach(el => {
+    el.addEventListener('click', () => {
+      state.selDiff = el.dataset.did;
+      renderDetail();
+    });
+  });
+}
+
+function cfCardHTML(d) {
+  const st = d.status;
+  const cls = st === '已确认' ? 'done' : (st === '已驳回' ? 'rej' : (st === '已挂起' ? 'hold' : ''));
+  const stCls = st === '待确认' ? 'st-wait' : (st === '已确认' ? 'st-ok' : (st === '已挂起' ? 'st-hold' : 'st-rej'));
+  const tk = d.kind === '多收' ? 'more' : (d.hidden ? 'hid' : 'less');
+  return '<div class="cf-card ' + cls + '">' +
+    '<div class="cf-top" data-did="' + esc(d.id) + '" style="cursor:pointer">' +
+      '<span class="no">' + esc(d.no) + '</span>' +
+      '<span class="tk ' + tk + '">' + esc(d.kind) + '</span>' +
+      '<span class="tk ' + stCls + '">' + esc(st) + '</span>' +
+      '<span class="amt" style="color:' + (d.delta < 0 ? 'var(--danger)' : 'var(--ok)') + '">' +
+        (d.delta < 0 ? '-' : '+') + Math.abs(d.delta).toLocaleString('zh-CN', { minimumFractionDigits: 2 }) + '</span>' +
+    '</div>' +
+    '<div class="cf-meta">' + esc(d.counter) + ' · ' + esc(d.cat) + ' · ' + esc(d.date) + ' ' + esc(d.time) +
+      ' · 差异率 ' + d.rate.toFixed(2) + '% · AI 置信度 ' + (d.confidence * 100).toFixed(1) + '%</div>' +
+    '<div style="font-size:11.5px;color:var(--ink-2);line-height:1.65">' + esc(d.reason) + '</div>' +
+    '<div class="cf-acts">' +
+      '<button class="btn ok sm" data-act="ok" data-did="' + esc(d.id) + '"' + (st === '已确认' ? ' disabled' : '') + '>确认</button>' +
+      '<button class="btn warn sm" data-act="hold" data-did="' + esc(d.id) + '"' + (st === '已挂起' ? ' disabled' : '') + '>挂起</button>' +
+      '<button class="btn rej sm" data-act="rej" data-did="' + esc(d.id) + '"' + (st === '已驳回' ? ' disabled' : '') + '>驳回</button>' +
+    '</div>' +
+  '</div>';
+}
+
+/* =====================================================================
+   十二、右栏：差异详情（收银侧 vs 商场侧 + 小票扫描件）
+   ===================================================================== */
+function renderDetail() {
+  const box = $('#detailBody');
+  const d = state.selDiff ? diffById(state.selDiff) : null;
+
+  if (!d) {
+    $('#detailSub').textContent = '未选中';
+    box.innerHTML =
+      '<div class="dt-empty">' +
+        '<div class="ic">🧾</div>' +
+        '<div style="font-size:12.5px;color:var(--ink-2);font-weight:700;margin-bottom:5px">未选中差异记录</div>' +
+        '<div style="font-size:11.5px;line-height:1.75">在「差异清单」中点击任意一行，<br>或在「对账执行」中点击标红明细，<br>即可展开收银侧 / 商场侧逐项对比与原始小票扫描件。</div>' +
+      '</div>';
+    return;
+  }
+
+  $('#detailSub').textContent = d.id;
+
+  const cls = d.kind === '多收' ? 'more' : (d.hidden ? 'hid' : '');
+  const variant = d.cause === '漏录' ? 'scan' : (d.delta > 0 ? 'mall' : 'pos');
+
+  /* 收银小票（门店侧） */
+  const receiptCash = receiptSVG({
+    no: d.no, date: d.date, time: d.time, counter: d.counter, cat: d.cat,
+    pay: d.payCash, amount: d.cashAmount, terminal: d.terminal, cashier: d.cashierName,
+    item: d.item, storeName: d.storeName, mallAddr: '门店 POS 打印 · ' + d.terminal,
+    title: '零售销售小票'
+  }, variant === 'mall' ? 'pos' : variant);
+
+  /* 商场结算单（商场侧） */
+  const receiptMall = receiptSVG({
+    no: d.mno, date: d.date, time: d.time, counter: d.counter, cat: d.cat,
+    pay: d.payMall, amount: d.mallAmount, rate: d.mallRate, period: '2024-06-03 ~ 06-09',
+    item: d.itemMall, mallName: '商场结算单', mallAddr: d.settleNo,
+    title: '商场结算单'
+  }, 'mall');
+
+  /* 两侧逐项对比表 */
+  const cmp = [
+    { k: '单据编号', a: d.no, b: d.mno, diff: d.no !== d.mno },
+    { k: '交易日期', a: d.date + ' ' + d.time, b: d.date + ' ' + d.time, diff: false },
+    { k: '专柜', a: d.counter, b: d.counter, diff: false },
+    { k: '商品类别', a: d.cat, b: d.cat, diff: false },
+    { k: '商品明细', a: d.item, b: d.itemMall, diff: d.item !== d.itemMall },
+    { k: '支付方式', a: d.payCash, b: d.payMall, diff: d.payCash !== d.payMall },
+    { k: '金额', a: money(d.cashAmount), b: money(d.mallAmount), diff: true }
+  ];
+
+  box.innerHTML =
+    /* 结论卡 */
+    '<div class="sec">' +
+      '<div class="sec-t">差异结论 <span class="r">' + esc(d.id) + '</span></div>' +
+      '<div class="delta-box ' + cls + '">' +
+        '<div><div class="d1">' + esc(d.kind) + ' · ' + esc(d.cause) + '</div>' +
+        '<div class="d1" style="font-family:var(--mono)">差异率 ' + d.rate.toFixed(2) + '% · 容忍上限 ' + TOLERANCE.rateLimit + '%</div></div>' +
+        '<div class="d2">' + (d.delta < 0 ? '-' : '+') + Math.abs(d.delta).toLocaleString('zh-CN', { minimumFractionDigits: 2 }) + '</div>' +
+      '</div>' +
+      '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">' +
+        '<span class="tk ' + (d.hidden ? 'hid' : (d.delta < 0 ? 'less' : 'more')) + '">' + esc(d.kind) + '</span>' +
+        '<span class="tk st-wait">AI 置信度 ' + (d.confidence * 100).toFixed(1) + '%</span>' +
+        '<span class="tk st-wait">当前状态：' + esc(d.status) + '</span>' +
+        (d.hidden ? '<span class="tk hid">落在容忍区间内</span>' : '') +
+      '</div>' +
+    '</div>' +
+
+    /* 两侧对比表 */
+    '<div class="sec">' +
+      '<div class="sec-t">收银侧 vs 商场侧 逐项对比 <span class="r">auto_reconcile</span></div>' +
+      '<table class="cmp-tbl"><thead><tr><th style="width:74px">项目</th>' +
+        '<th class="side-hd a">收银 POS 流水</th><th class="side-hd b">商场结算单</th></tr></thead><tbody>' +
+        cmp.map(r => '<tr class="' + (r.diff ? 'diff' : '') + '">' +
+          '<td class="lbl">' + esc(r.k) + '</td>' +
+          '<td class="v">' + esc(r.a) + '</td>' +
+          '<td class="v">' + esc(r.b) + '</td></tr>').join('') +
+      '</tbody></table>' +
+    '</div>' +
+
+    /* 原因与建议 */
+    '<div class="sec">' +
+      '<div class="sec-t">AI 原因推断与处置建议 <span class="r">diff_list</span></div>' +
+      '<div class="why"><b>推断原因：</b>' + esc(d.reason) + '<br><b>建议动作：</b>' + esc(d.action) + '</div>' +
+      '<div class="conf-line"><span>归因置信度</span><span class="bar"><i id="confBar"></i></span>' +
+        '<span style="font-family:var(--mono)">' + (d.confidence * 100).toFixed(1) + '%</span></div>' +
+    '</div>' +
+
+    /* 原始小票扫描件 */
+    '<div class="sec">' +
+      '<div class="sec-t">原始单据影像 <span class="r">bill_ocr · 内联 SVG 模拟扫描件</span></div>' +
+      '<div class="paper"><div class="cap">门店收银小票 · ' + esc(d.terminal) + '</div>' +
+        '<div class="receipt-box"><div class="holder">' + receiptCash + '</div><div class="fade"></div></div></div>' +
+      '<div class="paper"><div class="cap">商场结算单 · ' + esc(d.settleNo) + '</div>' +
+        '<div class="receipt-box"><div class="holder">' + receiptMall + '</div><div class="fade"></div></div></div>' +
+      '<div class="btn-row"><button class="btn sm ghost block" id="btnExpandReceipt">展开完整小票影像</button></div>' +
+    '</div>' +
+
+    /* 快捷处置 */
+    '<div class="sec" style="margin-bottom:4px">' +
+      '<div class="sec-t">快捷处置</div>' +
+      '<div class="btn-row" style="margin-top:0">' +
+        '<button class="btn ok sm" data-qa="ok">发起差异函</button>' +
+        '<button class="btn ghost sm" data-qa="ocr">重新 OCR</button>' +
+      '</div>' +
+    '</div>';
+
+  requestAnimationFrame(() => {
+    const cb = $('#confBar');
+    if (cb) cb.style.width = (d.confidence * 100).toFixed(1) + '%';
+  });
+
+  /* 展开 / 收起完整小票 */
+  const btnEx = $('#btnExpandReceipt');
+  if (btnEx) btnEx.addEventListener('click', () => {
+    const boxes = $$('.receipt-box', box);
+    const full = boxes[0].classList.toggle('full');
+    boxes.forEach(b => b.classList.toggle('full', full));
+    btnEx.textContent = full ? '收起小票影像' : '展开完整小票影像';
+    toast(full ? '已展开完整小票影像（可滚动查看条码与印章）' : '已收起小票影像');
+  });
+
+  /* 快捷处置 */
+  $$('[data-qa]', box).forEach(b => {
+    b.addEventListener('click', () => {
+      if (b.dataset.qa === 'ok') {
+        d.status = '已确认';
+        toast('已生成差异函草稿，附小票影像与对比表，待推送至商场结算专员', 'ok');
+        renderConfirm();
+        renderDetail();
+        renderStores();
+      } else {
+        loadOcrSampleFor(d);
+        toast('已按该笔差异载入小票样例，请在底部「纸质单据上传与 OCR」中执行识别', 'warn');
+      }
+    });
+  });
+}
+
+/* =====================================================================
+   十三、收益看板
+   ===================================================================== */
+function renderRevenue() {
+  const box = $('#revBody');
+
+  if (state.revView === 'money') {
+    /* 千店年化推算：单店单周期差异 × 52 周 × 1024 店 */
+    const perStorePeriod = AGG.diffSum / STORES.length;
+    const yearAll = perStorePeriod * 52 * 1024;
+    const recover = yearAll * 0.4;               // 按 40% 可追回测算
+    const revenue = 4.2e9;                       // 集团年营收约 42 亿（模拟）
+    const netLift = recover / revenue * 100;
+
+    box.innerHTML =
+      '<div class="rev-grid">' +
+        '<div class="rev-tile"><div class="k">本周期对账总额（5 店）</div>' +
+          '<div class="v">' + (AGG.grossAll / 1e4).toFixed(1) + ' 万</div>' +
+          '<div class="n">600 笔流水 · 100% 全量核对</div></div>' +
+        '<div class="rev-tile"><div class="k">AI 发现差异合计</div>' +
+          '<div class="v" id="revDiff">' + AGG.diffSum.toFixed(2) + '</div>' +
+          '<div class="n">' + AGG.diffN + ' 条 · 差异率 ' + AGG.diffRate.toFixed(3) + '%</div></div>' +
+        '<div class="rev-tile"><div class="k">容忍区间内隐藏差异</div>' +
+          '<div class="v" id="revHid">' + AGG.hiddenSum.toFixed(2) + '</div>' +
+          '<div class="n">占差异 ' + AGG.hiddenShare.toFixed(2) + '% · 人工 100% 漏检</div></div>' +
+        '<div class="rev-tile"><div class="k">千店年化差异发现</div>' +
+          '<div class="v" id="revYear">' + moneyShort(yearAll) + '</div>' +
+          '<div class="n">推算：1,024 店 × 52 周</div></div>' +
+      '</div>' +
+      '<div class="cmp-row"><span class="lbl">人工抽样覆盖</span>' +
+        '<div class="cmp-bar"><i class="b1" data-w="20">20%</i></div></div>' +
+      '<div class="cmp-row"><span class="lbl">AI 全量覆盖</span>' +
+        '<div class="cmp-bar"><i class="b2" data-w="100">100%</i></div></div>' +
+      '<div class="rev-note">人工按 20% 抽样核对，80% 流水处于核对盲区；AI 全量逐笔比对后，' +
+        '额外发现<b>' + AGG.hiddenSum.toFixed(2) + '</b> 元隐藏差异（占差异总额 <b>' + AGG.hiddenShare.toFixed(2) + '%</b>）。' +
+        '按千店规模年化推算，差异发现金额约<b>' + moneyShort(yearAll) + '</b>，' +
+        '按 40% 可追回率测算，对净利影响约<b>' + moneyShort(recover) + '</b>（净利率 +' + netLift.toFixed(2) + ' pct）。</div>';
+
+    requestAnimationFrame(() => {
+      $$('#revBody .cmp-bar > i').forEach(el => { el.style.width = el.dataset.w + '%'; });
+    });
+  } else {
+    const manual = 1.5 * 8;                   // 1.5 人天 ≈ 12 工时/周期
+    const aiHours = 3.2;
+    box.innerHTML =
+      '<div class="rev-grid">' +
+        '<div class="rev-tile"><div class="k">人工对账工时（1.5 人天）</div>' +
+          '<div class="v">12.0 h</div><div class="n">逐笔肉眼核对 + 邮件沟通</div></div>' +
+        '<div class="rev-tile"><div class="k">AI 对账工时（实测）</div>' +
+          '<div class="v" style="color:var(--ok)">3.2 h</div><div class="n">人只看差异 · 节省 73%</div></div>' +
+        '<div class="rev-tile"><div class="k">单周期节省工时</div>' +
+          '<div class="v">8.8 h</div><div class="n">≈ 1.1 人天 / 周期</div></div>' +
+        '<div class="rev-tile"><div class="k">年化节省（52 周）</div>' +
+          '<div class="v">' + (8.8 * 52).toFixed(0) + ' h</div><div class="n">≈ ' + (8.8 * 52 / 8).toFixed(0) + ' 人天 / 年</div></div>' +
+      '</div>' +
+      '<div class="cmp-row"><span class="lbl">人工耗时</span>' +
+        '<div class="cmp-bar"><i class="b1" data-w="100">12.0 h</i></div></div>' +
+      '<div class="cmp-row"><span class="lbl">AI + 人工复核</span>' +
+        '<div class="cmp-bar"><i class="b2" data-w="27">3.2 h</i></div></div>' +
+      '<div class="rev-note">AI 承担第一轮 100% 逐笔比对，人工从「核对 600 笔」降为「只看 ' + AGG.diffN + ' 条差异」，' +
+        '单周期工时由 <b>12.0 h</b> 压缩至 <b>3.2 h</b>。按千店规模推算，年化释放人力约 <b>' +
+        Math.round(8.8 * 52 / 8 * 1024) + ' 人天</b>。</div>';
+
+    requestAnimationFrame(() => {
+      $$('#revBody .cmp-bar > i').forEach(el => { el.style.width = el.dataset.w + '%'; });
+    });
+  }
+}
+
+/* =====================================================================
+   十四、纸质单据上传与 OCR
+   ===================================================================== */
+function resetOcrPreview(html, isImage) {
+  const holder = $('#ocrHolder');
+  holder.innerHTML = '';
+  if (isImage) {
+    const img = document.createElement('img');
+    img.alt = '已上传的单据图片';
+    img.src = html;                      // data URL，本地 FileReader 读取
+    holder.appendChild(img);
+  } else {
+    holder.innerHTML = html;             // 内联 SVG 小票
+  }
+  $('#ocrPh').style.display = 'none';
+}
+
+/* 加载模拟样例：循环切换 3 张不同版式的小票 */
+function loadOcrSample() {
+  const s = OCR_SAMPLES[state.ocrSampleIdx % OCR_SAMPLES.length];
+  state.ocrSampleIdx++;
+  state.ocrPayload = s;
+  state.ocrImage = null;
+  resetOcrPreview(receiptSVG({
+    no: s.no, date: s.date, time: s.time, counter: s.counter, cat: s.cat,
+    pay: s.pay, amount: s.amount, terminal: s.terminal, cashier: s.cashier,
+    storeName: '门店', mallAddr: s.label, title: s.variant === 'mall' ? '商场结算单' : '零售销售小票'
+  }, s.variant), false);
+  $('#ocrRes').innerHTML =
+    '<div class="ph2">已载入样例：' + esc(s.label) + '<br>点击「开始识别」执行 bill_ocr</div>';
+  toast('已加载模拟样例（' + s.label + '）', 'ok');
+}
+
+/* 从差异详情载入样例，便于演示"OCR 复核某笔差异" */
+function loadOcrSampleFor(d) {
+  state.ocrPayload = {
+    variant: 'scan', label: '按差异 ' + d.id + ' 生成的小票样例',
+    no: d.no, date: d.date, time: d.time, amount: d.cashAmount,
+    counter: d.counter, pay: d.payCash, cat: d.cat,
+    terminal: d.terminal, cashier: d.cashierName, conf: 0.95
+  };
+  state.ocrImage = null;
+  resetOcrPreview(receiptSVG({
+    no: d.no, date: d.date, time: d.time, counter: d.counter, cat: d.cat,
+    pay: d.payCash, amount: d.cashAmount, terminal: d.terminal, cashier: d.cashierName,
+    item: d.item, storeName: d.storeName, mallAddr: '差异单号复核', title: '专柜销售报单'
+  }, 'scan'), false);
+  $('#ocrRes').innerHTML = '<div class="ph2">已载入差异 ' + esc(d.id) + ' 的小票样例<br>点击「开始识别」执行 bill_ocr</div>';
+}
+
+/* 真实上传：FileReader 读取本地图片（不做任何上传动作） */
+function onOcrFile(e) {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  if (!/^image\//.test(f.type)) { toast('请上传图片格式的单据影像（jpg / png / webp）', 'err'); e.target.value = ''; return; }
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    state.ocrImage = ev.target.result;
+    state.ocrPayload = null;
+    resetOcrPreview(ev.target.result, true);
+    $('#ocrRes').innerHTML =
+      '<div class="ocr-line"><span class="k">文件名</span><span class="v">' + esc(f.name) + '</span></div>' +
+      '<div class="ocr-line"><span class="k">大小</span><span class="v">' + (f.size / 1024).toFixed(1) + ' KB</span></div>' +
+      '<div class="ocr-hit y">✓ 已用 FileReader 在本地读取（未上传服务器）。点击「开始识别」执行模拟 OCR。</div>';
+    toast('已读取本地影像：' + f.name + '（' + (f.size / 1024).toFixed(0) + ' KB）', 'ok');
+  };
+  reader.onerror = () => toast('影像读取失败，请重试', 'err');
+  reader.readAsDataURL(f);
+  e.target.value = '';
+}
+
+/* OCR 识别模拟：扫描线动画 + 结构化字段抽取 + 与系统流水匹配 */
+async function runOcr() {
+  if (state.ocrBusy) { toast('OCR 识别进行中，请稍候', 'warn'); return; }
+  if (!state.ocrPayload && !state.ocrImage) {
+    toast('请先「加载模拟样例」或「上传图片」', 'warn');
+    return;
+  }
+  state.ocrBusy = true;
+  const scan = $('#ocrScan');
+  scan.classList.add('on');
+  $('#ocrRes').innerHTML = '<div class="ph2">bill_ocr 识别中…<br>正在检测小票边框与文本行</div>';
+  await sleep(1400);
+  scan.classList.remove('on');
+
+  /* 真实上传的图片没有预置字段，按图像特征给出一份"识别结果"（模拟） */
+  let payload = state.ocrPayload;
+  if (!payload) {
+    const seed = (state.ocrImage || '').length;
+    const rnd = makeRng(seed);
+    const st = curStore();
+    const i = Math.floor(rnd() * 60);
+    const row = curDs().cashier[i];
+    payload = {
+      variant: 'pos', label: '本地图片 OCR 结果',
+      no: row.no, date: row.date, time: row.time,
+      amount: row.amount, counter: row.counter, pay: row.pay, cat: row.cat,
+      terminal: row.terminal, cashier: row.cashierName,
+      conf: 0.9 + rnd() * 0.08
+    };
+  }
+
+  /* 与当前门店流水匹配 */
+  const hit = curDs().cashier.filter(r => r.no === payload.no)[0];
+  const diff = curDs().diffs.filter(d => d.no === payload.no)[0];
+
+  $('#ocrRes').innerHTML =
+    '<div class="ocr-line"><span class="k">单号</span><span class="v">' + esc(payload.no) + '</span></div>' +
+    '<div class="ocr-line"><span class="k">日期</span><span class="v">' + esc(payload.date) + ' ' + esc(payload.time) + '</span></div>' +
+    '<div class="ocr-line"><span class="k">金额</span><span class="v">' + money(payload.amount) + '</span></div>' +
+    '<div class="ocr-line"><span class="k">专柜</span><span class="v">' + esc(payload.counter) + '</span></div>' +
+    '<div class="ocr-line"><span class="k">支付</span><span class="v">' + esc(payload.pay) + ' · ' + esc(payload.cat) + '</span></div>' +
+    '<div class="ocr-line"><span class="k">置信度</span><span class="v">' + (payload.conf * 100).toFixed(1) + '% · 字段 ' + '6/6 抽取成功' + '</span></div>' +
+    (hit
+      ? '<div class="ocr-hit y">✓ 命中收银流水 ' + esc(hit.no) + '，金额 ' + money(hit.amount) +
+        (diff ? '；<b>该笔为差异记录（' + esc(diff.kind) + ' ' + Math.abs(diff.delta).toFixed(2) + ' 元）</b>' : '；两侧金额一致')
+        + '</div>'
+      : '<div class="ocr-hit n">✗ 当前门店（' + esc(curStore().name) + '）流水中未找到单号 ' + esc(payload.no) +
+        '，可能属于其他门店或跨周期单据，已转入待人工归属队列。</div>');
+
+  toast('OCR 识别完成：' + payload.no + ' · 置信度 ' + (payload.conf * 100).toFixed(1) + '%', hit ? 'ok' : 'warn');
+  state.ocrBusy = false;
+}
+
+/* =====================================================================
+   十五、规模化冗余状态
+   ===================================================================== */
+function renderScale() {
+  $('#scConc').textContent = state.conc;
+  $('#scRetry').textContent = state.retry ? '开启' : '关闭';
+  $('#qTxt').textContent = state.queue + ' / 1024';
+  const p = state.queue / 1024 * 100;
+  $('#qBar').style.width = p.toFixed(1) + '%';
+  $('#scQue').textContent = (1024 - state.queue) + ' 店';
+  const base = 2.4;
+  const speed = Math.max(0.6, 2.4 * (256 / state.conc));
+  $('#scCost').textContent = speed.toFixed(1) + ' min';
+  const sw = $('#retrySwitch');
+  sw.classList.toggle('on', state.retry);
+  sw.setAttribute('aria-checked', state.retry ? 'true' : 'false');
+  $('#retryTxt').textContent = state.retry
+    ? '失败任务自动重试（最多 3 次 · 指数退避）'
+    : '失败任务不重试（需人工重新入队）';
+}
+
+/* 千店并发压测动画 */
+async function runStress() {
+  if (state.stressing) { toast('压测进行中，请稍候', 'warn'); return; }
+  state.stressing = true;
+  const btn = $('#btnStress');
+  btn.disabled = true;
+  btn.textContent = '压测中…';
+  state.queue = 0;
+  renderScale();
+  toast('已启动千店并发对账压测：并发度 ' + state.conc + ' 店 · 队列 1,024 店', 'ok');
+  for (let i = 0; i <= 1024; i += Math.max(6, Math.round(state.conc / 12))) {
+    state.queue = Math.min(1024, i);
+    renderScale();
+    await sleep(26);
+  }
+  state.queue = 1024;
+  renderScale();
+  state.stressing = false;
+  btn.disabled = false;
+  btn.textContent = '启动千店并发压测';
+  toast('压测完成：1,024 店全部核对完成，失败 0 店，无重试触发，峰值内存稳定', 'ok');
+}
+
+/* =====================================================================
+   十六、MCP 工具接口清单
+   ===================================================================== */
+function jsonHTML(obj) {
+  const s = JSON.stringify(obj, null, 2);
+  return esc(s)
+    .replace(/&quot;([^&]+?)&quot;(\s*:)/g, '<span class="k">"$1"</span>$2')
+    .replace(/:\s&quot;(.*?)&quot;/g, ': <span class="s">"$1"</span>')
+    .replace(/:\s(true|false|null)/g, ': <span class="b">$1</span>')
+    .replace(/:\s(-?\d+\.?\d*)/g, ': <span class="n">$1</span>');
+}
+
+const MCP_TOOLS = [
+  {
+    name: 'data_pull',
+    desc: '多源数据拉取：并行拉取门店收银 POS 流水与商场结算单，指纹去重后落库，返回本次对账批次号。',
+    params: {
+      type: 'object',
+      properties: {
+        store_ids: { type: 'array', items: { type: 'string' }, description: '门店编码列表，如 ["SHJA","SHXH"]' },
+        period: { type: 'string', description: '结算周期，如 2024-06-03~2024-06-09' },
+        sources: { type: 'array', items: { type: 'string', enum: ['pos', 'mall'], }, default: ['pos', 'mall'] },
+        dedupe: { type: 'boolean', default: true, description: '按单号指纹去重' }
+      },
+      required: ['store_ids', 'period']
+    },
+    result: (ds) => ({
+      ok: true,
+      batch_id: 'RC-' + ds.store.id + '-2024W23',
+      store: { id: ds.store.id, name: ds.store.name, mall: ds.store.mall },
+      period: '2024-06-03~2024-06-09',
+      sources: {
+        pos: { endpoint: 'pos-gateway/v2/tickets', rows: ds.cashier.length, cost_ms: 812 },
+        mall: { endpoint: 'mall-settlement/v1/statements', rows: ds.mall.length, cost_ms: 1164 }
+      },
+      deduped: 0,
+      total_amount: Number(ds.cashier.reduce((a, r) => a + r.amount, 0).toFixed(2)),
+      pulled_at: '2024-06-10T02:00:11+08:00'
+    })
+  },
+  {
+    name: 'bill_ocr',
+    desc: '纸质单据 OCR：对上传的小票 / 结算单扫描件做版面分析、字段抽取与条码解码，输出结构化字段与置信度。',
+    params: {
+      type: 'object',
+      properties: {
+        image_ref: { type: 'string', description: '影像引用（本地读取的 data URL 摘要或对象存储 key）' },
+        doc_type: { type: 'string', enum: ['pos_receipt', 'mall_statement', 'counter_report'], default: 'pos_receipt' },
+        fields: { type: 'array', items: { type: 'string' }, default: ['no', 'date', 'amount', 'counter', 'pay'] },
+        decode_barcode: { type: 'boolean', default: true }
+      },
+      required: ['image_ref']
+    },
+    result: () => {
+      const s = state.ocrPayload || OCR_SAMPLES[0];
+      return {
+        ok: true,
+        doc_type: s.variant === 'mall' ? 'mall_statement' : (s.variant === 'scan' ? 'counter_report' : 'pos_receipt'),
+        fields: {
+          no: s.no, date: s.date, time: s.time,
+          amount: Number(s.amount), counter: s.counter, category: s.cat, pay_method: s.pay
+        },
+        barcode: { decoded: true, value: String(s.no).replace(/\D/g, ''), symbology: 'CODE128' },
+        stamp_detected: true,
+        confidence: Number((s.conf || 0.95).toFixed(3)),
+        warnings: s.variant === 'scan' ? ['扫描件存在折痕，第 2 行商品名识别置信度偏低'] : []
+      };
+    }
+  },
+  {
+    name: 'auto_reconcile',
+    desc: '自动比对引擎：按单号 + 金额 + 支付方式 + 专柜做逐笔核对，输出一致笔数、差异笔数与分项差异。',
+    params: {
+      type: 'object',
+      properties: {
+        batch_id: { type: 'string', description: 'data_pull 返回的批次号' },
+        keys: { type: 'array', items: { type: 'string' }, default: ['no', 'amount', 'pay_method', 'counter'] },
+        rules: { type: 'array', items: { type: 'string' }, description: '附加核对规则，如 ["扣点比例", "券分摊口径"]' },
+        concurrency: { type: 'integer', minimum: 1, maximum: 1024, default: 256 }
+      },
+      required: ['batch_id']
+    },
+    result: (ds) => {
+      const ok = ds.cashier.length - ds.diffs.length;
+      return {
+        ok: true,
+        batch_id: 'RC-' + ds.store.id + '-2024W23',
+        matched: ok,
+        mismatched: ds.diffs.length,
+        match_rate: Number((ok / ds.cashier.length * 100).toFixed(2)),
+        by_rule: {
+          总额核对: { passed: ds.cashier.length, failed: ds.diffs.length },
+          分项核对: { passed: ds.cashier.length, failed: ds.diffs.length },
+          扣点比例: { passed: ds.cashier.length - 1, failed: ds.diffs.filter(d => d.cause === '扣点错').length },
+          券分摊口径: { passed: ds.cashier.length - 1, failed: ds.diffs.filter(d => d.cause === '券分摊').length }
+        },
+        elapsed_ms: 4213,
+        concurrency: state.conc
+      };
+    }
+  },
+  {
+    name: 'diff_list',
+    desc: '差异清单查询：按类型（少收 / 多收 / 隐藏差异）与处理状态返回差异明细，含原因推断与处置建议。',
+    params: {
+      type: 'object',
+      properties: {
+        batch_id: { type: 'string', description: '对账批次号' },
+        kind: { type: 'string', enum: ['less', 'more', 'hidden', 'all'], default: 'all' },
+        status: { type: 'string', enum: ['pending', 'confirmed', 'hold', 'rejected', 'all'], default: 'all' },
+        min_amount: { type: 'number', default: 0 }
+      },
+      required: ['batch_id']
+    },
+    result: (ds) => ({
+      ok: true,
+      total: ds.diffs.length,
+      summary: {
+        less_amount: Number(ds.diffs.filter(d => !d.hidden && d.delta < 0).reduce((a, d) => a + Math.abs(d.delta), 0).toFixed(2)),
+        more_amount: Number(ds.diffs.filter(d => !d.hidden && d.delta > 0).reduce((a, d) => a + d.delta, 0).toFixed(2)),
+        hidden_amount: Number(ds.diffs.filter(d => d.hidden).reduce((a, d) => a + Math.abs(d.delta), 0).toFixed(2))
+      },
+      items: ds.diffs.map(d => ({
+        diff_id: d.id,
+        ticket_no: d.no,
+        mall_no: d.mno,
+        counter: d.counter,
+        kind: d.kind,
+        cause: d.cause,
+        delta: d.delta,
+        rate_pct: Number(d.rate.toFixed(3)),
+        status: d.status,
+        suggestion: d.action
+      }))
+    })
+  },
+  {
+    name: 'confirm_action',
+    desc: '人工确认动作：对单条差异执行确认 / 挂起 / 驳回，写入处置台账并联动生成差异函或退回门店复核。',
+    params: {
+      type: 'object',
+      properties: {
+        diff_id: { type: 'string', description: '差异记录 ID，如 DSHJA-01' },
+        action: { type: 'string', enum: ['confirm', 'hold', 'reject'], default: 'confirm' },
+        operator: { type: 'string', default: '结算专员 · 王宁' },
+        remark: { type: 'string', description: '处置备注，会写入差异台账' },
+        notify_mall: { type: 'boolean', default: true, description: '是否同时推送差异函至商场结算专员' }
+      },
+      required: ['diff_id', 'action']
+    },
+    result: (ds) => {
+      const d = (state.selDiff && diffById(state.selDiff)) || ds.diffs[0];
+      const map = { '已确认': 'confirm', '已挂起': 'hold', '已驳回': 'reject' };
+      return {
+        ok: true,
+        diff_id: d.id,
+        ticket_no: d.no,
+        action: map[d.status] || 'confirm',
+        status_after: d.status,
+        amount: Math.abs(d.delta),
+        ledger_no: 'LEDGER-2024W23-' + String(d.idx + 1).padStart(3, '0'),
+        letter_no: d.status === '已确认' ? 'LTR-' + ds.store.id + '-' + d.id : null,
+        notified: ['wangning@retail-group', 'mall-settlement@' + ds.store.id.toLowerCase()],
+        acted_at: '2024-06-10T09:41:07+08:00'
+      };
+    }
+  },
+  {
+    name: 'schedule_run',
+    desc: '定时工作流管理：配置对账周期（默认每周一 02:00）、启用开关、重试策略，或立即触发一次全量对账。',
+    params: {
+      type: 'object',
+      properties: {
+        cycle: { type: 'string', enum: ['weekly_mon', 'weekly_wed', 'weekly_fri', 'daily', 'monthly_1'], default: 'weekly_mon' },
+        at: { type: 'string', default: '02:00', description: '执行时刻（门店闭店后）' },
+        enabled: { type: 'boolean', default: true },
+        retry: { type: 'object', properties: { max: { type: 'integer', default: 3 }, backoff: { type: 'string', default: 'exponential' } } },
+        run_now: { type: 'boolean', default: false, description: '是否立即触发一次' }
+      }
+    },
+    result: () => ({
+      ok: true,
+      schedule_id: 'SCH-RECON-W23',
+      cycle: state.schedCycle,
+      at: state.schedTime,
+      enabled: state.schedOn,
+      next_run: nextRunText(),
+      retry: state.retry ? { max: 3, backoff: 'exponential' } : null,
+      concurrency: state.conc,
+      stores: STORES.length,
+      notify: SCHEDULE.notify,
+      last_runs: SCHEDULE.logs.slice(0, 3).map(l => ({ at: l.t, ok: l.ok, message: l.msg }))
+    })
+  },
+  {
+    name: 'revenue_insight',
+    desc: '收益发现：统计容忍区间内的隐藏差异、抽样盲区与千店规模年化影响，输出净利影响估算。',
+    params: {
+      type: 'object',
+      properties: {
+        scope: { type: 'string', enum: ['store', 'region', 'group'], default: 'region' },
+        tolerance: { type: 'object', properties: { rate_pct: { type: 'number', default: 0.5 }, amount: { type: 'number', default: 50 } } },
+        store_scale: { type: 'integer', default: 1024, description: '规模化推算门店数' },
+        recover_ratio: { type: 'number', default: 0.4, description: '可追回比例' },
+        periods_per_year: { type: 'integer', default: 52 }
+      }
+    },
+    result: () => {
+      const perStore = AGG.diffSum / STORES.length;
+      const yearAll = perStore * 52 * 1024;
+      const recover = yearAll * 0.4;
+      return {
+        ok: true,
+        scope: 'region',
+        tolerance: { rate_pct: TOLERANCE.rateLimit, amount: TOLERANCE.amountLimit },
+        total_diff_amount: Number(AGG.diffSum.toFixed(2)),
+        hidden_diff_amount: Number(AGG.hiddenSum.toFixed(2)),
+        hidden_share_pct: Number(AGG.hiddenShare.toFixed(2)),
+        manual_sample_rate_pct: 20,
+        ai_coverage_pct: 100,
+        extrapolation: {
+          stores: 1024, periods_per_year: 52,
+          diff_amount_per_year: Number(yearAll.toFixed(2)),
+          recoverable_ratio: 0.4,
+          net_profit_impact: Number(recover.toFixed(2)),
+          net_margin_lift_pct: Number((recover / 4.2e9 * 100).toFixed(3))
+        },
+        conclusion: '人工抽样覆盖 20%，隐藏差异 100% 漏检；AI 全量核对后额外捞回 ' +
+          AGG.hiddenSum.toFixed(2) + ' 元，占差异总额 ' + AGG.hiddenShare.toFixed(2) + '%。'
+      };
+    }
+  },
+  {
+    name: 'scale_status',
+    desc: '规模化冗余状态：查询门店并发数、任务队列深度、失败重试与压测结果，用于容量规划与稳定性评估。',
+    params: {
+      type: 'object',
+      properties: {
+        cluster: { type: 'string', default: 'reconcile-cluster-cn-east' },
+        detail: { type: 'boolean', default: true },
+        include_failures: { type: 'boolean', default: true }
+      }
+    },
+    result: () => ({
+      ok: true,
+      cluster: 'reconcile-cluster-cn-east',
+      concurrency: state.conc,
+      queue_depth: 1024 - state.queue,
+      consumed: state.queue,
+      total_stores: 1024,
+      avg_cost_min: Number(Math.max(0.6, 2.4 * (256 / state.conc)).toFixed(2)),
+      retry: state.retry ? { enabled: true, max: 3, backoff: 'exponential', triggered: 0 } : { enabled: false },
+      idempotent: true,
+      failures: [],
+      nodes: [
+        { node: 'recon-01', load_pct: 42, status: 'healthy' },
+        { node: 'recon-02', load_pct: 51, status: 'healthy' },
+        { node: 'recon-03', load_pct: 37, status: 'healthy' }
+      ]
+    })
+  }
+];
+
+function renderTools() {
+  $('#toolList').innerHTML = MCP_TOOLS.map((t, i) =>
+    '<div class="tool" data-ti="' + i + '">' +
+      '<div class="tool-hd"><span class="idx">' + String(i + 1).padStart(2, '0') + '</span>' +
+        '<span class="nm">' + esc(t.name) + '</span><span class="arrow">▶</span></div>' +
+      '<div class="tool-desc">' + esc(t.desc) + '</div>' +
+      '<div class="tool-bd">' +
+        '<div class="tool-lbl">PARAMETERS · JSON SCHEMA</div>' +
+        '<pre class="json">' + jsonHTML(t.params) + '</pre>' +
+        '<div class="tool-lbl">RETURNS · 返回示例</div>' +
+        '<pre class="json" data-role="ret">' + jsonHTML(t.result(curDs())) + '</pre>' +
+        '<div class="tool-actions">' +
+          '<button class="btn sm" data-call="' + i + '">调用</button>' +
+          '<span class="call-out" data-role="callout">idle</span>' +
+        '</div>' +
+        '<div class="res-box" data-role="res">' +
+          '<div class="res-hd">调用结果 <span class="t" data-role="rt"></span></div>' +
+          '<pre class="json" data-role="rjson"></pre>' +
+        '</div>' +
+      '</div>' +
+    '</div>').join('');
+
+  $('#mcpCnt').textContent = MCP_TOOLS.length;
+
+  $$('.tool', $('#toolList')).forEach(el => {
+    $('.tool-hd', el).addEventListener('click', () => el.classList.toggle('open'));
+  });
+
+  $$('[data-call]', $('#toolList')).forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const i = Number(btn.dataset.call);
+      const tool = MCP_TOOLS[i];
+      const root = btn.closest('.tool');
+      const callout = $('[data-role="callout"]', root);
+      const resBox = $('[data-role="res"]', root);
+      const t0 = performance.now();
+      callout.textContent = 'calling…';
+      btn.disabled = true;
+      await sleep(340 + Math.random() * 420);
+      const payload = tool.result(curDs());
+      const cost = (performance.now() - t0).toFixed(0);
+      $('[data-role="rjson"]', root).innerHTML = jsonHTML(payload);
+      $('[data-role="rt"]', root).textContent = cost + ' ms · 200 OK';
+      resBox.classList.add('on');
+      callout.textContent = 'ok · ' + cost + ' ms';
+      btn.disabled = false;
+      toast('MCP 调用成功：' + tool.name + '（' + cost + ' ms）', 'ok');
+    });
+  });
+}
+
+/* 切换门店 / 状态变化后刷新工具的返回示例 */
+function refreshToolReturns() {
+  $$('.tool', $('#toolList')).forEach((el, i) => {
+    const pre = $('[data-role="ret"]', el);
+    if (pre) pre.innerHTML = jsonHTML(MCP_TOOLS[i].result(curDs()));
+    const resBox = $('[data-role="res"]', el);
+    if (resBox) resBox.classList.remove('on');
+    const callout = $('[data-role="callout"]', el);
+    if (callout) callout.textContent = 'idle';
+  });
+}
+
+/* =====================================================================
+   十七、事件绑定与初始化
+   ===================================================================== */
+function bind() {
+  /* Tab 切换 */
+  $$('.tab').forEach(t => {
+    t.addEventListener('click', () => {
+      state.tab = t.dataset.tab;
+      renderWork();
+      toast('已切换至「' + TAB_TITLE[state.tab] + '」');
+    });
+  });
+
+  /* 收益看板视角 */
+  $$('#revTabs .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      $$('#revTabs .chip').forEach(x => x.classList.remove('on'));
+      c.classList.add('on');
+      state.revView = c.dataset.rev;
+      renderRevenue();
+      toast('收益看板已切换到「' + c.textContent + '」视角');
+    });
+  });
+
+  /* OCR */
+  $('#btnOcrSample').addEventListener('click', loadOcrSample);
+  $('#btnOcrUpload').addEventListener('click', () => $('#ocrFile').click());
+  $('#ocrFile').addEventListener('change', onOcrFile);
+  $('#btnOcrRun').addEventListener('click', runOcr);
+
+  /* 规模化面板 */
+  const range = $('#concRange');
+  range.addEventListener('input', () => {
+    state.conc = Number(range.value);
+    renderScale();
+  });
+  range.addEventListener('change', () => {
+    toast('门店并发度已调整为 ' + state.conc + ' 店 · 平均单店耗时 ' + $('#scCost').textContent, 'ok');
+  });
+  const rs = $('#retrySwitch');
+  const toggleRetry = () => {
+    state.retry = !state.retry;
+    renderScale();
+    toast(state.retry ? '已开启失败自动重试（最多 3 次 · 指数退避）' : '已关闭失败自动重试，失败门店需人工重新入队', state.retry ? 'ok' : 'warn');
+  };
+  rs.addEventListener('click', toggleRetry);
+  rs.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleRetry(); } });
+  $('#btnStress').addEventListener('click', runStress);
+
+  /* MCP 抽屉 */
+  const drawer = $('#mcpDrawer');
+  const fab = $('#mcpFab');
+  function toggleMCP(force) {
+    const on = typeof force === 'boolean' ? force : !state.mcpOpen;
+    state.mcpOpen = on;
+    drawer.classList.toggle('on', on);
+    fab.classList.toggle('on', on);
+    fab.firstChild.textContent = on ? '关闭' : 'MCP';
+    fab.style.fontSize = on ? '12px' : '13px';
+  }
+  fab.addEventListener('click', () => toggleMCP());
+  $('#mcpClose').addEventListener('click', () => toggleMCP(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.mcpOpen) toggleMCP(false); });
+}
+
+function init() {
+  renderStores();
+  renderSchedule();
+  renderWork();
+  renderDetail();
+  renderRevenue();
+  renderScale();
+  renderTools();
+  bind();
+  setTimeout(() => toast('已加载 5 家门店 · 600 笔流水数据，点击「开始对账」体验 AI 比对', 'ok'), 520);
+  setTimeout(() => toast('提示：右下角「MCP」可查看本系统暴露的 8 个工具接口', 'warn'), 2600);
+}
+
+init();
+</script>
+</body>
+</html>

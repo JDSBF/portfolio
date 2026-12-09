@@ -1,0 +1,154 @@
+/* ============================================================
+   成均AI · 质量体系全景平台 — 专属样式（金琥珀 · 荣誉证书感）
+   ============================================================ */
+:root{
+  --gold:#f5b03c; --gold-deep:#d99a1f; --gold-pale:#f9d79a;
+  --accent:#f5b03c; --accent-deep:#d99a1f; --cyan:#f5b03c;
+  --bg:#0d0b07; --bg2:#120f09; --panel:#171310; --panel2:#1d1812; --panel3:#241d14;
+  --line:#2a2216; --line2:#3a2f1d;
+}
+body{
+  background:
+    radial-gradient(1100px 520px at 85% -10%, rgba(245,176,60,.09), transparent 60%),
+    radial-gradient(900px 460px at -10% 110%, rgba(217,154,31,.07), transparent 60%),
+    var(--bg);
+}
+/* 金丝细纹底纹 */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(245,176,60,.022) 0 1px, transparent 1px 30px),
+    repeating-linear-gradient(90deg, rgba(245,176,60,.022) 0 1px, transparent 1px 30px);
+}
+
+/* brand mark 渐变 */
+.brand .mark{background:linear-gradient(135deg,#f9d79a,#f5b03c 45%,#d99a1f);box-shadow:0 0 18px rgba(245,176,60,.4)}
+
+/* nav active */
+.nav-item.active{
+  background:linear-gradient(90deg,rgba(245,176,60,.16),rgba(245,176,60,.04));
+  color:#fdf3df;border-color:rgba(245,176,60,.28);
+}
+.nav-item.active::before{
+  background:linear-gradient(180deg,#f9d79a,#d99a1f);box-shadow:0 0 8px rgba(245,176,60,.6);
+}
+
+/* btn.primary */
+.btn.primary{
+  background:linear-gradient(135deg,#b67f16,#d99a1f);border-color:rgba(245,176,60,.45);color:#1a1205;
+  box-shadow:0 2px 12px rgba(245,176,60,.28);
+}
+.btn.primary:hover{background:linear-gradient(135deg,#a06f12,#c78a1a);box-shadow:0 2px 16px rgba(245,176,60,.4)}
+
+/* filter-chip.on */
+.filter-chip.on{background:rgba(245,176,60,.15);border-color:rgba(245,176,60,.45);color:#fdf3df}
+
+/* KPI 高亮 */
+.kpi::after{background:radial-gradient(circle,rgba(245,176,60,.12),transparent 70%)}
+.kpi .v{color:#f7c874}
+
+/* 页标题 tag 金 */
+.page-title .tag{color:var(--gold);border-color:rgba(245,176,60,.35);background:rgba(245,176,60,.08)}
+
+/* ---------- 专属视觉组件：荣誉证书卡 ---------- */
+.cert-card{
+  position:relative;border-radius:12px;padding:18px 16px 16px;overflow:hidden;
+  background:
+    linear-gradient(150deg, rgba(245,176,60,.10), transparent 42%),
+    linear-gradient(320deg, rgba(217,154,31,.08), transparent 50%),
+    var(--panel);
+  border:1px solid rgba(245,176,60,.32);
+  box-shadow:inset 0 0 0 1px rgba(249,215,154,.08), 0 10px 30px rgba(0,0,0,.35);
+  cursor:pointer;transition:transform .16s, border-color .16s, box-shadow .16s;
+}
+.cert-card:hover{transform:translateY(-3px);border-color:rgba(249,215,154,.55);box-shadow:0 16px 40px rgba(0,0,0,.45), 0 0 22px rgba(245,176,60,.18)}
+.cert-card::before,.cert-card::after{  /* 绶带视觉：四角金色缎带 */
+  content:"";position:absolute;width:34px;height:34px;
+  background:linear-gradient(135deg,#f9d79a,#d99a1f);
+  opacity:.9;
+}
+.cert-card::before{top:-17px;left:-17px;transform:rotate(0)}
+.cert-card::after{bottom:-17px;right:-17px;transform:rotate(0)}
+.cert-card .cert-ribbon{
+  position:absolute;top:14px;right:-30px;width:120px;padding:3px 0;text-align:center;
+  background:linear-gradient(90deg,transparent,#d99a1f,#f5b03c,#d99a1f,transparent);
+  color:#1a1205;font-size:9.5px;font-weight:700;letter-spacing:1.5px;
+  transform:rotate(45deg);
+}
+.cert-card .cert-seal{
+  width:34px;height:34px;border-radius:50%;flex:none;margin-right:10px;
+  border:1.5px solid rgba(245,176,60,.6);display:flex;align-items:center;justify-content:center;
+  color:var(--gold);background:radial-gradient(circle at 50% 30%, rgba(245,176,60,.18), transparent 70%);
+  box-shadow:0 0 10px rgba(245,176,60,.25);
+}
+.cert-card .cert-no{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:1px}
+
+/* 荣誉墙金框 */
+.honor-card{
+  position:relative;border-radius:12px;padding:16px;overflow:hidden;cursor:pointer;transition:all .16s;
+  background:linear-gradient(160deg, rgba(245,176,60,.12), transparent 45%), var(--panel);
+  border:1px solid rgba(245,176,60,.34);
+}
+.honor-card:hover{transform:translateY(-2px);border-color:rgba(249,215,154,.6);box-shadow:0 12px 30px rgba(0,0,0,.4), 0 0 18px rgba(245,176,60,.16)}
+.honor-card .hc-medal{
+  width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 32%, #f9d79a, #d99a1f 70%);color:#1a1205;
+  box-shadow:0 0 16px rgba(245,176,60,.45);font-weight:800;font-size:15px;
+}
+
+/* 体系健康评分 */
+.health-gauge{position:relative;display:flex;align-items:center;gap:18px}
+.health-score{font-family:var(--mono);font-size:40px;font-weight:800;color:var(--gold);line-height:1;text-shadow:0 0 20px rgba(245,176,60,.4)}
+
+/* 生命周期数据链 */
+#life-svg{width:100%;display:block;background:
+  radial-gradient(600px 260px at 50% 0%, rgba(245,176,60,.07), transparent 70%),#0b0906;
+  border:1px solid var(--line2);border-radius:12px}
+.life-node{cursor:pointer}
+.life-node .ln-box{fill:#171310;stroke:#3a2f1d;stroke-width:1.3}
+.life-node:hover .ln-box{stroke:#f5b03c;stroke-width:1.8}
+.life-node .ln-val{font-family:var(--mono);font-size:11px;fill:#f7c874;font-variant-numeric:tabular-nums}
+.life-node .ln-label{font-size:10px;fill:#9a8f7c}
+.life-link{stroke:#3a2f1d;stroke-width:2;fill:none}
+
+/* 成本四象限 */
+.cost-quad{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+.cost-cell{border:1px solid var(--line);border-radius:11px;padding:15px;cursor:pointer;transition:all .14s;background:var(--panel)}
+.cost-cell:hover{border-color:rgba(245,176,60,.4);background:var(--panel2)}
+.cost-cell .cc-v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:4px}
+.cost-cell.c-prevent{border-top:3px solid #34d399}
+.cost-cell.c-appraise{border-top:3px solid #60a5fa}
+.cost-cell.c-inner{border-top:3px solid #f5b03c}
+.cost-cell.c-external{border-top:3px solid #f87171}
+
+/* 证书倒计时 */
+.count-chip{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:700}
+.count-ok{color:var(--green)} .count-warn{color:var(--amber);animation:pulse 1.8s infinite} .count-err{color:var(--red);animation:perr 1.2s infinite}
+@keyframes perr{0%,100%{opacity:1}50%{opacity:.45}}
+
+/* CAPA 状态流转条 */
+.capa-flow{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0}
+.capa-step{text-align:center;padding:7px 2px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-size:10px;color:var(--text3);transition:all .14s}
+.capa-step.on{border-color:rgba(245,176,60,.5);background:rgba(245,176,60,.12);color:#f7c874}
+.capa-step.done{border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.08);color:var(--green)}
+
+/* 审核/供应商评分条 */
+.score-bar{height:6px;border-radius:3px;background:var(--panel3);overflow:hidden;position:relative}
+.score-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#b67f16,#f5b03c)}
+
+/* 审计日志 */
+.audit-row{display:flex;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line);font-size:12px;align-items:baseline}
+.audit-row .at{color:var(--text3);font-size:11px;flex:none;width:72px;font-variant-numeric:tabular-nums}
+.audit-row .am{color:var(--text3);flex:none;width:88px;font-size:11px}
+.audit-row .aa{flex:1}
+
+/* 里程碑时间线 */
+.mile-item{position:relative;padding:0 0 18px 24px;border-left:1px solid var(--line2);margin-left:8px}
+.mile-item::before{content:"";position:absolute;left:-5px;top:2px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px rgba(245,176,60,.7)}
+.mile-item .mt{font-size:12.5px;font-weight:600}
+.mile-item .md{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* 角标联动闪烁 */
+.nav-item .badge.flash{animation:pulse 1.6s infinite}

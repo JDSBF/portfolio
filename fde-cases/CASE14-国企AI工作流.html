@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CASE14 · 国企AI工作流</title>
+<style>
+/* ================= 全局与变量 ================= */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#9E1F1F;        /* 国企深红 */
+  --red-dark:#7A1515;
+  --red-light:#C13B3B;
+  --red-soft:#FBF0F0;
+  --gold:#C9A227;       /* 金色点缀 */
+  --gold-soft:#FDF8E7;
+  --ink:#22242A;
+  --ink-2:#5A5F69;
+  --ink-3:#8D939E;
+  --line:#E6E1D8;
+  --bg:#F6F4F0;
+  --ok:#1F8A5B;
+  --warn:#D18A0A;
+  --white:#fff;
+  --shadow:0 2px 12px rgba(60,40,20,.07);
+  --radius:6px;
+}
+body{
+  font-family:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+  background:var(--bg);color:var(--ink);font-size:13px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;font-size:inherit;color:inherit}
+input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+ul,ol{list-style:none}
+
+/* ================= 门户式页眉横幅 ================= */
+.portal-header{
+  background:linear-gradient(135deg,#7A1515 0%,#9E1F1F 45%,#B02B2B 100%);
+  color:#fff;position:relative;overflow:hidden;
+}
+.portal-header::after{
+  content:"";position:absolute;right:-70px;top:-70px;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(circle,rgba(201,162,39,.28),transparent 68%);
+}
+.portal-header::before{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
+  background:linear-gradient(90deg,var(--gold),#E8CE72,var(--gold));
+}
+.ph-top{
+  display:flex;align-items:center;gap:16px;padding:14px 30px 10px;position:relative;z-index:2;
+}
+.ph-emblem{
+  width:42px;height:42px;border-radius:50%;background:var(--gold);color:#6E1010;
+  display:grid;place-items:center;font-weight:900;font-size:19px;border:2px solid rgba(255,255,255,.55);
+  flex:0 0 42px;
+}
+.ph-title{font-size:20px;font-weight:800;letter-spacing:1.6px}
+.ph-sub{font-size:11.5px;opacity:.85;letter-spacing:.6px;margin-top:1px}
+.ph-right{margin-left:auto;display:flex;align-items:center;gap:11px}
+.ph-badge{
+  border:1px solid rgba(201,162,39,.75);background:rgba(201,162,39,.18);color:#F7E7B0;
+  border-radius:3px;padding:3px 11px;font-size:11.5px;font-weight:700;letter-spacing:.5px;
+}
+.ph-badge.plain{border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff}
+.ph-user{display:flex;align-items:center;gap:7px;font-size:12px}
+.ph-avatar{width:26px;height:26px;border-radius:50%;background:var(--gold);color:#6E1010;display:grid;place-items:center;font-weight:800;font-size:11px}
+
+/* 门户导航 */
+.portal-nav{
+  display:flex;gap:2px;padding:0 30px;position:relative;z-index:2;
+}
+.portal-nav button{
+  padding:9px 19px;font-size:13px;font-weight:700;color:rgba(255,255,255,.82);
+  border-bottom:3px solid transparent;transition:.16s;letter-spacing:.4px;
+}
+.portal-nav button:hover{color:#fff;background:rgba(255,255,255,.07)}
+.portal-nav button.on{color:#fff;border-bottom-color:var(--gold);background:rgba(0,0,0,.14)}
+.portal-nav .nv-badge{
+  display:inline-block;background:var(--gold);color:#6E1010;border-radius:8px;
+  padding:0 6px;font-size:10px;font-weight:800;margin-left:6px;
+}
+
+/* 面包屑 */
+.crumb{padding:9px 30px;font-size:11.5px;color:var(--ink-3);background:var(--white);border-bottom:1px solid var(--line)}
+.crumb b{color:var(--red)}
+
+/* ================= 主体 ================= */
+.stage{padding:16px 30px 30px;max-width:1640px;margin:0 auto}
+.split{display:flex;gap:16px;align-items:flex-start}
+.col-left{width:296px;flex:0 0 296px}
+.col-main{flex:1;min-width:0}
+.panel{display:none}
+.panel.on{display:block;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* 卡片 */
+.card{
+  background:var(--white);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);margin-bottom:15px;overflow:hidden;
+}
+.card-hd{
+  padding:11px 15px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;
+  background:linear-gradient(180deg,#FCFBF8,#F7F5F0);
+}
+.card-hd h4{font-size:13.5px;font-weight:800;color:var(--red);letter-spacing:.4px;display:flex;align-items:center;gap:7px}
+.card-hd h4::before{content:"";width:3px;height:14px;background:var(--gold);border-radius:2px}
+.card-hd .sub{font-size:11px;color:var(--ink-3)}
+.card-hd .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.card-bd{padding:15px}
+
+/* 按钮体系 */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:4px;
+  padding:7px 15px;font-weight:700;font-size:12.5px;transition:.15s;letter-spacing:.3px;
+}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover:not(:disabled){background:var(--red-dark)}
+.btn-gold{background:var(--gold);color:#5C4004}
+.btn-gold:hover:not(:disabled){background:#B8911F}
+.btn-line{background:#fff;border:1px solid var(--line);color:var(--ink-2)}
+.btn-line:hover:not(:disabled){border-color:var(--red);color:var(--red)}
+.btn-sm{padding:5px 11px;font-size:11.5px}
+.btn-full{width:100%}
+
+/* 左栏：场景列表/筛选 */
+.scene-row{
+  display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:5px;cursor:pointer;transition:.14s;
+  border:1px solid transparent;margin-bottom:3px;
+}
+.scene-row:hover{background:var(--red-soft);border-color:#F0DCDC}
+.scene-row.on{background:var(--red-soft);border-color:var(--red);box-shadow:inset 3px 0 0 var(--red)}
+.scene-row .sc-idx{
+  width:21px;height:21px;border-radius:4px;background:#EFEBE3;color:var(--ink-2);
+  display:grid;place-items:center;font-size:10.5px;font-weight:800;flex:0 0 21px;
+}
+.scene-row.on .sc-idx{background:var(--red);color:#fff}
+.scene-row .sc-name{flex:1;font-weight:700;font-size:12.5px}
+.score-pill{
+  font-family:ui-monospace,Consolas,monospace;font-size:11px;font-weight:700;
+  border-radius:3px;padding:1px 6px;
+}
+.sp-high{background:#EAF6F0;color:var(--ok)}
+.sp-mid{background:var(--gold-soft);color:#9A7A0B}
+.sp-low{background:#FBF0F0;color:var(--red)}
+
+/* 矩阵 SVG */
+.matrix-wrap{position:relative}
+svg{display:block;max-width:100%;height:auto}
+.quad-label{font-size:11px;font-weight:800;fill:#B9B2A6;letter-spacing:1px}
+.sp-dot{cursor:pointer;transition:.15s}
+.sp-dot:hover circle{stroke-width:3}
+.sp-dot.sel circle{stroke:#9E1F1F;stroke-width:3}
+.axis-label{font-size:10.5px;fill:#8D939E}
+.axis-title{font-size:11.5px;fill:#5A5F69;font-weight:700}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead th{
+  text-align:left;padding:8px 11px;background:#F7F5F0;border-bottom:2px solid var(--line);
+  font-size:11px;color:var(--ink-2);font-weight:800;letter-spacing:.5px;
+}
+tbody td{padding:10px 11px;border-bottom:1px solid #F1EEE8;vertical-align:middle}
+tbody tr:hover{background:#FCFAF6}
+tbody tr:last-child td{border-bottom:none}
+.mono{font-family:ui-monospace,Consolas,monospace}
+
+/* 标签 */
+.tag{display:inline-block;border-radius:3px;padding:1px 7px;font-size:10.5px;font-weight:800;letter-spacing:.3px}
+.tag.red{background:var(--red-soft);color:var(--red)}
+.tag.gold{background:var(--gold-soft);color:#9A7A0B}
+.tag.green{background:#EAF6F0;color:var(--ok)}
+.tag.grey{background:#F0EEE9;color:var(--ink-3)}
+.tag.lv-高{background:#9E1F1F;color:#fff}
+.tag.lv-中{background:#D18A0A;color:#fff}
+.tag.lv-低{background:#8D939E;color:#fff}
+
+/* 合同审查：风险高亮 */
+.contract-doc{
+  background:#fff;border:1px solid var(--line);border-radius:5px;padding:22px 26px;
+  font-size:13px;line-height:2.05;color:#2B2D33;max-height:520px;overflow-y:auto;
+  font-family:"Microsoft YaHei","PingFang SC",serif;
+}
+.contract-doc h5{text-align:center;font-size:15px;font-weight:800;margin-bottom:5px;color:var(--ink)}
+.contract-doc .doc-meta{text-align:center;font-size:11px;color:var(--ink-3);margin-bottom:16px;padding-bottom:11px;border-bottom:1px dashed var(--line)}
+.contract-doc p{margin-bottom:9px;text-indent:2em}
+.contract-doc p.noindent{text-indent:0}
+.risk-hl{
+  background:linear-gradient(transparent 62%,rgba(215,38,61,.22) 62%);
+  border-bottom:2px solid var(--red);cursor:pointer;padding:1px 2px;border-radius:2px;transition:.15s;
+}
+.risk-hl:hover{background:rgba(215,38,61,.14)}
+.risk-hl.active{background:rgba(215,38,61,.24);box-shadow:0 0 0 2px rgba(215,38,61,.25)}
+.risk-hl.sev-中{background:linear-gradient(transparent 62%,rgba(209,138,10,.24) 62%);border-bottom-color:var(--warn)}
+.risk-hl.sev-低{background:linear-gradient(transparent 62%,rgba(141,147,158,.22) 62%);border-bottom-color:var(--ink-3)}
+
+/* 风险清单条目 */
+.risk-card{
+  border:1px solid var(--line);border-left:3px solid var(--red);border-radius:5px;padding:11px 13px;
+  margin-bottom:9px;background:#fff;transition:.15s;
+}
+.risk-card.adopted{border-left-color:var(--ok);background:#F8FCFA}
+.risk-card.ignored{border-left-color:var(--ink-3);background:#FAFAF9;opacity:.72}
+.risk-card-hd{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.risk-card-hd b{font-size:12.5px}
+.risk-card .rc-body{font-size:12px;color:var(--ink-2);line-height:1.7}
+.risk-card .rc-sug{margin-top:6px;background:var(--gold-soft);border-radius:4px;padding:7px 9px;font-size:11.5px;color:#7A6010;line-height:1.65}
+.risk-card .rc-actions{display:flex;gap:7px;margin-top:9px}
+.rc-state{font-size:11px;font-weight:800;margin-left:auto}
+
+/* IM 对话（自助Agent） */
+.im-wrap{
+  background:#EDEAE4;border-radius:6px;padding:14px;height:392px;overflow-y:auto;
+  display:flex;flex-direction:column;gap:11px;
+}
+.im-msg{display:flex;gap:9px;max-width:86%}
+.im-msg.me{align-self:flex-end;flex-direction:row-reverse}
+.im-avatar{
+  width:30px;height:30px;border-radius:5px;flex:0 0 30px;display:grid;place-items:center;
+  font-size:11px;font-weight:800;color:#fff;background:var(--ink-2);
+}
+.im-msg.me .im-avatar{background:var(--red)}
+.im-msg.agent .im-avatar{background:var(--gold);color:#5C4004}
+.im-bubble{
+  background:#fff;border-radius:7px;padding:9px 12px;font-size:12.5px;line-height:1.7;
+  box-shadow:0 1px 3px rgba(0,0,0,.07);white-space:pre-wrap;
+}
+.im-msg.me .im-bubble{background:var(--red);color:#fff}
+.im-bubble .tool-call{
+  margin-top:7px;background:#F5F3EE;border:1px dashed #D8D2C6;border-radius:5px;padding:7px 9px;
+  font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#5A5F69;line-height:1.6;
+}
+.im-bubble .tool-call b{color:var(--red)}
+.im-typing span{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--ink-3);margin-right:3px;animation:blink 1.2s infinite}
+.im-typing span:nth-child(2){animation-delay:.2s}
+.im-typing span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+.im-input{display:flex;gap:8px;margin-top:11px}
+.im-input input{flex:1;border:1px solid var(--line);border-radius:5px;padding:9px 12px;outline:none}
+.im-input input:focus{border-color:var(--red)}
+
+/* 知识条目卡 */
+.kb-card{
+  border:1px solid var(--line);border-radius:5px;padding:12px;margin-bottom:10px;background:#fff;
+  animation:fadeIn .3s ease;
+}
+.kb-card .kb-title{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.kb-card .kb-title b{font-size:13px;color:var(--red)}
+.kb-field{display:flex;gap:8px;font-size:12px;margin-bottom:5px;line-height:1.65}
+.kb-field .kf-k{width:74px;flex:0 0 74px;color:var(--ink-3);font-weight:700}
+.kb-field .kf-v{flex:1;color:var(--ink-2)}
+
+/* 雷达图区 */
+.radar-box{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.legend{display:flex;flex-direction:column;gap:7px;font-size:12px}
+.legend-item{display:flex;align-items:center;gap:8px}
+.legend-dot{width:11px;height:11px;border-radius:3px;flex:0 0 11px}
+
+/* 难度排序条 */
+.diff-bar{display:flex;height:52px;border-radius:6px;overflow:hidden;margin-bottom:11px}
+.diff-seg{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;
+  font-weight:800;font-size:12.5px;position:relative;transition:.2s;cursor:pointer;
+}
+.diff-seg:hover{filter:brightness(1.12)}
+.diff-seg small{font-size:10px;font-weight:600;opacity:.82;margin-top:1px}
+.diff-note{
+  background:var(--gold-soft);border-left:3px solid var(--gold);border-radius:4px;padding:10px 13px;
+  font-size:12px;color:#7A6010;line-height:1.75;
+}
+
+/* 时间轴 */
+.tl{position:relative;padding-left:26px}
+.tl::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:linear-gradient(180deg,var(--gold),var(--line))}
+.tl-item{position:relative;padding-bottom:17px}
+.tl-item::before{
+  content:"";position:absolute;left:-25px;top:4px;width:11px;height:11px;border-radius:50%;
+  background:#fff;border:2px solid var(--line);
+}
+.tl-item.done::before{background:var(--gold);border-color:var(--gold)}
+.tl-item.current::before{background:var(--red);border-color:var(--red);box-shadow:0 0 0 4px rgba(158,31,31,.14)}
+.tl-date{font-size:11px;color:var(--red);font-weight:800;letter-spacing:.4px}
+.tl-title{font-size:13px;font-weight:800;margin:1px 0 3px}
+.tl-desc{font-size:12px;color:var(--ink-2);line-height:1.7}
+.tl-owner{display:inline-block;margin-top:4px;font-size:10.5px;background:#F0EEE9;color:var(--ink-2);border-radius:3px;padding:1px 7px;font-weight:700}
+
+/* 培训课程 */
+.course-row{
+  display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);
+  border-radius:5px;margin-bottom:8px;background:#fff;transition:.15s;
+}
+.course-row:hover{border-color:var(--gold);background:#FFFDF7}
+.course-time{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:var(--red);font-weight:700;width:126px;flex:0 0 126px}
+.course-name{font-weight:700;font-size:12.5px;flex:1}
+.course-info{font-size:11.5px;color:var(--ink-3)}
+.progress-track{width:86px;height:6px;background:#F0EEE9;border-radius:3px;overflow:hidden;flex:0 0 86px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),#E0BE55);border-radius:3px;transition:width .6s}
+
+/* 统计小卡 */
+.mini-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:15px}
+.mini-kpi{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;
+  box-shadow:var(--shadow);border-top:3px solid var(--red);
+}
+.mini-kpi.gold{border-top-color:var(--gold)}
+.mini-kpi.green{border-top-color:var(--ok)}
+.mini-kpi .mk-l{font-size:11px;color:var(--ink-3);font-weight:700;letter-spacing:.3px}
+.mini-kpi .mk-v{font-size:24px;font-weight:900;letter-spacing:-.5px;margin:2px 0;color:var(--red)}
+.mini-kpi.gold .mk-v{color:#9A7A0B}
+.mini-kpi.green .mk-v{color:var(--ok)}
+.mini-kpi .mk-f{font-size:10.5px;color:var(--ink-3)}
+
+/* 访谈气泡 */
+.iv-item{
+  border:1px solid var(--line);border-radius:5px;padding:12px;margin-bottom:11px;background:#fff;
+}
+.iv-hd{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.iv-q{background:#F7F5F0;border-radius:5px;padding:9px 12px;font-size:12.5px;line-height:1.8;margin-bottom:7px}
+.iv-a{background:var(--red-soft);border-radius:5px;padding:9px 12px;font-size:12.5px;line-height:1.8;border-left:3px solid var(--red)}
+.iv-q b,.iv-a b{color:var(--red)}
+
+/* 空态 */
+.empty{text-align:center;padding:30px;color:var(--ink-3);font-size:12.5px}
+
+/* 抽屉 / MCP */
+.fab{
+  position:fixed;right:24px;bottom:24px;width:58px;height:58px;border-radius:50%;
+  background:linear-gradient(135deg,var(--red),var(--red-light));color:#fff;
+  display:grid;place-items:center;font-weight:900;font-size:12.5px;letter-spacing:.6px;
+  box-shadow:0 8px 22px rgba(158,31,31,.42);z-index:80;transition:.18s;border:2px solid var(--gold);
+}
+.fab:hover{transform:scale(1.07) translateY(-2px)}
+.fab::after{
+  content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--gold);animation:ping 2.4s infinite;
+}
+@keyframes ping{0%{transform:scale(1);opacity:.75}100%{transform:scale(1.55);opacity:0}}
+
+.side-drawer{
+  position:fixed;top:0;right:0;bottom:0;width:508px;max-width:94vw;background:#1C1A17;color:#E8E4DC;
+  z-index:92;transform:translateX(102%);transition:transform .26s cubic-bezier(.3,.9,.3,1);
+  display:flex;flex-direction:column;box-shadow:-10px 0 34px rgba(0,0,0,.42);
+}
+.side-drawer.on{transform:translateX(0)}
+.sd-hd{
+  padding:13px 16px;border-bottom:1px solid #332F29;display:flex;align-items:center;gap:10px;
+  background:linear-gradient(90deg,#7A1515,#9E1F1F);
+}
+.sd-hd .sd-logo{
+  width:28px;height:28px;border-radius:5px;background:var(--gold);color:#5C4004;
+  display:grid;place-items:center;font-weight:900;font-size:12px;
+}
+.sd-hd h4{font-size:13.5px;font-weight:800;color:#fff;letter-spacing:.4px}
+.sd-hd .sd-ver{font-size:10px;color:#E8CE72;font-family:ui-monospace,Consolas,monospace}
+.sd-hd .x{margin-left:auto;width:26px;height:26px;border-radius:4px;background:rgba(255,255,255,.16);display:grid;place-items:center;color:#fff}
+.sd-body{flex:1;overflow-y:auto;padding:12px 13px}
+.sd-body::-webkit-scrollbar{width:6px}
+.sd-body::-webkit-scrollbar-thumb{background:#3C372F;border-radius:3px}
+.tool{border:1px solid #332F29;border-radius:6px;margin-bottom:10px;overflow:hidden;background:#232019}
+.tool-hd{padding:10px 12px;cursor:pointer;display:flex;align-items:center;gap:9px}
+.tool-hd:hover{background:#2A2620}
+.tool-name{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:#E8CE72;font-weight:800}
+.tool-desc{font-size:11px;color:#A8A296;margin-top:2px;line-height:1.5}
+.caret{margin-left:auto;color:#6E695F;font-size:10px;transition:.2s}
+.tool.open .caret{transform:rotate(90deg)}
+.tool-bd{display:none;padding:0 12px 12px;border-top:1px solid #332F29}
+.tool.open .tool-bd{display:block;animation:fadeIn .2s}
+.sec{font-size:10px;color:#6E695F;letter-spacing:1px;font-weight:800;margin:10px 0 5px;text-transform:uppercase}
+pre{
+  background:#15130F;border:1px solid #302C25;border-radius:5px;padding:10px;overflow-x:auto;
+  font-family:ui-monospace,Consolas,monospace;font-size:11px;line-height:1.55;color:#B8E8C8;
+}
+pre.out{color:#F2D48A}
+.tool-btn{background:var(--gold);color:#4A3303;border-radius:4px;padding:6px 14px;font-weight:800;font-size:11.5px;margin-top:10px}
+.tool-btn:hover{background:#DDB43A}
+.sd-ft{padding:10px 15px;border-top:1px solid #332F29;font-size:10.5px;color:#6E695F;background:#17150F;display:flex;justify-content:space-between}
+
+/* Toast */
+.toasts{position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:120;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{
+  background:#2B2820;color:#fff;border-left:3px solid var(--gold);border-radius:5px;
+  padding:9px 18px;font-size:12.5px;font-weight:700;box-shadow:0 9px 26px rgba(0,0,0,.28);
+  animation:tIn .28s cubic-bezier(.2,.9,.3,1);
+}
+.toast.ok{border-left-color:#2FA96F}
+.toast.err{border-left-color:#D7263D}
+.toast.out{animation:tOut .25s forwards}
+@keyframes tIn{from{opacity:0;transform:translateY(-13px)}to{opacity:1;transform:none}}
+@keyframes tOut{to{opacity:0;transform:translateY(-9px)}}
+
+/* 模态 */
+.mask{position:fixed;inset:0;background:rgba(40,32,24,.5);z-index:100;display:none;place-items:center;padding:24px}
+.mask.on{display:grid;animation:fadeIn .18s}
+.dialog{
+  background:#fff;border-radius:7px;width:600px;max-width:100%;max-height:88vh;overflow-y:auto;
+  box-shadow:0 22px 55px rgba(0,0,0,.3);border-top:4px solid var(--red);
+}
+.dlg-hd{padding:14px 19px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.dlg-hd h4{font-size:14.5px;font-weight:800;color:var(--red)}
+.dlg-hd .x{margin-left:auto;width:27px;height:27px;border-radius:4px;background:#F2EFE9;display:grid;place-items:center;color:var(--ink-2)}
+.dlg-bd{padding:17px 19px}
+.dlg-ft{padding:12px 19px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:9px;background:#FAF8F4}
+
+.footnote{text-align:center;font-size:11px;color:var(--ink-3);padding:8px 0 22px}
+@media(max-width:1240px){.mini-kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:1000px){.split{flex-direction:column}.col-left{width:100%;flex:1 1 auto}}
+</style>
+</head>
+<body>
+
+<!-- ================= 门户式页眉 ================= -->
+<header class="portal-header">
+  <div class="ph-top">
+    <div class="ph-emblem">智</div>
+    <div>
+      <div class="ph-title">智汇商贸集团 · AI 工作流平台</div>
+      <div class="ph-sub">省属国企一级子公司 · 电商业务线 AI 落地中枢 · 一号位工程</div>
+    </div>
+    <div class="ph-right">
+      <span class="ph-badge">CASE 14</span>
+      <span class="ph-badge plain">数字化领先 · 再往 AI 走一步</span>
+      <div class="ph-user"><span class="ph-avatar">人</span><span>人力资源部 · 张明</span></div>
+    </div>
+  </div>
+  <nav class="portal-nav" id="nav">
+    <button data-tab="matrix" class="on">场景价值评估<span class="nv-badge">8</span></button>
+    <button data-tab="contract">法务合同审查</button>
+    <button data-tab="knowledge">知识萃取</button>
+    <button data-tab="agent">员工自助Agent</button>
+    <button data-tab="training">AI通识培训</button>
+    <button data-tab="org">组织转型</button>
+  </nav>
+</header>
+<div class="crumb">当前位置：首页 &gt; <b>AI落地工作台</b> &gt; <span id="crumbSub">场景价值评估</span> &nbsp;|&nbsp; 业务线 13 个 · 覆盖 2,400+ 员工</div>
+
+<div class="stage">
+
+  <!-- ============ 场景价值评估 ============ -->
+  <section class="panel on" id="panel-matrix">
+    <div class="mini-kpis">
+      <div class="mini-kpi"><div class="mk-l">候选场景</div><div class="mk-v">8</div><div class="mk-f">覆盖法务/客服/行政/数据/选品/质检/人事</div></div>
+      <div class="mini-kpi gold"><div class="mk-l">建议先做</div><div class="mk-v">3</div><div class="mk-f">价值≥80 且 可行性≥70</div></div>
+      <div class="mini-kpi green"><div class="mk-l">已上线Agent</div><div class="mk-v">4</div><div class="mk-f">员工自助搭建，月调用 1,860 次</div></div>
+      <div class="mini-kpi"><div class="mk-l">难度序位</div><div class="mk-v" style="font-size:17px">人 &gt; 组织 &gt; 数据 &gt; 技术</div><div class="mk-f">技术最容易，人心最难</div></div>
+    </div>
+
+    <div class="split">
+      <aside class="col-left">
+        <div class="card">
+          <div class="card-hd"><h4>候选场景清单</h4><span class="sub">点击查看建议</span></div>
+          <div class="card-bd" style="padding:9px 10px" id="sceneList"></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><h4>难度排序</h4></div>
+          <div class="card-bd">
+            <div class="diff-bar" id="diffBar"></div>
+            <div class="diff-note" id="diffNote">点击上方色块查看该项的真实难点。技术从来不是最难的一环。</div>
+          </div>
+        </div>
+      </aside>
+
+      <div class="col-main">
+        <div class="card">
+          <div class="card-hd">
+            <h4>场景价值 × 可行性矩阵</h4>
+            <span class="sub">先判断场景价值，再决定投入</span>
+            <div class="right">
+              <button class="btn btn-line btn-sm" id="btnMatrixReset">重置按钮</button>
+              <span class="tag gold" id="matrixHint">未选中</span>
+            </div>
+          </div>
+          <div class="card-bd">
+            <div class="matrix-wrap">
+              <svg viewBox="0 0 720 460" id="matrixSvg"></svg>
+            </div>
+          </div>
+        </div>
+        <div class="card" id="sceneDetailCard" style="display:none">
+          <div class="card-hd"><h4 id="sdTitle">场景详情</h4><div class="right"><span class="tag gold" id="sdVerdict"></span></div></div>
+          <div class="card-bd" id="sceneDetail"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 合同审查 ============ -->
+  <section class="panel" id="panel-contract">
+    <div class="split">
+      <aside class="col-left">
+        <div class="card">
+          <div class="card-hd"><h4>待审合同</h4><span class="sub">3 份样本</span></div>
+          <div class="card-bd" style="padding:9px 10px" id="contractList"></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><h4>审查动作</h4></div>
+          <div class="card-bd">
+            <button class="btn btn-red btn-full" id="btnReview" style="margin-bottom:9px">🔍 AI 开始审查</button>
+            <button class="btn btn-line btn-full btn-sm" id="btnAdoptAll" style="margin-bottom:7px">全部采纳建议</button>
+            <button class="btn btn-line btn-full btn-sm" id="btnOpinion" disabled>生成审查意见书</button>
+            <div style="margin-top:12px;font-size:11.5px;color:#8D939E;line-height:1.8" id="reviewStat">
+              尚未审查。AI 识别关键条款与风险，逐条流转法务确认，最终形成可归档的审查意见书。
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><h4>人工确认机制</h4></div>
+          <div class="card-bd" style="font-size:12px;color:#5A5F69;line-height:1.85">
+            AI 只做<b style="color:#9E1F1F">风险提示与建议</b>，不做最终判断。<br>
+            每条风险必须由法务选择<b>采纳</b>或<b>忽略</b>，留痕可追溯；<br>
+            未确认的风险不会进入审查意见书。这是国企场景必须守住的红线。
+          </div>
+        </div>
+      </aside>
+
+      <div class="col-main">
+        <div class="card">
+          <div class="card-hd">
+            <h4 id="contractTitle">合同正文</h4>
+            <span class="sub" id="contractMeta"></span>
+            <div class="right"><span class="tag grey" id="riskCountTag">未审查</span></div>
+          </div>
+          <div class="card-bd" style="padding:14px">
+            <div class="contract-doc" id="contractDoc">
+              <div class="empty">请点击左侧「AI 开始审查」</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><h4>风险清单与法务确认</h4><span class="sub">逐条采纳 / 忽略</span></div>
+          <div class="card-bd" id="riskCards"><div class="empty">审查后显示风险清单</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 知识萃取 ============ -->
+  <section class="panel" id="panel-knowledge">
+    <div class="split">
+      <aside class="col-left">
+        <div class="card">
+          <div class="card-hd"><h4>知识萃取说明</h4></div>
+          <div class="card-bd" style="font-size:12px;color:#5A5F69;line-height:1.85">
+            老员工的业务经验大多活在脑子里，人一走经验就断。<br><br>
+            <b style="color:#9E1F1F">做法：</b>把访谈记录丢给 AI，自动结构化成「触发条件 / 判断标准 / 处置动作 / 例外汇总」四段式知识条目，再进知识库供 RAG 调用。
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><h4>知识库规模</h4></div>
+          <div class="card-bd" id="kbStat"></div>
+        </div>
+      </aside>
+      <div class="col-main">
+        <div class="card">
+          <div class="card-hd"><h4>访谈记录</h4><span class="sub">点击「结构化」把口语经验变成知识条目</span></div>
+          <div class="card-bd" id="interviewList"></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><h4>结构化知识条目</h4><span class="sub">→ 入知识库，供 RAG 检索</span>
+            <div class="right"><span class="tag grey" id="kbCount">0 条</span></div></div>
+          <div class="card-bd" id="kbList"><div class="empty">尚未萃取知识条目</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 员工自助Agent ============ -->
+  <section class="panel" id="panel-agent">
+    <div class="mini-kpis">
+      <div class="mini-kpi gold"><div class="mk-l">员工自助Agent</div><div class="mk-v">4</div><div class="mk-f">由业务员工自己用 MCP + 提示词搭出</div></div>
+      <div class="mini-kpi green"><div class="mk-l">月调用量</div><div class="mk-v">1,860</div><div class="mk-f">日均 62 次，覆盖行政/人事/销售</div></div>
+      <div class="mini-kpi"><div class="mk-l">平均搭建耗时</div><div class="mk-v" style="font-size:20px">2.5 天</div><div class="mk-f">无需 IT 介入，行政专员独立完成</div></div>
+      <div class="mini-kpi gold"><div class="mk-l">补货响应时长</div><div class="mk-v" style="font-size:20px">4h → 25min</div><div class="mk-f">行政办公用品补货案例</div></div>
+    </div>
+    <div class="split">
+      <aside class="col-left">
+        <div class="card">
+          <div class="card-hd"><h4>自助Agent列表</h4><span class="sub">员工搭建</span></div>
+          <div class="card-bd" style="padding:9px 10px" id="agentList"></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><h4>搭建方式</h4></div>
+          <div class="card-bd" style="font-size:12px;color:#5A5F69;line-height:1.85">
+            <b style="color:#9E1F1F">1. 选 MCP 工具</b>（库存查询 / 通知 / 审批）<br>
+            <b style="color:#9E1F1F">2. 写提示词</b>（自然语言描述业务规则）<br>
+            <b style="color:#9E1F1F">3. 小范围试跑</b>（本部门 5 人内测）<br>
+            <b style="color:#9E1F1F">4. 提报 IT 备案</b>后全公司可用<br><br>
+            不写一行代码，这是"员工自助"的关键。
+          </div>
+        </div>
+      </aside>
+      <div class="col-main">
+        <div class="card">
+          <div class="card-hd">
+            <h4 id="agentChatTitle">行政办公用品补货 Agent</h4>
+            <span class="sub">IM 风格真实对话（含 MCP 工具调用）</span>
+            <div class="right"><button class="btn btn-line btn-sm" id="btnAgentReset">重置对话</button></div>
+          </div>
+          <div class="card-bd">
+            <div class="im-wrap" id="imWrap"></div>
+            <div class="im-input">
+              <input id="imInput" placeholder="例：今天要领 2 节电池，还有吗？">
+              <button class="btn btn-red" id="btnImSend">发送</button>
+            </div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px" id="quickAsks"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ AI通识培训 ============ -->
+  <section class="panel" id="panel-training">
+    <div class="split">
+      <div class="col-main">
+        <div class="card">
+          <div class="card-hd"><h4>AI 通识培训课程表</h4><span class="sub">先扫盲，再落地</span>
+            <div class="right"><span class="tag gold" id="trainStat"></span></div></div>
+          <div class="card-bd" id="courseList"></div>
+        </div>
+      </div>
+      <aside class="col-left" style="width:360px;flex:0 0 360px">
+        <div class="card">
+          <div class="card-hd"><h4>各部门 AI 能力雷达</h4><span class="sub">摸底</span></div>
+          <div class="card-bd">
+            <div class="radar-box" style="justify-content:center">
+              <svg viewBox="0 0 300 300" id="radarSvg" style="width:300px"></svg>
+            </div>
+            <div class="legend" id="radarLegend" style="margin-top:12px"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ 组织转型 ============ -->
+  <section class="panel" id="panel-org">
+    <div class="split">
+      <div class="col-main">
+        <div class="card">
+          <div class="card-hd"><h4>组织转型时间轴</h4><span class="sub">IT 牵头 → 人事牵头 → 一号位工程</span></div>
+          <div class="card-bd"><div class="tl" id="orgTimeline"></div></div>
+        </div>
+      </div>
+      <aside class="col-left" style="width:340px;flex:0 0 340px">
+        <div class="card">
+          <div class="card-hd"><h4>为什么牵头部换成了人事</h4></div>
+          <div class="card-bd" style="font-size:12.5px;color:#5A5F69;line-height:1.9">
+            IT 牵头时，业务部门认为"这是技术部门的事"，推不动。<br><br>
+            换人事牵头后，AI 能力进入<b style="color:#9E1F1F">岗位职责、绩效考核、培训体系</b>，业务部门开始主动提需求。<br><br>
+            最后升级为<b style="color:#9E1F1F">一号位工程</b>：集团总经理亲自挂帅，双月度例会，把 AI 使用率写进各业务线负责人 KPI。
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><h4>转型四要素难度</h4></div>
+          <div class="card-bd" id="diffDetail"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+</div>
+
+<div class="footnote">FDE 企业 AI 落地案例集 · CASE 14 国企 AI 工作流</div>
+
+<!-- MCP 圆钮 -->
+<button class="fab" id="fab" title="打开 MCP 工具面板">MCP</button>
+
+<!-- MCP 抽屉 -->
+<aside class="side-drawer" id="mcpDrawer">
+  <div class="sd-hd">
+    <div class="sd-logo">M</div>
+    <div>
+      <h4>MCP 工具面板 · 集团AI中台</h4>
+      <div class="sd-ver">server: group-ai-hub / 6 tools / internal-network</div>
+    </div>
+    <button class="x" id="mcpClose">✕</button>
+  </div>
+  <div class="sd-body" id="mcpBody"></div>
+  <div class="sd-ft"><span>MCP 协议 v2024-11-05 · 内网部署</span><span id="mcpCount">已调用 0 次</span></div>
+</aside>
+
+<div class="mask" id="mask"><div class="dialog" id="dialog"></div></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* =========================================================================
+ * CASE14 国企 AI 工作流 —— 演示脚本
+ * ① Mock 数据 ② 工具函数 ③ 场景矩阵 ④ 合同审查 ⑤ 知识萃取
+ * ⑥ 自助Agent ⑦ 培训雷达 ⑧ 组织转型 ⑨ MCP 面板
+ * ========================================================================= */
+
+/* ---------------------------- ① Mock 数据 ---------------------------- */
+
+// 8 个候选场景：value 价值分 / feas 可行性分 / 象限建议
+var SCENES = [
+  { id:'S1', name:'法务合同审查', value:92, feas:74, owner:'法务部', cycle:'3周',
+    verdict:'做', reason:'价值极高且可行性好。合同量大、条款重复度高、风险判断有明确规则，是典型的 AI 优势场景。',
+    gain:'合同初审从 2 天缩短到 40 分钟，法务聚焦高风险条款', cost:'需法务深度参与规则梳理，前期投入约 6 人周' },
+  { id:'S2', name:'客服话术生成', value:78, feas:88, owner:'客服中心', cycle:'2周',
+    verdict:'做', reason:'可行性最高，价值明确。客服话术有大量历史优秀样本，可快速做 RAG 复用。',
+    gain:'新客服上手周期从 3 周降到 1 周，话术一致性显著提升', cost:'需防止话术同质化，需人工抽检机制' },
+  { id:'S3', name:'行政办公用品补货', value:64, feas:95, owner:'行政部', cycle:'1周',
+    verdict:'做', reason:'价值中等但可行性极高，最适合作为"员工自助搭Agent"的样板案例，组织意义大于业务价值。',
+    gain:'补货响应从 4 小时降到 25 分钟，行政人力释放 0.5 人', cost:'几乎无，员工自己 2.5 天搭完' },
+  { id:'S4', name:'经营数据报表', value:86, feas:52, owner:'财务/数据部', cycle:'8周',
+    verdict:'缓做', reason:'价值高，但数据分散在 6 个系统、口径不统一，属于"数据难"而非"技术难"。',
+    gain:'报表编制从 3 天降到 2 小时', cost:'需先做数据治理，建议与集团数据中台项目合并推进' },
+  { id:'S5', name:'选品分析', value:74, feas:46, owner:'电商运营', cycle:'10周',
+    verdict:'缓做', reason:'价值不错，但选品依赖外部趋势数据与老板经验，可行性偏低，规则难以结构化。',
+    gain:'选品命中率提升 8-12%', cost:'外部数据采购成本高，需先做小范围验证' },
+  { id:'S6', name:'质检图片识别', value:70, feas:38, owner:'品控部', cycle:'12周',
+    verdict:'暂不做', reason:'服装/美妆品类外观质检标准主观性强、样本标注成本高，ROI 不达门槛。',
+    gain:'质检人力节省约 2 人', cost:'标注成本高，缺陷样本不足，误判风险影响出货' },
+  { id:'S7', name:'排班优化', value:52, feas:44, owner:'人力资源部', cycle:'6周',
+    verdict:'暂不做', reason:'业务线差异大（3C 大促、美妆节日），排班规则频繁变化，AI 难以稳定优于现有人工经验。',
+    gain:'排班耗时减少 60%', cost:'规则维护成本高，容易反复推翻' },
+  { id:'S8', name:'周报自动生成', value:44, feas:90, owner:'全集团', cycle:'1周',
+    verdict:'顺带做', reason:'价值较低，但可行性极高。可作为通识培训的练手课题，让员工先感受 AI 能做什么。',
+    gain:'每人每周省 30 分钟', cost:'几乎无，但不足以单独立项' }
+];
+
+// 3 份合同样本（含风险条款）
+var CONTRACTS = [
+  {
+    id:'C1', name:'采购合同', no:'CG-2024-0187', party:'杭州锦程服饰有限公司 → 绍兴面料供应厂', amount:'¥1,280,000', sign:'2024-05-20',
+    body:'（1）本合同采购面料共计 42,000 米，含税单价 ¥30.48/米，合同总金额人民币壹佰贰拾捌万元整。\n' +
+         '（2）供方应于 2024 年 7 月 15 日前将全部货物交付至需方指定仓库，逾期交付的，每逾期一日按合同总金额的 0.5% 支付违约金。\n' +
+         '（3）需方在收到货物后 30 日内完成验收，验收合格后 60 日内支付全部货款。\n' +
+         '（4）供方对货物质量承担保证责任，质保期为交货之日起 6 个月，质保期内出现质量问题供方负责更换。\n' +
+         '（5）因履行本合同发生争议，双方应友好协商解决；协商不成的，任何一方均可向需方所在地人民法院提起诉讼。\n' +
+         '（6）本合同自双方盖章之日起生效，未尽事宜由双方另行协商解决。',
+    risks:[
+      { id:'R1', sev:'高', clause:2, kw:'逾期一日按合同总金额的 0.5% 支付违约金',
+        title:'违约金比例畸高，缺乏上限约定',
+        body:'日违约金 0.5% 折合年化 182.5%，远超市场惯例（通常日 0.05%-0.1%）。且合同未约定违约金上限，一旦供方逾期 60 天，违约金即达到合同全额，可能被认定为过高而难以执行，也容易引发诉讼。',
+        sug:'建议改为：逾期交付的，每逾期一日按逾期部分货款的 0.1% 支付违约金，累计不超过合同总金额的 10%。' },
+      { id:'R2', sev:'高', clause:3, kw:'验收合格后 60 日内支付全部货款',
+        title:'付款周期过长，且未约定发票与质保金',
+        body:'验收后 60 日付款明显长于集团标准账期（30 日），对本方现金流不利；同时未约定供方开票义务与发票类型，也未预留质保金，质保期内的质量索赔缺乏资金抓手。',
+        sug:'建议改为：验收合格且收到全额增值税专用发票后 30 日内支付 90% 货款，剩余 10% 作为质保金于质保期满无质量异议后支付。' },
+      { id:'R3', sev:'中', clause:4, kw:'质保期为交货之日起 6 个月',
+        title:'质保期偏短，起算点不利',
+        body:'面料类质量问题（色牢度、缩水率）往往在成衣加工或终端销售后才暴露，6 个月质保期且自交货日起算，难以覆盖实际风险周期。',
+        sug:'建议将质保期延长至 12 个月，并明确自需方验收合格之日起算。' },
+      { id:'R4', sev:'中', clause:5, kw:'向需方所在地人民法院提起诉讼',
+        title:'管辖条款未含仲裁选项，且未排除异地管辖争议',
+        body:'条款约定需方所在地法院管辖，对本方有利；但未明确"排除其他管辖"，对方仍可能主张合同履行地管辖，产生管辖权异议拖延时间。',
+        sug:'建议补充：本条款为排他性管辖约定，双方确认排除其他任何管辖。' },
+      { id:'R5', sev:'低', clause:6, kw:'未尽事宜由双方另行协商解决',
+        title:'缺少不可抗力、保密、合同解除等标准条款',
+        body:'合同缺少不可抗力、保密义务、合同解除条件等集团标准条款，遇到政策变动或产能异常时缺乏处置依据。',
+        sug:'建议引用集团《采购合同标准条款（2024版）》，补齐不可抗力、保密、解除与通知送达条款。' }
+    ]
+  },
+  {
+    id:'C2', name:'合作协议', no:'HZ-2024-0092', party:'杭州锦程服饰有限公司 ↔ 杭州星芒传媒有限公司', amount:'按 GMV 分成', sign:'2024-04-08',
+    body:'（1）双方就抖音平台直播带货开展合作，合作期为 2024 年 5 月 1 日至 2025 年 4 月 30 日。\n' +
+         '（2）乙方（传媒）负责直播间搭建、主播招募与日常运营，甲方（锦程）负责货品供应、发货与售后。\n' +
+         '（3）结算方式：按月结算，甲方按直播间实际成交 GMV 的 18% 向乙方支付服务费。\n' +
+         '（4）乙方承诺合作期内直播时长不少于每月 120 小时，若未达标，甲方有权顺延合作期。\n' +
+         '（5）退换货产生的损失由甲方承担，乙方不承担货品质量责任。\n' +
+         '（6）双方对合作过程中知悉的对方商业秘密负有保密义务，保密期限为合作期届满后 1 年。\n' +
+         '（7）合作期内，甲方不得与其他同类直播机构开展相同品类合作。',
+    risks:[
+      { id:'R1', sev:'高', clause:7, kw:'甲方不得与其他同类直播机构开展相同品类合作',
+        title:'排他性条款无对价且范围过宽',
+        body:'"同类直播机构""相同品类"定义模糊，且未约定乙方的对应业绩承诺，也未设置未达标时的排他解除权。一旦乙方直播效果不佳，甲方全年渠道被锁死，风险极大。',
+        sug:'建议限定排他范围为"美妆类目直播"并约定：乙方月度 GMV 连续两月低于 ¥80 万时，甲方排他义务自动解除。' },
+      { id:'R2', sev:'高', clause:5, kw:'退换货产生的损失由甲方承担',
+        title:'退换货责任全部由甲方承担，责任划分失衡',
+        body:'退换货原因可能来自主播夸大宣传、话术违规等乙方运营行为，条款却将全部损失归甲方，且未排除乙方运营责任导致的情形。',
+        sug:'建议增加例外：因乙方直播话术违规、虚假宣传导致的退换货及平台处罚，损失由乙方承担。' },
+      { id:'R3', sev:'中', clause:4, kw:'若未达标，甲方有权顺延合作期',
+        title:'直播时长未达标的救济方式仅有顺延，缺乏力度',
+        body:'顺延合作期对本方并非有利救济——乙方效果不佳却要延长绑定，反而放大损失。且未约定时长统计口径与举证方式。',
+        sug:'建议改为：未达标部分按比例扣减当月服务费；连续两月未达标，甲方有权单方解除合同。' },
+      { id:'R4', sev:'中', clause:3, kw:'按直播间实际成交 GMV 的 18% 支付服务费',
+        title:'GMV 口径未定义，结算基数存在争议风险',
+        body:'未明确 GMV 是否扣除退款、刷单、优惠券、平台佣金，实际结算时极易产生争议。18% 的服务费在行业中处于偏高区间，但若已包含投流费用则可接受，合同中并未说明。',
+        sug:'建议明确：GMV 指扣除退款、取消订单及平台佣金后的实际结算金额，并注明 18% 是否包含投流费用。' },
+      { id:'R5', sev:'低', clause:6, kw:'保密期限为合作期届满后 1 年',
+        title:'保密期限偏短，缺失违约责任',
+        body:'服装电商的选品数据、供应链信息具有较长商业价值，1 年保密期偏短；条款也未约定违反保密义务的违约金。',
+        sug:'建议保密期延长至 3 年，并约定违约金不低于 ¥50 万及实际损失赔偿。' }
+    ]
+  },
+  {
+    id:'C3', name:'租赁合同', no:'ZL-2024-0031', party:'杭州锦程服饰有限公司 → 滨江置业集团有限公司', amount:'¥96,000/月', sign:'2024-03-12',
+    body:'（1）甲方（滨江置业）将位于滨江区江晖路 588 号 B 座 12 层 1,200 ㎡ 房屋出租给乙方（锦程）作为办公及仓储用途。\n' +
+         '（2）租赁期限为 3 年，自 2024 年 4 月 1 日起至 2027 年 3 月 31 日止。月租金人民币玖万陆仟元整，每半年支付一次。\n' +
+         '（3）乙方应在签订本合同时支付押金人民币贰拾万元整，租赁期满且无违约情形时，甲方于 30 日内无息退还。\n' +
+         '（4）租赁期内，甲方有权根据市场情况调整租金，调整幅度不超过原租金的 15%。\n' +
+         '（5）乙方如需提前退租，应提前 30 日书面通知甲方，已支付租金不予退还。\n' +
+         '（6）房屋主体结构及公共设施的维修由甲方负责；乙方自行装修部分的维修由乙方负责。\n' +
+         '（7）因乙方使用不当造成房屋损坏的，乙方应负责修复或赔偿。',
+    risks:[
+      { id:'R1', sev:'高', clause:4, kw:'甲方有权根据市场情况调整租金',
+        title:'单方调租权，固定租金形同虚设',
+        body:'条款赋予甲方单方调租权，上限 15% 且未限定调整频次（理论上每半年可调一次，3 年最多可涨 3 次），与"固定租金"的合同本意冲突，长期租约的租金确定性完全丧失。',
+        sug:'建议删除本条款；如甲方坚持保留，应限定为：租赁期内租金固定不变，期满续租时双方协商调整。' },
+      { id:'R2', sev:'高', clause:5, kw:'已支付租金不予退还',
+        title:'提前退租条款过于严苛，缺乏协商与转租机制',
+        body:'"已支付租金不予退还"属于惩罚性条款，叠加半年一付的支付方式，乙方一旦提前退租可能损失半年租金（约 57.6 万）。且未约定乙方可转租或引入承接方以减少损失。',
+        sug:'建议改为：提前退租的，乙方支付 1 个月租金作为违约金，剩余已付租金按实际使用天数结算退还，并允许乙方经甲方同意后转租。' },
+      { id:'R3', sev:'中', clause:3, kw:'押金人民币贰拾万元整，30 日内无息退还',
+        title:'押金退还未约定扣减规则与逾期责任',
+        body:'未明确何种情形可扣押金、扣减标准与举证责任，也未约定甲方逾期退还押金的违约责任，实践中容易变成"退还拖延"。',
+        sug:'建议明确押金扣减情形与凭证要求，并约定：甲方逾期退还的，按日万分之五支付逾期利息。' },
+      { id:'R4', sev:'中', kw:'作为办公及仓储用途', clause:1,
+        title:'办公与仓储混用，用途条款存在合规风险',
+        body:'办公楼层存放衣物货品涉及消防与物业管理规定，需确认房屋性质是否允许仓储用途，否则可能被物业或消防部门要求整改，甚至影响保险理赔。',
+        sug:'建议明确仓储区域面积上限，并要求甲方书面确认房屋可用于轻仓储用途。' },
+      { id:'R5', sev:'低', clause:7, kw:'乙方应负责修复或赔偿',
+        title:'损坏赔偿标准未量化，缺少免责情形',
+        body:'"修复或赔偿"未约定金额标准，也未排除正常使用损耗与不可抗力造成的损坏，存在扩大解释空间。',
+        sug:'建议补充：自然损耗、不可抗力及房屋自身质量问题造成的损坏不属乙方责任，赔偿以第三方评估为准。' }
+    ]
+  }
+];
+
+// 知识萃取：访谈记录
+var INTERVIEWS = [
+  {
+    id:'IV-01', who:'李慧敏 · 客服中心主管 · 在职 11 年', date:'2024-05-16', topic:'大促期间客诉升级的判断标准',
+    content:[
+      { q:'大促的时候客诉特别多，您是怎么判断哪些要先处理的？', a:'大促那几天我一般看三点：一是看客户是不是已经申请了平台介入，只要介入了我先处理这个，因为平台判罚很快，拖了就罚款；二是看订单金额，超过 800 的我也优先，客单价高的客户更容易给差评，一个差评能顶二十个咨询；三是看客户的历史，老客或者复购三次以上的，我基本秒回，这种客户丢了太可惜。' },
+      { q:'那如果三个条件都满足呢？', a:'那就看情绪。客户如果开始骂人、说要投诉到消协、要发小红书，那就是最高优先级，哪怕金额小我也先安抚，给个无门槛券基本就好了。我们统计过，情绪激动的客户如果 30 分钟内没接住，后面变成差评的概率是 70% 以上。' },
+      { q:'有没有例外的情况？', a:'有。如果是我们自己发错货、漏发货这种明确的错，不管金额多少一律优先，而且要主动打电话过去认错，先道歉再补发，客户反而容易变成好评。要是物流慢这种不是我们的错，那就走标准流程，不用特别加急，但嘴上一定要安抚到位。' }
+    ],
+    kb:{
+      title:'大促客诉优先级判断规则', domain:'客服中心',
+      trigger:'大促期间（618/双11/双12）客诉量激增，需在有限人力下确定处理顺序',
+      standard:'① 已申请平台介入 → 最高优先，30 分钟内响应（平台判罚快）；② 订单金额 > ¥800 → 优先（高客单价差评影响大）；③ 老客/复购≥3 次 → 优先（客户生命周期价值高）；④ 客户出现辱骂、投诉消协、威胁发小红书等情绪信号 → 最高优先，30 分钟未接住则差评概率 > 70%。',
+      action:'满足多条时按"情绪信号 > 平台介入 > 我方过错 > 高客单 > 老客"排序；情绪激动客户先安抚，使用无门槛优惠券（¥20-50）作为标准安抚手段。',
+      exception:'若为我方发错货/漏发货等明确责任事故，无论金额一律最高优先，且须主动电话致歉 + 先补发后追责，此类客户有较高概率转为好评；非我方责任的物流延迟走标准流程，不加急但须做好口头安抚。',
+      srcCount:3
+    }
+  },
+  {
+    id:'IV-02', who:'王建国 · 采购部经理 · 在职 8 年', date:'2024-05-22', topic:'面料供应商筛选与压价经验',
+    content:[
+      { q:'新供应商您第一眼看什么？', a:'先看它给谁供过货。给大牌供过的，品控体系基本是现成的，不用我们教；只给小厂供货的，报价再低我也不敢用，色差和缩水率一定出问题。第二步看它的设备，喷气织机和剑杆织机的货，手感完全不是一个档次。' },
+      { q:'价格怎么谈？', a:'我从来不上来就砍价。先问三件事：起订量多少、能不能做月结 30 天、旺季能不能保供。这三个条件谈下来了，价格自然能下来 3 到 5 个点。最怕是只谈单价，谈得再低，旺季断供一样白搭。' },
+      { q:'什么样的供应商您不会再合作？', a:'延迟交货超过两次的，我基本就换。还有一种是出质量问题不认账、来回推的，这种最耗人。我们有个不成文的线：批次色差超过 4 级的，直接退，不用商量。' },
+      { q:'有什么是新人不知道的？', a:'一定要留 20% 的产能给备用供应商，哪怕贵一点。2021 年棉花涨价那会儿，我们有三家供应商同时撂挑子，就是因为没有备胎。从那以后我坚持双供应商制，主要供应商占 70%，备用 30%。' }
+    ],
+    kb:{
+      title:'面料供应商筛选与议价要点', domain:'采购部',
+      trigger:'新增面料供应商准入评估 / 现有供应商年度复评 / 旺季前保供能力核查',
+      standard:'① 客户结构：优先选择有品牌客户供货经验的供应商（品控体系成熟）；② 设备水平：喷气织机优于剑杆织机（手感与稳定性）；③ 商务条件三问：起订量、月结 30 天可行性、旺季保供承诺；④ 红线：批次色差 > 4 级直接退货，延迟交货超 2 次终止合作。',
+      action:'议价不直接砍单价，先谈起订量、账期、保供三项商务条件，通常可自然获得 3%-5% 的价格空间；坚持双供应商制，主供 70% / 备供 30%，备用供应商可接受略高价格。',
+      exception:'棉花等原材料价格剧烈波动期，允许备用供应商价格高于主供 8% 以内；曾有品牌供货经验但规模较小的供应商，可由技术部实地验厂后破格准入。',
+      srcCount:4
+    }
+  }
+];
+
+// 自助 Agent（员工搭建）
+var SELF_AGENTS = [
+  { id:'A1', name:'电池补货Agent', owner:'行政部 · 刘小雨', tools:['inventory_query','replenish_notify','approval_submit'],
+    calls:'月均 420 次', status:'已上线', desc:'员工问库存 → 查库存 → 不足则通知行政补货并走审批' },
+  { id:'A2', name:'考勤数据清洗Agent', owner:'人力资源部 · 陈超', tools:['attendance_export','anomaly_detect','hr_notify'],
+    calls:'月均 180 次', status:'已上线', desc:'导出考勤 → 识别异常打卡 → 推送部门负责人确认' },
+  { id:'A3', name:'会议纪要Agent', owner:'总经办 · 周雯', tools:['meeting_transcribe','summary_gen','task_assign'],
+    calls:'月均 960 次', status:'已上线', desc:'录音转写 → 生成纪要 → 拆解待办并分派到人' },
+  { id:'A4', name:'周报生成Agent', owner:'电商运营部 · 吴磊', tools:['sales_query','report_compose','wecom_send'],
+    calls:'月均 300 次', status:'试运行', desc:'拉取销售数据 → 生成周报 → 推送企微群' }
+];
+
+// 培训课程表
+var COURSES = [
+  { time:'6月03日 09:00-11:00', name:'AI 是什么：大模型能力边界与幻觉', teacher:'外聘 · 浙大计算机学院', target:'全员', progress:100, enrolled:2180, type:'通识' },
+  { time:'6月05日 14:00-16:00', name:'提示词入门：把话说清楚的四个要素', teacher:'数字化中心 · 林工', target:'全员', progress:100, enrolled:1860, type:'通识' },
+  { time:'6月12日 09:00-12:00', name:'业务知识萃取工作坊（实操）', teacher:'人力资源部 · 张明', target:'各部门业务骨干', progress:76, enrolled:420, type:'进阶' },
+  { time:'6月18日 14:00-17:00', name:'员工自助搭Agent：MCP工具 + 提示词', teacher:'数字化中心 · 王工', target:'行政/人事/运营', progress:58, enrolled:260, type:'实操' },
+  { time:'6月25日 09:00-11:30', name:'法务合同审查Agent 使用与人工确认规范', teacher:'法务部 · 赵律师', target:'法务/采购/销售', progress:32, enrolled:180, type:'专项' },
+  { time:'7月02日 14:00-16:00', name:'AI 使用红线：数据安全与合规', teacher:'合规部 · 沈主任', target:'全员（必修）', progress:12, enrolled:2400, type:'必修' }
+];
+
+// 各部门 AI 能力雷达（6 维）
+var RADAR_DIMS = ['工具使用','提示词','知识萃取','流程改造','风险意识','自主搭建'];
+var RADAR_SERIES = [
+  { name:'数字化中心', color:'#C9A227', vals:[95, 92, 78, 85, 88, 90] },
+  { name:'法务部', color:'#9E1F1F', vals:[72, 68, 55, 40, 92, 30] },
+  { name:'客服中心', color:'#1F8A5B', vals:[80, 84, 62, 58, 60, 45] },
+  { name:'行政部', color:'#3B6FB6', vals:[65, 70, 48, 52, 55, 72] },
+  { name:'电商运营部', color:'#8D939E', vals:[58, 62, 35, 38, 45, 25] }
+];
+
+// 组织转型时间轴
+var ORG_STEPS = [
+  { date:'2023 Q3', title:'IT 牵头试点：技术部门自己玩', owner:'数字化中心', state:'done',
+    desc:'由 IT 部门牵头做了几个 POC（智能客服、报表自动化）。技术上跑通了，但业务部门普遍认为是"技术部的玩具"，提需求不积极，落地率不足 20%。教训：技术先行，组织不动，AI 就停在 PPT 上。' },
+  { date:'2024 Q1', title:'换人事牵头：把 AI 写进岗位与考核', owner:'人力资源部', state:'done',
+    desc:'数字化转型办公室调整牵头部门，由人力资源部牵头。关键动作：把"AI 工具使用能力"写进 13 个业务线岗位说明书；纳入年度绩效考核（权重 5%）；建立 AI 通识培训体系。业务部门开始主动提需求。' },
+  { date:'2024 Q2', title:'知识萃取 + 员工自助搭Agent', owner:'人力资源部 × 数字化中心', state:'done',
+    desc:'组织 4 场业务知识萃取工作坊，覆盖 420 名业务骨干，产出结构化知识条目 386 条。开放 MCP 工具与提示词平台，员工自助搭建 Agent 4 个，月调用 1,860 次。' },
+  { date:'2024 Q3（当前）', title:'升级为一号位工程', owner:'集团总经理挂帅', state:'current',
+    desc:'集团总经理亲自担任 AI 落地领导小组组长，双月度例会听取各业务线进展，AI 使用率纳入各业务线负责人 KPI。设立年度 AI 落地专项预算 800 万元。' },
+  { date:'2024 Q4（计划）', title:'法务合同审查 Agent 全集团推广', owner:'法务部 × 数字化中心', state:'planned',
+    desc:'完成合同审查 Agent 在采购、销售、租赁三类合同的覆盖，目标：合同初审时长从 2 天降到 40 分钟，法务人均处理合同量提升 2.5 倍。' },
+  { date:'2025（规划）', title:'AI 能力平台化与对外输出', owner:'集团数字化中心', state:'planned',
+    desc:'沉淀集团级 AI 中台能力（MCP 工具市场 + 知识库 + 评测体系），向兄弟单位输出方法论，争取列入省国资委数字化标杆案例。' }
+];
+
+// 难度四要素详情
+var DIFF_ITEMS = [
+  { k:'人', deg:95, color:'#9E1F1F', note:'最大的阻力。老员工担心被替代、中层担心权力被削弱、一线担心增加工作量。解法：先做"减负型"场景让一线先受益，再谈转型。' },
+  { k:'组织', deg:78, color:'#C13B3B', note:'牵头部、考核机制、跨部门协同。IT 牵头推不动，人事牵头才动起来。解法：把 AI 写进岗位职责与考核，而不是发文件号召。' },
+  { k:'数据', deg:56, color:'#D18A0A', note:'数据散在 6 个系统、口径不统一、历史数据缺失。这是"难但可解"的一环。解法：不要等数据完美，先用能拿到的数据跑起来。' },
+  { k:'技术', deg:32, color:'#1F8A5B', note:'最不是问题的一环。模型能力、MCP 工具、RAG 都是现成的。解法：把技术投入控制在 20% 以内，80% 的精力放在前三个。' }
+];
+
+/* ---------------------------- ② 工具函数 ---------------------------- */
+function $(s, r){ return (r || document).querySelector(s); }
+function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' })[c]; }); }
+function toast(msg, type){
+  var el = document.createElement('div');
+  el.className = 'toast ' + (type || '');
+  el.textContent = (type === 'ok' ? '✓ ' : type === 'err' ? '⚠ ' : '') + msg;
+  $('#toasts').appendChild(el);
+  setTimeout(function(){ el.classList.add('out'); setTimeout(function(){ el.remove(); }, 250); }, 2400);
+}
+function showDialog(html){ $('#dialog').innerHTML = html; $('#mask').classList.add('on'); }
+function hideDialog(){ $('#mask').classList.remove('on'); }
+$('#mask').addEventListener('click', function(e){
+  if (e.target === this || e.target.getAttribute('data-close')) hideDialog();
+});
+
+/* ---------------------------- ③ Tab 导航 ---------------------------- */
+var TAB_NAMES = { matrix:'场景价值评估', contract:'法务合同审查', knowledge:'知识萃取', agent:'员工自助Agent', training:'AI通识培训', org:'组织转型' };
+$('#nav').addEventListener('click', function(e){
+  var b = e.target.closest('button');
+  if (!b) return;
+  $$('#nav button').forEach(function(x){ x.classList.toggle('on', x === b); });
+  $$('.panel').forEach(function(p){ p.classList.toggle('on', p.id === 'panel-' + b.dataset.tab); });
+  $('#crumbSub').textContent = TAB_NAMES[b.dataset.tab];
+  window.scrollTo({ top:0, behavior:'smooth' });
+});
+
+/* ---------------------------- ④ 场景价值矩阵 ---------------------------- */
+function renderSceneList(){
+  $('#sceneList').innerHTML = SCENES.map(function(s, i){
+    var cls = s.value >= 80 && s.feas >= 70 ? 'sp-high' : (s.value >= 60 && s.feas >= 45) ? 'sp-mid' : 'sp-low';
+    return '<div class="scene-row" data-scene="' + s.id + '">' +
+      '<span class="sc-idx">' + (i + 1) + '</span>' +
+      '<span class="sc-name">' + s.name + '</span>' +
+      '<span class="score-pill ' + cls + '">' + s.value + '/' + s.feas + '</span></div>';
+  }).join('');
+}
+
+function renderMatrix(){
+  var W = 720, H = 460, padL = 62, padR = 30, padT = 28, padB = 52;
+  var plotW = W - padL - padR, plotH = H - padT - padB;
+  var x = function(v){ return padL + (v / 100) * plotW; };
+  var y = function(v){ return padT + plotH - (v / 100) * plotH; };
+  var svg = '';
+  // 象限背景
+  svg += '<rect x="' + padL + '" y="' + padT + '" width="' + plotW + '" height="' + plotH + '" fill="#FCFBF8" stroke="#E6E1D8" rx="4"/>';
+  svg += '<rect x="' + x(50) + '" y="' + padT + '" width="' + (plotW / 2) + '" height="' + (plotH / 2) + '" fill="#F4FAF6"/>';
+  svg += '<rect x="' + padL + '" y="' + padT + '" width="' + (plotW / 2) + '" height="' + (plotH / 2) + '" fill="#FBF5F5"/>';
+  // 网格
+  for (var i = 1; i <= 10; i++){
+    var gx = padL + plotW * i / 10, gy = padT + plotH * i / 10;
+    svg += '<line x1="' + gx + '" y1="' + padT + '" x2="' + gx + '" y2="' + (padT + plotH) + '" stroke="#EFEBE3" stroke-width="1"/>';
+    svg += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (padL + plotW) + '" y2="' + gy + '" stroke="#EFEBE3" stroke-width="1"/>';
+  }
+  // 50 分界线
+  svg += '<line x1="' + x(50) + '" y1="' + padT + '" x2="' + x(50) + '" y2="' + (padT + plotH) + '" stroke="#C9A227" stroke-width="1.5" stroke-dasharray="6 4"/>';
+  svg += '<line x1="' + padL + '" y1="' + y(50) + '" x2="' + (padL + plotW) + '" y2="' + y(50) + '" stroke="#C9A227" stroke-width="1.5" stroke-dasharray="6 4"/>';
+  // 象限标签
+  svg += '<text class="quad-label" x="' + (x(50) + plotW / 2) + '" y="' + (padT + 22) + '" text-anchor="middle" fill="#1F8A5B">优先做（高价值·高可行）</text>';
+  svg += '<text class="quad-label" x="' + (padL + plotW / 4) + '" y="' + (padT + 22) + '" text-anchor="middle" fill="#B9B2A6">先放放（低价值·高可行）</text>';
+  svg += '<text class="quad-label" x="' + (padL + plotW / 4) + '" y="' + (padT + plotH - 12) + '" text-anchor="middle" fill="#C97A7A">暂不做（低价值·低可行）</text>';
+  svg += '<text class="quad-label" x="' + (x(50) + plotW / 2) + '" y="' + (padT + plotH - 12) + '" text-anchor="middle" fill="#C9A227">缓做（高价值·低可行）</text>';
+  // 轴
+  svg += '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (padL + plotW) + '" y2="' + (padT + plotH) + '" stroke="#8D939E" stroke-width="1.5"/>';
+  svg += '<line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (padT + plotH) + '" stroke="#8D939E" stroke-width="1.5"/>';
+  // 刻度
+  for (var v = 0; v <= 100; v += 20){
+    svg += '<text class="axis-label" x="' + x(v) + '" y="' + (padT + plotH + 17) + '" text-anchor="middle">' + v + '</text>';
+    svg += '<text class="axis-label" x="' + (padL - 9) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v + '</text>';
+  }
+  svg += '<text class="axis-title" x="' + (padL + plotW / 2) + '" y="' + (H - 10) + '" text-anchor="middle">可行性 →（技术难度、数据完备度、规则清晰度）</text>';
+  svg += '<text class="axis-title" transform="translate(16,' + (padT + plotH / 2) + ') rotate(-90)" text-anchor="middle">价值 →（收入影响 / 效率提升 / 风险降低）</text>';
+  // 散点
+  SCENES.forEach(function(s, i){
+    var cx = x(s.feas), cy = y(s.value);
+    var color = s.verdict === '做' ? '#1F8A5B' : s.verdict === '缓做' ? '#C9A227' : s.verdict === '顺带做' ? '#3B6FB6' : '#9E1F1F';
+    var r = 7 + s.value / 30;
+    svg += '<g class="sp-dot" data-scene="' + s.id + '">' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + color + '" fill-opacity=".22" stroke="' + color + '" stroke-width="2"/>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="3" fill="' + color + '"/>' +
+      '<text x="' + (cx + r + 4) + '" y="' + (cy + 4) + '" font-size="11.5" font-weight="700" fill="#22242A">' + s.name + '</text>' +
+      '</g>';
+  });
+  $('#matrixSvg').innerHTML = svg;
+}
+
+function selectScene(id){
+  var s = SCENES.filter(function(x){ return x.id === id; })[0];
+  if (!s) return;
+  $$('.sp-dot').forEach(function(g){ g.classList.toggle('sel', g.dataset.scene === id); });
+  $$('.scene-row').forEach(function(r){ r.classList.toggle('on', r.dataset.scene === id); });
+  var vCls = s.verdict === '做' ? 'green' : s.verdict === '顺带做' ? 'grey' : s.verdict === '缓做' ? 'gold' : 'red';
+  $('#sdTitle').textContent = s.name + ' · 场景详情';
+  $('#sdVerdict').className = 'tag ' + vCls;
+  $('#sdVerdict').textContent = '结论：' + s.verdict;
+  $('#matrixHint').textContent = '已选：' + s.name;
+  $('#sceneDetail').innerHTML =
+    '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:14px">' +
+      metric('价值分', s.value, '#9E1F1F') + metric('可行性分', s.feas, '#C9A227') +
+      metric('主责部门', s.owner, '#22242A', 17) + metric('预估周期', s.cycle, '#22242A', 17) +
+    '</div>' +
+    '<div style="background:#FBF0F0;border-left:3px solid #9E1F1F;border-radius:4px;padding:11px 14px;font-size:12.5px;line-height:1.8;margin-bottom:11px">' +
+      '<b style="color:#9E1F1F">AI 判断理由：</b>' + esc(s.reason) + '</div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:11px">' +
+      '<div style="background:#EAF6F0;border-left:3px solid #1F8A5B;border-radius:4px;padding:11px 14px;font-size:12.5px;line-height:1.8">' +
+        '<b style="color:#1F8A5B">预期收益</b><br>' + esc(s.gain) + '</div>' +
+      '<div style="background:#FDF8E7;border-left:3px solid #C9A227;border-radius:4px;padding:11px 14px;font-size:12.5px;line-height:1.8">' +
+        '<b style="color:#9A7A0B">投入与风险</b><br>' + esc(s.cost) + '</div>' +
+    '</div>';
+  $('#sceneDetailCard').style.display = 'block';
+}
+function metric(k, v, color, size){
+  return '<div style="background:#FAF8F4;border:1px solid #E6E1D8;border-radius:5px;padding:11px 13px">' +
+    '<div style="font-size:11px;color:#8D939E;font-weight:700">' + k + '</div>' +
+    '<div style="font-size:' + (size || 24) + 'px;font-weight:900;color:' + color + ';letter-spacing:-.4px">' + v + '</div></div>';
+}
+
+$('#matrixSvg').addEventListener('click', function(e){
+  var g = e.target.closest('.sp-dot');
+  if (g) selectScene(g.dataset.scene);
+});
+$('#sceneList').addEventListener('click', function(e){
+  var r = e.target.closest('.scene-row');
+  if (r) selectScene(r.dataset.scene);
+});
+$('#btnMatrixReset').addEventListener('click', function(){
+  $$('.sp-dot').forEach(function(g){ g.classList.remove('sel'); });
+  $$('.scene-row').forEach(function(r){ r.classList.remove('on'); });
+  $('#sceneDetailCard').style.display = 'none';
+  $('#matrixHint').textContent = '未选中';
+  toast('已重置矩阵选中状态');
+});
+
+/* ---- 难度排序条 ---- */
+function renderDiff(){
+  var total = DIFF_ITEMS.reduce(function(a, b){ return a + b.deg; }, 0);
+  $('#diffBar').innerHTML = DIFF_ITEMS.map(function(d, i){
+    var w = d.deg / total * 100;
+    return '<div class="diff-seg" data-diff="' + i + '" style="width:' + w + '%;background:' + d.color + '">' +
+      d.k + '<small>难度 ' + d.deg + '</small></div>';
+  }).join('');
+  $('#diffDetail').innerHTML = DIFF_ITEMS.map(function(d){
+    return '<div style="margin-bottom:11px">' +
+      '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">' +
+        '<b style="color:' + d.color + ';font-size:13px">' + d.k + '</b>' +
+        '<span class="mono" style="font-size:11.5px;color:#8D939E">难度 ' + d.deg + '/100</span></div>' +
+      '<div style="height:7px;background:#F0EEE9;border-radius:4px;overflow:hidden">' +
+        '<div style="height:100%;width:' + d.deg + '%;background:' + d.color + ';border-radius:4px"></div></div>' +
+      '<div style="font-size:11.5px;color:#5A5F69;line-height:1.75;margin-top:5px">' + esc(d.note) + '</div></div>';
+  }).join('');
+}
+$('#diffBar').addEventListener('click', function(e){
+  var s = e.target.closest('.diff-seg');
+  if (!s) return;
+  var d = DIFF_ITEMS[+s.dataset.diff];
+  $('#diffNote').innerHTML = '<b style="color:' + d.color + '">' + d.k + ' · 难度 ' + d.deg + '/100</b><br>' + esc(d.note);
+  toast('已定位难点：' + d.k);
+});
+
+/* ---------------------------- ⑤ 合同审查 ---------------------------- */
+var curContract = null;
+var reviewed = false;
+var riskState = {};   // riskId -> 'adopted' | 'ignored' | undefined
+
+function renderContractList(){
+  $('#contractList').innerHTML = CONTRACTS.map(function(c){
+    return '<div class="scene-row" data-contract="' + c.id + '">' +
+      '<span class="sc-idx">📄</span>' +
+      '<span class="sc-name">' + c.name + '<div style="font-size:10.5px;color:#8D939E;font-weight:400">' + c.no + '</div></span>' +
+      '<span class="score-pill sp-mid">' + c.risks.length + ' 风险</span></div>';
+  }).join('');
+}
+
+function loadContract(id){
+  curContract = CONTRACTS.filter(function(c){ return c.id === id; })[0];
+  reviewed = false;
+  riskState = {};
+  $$('#contractList .scene-row').forEach(function(r){ r.classList.toggle('on', r.dataset.contract === id); });
+  $('#contractTitle').textContent = curContract.name + '（未审查）';
+  $('#contractMeta').textContent = curContract.no + ' · ' + curContract.party + ' · ' + curContract.amount + ' · 签署日 ' + curContract.sign;
+  $('#riskCountTag').className = 'tag grey';
+  $('#riskCountTag').textContent = '未审查';
+  $('#riskCards').innerHTML = '<div class="empty">点击左侧「AI 开始审查」识别风险条款</div>';
+  $('#reviewStat').innerHTML = '尚未审查。AI 识别关键条款与风险，逐条流转法务确认，最终形成可归档的审查意见书。';
+  $('#btnOpinion').disabled = true;
+  renderContractBody();
+}
+
+function renderContractBody(){
+  var c = curContract;
+  if (!c) return;
+  var paras = c.body.split('\n');
+  var html = '<h5>' + esc(c.name) + '</h5>' +
+    '<div class="doc-meta">合同编号：' + c.no + '　|　签署日期：' + c.sign + '　|　金额：' + c.amount + '</div>' +
+    '<p class="noindent" style="text-indent:0;font-weight:700;margin-bottom:10px">甲方（需方）：' + esc(c.party.split('→')[0].split('↔')[0].trim()) + '<br>' +
+    '乙方（供方）：' + esc((c.party.split('→')[1] || c.party.split('↔')[1] || '').trim()) + '</p>';
+  paras.forEach(function(p, idx){
+    var clauseNo = idx + 1;
+    var out = esc(p);
+    if (reviewed){
+      // 找到属于本条款的风险关键词并高亮
+      c.risks.filter(function(r){ return r.clause === clauseNo; }).forEach(function(r){
+        var kw = esc(r.kw);
+        var cls = r.sev === '高' ? '' : r.sev === '中' ? ' sev-中' : ' sev-低';
+        var span = '<span class="risk-hl' + cls + '" data-risk="' + r.id + '">' + kw + '</span>';
+        if (out.indexOf(kw) >= 0) out = out.replace(kw, span);
+      });
+    }
+    html += '<p>' + out + '</p>';
+  });
+  html += '<p class="noindent" style="margin-top:16px;font-size:11.5px;color:#8D939E;border-top:1px dashed #E6E1D8;padding-top:10px">' +
+    '（AI生成条款内容仅供参考）</p>';
+  $('#contractDoc').innerHTML = html;
+}
+
+// AI 审查
+$('#btnReview').addEventListener('click', function(){
+  if (!curContract){ toast('请先选择一份合同', 'err'); return; }
+  var btn = this;
+  btn.disabled = true;
+  btn.textContent = '⏳ AI 正在审查…';
+  $('#contractDoc').innerHTML = '<div class="empty">' +
+    '<div style="font-size:13px;margin-bottom:9px">AI 审查进行中…</div>' +
+    '<div style="font-size:11.5px;line-height:2;text-align:left;display:inline-block">' +
+    '✓ 合同文本分句与条款识别（' + curContract.body.split('\n').length + ' 条）<br>' +
+    '⏳ 关键条款抽取：标的 / 价款 / 交付 / 违约 / 争议解决<br>' +
+    '⏳ 与集团《标准条款库 2024》逐条比对<br>' +
+    '⏳ 风险定级与修改建议生成</div></div>';
+  setTimeout(function(){
+    reviewed = true;
+    btn.disabled = false;
+    btn.textContent = '🔍 重新审查';
+    $('#contractTitle').textContent = curContract.name + '（已审查）';
+    $('#riskCountTag').className = 'tag red';
+    $('#riskCountTag').textContent = '识别 ' + curContract.risks.length + ' 条风险';
+    renderContractBody();
+    renderRiskCards();
+    $('#reviewStat').innerHTML = '已识别 <b style="color:#9E1F1F">' + curContract.risks.length + '</b> 条风险条款，' +
+      '其中高风险 <b style="color:#9E1F1F">' + curContract.risks.filter(function(r){ return r.sev === '高'; }).length + '</b> 条。' +
+      '请逐条选择「采纳 / 忽略」，全部确认后可生成审查意见书。';
+    toast('审查完成：识别 ' + curContract.risks.length + ' 条风险', 'ok');
+  }, 1500);
+});
+
+function renderRiskCards(){
+  if (!reviewed){ $('#riskCards').innerHTML = '<div class="empty">审查后显示风险清单</div>'; return; }
+  var list = curContract.risks;
+  var decided = list.filter(function(r){ return riskState[r.id]; }).length;
+  $('#riskCards').innerHTML = list.map(function(r, i){
+    var st = riskState[r.id];
+    var cls = st === 'adopted' ? ' adopted' : st === 'ignored' ? ' ignored' : '';
+    var stTxt = st === 'adopted' ? '<span class="rc-state" style="color:#1F8A5B">✓ 已采纳</span>' :
+                st === 'ignored' ? '<span class="rc-state" style="color:#8D939E">— 已忽略</span>' :
+                '<span class="rc-state" style="color:#D18A0A">待确认</span>';
+    return '<div class="risk-card' + cls + '" data-riskcard="' + r.id + '">' +
+      '<div class="risk-card-hd">' +
+        '<span class="tag lv-' + r.sev + '">' + r.sev + '风险</span>' +
+        '<b>第 ' + r.clause + ' 条 · ' + esc(r.title) + '</b>' + stTxt +
+      '</div>' +
+      '<div class="rc-body">' + esc(r.body) + '</div>' +
+      '<div class="rc-sug"><b>AI 修改建议：</b>' + esc(r.sug) + '</div>' +
+      '<div class="rc-actions">' +
+        '<button class="btn btn-red btn-sm" data-act="adopt" data-id="' + r.id + '"' + (st === 'adopted' ? ' disabled' : '') + '>采纳建议</button>' +
+        '<button class="btn btn-line btn-sm" data-act="ignore" data-id="' + r.id + '"' + (st === 'ignored' ? ' disabled' : '') + '>忽略</button>' +
+        '<button class="btn btn-line btn-sm" data-act="locate" data-id="' + r.id + '">定位条款</button>' +
+      '</div></div>';
+  }).join('') +
+  '<div style="margin-top:5px;font-size:12px;color:#8D939E">共 ' + list.length + ' 条，已确认 ' + decided + ' 条。</div>';
+}
+
+$('#riskCards').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-act]');
+  if (!b) return;
+  var id = b.dataset.id, act = b.dataset.act;
+  if (act === 'locate'){
+    var hl = $('[data-risk="' + id + '"]');
+    if (hl){
+      $$('.risk-hl').forEach(function(h){ h.classList.remove('active'); });
+      hl.classList.add('active');
+      hl.scrollIntoView({ block:'center', behavior:'smooth' });
+      toast('已定位到该风险条款');
+    }
+    return;
+  }
+  riskState[id] = act === 'adopt' ? 'adopted' : 'ignored';
+  renderRiskCards();
+  var decided = curContract.risks.filter(function(r){ return riskState[r.id]; }).length;
+  $('#btnOpinion').disabled = decided < curContract.risks.length;
+  toast(act === 'adopt' ? '✓ 已采纳该条修改建议' : '已忽略该条风险（留痕记录）', act === 'adopt' ? 'ok' : '');
+});
+
+// 点击正文高亮
+$('#contractDoc').addEventListener('click', function(e){
+  var hl = e.target.closest('.risk-hl');
+  if (!hl) return;
+  var id = hl.dataset.risk;
+  var card = $('[data-riskcard="' + id + '"]');
+  if (card){
+    $$('.risk-hl').forEach(function(h){ h.classList.remove('active'); });
+    hl.classList.add('active');
+    card.scrollIntoView({ block:'center', behavior:'smooth' });
+    card.style.transition = 'box-shadow .3s';
+    card.style.boxShadow = '0 0 0 3px rgba(158,31,31,.22)';
+    setTimeout(function(){ card.style.boxShadow = ''; }, 1200);
+  }
+});
+
+$('#contractList').addEventListener('click', function(e){
+  var r = e.target.closest('[data-contract]');
+  if (!r) return;
+  loadContract(r.dataset.contract);
+  toast('已载入：' + curContract.name);
+});
+
+$('#btnAdoptAll').addEventListener('click', function(){
+  if (!reviewed){ toast('请先执行 AI 审查', 'err'); return; }
+  curContract.risks.forEach(function(r){ riskState[r.id] = 'adopted'; });
+  renderRiskCards();
+  $('#btnOpinion').disabled = false;
+  toast('已全部采纳 ' + curContract.risks.length + ' 条建议', 'ok');
+});
+
+$('#btnOpinion').addEventListener('click', function(){
+  var adopted = curContract.risks.filter(function(r){ return riskState[r.id] === 'adopted'; });
+  var ignored = curContract.risks.filter(function(r){ return riskState[r.id] === 'ignored'; });
+  var html = '<div class="dlg-hd"><h4>合同审查意见书（预览）</h4><button class="x" data-close="1">✕</button></div>' +
+    '<div class="dlg-bd">' +
+      '<div style="text-align:center;font-size:15px;font-weight:800;letter-spacing:1px;margin-bottom:4px">合同法律审查意见书</div>' +
+      '<div style="text-align:center;font-size:11.5px;color:#8D939E;margin-bottom:15px;border-bottom:1px dashed #E6E1D8;padding-bottom:11px">' +
+        '编号：FWS-2024-' + Math.floor(Math.random() * 900 + 100) + '　|　出具单位：法务部　|　日期：2024-06-18</div>' +
+      '<table style="margin-bottom:14px"><tbody>' +
+        '<tr><td style="width:96px;color:#8D939E;font-weight:700">合同名称</td><td><b>' + curContract.name + '</b></td>' +
+            '<td style="width:96px;color:#8D939E;font-weight:700">合同编号</td><td class="mono">' + curContract.no + '</td></tr>' +
+        '<tr><td style="color:#8D939E;font-weight:700">交易对方</td><td colspan="3">' + esc(curContract.party) + '</td></tr>' +
+        '<tr><td style="color:#8D939E;font-weight:700">合同金额</td><td>' + curContract.amount + '</td>' +
+            '<td style="color:#8D939E;font-weight:700">审查结论</td><td><span class="tag red">需修改后签署</span></td></tr>' +
+      '</tbody></table>' +
+      '<div style="font-size:12.5px;font-weight:800;color:#9E1F1F;margin-bottom:7px">一、审查概况</div>' +
+      '<div style="font-size:12.5px;line-height:1.9;margin-bottom:13px">' +
+        '本次共识别风险条款 <b>' + curContract.risks.length + '</b> 条，其中高风险 <b style="color:#9E1F1F">' +
+        curContract.risks.filter(function(r){ return r.sev === '高'; }).length + '</b> 条、中风险 <b>' +
+        curContract.risks.filter(function(r){ return r.sev === '中'; }).length + '</b> 条、低风险 <b>' +
+        curContract.risks.filter(function(r){ return r.sev === '低'; }).length + '</b> 条。' +
+        '经法务人工逐条确认，采纳修改建议 <b style="color:#1F8A5B">' + adopted.length + '</b> 条，忽略 <b style="color:#8D939E">' + ignored.length + '</b> 条。</div>' +
+      '<div style="font-size:12.5px;font-weight:800;color:#9E1F1F;margin-bottom:7px">二、采纳的修改意见</div>' +
+      '<ol style="font-size:12px;line-height:1.85;padding-left:20px;list-style:decimal;margin-bottom:13px">' +
+        (adopted.length ? adopted.map(function(r){ return '<li style="margin-bottom:6px">第 ' + r.clause + ' 条「' + esc(r.title) + '」：' + esc(r.sug) + '</li>'; }).join('') : '<li>无</li>') +
+      '</ol>' +
+      (ignored.length ? '<div style="font-size:12.5px;font-weight:800;color:#8D939E;margin-bottom:7px">三、经确认可不修改的事项</div>' +
+      '<ol style="font-size:12px;line-height:1.85;padding-left:20px;list-style:decimal;margin-bottom:13px">' +
+        ignored.map(function(r){ return '<li style="margin-bottom:6px">第 ' + r.clause + ' 条「' + esc(r.title) + '」经业务确认接受现有约定。</li>'; }).join('') +
+      '</ol>' : '') +
+      '<div style="background:#FDF8E7;border-left:3px solid #C9A227;border-radius:4px;padding:10px 13px;font-size:12px;line-height:1.8;color:#7A6010">' +
+        '<b>提示：</b>本意见书由 AI 生成初稿、法务人工确认后出具，系统记录完整确认留痕（含确认人、时间戳）。' +
+        'AI 不承担最终判断责任，所有条款结论均以法务确认结果为准。</div>' +
+    '</div>' +
+    '<div class="dlg-ft"><button class="btn btn-line" data-close="1">关闭</button>' +
+      '<button class="btn btn-red" id="btnOpinionExport">导出意见书 PDF</button></div>';
+  showDialog(html);
+  $('#btnOpinionExport').onclick = function(){ hideDialog(); toast('✓ 审查意见书已导出并归档至合同系统', 'ok'); };
+});
+
+/* ---------------------------- ⑥ 知识萃取 ---------------------------- */
+var KB_ITEMS = [];
+function renderInterviews(){
+  $('#interviewList').innerHTML = INTERVIEWS.map(function(iv, i){
+    return '<div class="iv-item" data-iv="' + iv.id + '">' +
+      '<div class="iv-hd"><span class="tag red">访谈记录 ' + (i + 1) + '</span>' +
+        '<b style="font-size:12.5px">' + esc(iv.topic) + '</b>' +
+        '<span style="margin-left:auto;font-size:11px;color:#8D939E">' + esc(iv.who) + ' · ' + iv.date + '</span></div>' +
+      iv.content.map(function(qa){
+        return '<div class="iv-q"><b>问：</b>' + esc(qa.q) + '</div><div class="iv-a"><b>答：</b>' + esc(qa.a) + '</div>';
+      }).join('<div style="height:7px"></div>') +
+      '<div style="margin-top:10px"><button class="btn btn-red btn-sm" data-extract="' + iv.id + '">🧠 结构化萃取</button>' +
+      '<span style="margin-left:9px;font-size:11.5px;color:#8D939E">把口语经验 → 结构化知识条目</span></div>' +
+    '</div>';
+  }).join('');
+}
+
+function extract(ivId){
+  var iv = INTERVIEWS.filter(function(x){ return x.id === ivId; })[0];
+  if (!iv) return;
+  if (KB_ITEMS.some(function(k){ return k.src === ivId; })){ toast('该访谈已萃取过知识条目'); return; }
+  var btn = $('[data-extract="' + ivId + '"]');
+  if (btn){ btn.textContent = '⏳ 萃取中…'; btn.disabled = true; }
+  setTimeout(function(){
+    KB_ITEMS.push({ src:ivId, data:iv.kb });
+    renderKb();
+    if (btn){ btn.textContent = '✓ 已萃取为知识条目'; }
+    toast('✓ 已萃取出知识条目：' + iv.kb.title, 'ok');
+  }, 1100);
+}
+
+function renderKb(){
+  $('#kbCount').textContent = KB_ITEMS.length + ' 条';
+  if (!KB_ITEMS.length){ $('#kbList').innerHTML = '<div class="empty">尚未萃取知识条目</div>'; }
+  else {
+    $('#kbList').innerHTML = KB_ITEMS.map(function(k){
+      var d = k.data;
+      return '<div class="kb-card">' +
+        '<div class="kb-title"><span class="tag gold">知识条目</span><b>' + esc(d.title) + '</b>' +
+          '<span class="tag grey" style="margin-left:auto">' + esc(d.domain) + '</span>' +
+          '<span class="tag grey">来源 ' + d.srcCount + ' 段对话</span></div>' +
+        kbField('触发条件', d.trigger) + kbField('判断标准', d.standard) +
+        kbField('处置动作', d.action) + kbField('例外汇总', d.exception) +
+        '<div style="margin-top:9px"><button class="btn btn-line btn-sm" data-tokb="1">入知识库（RAG 可用）</button></div>' +
+      '</div>';
+    }).join('');
+  }
+  // 知识库统计
+  var base = 384;
+  $('#kbStat').innerHTML =
+    statBar('已入库条目', base + KB_ITEMS.length, 500, '#C9A227') +
+    statBar('客服域', 126, 500, '#1F8A5B') +
+    statBar('采购域', 88, 500, '#9E1F1F') +
+    statBar('法务域', 74, 500, '#3B6FB6') +
+    statBar('运营域', 96, 500, '#8D939E') +
+    '<div style="font-size:11.5px;color:#8D939E;margin-top:9px;line-height:1.7">知识条目覆盖 13 个业务线的核心经验，' +
+    '由 420 名业务骨干通过 4 场萃取工作坊产出。</div>';
+}
+function kbField(k, v){
+  return '<div class="kb-field"><span class="kf-k">' + k + '</span><span class="kf-v">' + esc(v) + '</span></div>';
+}
+function statBar(label, v, max, color){
+  return '<div style="margin-bottom:8px">' +
+    '<div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px">' +
+      '<span style="color:#5A5F69;font-weight:700">' + label + '</span><span class="mono" style="color:' + color + ';font-weight:800">' + v + '</span></div>' +
+    '<div style="height:7px;background:#F0EEE9;border-radius:4px;overflow:hidden">' +
+      '<div style="height:100%;width:' + (v / max * 100) + '%;background:' + color + ';border-radius:4px"></div></div></div>';
+}
+
+$('#interviewList').addEventListener('click', function(e){
+  var b = e.target.closest('[data-extract]');
+  if (b) extract(b.dataset.extract);
+});
+$('#kbList').addEventListener('click', function(e){
+  if (e.target.closest('[data-tokb]')) toast('✓ 知识条目已入知识库，RAG 检索立即可用', 'ok');
+});
+
+/* ---------------------------- ⑦ 自助Agent 对话 ---------------------------- */
+var IM_SCRIPT = [
+  { who:'me', text:'今天要领 2 节电池，还有吗？' },
+  { who:'agent', text:'好的，我帮你查一下行政仓库的 5 号电池库存。',
+    tool:'tools/call → inventory_query { "item": "5号电池", "warehouse": "总部行政仓" }' },
+  { who:'agent', text:'查询结果：当前库存 1 节（安全库存线 10 节）。\n⚠️ 库存不足，无法满足你本次 2 节的需求。' },
+  { who:'agent', text:'我已自动触发补货流程，正在通知行政。',
+    tool:'tools/call → replenish_notify { "item": "5号电池", "current": 1, "safety_stock": 10, "apply_qty": 2, "applicant": "张明" }' },
+  { who:'agent', text:'✅ 已通知行政部刘小雨（工单 XZ-2024-0618-03）。\n预估到货：明天上午 10:00 前。\n你可以先去 B 座 1F 前台应急领取 1 节，我已同步给前台。' },
+  { who:'me', text:'那如果到货了怎么通知我？' },
+  { who:'agent', text:'我已订阅到货提醒，到货后会自动给你发企微消息，同时把领取码推给你。',
+    tool:'tools/call → approval_submit { "type": "到货提醒订阅", "user": "张明", "channel": "wecom" }' }
+];
+var imIdx = 0, imTimer = null;
+
+function renderAgentList(){
+  $('#agentList').innerHTML = SELF_AGENTS.map(function(a){
+    var cls = a.status === '已上线' ? 'sp-high' : 'sp-mid';
+    return '<div class="scene-row" data-agent="' + a.id + '">' +
+      '<span class="sc-idx">🤖</span>' +
+      '<span class="sc-name">' + a.name + '<div style="font-size:10.5px;color:#8D939E;font-weight:400">' + a.owner + '</div></span>' +
+      '<span class="score-pill ' + cls + '">' + a.calls + '</span></div>';
+  }).join('');
+}
+$('#agentList').addEventListener('click', function(e){
+  var r = e.target.closest('[data-agent]');
+  if (!r) return;
+  $$('#agentList .scene-row').forEach(function(x){ x.classList.toggle('on', x === r); });
+  var a = SELF_AGENTS.filter(function(x){ return x.id === r.dataset.agent; })[0];
+  $('#agentChatTitle').textContent = a.name + '（' + a.owner + ' 搭建）';
+  toast('已切换到「' + a.name + '」：' + a.desc);
+});
+
+function imBubble(m){
+  var av = m.who === 'me' ? '我' : 'AI';
+  return '<div class="im-msg ' + m.who + '">' +
+    '<div class="im-avatar">' + av + '</div>' +
+    '<div class="im-bubble">' + esc(m.text) +
+      (m.tool ? '<div class="tool-call"><b>MCP 工具调用</b><br>' + esc(m.tool) + '</div>' : '') +
+    '</div></div>';
+}
+function pushMsg(m){
+  $('#imWrap').insertAdjacentHTML('beforeend', imBubble(m));
+  $('#imWrap').scrollTop = $('#imWrap').scrollHeight;
+}
+function playScript(){
+  if (imIdx >= IM_SCRIPT.length) return;
+  var m = IM_SCRIPT[imIdx];
+  if (m.who === 'agent'){
+    var tid = 'typing-' + imIdx;
+    $('#imWrap').insertAdjacentHTML('beforeend',
+      '<div class="im-msg agent" id="' + tid + '"><div class="im-avatar">AI</div>' +
+      '<div class="im-bubble im-typing"><span></span><span></span><span></span></div></div>');
+    $('#imWrap').scrollTop = $('#imWrap').scrollHeight;
+    imTimer = setTimeout(function(){
+      var el = document.getElementById(tid);
+      if (el) el.remove();
+      pushMsg(m);
+      imIdx++;
+      playScript();
+    }, 780);
+  } else {
+    pushMsg(m);
+    imIdx++;
+    playScript();
+  }
+}
+function resetAgentChat(){
+  clearTimeout(imTimer);
+  imIdx = 0;
+  $('#imWrap').innerHTML = '';
+  playScript();
+}
+$('#btnAgentReset').addEventListener('click', function(){ resetAgentChat(); toast('对话已重置'); });
+
+// 自定义提问
+function customAsk(text){
+  pushMsg({ who:'me', text:text });
+  var reply = {
+    text:'我帮你查一下。目前行政办公用品由 MCP 工具 inventory_query 实时对接 ERP 库存，通常 3 秒内返回。\n（演示环境：这里展示自定义提问的应答流程）',
+    tool:'tools/call → inventory_query { "item": "' + text.replace(/["\\]/g, '').slice(0, 18) + '", "warehouse": "总部行政仓" }'
+  };
+  setTimeout(function(){
+    pushMsg({ who:'agent', text:'正在解析你的需求…', tool:reply.tool });
+    setTimeout(function(){ pushMsg({ who:'agent', text:'查询完成。若库存充足可直接领用，不足则自动触发补货流程并通知行政部。\n（演示数据，实际接入企业 ERP 后返回真实库存）' }); }, 800);
+  }, 420);
+}
+$('#btnImSend').addEventListener('click', function(){
+  var v = $('#imInput').value.trim();
+  if (!v){ toast('请输入内容', 'err'); return; }
+  $('#imInput').value = '';
+  customAsk(v);
+});
+$('#imInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('#btnImSend').click(); });
+
+var QUICK = ['今天要领 2 节电池，还有吗？', 'A4 纸还剩多少？', '打印墨盒能补货吗？', '上次补货到哪一步了？'];
+function renderQuick(){
+  $('#quickAsks').innerHTML = QUICK.map(function(q){
+    return '<button class="chip" data-quick="' + esc(q) + '" style="border:1px solid #E6E1D8;background:#fff;border-radius:14px;padding:4px 12px;font-size:11.5px;color:#5A5F69;font-weight:600">' + esc(q) + '</button>';
+  }).join('');
+}
+$('#quickAsks').addEventListener('click', function(e){
+  var b = e.target.closest('[data-quick]');
+  if (!b) return;
+  pushMsg({ who:'me', text:b.dataset.quick });
+  setTimeout(function(){ pushMsg({ who:'agent', text:'收到，我正在通过 MCP 工具查询…', tool:'tools/call → inventory_query { "item": "相关办公用品", "warehouse": "总部行政仓" }' }); }, 400);
+  setTimeout(function(){ pushMsg({ who:'agent', text:'查询已完成，库存充足可直接领用；不足将自动通知行政补货。' }); }, 1300);
+});
+
+/* ---------------------------- ⑧ 培训与雷达 ---------------------------- */
+function renderCourses(){
+  var done = COURSES.filter(function(c){ return c.progress === 100; }).length;
+  var totalP = COURSES.reduce(function(a, b){ return a + b.progress; }, 0) / COURSES.length;
+  $('#trainStat').textContent = '已完成 ' + done + '/' + COURSES.length + ' 场 · 平均进度 ' + Math.round(totalP) + '%';
+  $('#courseList').innerHTML = COURSES.map(function(c, i){
+    var cls = c.type === '必修' ? 'red' : c.type === '实操' ? 'gold' : c.type === '进阶' ? 'gold' : 'grey';
+    return '<div class="course-row" data-course="' + i + '">' +
+      '<span class="course-time">' + c.time + '</span>' +
+      '<span class="course-name">' + esc(c.name) +
+        '<div class="course-info">讲师：' + esc(c.teacher) + '　|　对象：' + esc(c.target) + '　|　报名 ' + c.enrolled + ' 人</div></span>' +
+      '<span class="tag ' + cls + '">' + c.type + '</span>' +
+      '<span class="progress-track"><span class="progress-fill" style="width:' + c.progress + '%"></span></span>' +
+      '<span class="mono" style="font-size:11.5px;color:#8D939E;width:40px;text-align:right">' + c.progress + '%</span>' +
+    '</div>';
+  }).join('');
+}
+$('#courseList').addEventListener('click', function(e){
+  var r = e.target.closest('[data-course]');
+  if (!r) return;
+  var c = COURSES[+r.dataset.course];
+  showDialog('<div class="dlg-hd"><h4>课程详情</h4><button class="x" data-close="1">✕</button></div>' +
+    '<div class="dlg-bd">' +
+      '<div style="font-size:15px;font-weight:800;margin-bottom:9px">' + esc(c.name) + '</div>' +
+      '<div style="font-size:12.5px;line-height:2">' +
+        '<div>时间：<b>' + c.time + '</b></div><div>讲师：<b>' + esc(c.teacher) + '</b></div>' +
+        '<div>对象：<b>' + esc(c.target) + '</b></div><div>报名：<b>' + c.enrolled + ' 人</b></div>' +
+        '<div>类型：<b>' + c.type + '</b>　完成进度：<b>' + c.progress + '%</b></div></div>' +
+      '<div style="margin-top:13px;background:#FDF8E7;border-left:3px solid #C9A227;border-radius:4px;padding:11px 13px;font-size:12px;line-height:1.8;color:#7A6010">' +
+        '培训是组织转型的起点。先让全员"知道 AI 能做什么、边界在哪"，再谈具体场景落地，能显著降低后续推进阻力。</div>' +
+    '</div>' +
+    '<div class="dlg-ft"><button class="btn btn-line" data-close="1">关闭</button>' +
+    '<button class="btn btn-red" id="btnEnroll">报名 / 催办</button></div>');
+  $('#btnEnroll').onclick = function(){ hideDialog(); toast('已向 ' + c.target + ' 推送培训通知（' + c.enrolled + ' 人）', 'ok'); };
+});
+
+function renderRadar(){
+  var cx = 150, cy = 150, R = 105;
+  var n = RADAR_DIMS.length;
+  var svg = '';
+  // 网格
+  for (var ring = 1; ring <= 5; ring++){
+    var rr = R * ring / 5;
+    var pts = [];
+    for (var i = 0; i < n; i++){
+      var a = -Math.PI / 2 + i * 2 * Math.PI / n;
+      pts.push((cx + rr * Math.cos(a)).toFixed(1) + ',' + (cy + rr * Math.sin(a)).toFixed(1));
+    }
+    svg += '<polygon points="' + pts.join(' ') + '" fill="none" stroke="#EAE5DC" stroke-width="1"/>';
+  }
+  // 轴与标签
+  for (var i2 = 0; i2 < n; i2++){
+    var ang = -Math.PI / 2 + i2 * 2 * Math.PI / n;
+    var ex = cx + R * Math.cos(ang), ey = cy + R * Math.sin(ang);
+    svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '" stroke="#EAE5DC" stroke-width="1"/>';
+    var lx = cx + (R + 22) * Math.cos(ang), ly = cy + (R + 22) * Math.sin(ang);
+    var anchor = Math.abs(Math.cos(ang)) < 0.25 ? 'middle' : (Math.cos(ang) > 0 ? 'start' : 'end');
+    svg += '<text x="' + lx.toFixed(1) + '" y="' + (ly + 4).toFixed(1) + '" text-anchor="' + anchor + '" font-size="11" font-weight="700" fill="#5A5F69">' + RADAR_DIMS[i2] + '</text>';
+  }
+  // 数据多边形
+  RADAR_SERIES.forEach(function(s){
+    var pts = s.vals.map(function(v, i){
+      var a = -Math.PI / 2 + i * 2 * Math.PI / n;
+      var r = R * v / 100;
+      return (cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1);
+    });
+    svg += '<polygon points="' + pts.join(' ') + '" fill="' + s.color + '" fill-opacity=".1" stroke="' + s.color + '" stroke-width="2"/>';
+    s.vals.forEach(function(v, i){
+      var a = -Math.PI / 2 + i * 2 * Math.PI / n;
+      var r = R * v / 100;
+      svg += '<circle cx="' + (cx + r * Math.cos(a)).toFixed(1) + '" cy="' + (cy + r * Math.sin(a)).toFixed(1) + '" r="2.6" fill="' + s.color + '"/>';
+    });
+  });
+  $('#radarSvg').innerHTML = svg;
+  $('#radarLegend').innerHTML = RADAR_SERIES.map(function(s){
+    var avg = Math.round(s.vals.reduce(function(a, b){ return a + b; }, 0) / s.vals.length);
+    return '<div class="legend-item"><span class="legend-dot" style="background:' + s.color + '"></span>' +
+      '<b style="font-size:12px">' + s.name + '</b>' +
+      '<span class="mono" style="font-size:11.5px;color:#8D939E;margin-left:auto">均分 ' + avg + '</span></div>';
+  }).join('') +
+  '<div style="margin-top:11px;font-size:11.5px;color:#8D939E;line-height:1.75;border-top:1px solid #E6E1D8;padding-top:9px">' +
+  '摸底结论：数字化中心能力全面领先；法务部风险意识强但工具使用弱；电商运营部整体处于起步阶段——这也解释了为什么"培训先行"是必要的。</div>';
+}
+
+/* ---------------------------- ⑨ 组织转型时间轴 ---------------------------- */
+function renderOrg(){
+  $('#orgTimeline').innerHTML = ORG_STEPS.map(function(s){
+    return '<div class="tl-item ' + s.state + '">' +
+      '<div class="tl-date">' + s.date + (s.state === 'current' ? ' · 进行中' : '') + '</div>' +
+      '<div class="tl-title">' + esc(s.title) + '</div>' +
+      '<div class="tl-desc">' + esc(s.desc) + '</div>' +
+      '<div class="tl-owner">责任主体：' + esc(s.owner) + '</div></div>';
+  }).join('');
+}
+
+/* ---------------------------- ⑩ MCP 工具面板 ---------------------------- */
+var MCP_TOOLS = [
+  {
+    name:'scene_evaluate',
+    description:'对候选 AI 场景做价值 × 可行性双维评估，输出评分、象限归属与做/不做的建议。',
+    input:{ type:'object', properties:{
+      scene_name:{ type:'string', description:'场景名称，如 法务合同审查' },
+      business_line:{ type:'string', description:'所属业务线' },
+      criteria:{ type:'array', items:{ type:'string' }, description:'评估维度，默认 [价值, 可行性]' }
+    }, required:['scene_name'] },
+    output:{ scene:'法务合同审查', value_score:92, feasibility_score:74, quadrant:'高价值·高可行',
+      verdict:'做', estimated_cycle:'3周', owner:'法务部',
+      reason:'合同量大、条款重复度高、风险判断规则明确，典型 AI 优势场景' }
+  },
+  {
+    name:'knowledge_extract',
+    description:'把访谈记录 / 业务口语经验结构化为知识条目（触发条件 / 判断标准 / 处置动作 / 例外汇总）。',
+    input:{ type:'object', properties:{
+      interview_text:{ type:'string', description:'访谈记录原文' },
+      domain:{ type:'string', description:'业务域，如 客服中心 / 采购部' },
+      schema:{ type:'string', enum:['four_section','qa_pairs','sop'], default:'four_section' }
+    }, required:['interview_text','domain'] },
+    output:{ title:'大促客诉优先级判断规则', domain:'客服中心', schema:'four_section',
+      trigger:'大促期间客诉量激增，需在有限人力下确定处理顺序',
+      standard:'情绪信号 > 平台介入 > 我方过错 > 高客单(>¥800) > 老客(复购≥3次)',
+      action:'30 分钟内响应最高优先客诉，使用 ¥20-50 无门槛券作为标准安抚手段',
+      exception:'我方发错货/漏发货时一律最高优先，须电话致歉并先补发',
+      tokens_used:2840 }
+  },
+  {
+    name:'contract_review',
+    description:'对合同文本做关键条款抽取与风险定级，返回风险清单与逐条修改建议（需人工确认）。',
+    input:{ type:'object', properties:{
+      contract_text:{ type:'string', description:'合同全文' },
+      contract_type:{ type:'string', enum:['采购合同','合作协议','租赁合同'] },
+      standard_library:{ type:'string', description:'比对的标准条款库版本', default:'集团标准条款库2024' }
+    }, required:['contract_text','contract_type'] },
+    output:{ contract_no:'CG-2024-0187', risk_total:5,
+      risks:[
+        { id:'R1', severity:'高', clause:2, title:'违约金比例畸高，缺乏上限约定', suggestion:'日 0.5% 改为日 0.1%，累计不超过合同总额 10%' },
+        { id:'R2', severity:'高', clause:3, title:'付款周期过长，未约定发票与质保金', suggestion:'验收+收票后 30 日付 90%，留 10% 质保金' },
+        { id:'R3', severity:'中', clause:4, title:'质保期偏短，起算点不利', suggestion:'延长至 12 个月，自验收合格日起算' }
+      ],
+      human_confirm_required:true }
+  },
+  {
+    name:'agent_build',
+    description:'为员工自助搭建 Agent：按业务描述推荐 MCP 工具组合并生成提示词骨架。',
+    input:{ type:'object', properties:{
+      agent_name:{ type:'string', description:'Agent 名称' },
+      business_desc:{ type:'string', description:'业务描述（自然语言）' },
+      available_tools:{ type:'array', items:{ type:'string' }, description:'可用 MCP 工具白名单' }
+    }, required:['agent_name','business_desc'] },
+    output:{ agent_id:'A1', name:'电池补货Agent', owner_tools:['inventory_query','replenish_notify','approval_submit'],
+      prompt_skeleton:'你是行政办公用品助手。当员工询问库存时，先调用 inventory_query 查询实时库存；若低于安全库存线，调用 replenish_notify 通知行政部并生成补货工单；最后向员工反馈预估到货时间。',
+      build_time:'2.5 天', need_it:false, status:'已上线' }
+  },
+  {
+    name:'training_query',
+    description:'查询 AI 通识培训课程安排、报名情况，以及各部门 AI 能力雷达摸底数据。',
+    input:{ type:'object', properties:{
+      department:{ type:'string', description:'部门名称，留空表示全部' },
+      course_type:{ type:'string', enum:['通识','进阶','实操','专项','必修'] },
+      include_radar:{ type:'boolean', default:true, description:'是否返回能力雷达数据' }
+    }, required:[] },
+    output:{ courses_total:6, enrolled_total:7300,
+      courses:[
+        { name:'AI 是什么：大模型能力边界与幻觉', time:'6月03日 09:00-11:00', progress:100 },
+        { name:'员工自助搭Agent：MCP工具 + 提示词', time:'6月18日 14:00-17:00', progress:58 }
+      ],
+      radar:{ 数字化中心:88, 法务部:60, 客服中心:65, 行政部:60, 电商运营部:44 } }
+  },
+  {
+    name:'org_assess',
+    description:'评估 AI 组织转型成熟度，按"人 > 组织 > 数据 > 技术"输出难度排序与转型建议。',
+    input:{ type:'object', properties:{
+      phase:{ type:'string', enum:['IT牵头','人事牵头','一号位工程'], description:'当前阶段' },
+      business_lines:{ type:'integer', description:'业务线数量', default:13 },
+      headcount:{ type:'integer', description:'员工总数', default:2400 }
+    }, required:['phase'] },
+    output:{ phase:'一号位工程', difficulty_rank:['人','组织','数据','技术'],
+      scores:{ 人:95, 组织:78, 数据:56, 技术:32 },
+      advice:'把 AI 使用率写进业务线负责人 KPI；先做减负型场景让一线先受益；技术投入控制在 20% 以内',
+      next_milestone:'法务合同审查 Agent 全集团推广（2024 Q4）' }
+  }
+];
+
+var mcpCount = 0;
+function renderMcp(){
+  $('#mcpBody').innerHTML = MCP_TOOLS.map(function(t, i){
+    return '<div class="tool" data-i="' + i + '">' +
+      '<div class="tool-hd"><div><div class="tool-name">' + t.name + '</div>' +
+        '<div class="tool-desc">' + esc(t.description) + '</div></div><span class="caret">▶</span></div>' +
+      '<div class="tool-bd">' +
+        '<div class="sec">parameters (JSON Schema)</div>' +
+        '<pre>' + esc(JSON.stringify(t.input, null, 2)) + '</pre>' +
+        '<div class="sec">返回示例</div>' +
+        '<pre class="out" data-out="' + i + '">' + esc(JSON.stringify(t.output, null, 2)) + '</pre>' +
+        '<button class="tool-btn" data-call="' + i + '">▶ 调用</button>' +
+      '</div></div>';
+  }).join('');
+}
+$('#fab').addEventListener('click', function(){
+  var d = $('#mcpDrawer');
+  d.classList.toggle('on');
+});
+$('#mcpClose').addEventListener('click', function(){ $('#mcpDrawer').classList.remove('on'); });
+$('#mcpBody').addEventListener('click', function(e){
+  var cb = e.target.closest('[data-call]');
+  if (cb){
+    e.stopPropagation();
+    var i = +cb.dataset.call, t = MCP_TOOLS[i];
+    var out = $('[data-out="' + i + '"]');
+    out.textContent = '// 调用中…  tools/call ' + t.name;
+    cb.textContent = '⏳ 调用中…';
+    setTimeout(function(){
+      out.textContent = JSON.stringify(t.output, null, 2);
+      cb.textContent = '▶ 模拟调用';
+      mcpCount++;
+      $('#mcpCount').textContent = '已调用 ' + mcpCount + ' 次';
+      toast('MCP 工具 ' + t.name + ' 调用成功', 'ok');
+    }, 720);
+    return;
+  }
+  var hd = e.target.closest('.tool-hd');
+  if (hd) hd.parentElement.classList.toggle('open');
+});
+
+/* ---------------------------- 初始化 ---------------------------- */
+renderSceneList();
+renderMatrix();
+renderDiff();
+renderContractList();
+loadContract('C1');
+renderInterviews();
+renderKb();
+renderAgentList();
+resetAgentChat();
+renderQuick();
+renderCourses();
+renderRadar();
+renderOrg();
+renderMcp();
+</script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工业制造业数字员工</title>
+<style>
+:root{
+  --bg:#0A0F1A; --card:#121A2C; --card2:#16213A; --line:#22304E; --line2:#2E4070;
+  --tx:#EAF1FA; --tx2:#93A7C4; --tx3:#5F6C96; --accent:#38BDF8;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--tx);
+  font-family:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+  min-height:100vh;
+  background-image:
+    radial-gradient(1100px 480px at 82% -10%, rgba(56,189,248,.13), transparent),
+    radial-gradient(900px 420px at -8% 108%, rgba(245,184,65,.10), transparent),
+    radial-gradient(700px 360px at 45% 55%, rgba(124,58,237,.05), transparent);
+}
+.wrap{max-width:1560px;margin:0 auto;padding:48px 40px 64px}
+header{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:18px;margin-bottom:10px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand .logo{width:46px;height:46px;border-radius:13px;
+  background:linear-gradient(140deg,#38BDF8,#0B6E9E);display:grid;place-items:center;
+  font-size:22px;color:#04131F;font-weight:800;box-shadow:0 8px 24px rgba(56,189,248,.35)}
+h1{font-size:30px;letter-spacing:1px;font-weight:800}
+h1 em{font-style:normal;color:var(--accent)}
+.sub{color:var(--tx2);font-size:13.5px;line-height:1.7;margin-top:4px}
+.badges{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 6px}
+.badge{font-size:12.5px;padding:7px 14px;border:1px solid var(--line);border-radius:999px;color:var(--tx2);background:rgba(18,26,44,.6)}
+.badge b{color:var(--tx);font-weight:600}
+.badge .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#22C55E;
+  box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:live 1.8s infinite;margin-right:6px}
+@keyframes live{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.hint{font-size:13px;color:var(--tx3);border:1px dashed #2A3460;border-radius:12px;padding:13px 18px;
+  margin:14px 0 30px;line-height:1.8;background:rgba(13,19,34,.6)}
+.hint b{color:var(--accent)}
+.hint code{color:var(--accent);background:#1A2340;padding:1px 7px;border-radius:6px;font-size:12.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}
+.grp{grid-column:1/-1;display:flex;align-items:center;gap:14px;margin:12px 0 2px}
+.grp .bar{width:4px;height:22px;border-radius:3px;background:var(--gc,var(--accent))}
+.grp .t{font-size:16.5px;font-weight:800;letter-spacing:.4px}
+.grp .ln{flex:1;height:1px;background:linear-gradient(90deg,var(--gc,var(--accent)),transparent);opacity:.35}
+.grp .d{font-size:12px;color:var(--tx3)}
+.card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);
+  border-radius:16px;padding:20px 20px 18px;display:flex;flex-direction:column;gap:10px;
+  position:relative;transition:.2s;overflow:hidden;text-decoration:none;color:inherit}
+.card:hover{transform:translateY(-4px);border-color:#3B4A85;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.card .bar{position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,var(--accent))}
+.card .top{display:flex;align-items:center;gap:10px}
+.card .num{font-size:11.5px;letter-spacing:2px;color:var(--c,var(--accent));font-weight:700}
+.card .cid{font-size:10.5px;letter-spacing:.5px;color:var(--tx3);
+  border:1px solid var(--line);padding:1px 7px;border-radius:999px;font-family:ui-monospace,Consolas,monospace}
+.card .npg{margin-left:auto;font-size:11px;color:var(--c,var(--accent));
+  border:1px solid var(--c,var(--accent));padding:2px 9px;border-radius:999px;opacity:.9}
+.card .ext{margin-left:auto;font-size:11px;color:var(--c,var(--accent));
+  border:1px solid var(--c,var(--accent));padding:2px 9px;border-radius:999px;opacity:.9}
+.card h3{font-size:17px;font-weight:700;letter-spacing:.3px}
+.card .d{font-size:12.5px;color:var(--tx2);line-height:1.65;flex:1}
+.card .tags{display:flex;gap:7px;flex-wrap:wrap}
+.card .tag{padding:3px 10px;border:1px solid var(--line);border-radius:999px;font-size:11px;color:var(--tx2)}
+.card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:2px}
+.card .scene{font-size:11.5px;color:var(--tx3)}
+.card .go{background:linear-gradient(135deg,var(--c,#38BDF8),rgba(0,0,0,.35) 220%);color:#081018;
+  border:none;border-radius:9px;padding:7px 16px;font-size:12.5px;font-weight:700;cursor:pointer;
+  text-decoration:none;transition:.15s;white-space:nowrap}
+.card .go:hover{filter:brightness(1.12)}
+.card:hover .go{box-shadow:0 6px 18px rgba(0,0,0,.4)}
+footer{text-align:center;color:var(--tx3);font-size:12.5px;margin-top:46px;line-height:1.9}
+footer b{color:var(--tx2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">◧</div>
+      <div>
+        <h1>工业制造业数字员工系统 <em>· 16 套在运系统</em></h1>
+        <p class="sub">工艺优化 · 智能排产 · 视觉安防 · 物料检索 · 标书智撰 · 售后应答 · 销冠助手<br>把老师傅经验、工程师判断与一线执行力，变成持续在线的数字员工</p>
+      </div>
+    </div>
+  </header>
+  <div class="badges">
+    <span class="badge"><span class="dot"></span>在运系统 <b>16</b> 套 · 全部在线运行</span>
+    <span class="badge">柔性智造细分工厂系统 <b>5</b> 套 · 共 93 个作业页面</span>
+  </div>
+  <div class="hint">
+    点击进入对应系统；进入系统后，右上角的 <code>⌂ 首页</code> 可随时返回本页。<br>
+    16 套系统在线服务 · 新增柔性智造 5 个细分工厂系统，均为可操作业务系统：多级菜单、列表筛选、批量操作、详情抽屉、表单与工作台
+  </div>
+  <div class="grid" id="grid"></div>
+  <footer>
+    工业制造业数字员工系统 · 数字员工集群门户<br>
+    覆盖 <b>生产执行 / 计划排产 / 视觉安全 / 物料采购 / 报价投标 / 售后销售 / 柔性智造</b> 全链路
+  </footer>
+</div>
+<script>
+var systems = [
+  {g:'核心数字员工', gc:'#38BDF8', d:'覆盖工艺、排产、执行、安全、采购、报价、投标、售后与销售全链路'},
+  {n:1, t:'制造业AI带教平台', d:'把老师傅经验转化为AI可用的知识库，新人带教与考核全程可追踪',
+   tags:['知识带教','经验沉淀','培训考核'], scene:'制造 · 知识', c:'#2E75B6', url:'CASE01-制造业AI带教平台.html'},
+  {n:2, t:'工业物料语义检索', d:'语义检索 + 重复物料拦截，从源头减少错误采购',
+   tags:['语义检索','主数据治理','采购防错'], scene:'工业 · 采购', c:'#1B7F4D', url:'CASE08-工业物料语义检索.html'},
+  {n:3, t:'非标制造智能报价', d:'图纸解析 → 物料匹配 → 工艺路线 → 成本报价，报价工作量减少 50%',
+   tags:['图纸解析','BOM匹配','成本报价'], scene:'非标 · 报价', c:'#FFC845', url:'CASE17-非标制造智能报价.html'},
+  {n:4, t:'制造经营透明看板', d:'订单全链路透明化，异常自动推送飞书至责任人',
+   tags:['订单全链路','异常预警','经营看板'], scene:'制造 · 经营', c:'#38BDF8', url:'CASE20-制造经营透明看板.html'},
+  {n:5, t:'汽车精密零部件三智能体协同', d:'工艺优化 × 排产调度 × 执行监控，三智能体闭环；工艺准备 2 小时 → 5 分钟',
+   tags:['工艺优化','排产调度','执行监控'], scene:'汽车零部件', c:'#0EA5E9', url:'案例01-汽车精密零部件三智能体协同平台.html'},
+  {n:6, t:'医疗器械零部件精密制造', d:'无 ERP 基线数字起步：工艺生成 → 智能排产 → 报工追溯，审厂全程可追溯',
+   tags:['工艺生成','智能排产','报工追溯'], scene:'医疗器械', c:'#2DD4BF', url:'案例02-医疗器械零部件精密制造平台.html'},
+  {n:7, t:'集团核心电机企业智能排产中枢', d:'ERP ⇄ MES 两级排产中枢：ATP 交期应答 + 四维齐套，交期准确率 89%',
+   tags:['两级排产','ATP交期','四维齐套'], scene:'电机制造', c:'#F5B841', url:'案例03-集团核心电机企业智能排产中枢.html'},
+  {n:8, t:'大型汽车零部件集团全域视觉感知', d:'188 路摄像头全域感知：SOP 合规 · 立库防错 · 冲压安防 · 天车安全',
+   tags:['SOP合规','立库防错','冲压安防','天车安全'], scene:'视觉AI · 安全', c:'#FB923C', url:'案例04-大型汽车零部件集团全域视觉感知平台.html'},
+  {n:9, t:'标书智撰', d:'招标文件解析与标书自动生成，投标文件全流程提效',
+   tags:['标书生成','合规校验','模板库'], scene:'招投标', c:'#7C3AED', url:'知识库+标书智撰.html'},
+  {n:10, t:'售后智能体', d:'售后知识库问答 + 邮件自动回复，7×24 在线应答',
+   tags:['知识库问答','邮件自动回复','归档管理'], scene:'售后服务', c:'#4F46E5', url:'知识库+自动邮箱回复.html'},
+  {n:11, t:'知识库 + 销冠', d:'销售知识库与销冠智能助手，在线 SaaS 服务持续运行',
+   tags:['销售知识库','销冠助手','在线服务'], scene:'销售转化', c:'#F97316', url:'https://sales.chengjunai.com/', ext:true},
+
+  {g:'柔性智造 5 个细分工厂系统', gc:'#E4405F', d:'多级业务菜单 · 列表与筛选 · 批量操作 · 详情抽屉 · 表单与工作台，全部可点可操作'},
+  {n:12, cid:'FDE-SUB-001', t:'多基地柔性生产协同系统', pg:23,
+   d:'订单版本一键切换、三基地产能协同拆分、齐套核对与空运时效测算；冠军版本预案库预置 4 套 BOM 随时激活',
+   tags:['订单版本切换','产能协同','齐套核对','空运时效'], scene:'服装 · 柔性生产', c:'#D9435C',
+   url:'FDE-SUB-001-申洲国际球衣柔性生产.html'},
+  {n:13, cid:'FDE-SUB-002', t:'大型装备模块化定制系统', pg:20,
+   d:'选型配置四步向导、316 万模块库检索匹配、数字孪生校验与问题闭环、图纸下发签收、工位与 AGV 总装',
+   tags:['选型配置','模块库匹配','孪生校验','图纸下发'], scene:'大型装备 · 模块化', c:'#2563EB',
+   url:'FDE-SUB-002-海尔中央空调模块化柔性定制.html'},
+  {n:14, cid:'FDE-SUB-003', t:'净水工艺智能管控系统', pg:17,
+   d:'炭粉批次与工艺配方、炉次烧结曲线下发与仓位监控、气密检漏 14 维判定与根因定位、换型超时停机溯源',
+   tags:['烧结温控','检漏根因','换型管控','工序考核'], scene:'家电 · AI 工艺', c:'#0D9488',
+   url:'FDE-SUB-003-海尔净水AI工艺柔性生产.html'},
+  {n:15, cid:'FDE-SUB-004', t:'西服定制与混线生产管理系统', pg:16,
+   d:'三类订单混线排产与交期预警、AI 验布瑕疵点位、CAD 自动排版与激光裁片、吊挂衣架追踪与工位绩效',
+   tags:['混线排产','AI验布','排版裁片','衣架追踪'], scene:'服装 · 吊挂排产', c:'#7C3AED',
+   url:'FDE-SUB-004-雅戈尔5G西服柔性定制.html'},
+  {n:16, cid:'FDE-SUB-005', t:'智能制造执行系统', pg:17,
+   d:'工单与工序任务报工、WMS 联动 AGV 物料配送到工位、AI 笔芯 14 维全检与质量档案、扫码防错与印刷测色',
+   tags:['MES工单','AGV配送','14维质检','扫码防错'], scene:'轻工 · IP 文创', c:'#EA580C',
+   url:'FDE-SUB-005-得力文具IP联名柔性智造.html'}
+];
+
+var grid = document.getElementById('grid');
+systems.forEach(function(s){
+  if(s.g){
+    var g = document.createElement('div');
+    g.className = 'grp';
+    g.style.setProperty('--gc', s.gc);
+    g.innerHTML = '<div class="bar"></div>' +
+      '<div class="t">' + s.g + '</div>' +
+      '<div class="ln"></div>' +
+      '<div class="d">' + s.d + '</div>';
+    grid.appendChild(g);
+    return;
+  }
+  var card = document.createElement('a');
+  card.className = 'card';
+  card.href = s.url;
+  if(s.ext){ card.target = '_blank'; card.rel = 'noopener'; }
+  card.style.setProperty('--c', s.c);
+  card.innerHTML = '<div class="bar"></div>' +
+    '<div class="top"><div class="num">NO.' + String(s.n).padStart(2,'0') + '</div>' +
+      (s.cid ? '<span class="cid">' + s.cid + '</span>' : '') +
+      (s.pg ? '<span class="npg">' + s.pg + ' 个页面</span>' : '') +
+      (s.ext ? '<span class="ext">外部系统</span>' : '') + '</div>' +
+    '<h3>' + s.t + '</h3>' +
+    '<div class="d">' + s.d + '</div>' +
+    '<div class="tags">' + s.tags.map(function(x){ return '<span class="tag">' + x + '</span>'; }).join('') + '</div>' +
+    '<div class="foot"><span class="scene">' + s.scene + '</span><span class="go">进入系统 ' + (s.ext ? '↗' : '→') + '</span></div>';
+  grid.appendChild(card);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>周振雄 · AI 解决方案 / FDE 作品集</title>
+<style>
+  :root{
+    --bg:#0a0f1e; --card:#131b30; --line:#232d4d; --tx:#e9edf9; --tx2:#8f9cc0;
+    --accent:#38bdf8; --accent2:#a78bfa;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--bg); color:var(--tx);
+    font-family:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+    min-height:100vh;
+    background-image:
+      radial-gradient(1100px 480px at 82% -8%, rgba(56,189,248,.13), transparent),
+      radial-gradient(900px 420px at -8% 108%, rgba(167,139,250,.12), transparent);
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:64px 28px 72px}
+
+  header .tag{
+    display:inline-block;font-size:12px;letter-spacing:2px;color:var(--accent);
+    border:1px solid #24405e;background:rgba(56,189,248,.07);
+    padding:6px 14px;border-radius:999px;margin-bottom:22px;
+  }
+  h1{font-size:42px;font-weight:800;letter-spacing:1px;line-height:1.2}
+  h1 em{font-style:normal;color:var(--accent)}
+  .lead{margin-top:16px;font-size:15.5px;line-height:1.85;color:var(--tx2);max-width:760px}
+  .lead b{color:var(--tx);font-weight:600}
+
+  .stats{display:flex;gap:14px;flex-wrap:wrap;margin:30px 0 10px}
+  .stat{
+    flex:1 1 150px;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:16px 18px;
+  }
+  .stat .n{font-size:26px;font-weight:800;color:var(--accent)}
+  .stat .l{font-size:12.5px;color:var(--tx2);margin-top:2px}
+
+  h2{font-size:15px;letter-spacing:1px;color:var(--tx2);font-weight:600;margin:44px 0 16px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+  a.card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:22px 22px 18px;text-decoration:none;color:inherit;
+    display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden;
+    transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  a.card::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--accent));
+  }
+  a.card:hover{transform:translateY(-4px);border-color:#3a4a86;box-shadow:0 16px 38px rgba(0,0,0,.5)}
+  .card .k{font-size:11.5px;letter-spacing:2px;color:var(--c,var(--accent));font-weight:700}
+  .card h3{font-size:18px;font-weight:700;letter-spacing:.3px}
+  .card p{font-size:13px;color:var(--tx2);line-height:1.7;flex:1}
+  .card .m{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#66739b;margin-top:4px}
+  .card .go{color:var(--accent);font-weight:600}
+
+  .note{
+    margin-top:44px;padding:20px 24px;border:1px dashed #2a3560;border-radius:14px;
+    background:rgba(19,27,48,.55);font-size:13.5px;line-height:1.9;color:var(--tx2);
+  }
+  .note b{color:var(--tx)}
+  .note code{color:var(--accent);background:#1a2340;padding:1px 7px;border-radius:6px;font-size:12.5px}
+
+  footer{
+    margin-top:52px;padding-top:22px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
+    font-size:13px;color:#66739b;
+  }
+  footer a{color:var(--accent);text-decoration:none}
+  @media (max-width:640px){
+    h1{font-size:30px}
+    .wrap{padding:40px 18px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="tag">AI SOLUTION SALES · FDE</span>
+    <h1>周振雄 <em>· AI 应用落地作品集</em></h1>
+    <p class="lead">
+      这里是我做的 <b>75 个可交互系统原型</b>，覆盖制造业、汽车零部件、矿业、政务、零售等场景。
+      每个原型都是可以直接点开操作的完整界面，不是截图，也不是 PPT——
+      从需求诊断、场景设计到 Demo 搭建，我可以一个人跑完整条链路。
+    </p>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><div class="n">75</div><div class="l">可交互原型</div></div>
+    <div class="stat"><div class="n">10+</div><div class="l">覆盖行业</div></div>
+    <div class="stat"><div class="n">100%</div><div class="l">单文件 · 打开即用</div></div>
+    <div class="stat"><div class="n">MCP</div><div class="l">工具面板内置</div></div>
+  </div>
+
+  <h2>作品集 · 按行业分组</h2>
+  <div class="grid">
+
+    <a class="card" href="fde-cases/index.html" style="--c:#38bdf8">
+      <span class="k">01 / FDE</span>
+      <h3>企业 AI 落地案例集</h3>
+      <p>24 个企业级 AI 系统：AI 带教、智能审核、案件工作台、城市研判、跨境物流、智能对账等，每个系统右下角带 MCP 工具面板与接口清单。</p>
+      <div class="m"><span>24 个系统</span><span class="go">打开 →</span></div>
+    </a>
+
+    <a class="card" href="manufacturing/index.html" style="--c:#a78bfa">
+      <span class="k">02 / 制造</span>
+      <h3>中国制造业 AI 应用场景</h3>
+      <p>20 个制造场景：岛式制造调度、光伏工艺优化、AI 质检中心、供应链中枢、模具设计、排程系统等，对应真实产线痛点。</p>
+      <div class="m"><span>20 个场景</span><span class="go">打开 →</span></div>
+    </a>
+
+    <a class="card" href="auto-parts/首页_成均AI汽车和零配件行业智慧平台/index.html" style="--c:#34d399">
+      <span class="k">03 / 汽配</span>
+      <h3>汽车及零配件行业智慧平台</h3>
+      <p>24 个行业系统：质量前置、NPI 导入、灯塔工厂数据中台、星枢智能体、精密制造协同、客户回访外呼等，配 4 份方案文档。</p>
+      <div class="m"><span>24 个系统 + 方案</span><span class="go">打开 →</span></div>
+    </a>
+
+    <a class="card" href="mining/index.html" style="--c:#fbbf24">
+      <span class="k">04 / 矿业</span>
+      <h3>选矿 AI 智能体矩阵</h3>
+      <p>7 个专业 Agent：矿石、磨矿、浮选、尾矿、质检、设备、调度，通过统一调度中心串联成一条选矿全流程智能体链路。</p>
+      <div class="m"><span>7 个 Agent</span><span class="go">打开 →</span></div>
+    </a>
+
+  </div>
+
+  <div class="note">
+    <b>怎么看：</b>点任意卡片进入该系列首页，再点具体系统即可操作。
+    每个系统的右下角有 <code>MCP</code> 按钮，展开后可以看到这个系统对外暴露的工具接口（名称 / 参数 / 返回示例）——
+    这是我做售前 Demo 时的习惯：<b>不只演示界面，还让客户看到它怎么被集成</b>。<br>
+    <b>说明：</b>所有页面为纯前端单文件（HTML/CSS/JS），数据为演示用脱敏数据，不连接真实系统，不包含任何客户敏感信息。
+  </div>
+
+  <footer>
+    <span>周振雄 · AI 解决方案销售 / 售前顾问 · 杭州</span>
+    <span>15216074036 &nbsp;·&nbsp; <a href="mailto:2410765780@qq.com">2410765780@qq.com</a></span>
+  </footer>
+
+</div>
+</body>
+</html>

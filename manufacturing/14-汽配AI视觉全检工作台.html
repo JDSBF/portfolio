@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>成均AI · 汽配AI视觉全检工作台</title>
+<style>:root{--bg:#15181d;--panel:#1c2026;--panel2:#20252c;--line:#2b323b;--line2:#39424e;--text:#dfe3ea;--dim:#8a93a1;--ok:#a3e635;--bad:#ef4444;--warn:#f59e0b;--teal:#5eead4;}*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--text);overflow:hidden;font:13px/1.5 -apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;background-image:radial-gradient(1100px 460px at 18% -12%,rgba(94,234,212,.055),transparent 62%);}/* ---------- 顶部细栏 ---------- */ .topbar{height:46px;display:flex;align-items:center;gap:10px;padding:0 12px;background:#11141a;border-bottom:1px solid var(--line);position:relative;z-index:20}.brand{display:flex;align-items:center;gap:8px;flex:none}.logo{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#a3e635,#34d399);color:#11141a;font-weight:700;display:grid;place-items:center;font-size:12px}.brand b{font-size:15px;letter-spacing:.6px}.brand-sub{font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:1px 5px}.cust{font-size:12px;color:#9aa4b2;padding-left:10px;border-left:1px solid var(--line);flex:none}.tabs{display:flex;gap:2px;margin-left:6px}.tab{background:transparent;border:1px solid transparent;border-radius:5px;color:var(--dim);font:inherit;font-size:12.5px;padding:5px 11px;cursor:pointer}.tab:hover{color:#e6ebf2;background:#1b2027}.tab.active{color:#d9f99d;background:rgba(163,230,53,.1);border-color:rgba(163,230,53,.35)}.spacer{flex:1}.top-chip{font-size:12px;color:#fbbf24;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);border-radius:20px;padding:2px 10px;font-variant-numeric:tabular-nums}.user{display:flex;align-items:center;gap:7px;padding:0 6px 0 2px}.ua{width:24px;height:24px;border-radius:50%;background:#2a323c;border:1px solid #3b4655;display:grid;place-items:center;font-size:12px;color:#cbd5e1}.un{display:flex;flex-direction:column;line-height:1.15;font-size:12px}.un em{font-size:10.5px;color:var(--dim);font-style:normal}.clockbox{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2;font-size:12px;color:#cbd5e1;font-variant-numeric:tabular-nums;flex:none}.clockbox em{font-size:10.5px;color:var(--dim);font-style:normal}main{height:calc(100vh - 46px)}.mod{display:none;height:100%;padding:10px;overflow:auto}.mod.active{display:block}/* ---------- 通用 ---------- */ .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;min-height:0;overflow:hidden}.p-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);font-size:12px;color:var(--dim);min-height:34px}.p-head b{font-size:12.5px;color:#e6ebf2;font-weight:600}.dim{color:var(--dim)}.mono{font-family:ui-monospace,Consolas,monospace}select,input[type=text],input[type=number],textarea{background:#15191f;border:1px solid #2f373f;color:var(--text);border-radius:5px;padding:5px 7px;font:inherit;font-size:12px;min-width:0}select:focus,input:focus,textarea:focus{outline:none;border-color:#4d7c0f}textarea{resize:vertical;width:100%;line-height:1.5}.badge{font-size:10.5px;line-height:16px;padding:0 6px;border-radius:4px;white-space:nowrap;border:1px solid transparent;display:inline-block}.b-wait{background:rgba(148,163,184,.14);color:#cbd5e1;border-color:rgba(148,163,184,.28)}.b-ok{background:rgba(163,230,53,.14);color:#bef264;border-color:rgba(163,230,53,.34)}.b-back{background:rgba(245,158,11,.14);color:#fcd34d;border-color:rgba(245,158,11,.34)}.b-bad{background:rgba(239,68,68,.14);color:#fca5a5;border-color:rgba(239,68,68,.34)}.btn{font:inherit;font-size:12px;padding:5px 10px;border-radius:5px;border:1px solid #3b4655;background:#232a33;color:var(--text);cursor:pointer}.btn:hover{background:#2a323c;border-color:#4a5666}.btn.ghost{background:transparent;color:#9aa4b2}.btn.primary{background:rgba(163,230,53,.14);border-color:#4d7c0f;color:#d9f99d}.btn.sm{padding:3px 8px;font-size:11.5px}kbd{font:10.5px/1.4 ui-monospace,Consolas,monospace;border:1px solid #3b4655;border-bottom-width:2px;border-radius:3px;padding:0 4px;color:#cbd5e1;background:#22272f}.empty{padding:18px 12px;font-size:12px;color:#7a8494;text-align:center;line-height:1.7}/* ---------- 复核工作台 ---------- */ .wb{display:grid;grid-template-columns:268px minmax(0,1fr) 318px;gap:10px;height:100%}.q-tools{padding:8px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line);background:#191d23}.row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.q-list{flex:1;min-height:0;overflow:auto;padding:6px;display:flex;flex-direction:column;gap:4px}.q-item{border:1px solid transparent;border-left:3px solid #39424e;border-radius:6px;padding:6px 8px;cursor:pointer;background:#1a1f26}.q-item:hover{background:#222831}.q-item.on{background:#232b34;border-color:#46505e;border-left-color:var(--ok)}.q-top{display:flex;align-items:center;justify-content:space-between;gap:6px}.q-lot{font:12px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.2px;color:#e6ebf2}.q-sub{font-size:11px;color:var(--dim);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.q-meta{display:flex;justify-content:space-between;font-size:11px;color:#727c8b;font-family:ui-monospace,Consolas,monospace;margin-top:1px}.q-foot{padding:6px 10px;border-top:1px solid var(--line);font-size:11px;color:#727c8b;display:flex;align-items:center;justify-content:space-between;gap:6px}.pulse{width:6px;height:6px;border-radius:50%;background:var(--ok);animation:pl 2s infinite}@keyframes pl{0%{box-shadow:0 0 0 0 rgba(163,230,53,.45)}70%{box-shadow:0 0 0 6px rgba(163,230,53,0)}100%{box-shadow:0 0 0 0 rgba(163,230,53,0)}}.ch{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;flex-wrap:wrap}.ch-main{display:flex;align-items:center;gap:8px;min-width:0}.lot-tag{font:12px/1.4 ui-monospace,Consolas,monospace;color:#e6ebf2;background:#20262e;border:1px solid #333b46;border-radius:4px;padding:1px 7px}.ch-right{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--dim);flex-wrap:wrap}.ch-right b{color:var(--text);font-weight:600;font-family:ui-monospace,Consolas,monospace;font-size:11.5px}.canvas-wrap{flex:1;min-height:0;padding:8px;display:flex}.canvas{position:relative;flex:1;min-width:0;border:1px solid #2c343d;border-radius:6px;overflow:hidden;background:radial-gradient(circle at 50% 44%,#1d232b 0%,#161a20 72%),repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 26px),repeating-linear-gradient(90deg,rgba(255,255,255,.028) 0 1px,transparent 1px 26px)}.canvas svg{width:100%;height:100%;display:block}.cv-tag{position:absolute;left:10px;top:8px;font-size:10.5px;color:#7a8494;letter-spacing:.4px;border:1px solid #2f373f;background:rgba(21,24,29,.72);padding:1px 6px;border-radius:4px}svg .dbox{cursor:pointer}svg .dbox rect{transition:fill-opacity .12s linear}svg .dbox:hover rect{fill-opacity:.22}.center-foot{padding:7px 10px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;color:var(--dim);flex-wrap:wrap}.cm{display:flex;gap:6px;flex-wrap:wrap}.cm-chip{border:1px solid #2f373f;border-radius:10px;padding:0 7px;font-size:11px;color:#cbd5e1}.cf{color:#727c8b;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.judge-body{padding:10px;overflow:auto;display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;background:#191d23;border:1px solid #262d35;border-radius:6px;padding:8px}.info-grid>div{display:flex;flex-direction:column;min-width:0}.info-grid span{font-size:10.5px;color:#7a8494}.info-grid b{font-size:12px;color:#e6ebf2;font-weight:600;overflow:hidden;text-overflow:ellipsis}.blk-title{font-size:11px;color:var(--dim);letter-spacing:.6px;margin-top:2px}.jbtns{display:flex;flex-direction:column;gap:6px}.jbtn{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:7px;border:1px solid #2f373f;background:var(--panel2);cursor:pointer;font:inherit;color:#cbd5e1;text-align:left}.jbtn .jl{font-size:14px;font-weight:700;width:36px;flex:none}.jbtn .jh{flex:1;font-size:11px;color:#7a8494}.jbtn:hover{border-color:#4a5666;background:#242a33}.jbtn.ok.on{background:rgba(163,230,53,.14);border-color:var(--ok);color:#d9f99d}.jbtn.back.on{background:rgba(245,158,11,.14);border-color:var(--warn);color:#fcd34d}.jbtn.bad.on{background:rgba(239,68,68,.14);border-color:var(--bad);color:#fca5a5}.jbtn:disabled{opacity:.45;cursor:not-allowed}.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font-size:11.5px;padding:3px 9px;border-radius:14px;border:1px solid #2f373f;background:#191d23;color:#9aa4b2;cursor:pointer}.chip:hover{border-color:#4a5666;color:var(--text)}.chip.on{background:rgba(94,234,212,.12);border-color:#2dd4bf;color:#99f6e4}.submit{padding:9px 12px;border-radius:7px;border:1px solid #4d7c0f;background:linear-gradient(180deg,#3f6212,#365314);color:#ecfccb;font:inherit;font-size:13px;font-weight:600;cursor:pointer}.submit:hover{filter:brightness(1.12)}.submit:disabled{background:#22272f;border-color:#333b46;color:#6b7480;cursor:not-allowed}.judge-foot{display:flex;flex-direction:column;gap:2px;font-size:10.5px;color:#727c8b;border-top:1px solid #262d35;padding-top:6px}.note-done{font-size:11.5px;color:#bef264;background:rgba(163,230,53,.08);border:1px solid rgba(163,230,53,.25);border-radius:5px;padding:6px 8px}/* ---------- 页面型模块 ---------- */ .page{background:var(--panel);border:1px solid var(--line);border-radius:8px;height:100%;display:flex;flex-direction:column;min-height:0;overflow:hidden}.page-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}.page-head b{font-size:13px;color:#e6ebf2}.page-head .sub{font-size:11.5px;color:var(--dim);margin-left:8px}.tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.tools input[type=text]{width:196px}.tablewrap{flex:1;overflow:auto;min-height:0}table{width:100%;border-collapse:collapse;font-size:12px}thead th{position:sticky;top:0;z-index:1;background:#1a1f26;text-align:left;padding:7px 10px;font-weight:500;color:var(--dim);font-size:11px;letter-spacing:.4px;border-bottom:1px solid #2f373f;white-space:nowrap}tbody td{padding:6px 10px;border-bottom:1px solid #242a32;color:#cfd6e0;white-space:nowrap;font-variant-numeric:tabular-nums}tbody tr{cursor:pointer}tbody tr:hover{background:#222831}.rep-list{flex:1;overflow:auto;min-height:0;padding:8px;display:flex;flex-direction:column;gap:6px}.rep-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #262d35;background:#191d23;border-radius:6px;padding:8px 10px}.rep-row:hover{border-color:#3a4450}.rep-id{font-size:12.5px;color:#e6ebf2;display:flex;align-items:center;gap:8px;font-family:ui-monospace,Consolas,monospace}.rep-row .q-sub{font-size:11px;color:var(--dim)}.rep-act{display:flex;gap:6px;flex:none}.params{display:grid;grid-template-columns:minmax(0,1fr) 306px;gap:10px;height:100%;min-height:0}.form-wrap{flex:1;overflow:auto;min-height:0}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px;padding:12px}.field{display:flex;flex-direction:column;gap:2px}.field label{font-size:11.5px;color:#9aa4b2}.field .inp{display:flex;align-items:center;gap:6px}.field input{width:100%}.field .unit{font-size:11px;color:#727c8b;width:38px;flex:none}.field input.bad{border-color:var(--bad)}.err{font-size:10.5px;color:#fca5a5;min-height:14px}.hint{font-size:10.5px;color:#727c8b}.form-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-top:1px solid var(--line);flex-wrap:wrap}.side{padding:10px;overflow:auto;display:flex;flex-direction:column;gap:8px}.side-t{font-size:11px;color:var(--dim);letter-spacing:.6px}.kv{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:#9aa4b2}.kv b{color:#e6ebf2;font-weight:600;font-family:ui-monospace,Consolas,monospace}.log-item{border-left:2px solid #3b4655;padding:2px 0 2px 8px;font-size:11px;color:#9aa4b2;line-height:1.5}.log-item em{color:#727c8b;font-style:normal;font-family:ui-monospace,Consolas,monospace;display:block;font-size:10.5px}.dev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;padding:10px;overflow:auto;align-content:start}.dev{border:1px solid var(--line);background:#1a1f26;border-radius:7px;padding:9px 10px;display:flex;flex-direction:column;gap:4px}.dev:hover{border-color:#3a4450}.dev-top{display:flex;align-items:center;justify-content:space-between;gap:6px}.dev-top b{font-size:12.5px;color:#e6ebf2}.dev-model{font-size:11px;color:#727c8b;font-family:ui-monospace,Consolas,monospace}.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}.dot.on{background:var(--ok);box-shadow:0 0 6px rgba(163,230,53,.8)}.dot.off{background:#4b5563}.dot.mt{background:var(--warn);box-shadow:0 0 6px rgba(245,158,11,.7)}.dev-acts{display:flex;gap:5px;margin-top:4px}.dev-acts .btn{flex:1;padding:4px 0;font-size:11.5px;text-align:center}/* ---------- 缺陷浮层 ---------- */ .dpop{position:fixed;z-index:55;width:248px;background:#20262e;border:1px solid #3f4a58;border-radius:8px;box-shadow:0 16px 34px rgba(0,0,0,.55);display:none;overflow:hidden}.dpop.open{display:block}.dpop-top{display:flex;align-items:center;justify-content:space-between;padding:7px 9px;border-bottom:1px solid #313945;font-size:12px;color:#e6ebf2}.dpop-body{padding:8px 9px;display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:#9aa4b2}.dpop-body .row{display:flex;justify-content:space-between;gap:8px}.dpop-body .row b{color:#e6ebf2;font-weight:600}.dpop-adv{font-size:11px;color:#fcd34d;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);border-radius:5px;padding:5px 7px;line-height:1.5}.dpop-acts{display:flex;gap:6px;padding:0 9px 9px}.dpop-acts .btn{flex:1;font-size:11.5px;padding:4px 0;text-align:center}/* ---------- 弹窗 / 提示 ---------- */ #modal-root{position:fixed;inset:0;z-index:60;display:none;background:rgba(8,10,13,.74);padding:22px;overflow:auto}#modal-root.open{display:block}.modal-card{max-width:900px;margin:0 auto;background:var(--panel);border:1px solid #333b46;border-radius:10px;box-shadow:0 24px 60px rgba(0,0,0,.6);overflow:hidden}.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);background:#191d23}.modal-head b{font-size:13px;color:#e6ebf2}.modal-body{padding:12px;max-height:70vh;overflow:auto}.modal-acts{display:flex;justify-content:flex-end;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:#191d23}#toast-root{position:fixed;right:16px;bottom:16px;z-index:80;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}.toast{background:#20262e;border:1px solid #3a4450;border-left:3px solid var(--ok);padding:7px 12px;border-radius:6px;font-size:12px;color:#e6ebf2;box-shadow:0 10px 24px rgba(0,0,0,.45);transition:opacity .25s,transform .25s;max-width:330px}.toast.warn{border-left-color:var(--warn)}.toast.bad{border-left-color:var(--bad)}/* ---------- 打印视图 ---------- */ .print-doc{color:#111;background:#fff;padding:16px;border-radius:6px}.print-doc h1{font-size:16px;margin:0 0 2px;font-weight:700;letter-spacing:.5px}.print-doc .p-sub{font-size:11.5px;color:#555;margin-bottom:10px}.print-doc .p-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 14px;font-size:11.5px;border-top:1px solid #bbb;border-bottom:1px solid #bbb;padding:8px 0;margin-bottom:10px}.print-doc .p-grid span{color:#666}.print-doc .p-grid b{color:#111;font-weight:600}.print-doc table{font-size:11.5px}.print-doc thead th{background:#eee;color:#333;border-bottom:1px solid #bbb;position:static}.print-doc tbody td{border-bottom:1px solid #ddd;color:#222}.print-doc .p-sign{display:flex;justify-content:space-between;gap:20px;margin-top:14px;font-size:11.5px;color:#333}.print-doc .p-foot{margin-top:10px;font-size:10.5px;color:#777;border-top:1px dashed #bbb;padding-top:6px}@media print{body{background:#fff;color:#000;overflow:visible}#app,#toast-root,.dpop{display:none!important}#modal-root{position:static;display:block;background:#fff;padding:0;overflow:visible}.modal-card{max-width:none;border:none;box-shadow:none;background:#fff}.modal-head,.modal-acts{display:none!important}.modal-body{max-height:none;overflow:visible;padding:0}.print-doc{padding:0}}</style>
+</head>
+<body>
+<div id="app">
+<header class="topbar">
+<div class="brand"><div class="logo">成</div><b>成均AI</b><span class="brand-sub">视觉全检</span></div>
+<a class="gohome" href="index.html" title="返回首页" style="display:inline-flex;align-items:center;gap:5px;margin-left:14px;padding:3px 10px;border:1px solid currentColor;border-radius:999px;font-size:11.5px;color:inherit;text-decoration:none;opacity:.75;white-space:nowrap">← 返回首页</a>
+<div class="cust">东升汽配 · 二车间 · 视觉全检线</div>
+<nav class="tabs" id="tabs">
+<button class="tab active" data-mod="workbench">复核工作台</button>
+<button class="tab" data-mod="tasks">检测任务</button>
+<button class="tab" data-mod="reports">检测报告</button>
+<button class="tab" data-mod="params">参数配置</button>
+<button class="tab" data-mod="devices">设备管理</button>
+</nav>
+<div class="spacer"></div>
+<div class="top-chip" id="topPending">待复核 —</div>
+<div class="user"><span class="ua">白</span><span class="un">白琳<em>质检员 · 复核台 03</em></span></div>
+<div class="clockbox"><span id="clock">--:--:--</span><em>白班 08:00-20:00</em></div>
+</header>
+<main>
+<section class="mod active" id="mod-workbench">
+<div class="wb">
+<aside class="panel">
+<div class="p-head"><b>待复核队列</b><span id="queueCount"></span></div>
+<div class="q-tools">
+<div class="row2">
+<select id="qJudge"></select>
+<select id="qPart"></select>
+</div>
+<input type="text" id="qKw" placeholder="按批次号检索，如 LOT-20261021-018">
+</div>
+<div class="q-list" id="queueBody"></div>
+<div class="q-foot"><span>成均AI 检测引擎 · 实时接收中</span><span class="pulse"></span></div>
+</aside>
+<section class="panel">
+<div class="p-head"><div class="ch" id="centerHead"></div></div>
+<div class="canvas-wrap">
+<div class="canvas" id="canvas">
+<div class="cv-tag">成均AI 检测引擎 · 缺陷标注视图</div>
+<svg id="centerSvg" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet"></svg>
+</div>
+</div>
+<div class="center-foot">
+<div class="cm" id="centerMeta"></div>
+<div class="cf" id="centerFoot"></div>
+</div>
+</section>
+<aside class="panel" id="judgePanel"></aside>
+</div>
+</section>
+
+<section class="mod" id="mod-tasks">
+<div class="page">
+<div class="page-head">
+<div><b>检测任务</b><span class="sub" id="taskCount"></span></div>
+<div class="tools">
+<input type="text" id="tKw" placeholder="检索批次号 / 图号 / 零件">
+<select id="tJudge"></select>
+<select id="tPart"></select>
+<button class="btn ghost" id="tReset">重置筛选</button>
+</div>
+</div>
+<div class="tablewrap">
+<table>
+<thead><tr>
+<th>批次号</th><th>图号</th><th>零件</th><th>检测项</th><th>AI 置信度</th>
+<th>判定</th><th>工位</th><th>上件时间</th><th>复核人</th>
+</tr></thead>
+<tbody id="taskRows"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="mod" id="mod-reports">
+<div class="page">
+<div class="page-head">
+<div><b>检测报告</b><span class="sub" id="reportCount"></span></div>
+<div class="tools">
+<select id="rStatus"></select>
+<button class="btn ghost" id="rRefresh">刷新签发状态</button>
+</div>
+</div>
+<div class="rep-list" id="reportList"></div>
+</div>
+</section>
+
+<section class="mod" id="mod-params">
+<div class="params">
+<div class="panel">
+<div class="p-head"><b>判定阈值参数</b><span>修改后需保存才会下发至成均AI 检测引擎</span></div>
+<div class="form-wrap">
+<div class="form-grid" id="paramForm"></div>
+</div>
+<div class="form-foot">
+<span class="hint" id="paramHint">取值范围为工艺规范限定的边界，超出范围将无法保存。</span>
+<span style="display:flex;gap:8px">
+<button class="btn ghost" id="paramReset">恢复推荐值</button>
+<button class="btn primary" id="paramSave">保存并下发</button>
+</span>
+</div>
+</div>
+<aside class="panel">
+<div class="p-head"><b>下发状态</b><span class="dim">成均AI 检测引擎</span></div>
+<div class="side">
+<div class="kv"><span>引擎版本</span><b>v4.2</b></div>
+<div class="kv"><span>参数版本</span><b id="paramVer">v4.2.3</b></div>
+<div class="kv"><span>保存人</span><b id="paramUser">白琳</b></div>
+<div class="kv"><span>最近保存</span><b id="paramTime">2026-10-21 07:55</b></div>
+<div class="kv"><span>下发范围</span><b>6 台相机 / 3 组光源</b></div>
+<div class="side-t" style="margin-top:4px">变更记录</div>
+<div id="paramLog" style="display:flex;flex-direction:column;gap:6px"></div>
+<div class="side-t" style="margin-top:4px">说明</div>
+<div class="hint" style="line-height:1.7">阈值调整会立即影响后续上件判定，请与质量主管罗成确认后保存；已复核记录不受影响。</div>
+</div>
+</aside>
+</div>
+</section>
+
+<section class="mod" id="mod-devices">
+<div class="page">
+<div class="page-head">
+<div><b>设备管理</b><span class="sub" id="devCount"></span></div>
+<div class="tools"><span class="hint">相机与光源由成均AI 采集服务统一纳管</span></div>
+</div>
+<div class="dev-grid" id="deviceGrid"></div>
+</div>
+</section>
+</main>
+</div>
+<div id="defectPop" class="dpop"></div>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+<script>
+(function(){
+'use strict';
+
+/* ============ 基础字典 ============ */
+var PART_NAME = {'FL-102':'法兰','BK-207':'支架','VB-311':'阀体'};
+var PART_LIST = ['FL-102','BK-207','VB-311'];
+var ITEMS = ['划痕','砂眼','裂纹','尺寸超差'];
+var CATS = ['划痕','砂眼','裂纹','尺寸超差','毛刺','油污','磕碰'];
+var JUDGES = ['待复核','合格','返检','报废'];
+
+/* ============ 检测记录（88 条原始数据） ============ */
+var SEED = [
+'LOT-20261021-001|FL-102|划痕|待复核|92.4|07:41:12',
+'LOT-20261021-002|BK-207|砂眼|合格|98.1|07:42:03',
+'LOT-20261021-003|VB-311|裂纹|待复核|88.6|07:42:47',
+'LOT-20261021-004|FL-102|尺寸超差|返检|84.2|07:43:19',
+'LOT-20261021-005|BK-207|划痕|合格|96.7|07:44:02',
+'LOT-20261021-006|VB-311|砂眼|报废|79.5|07:44:38',
+'LOT-20261021-007|FL-102|裂纹|待复核|86.3|07:45:21',
+'LOT-20261021-008|BK-207|尺寸超差|合格|97.2|07:46:05',
+'LOT-20261021-009|VB-311|划痕|待复核|90.8|07:46:52',
+'LOT-20261021-010|FL-102|砂眼|合格|95.4|07:47:33',
+'LOT-20261021-011|BK-207|裂纹|返检|83.9|07:48:14',
+'LOT-20261021-012|VB-311|尺寸超差|待复核|89.1|07:49:02',
+'LOT-20261021-013|FL-102|划痕|合格|97.8|07:49:41',
+'LOT-20261021-014|BK-207|砂眼|报废|76.2|07:50:27',
+'LOT-20261021-015|VB-311|裂纹|待复核|87.5|07:51:10',
+'LOT-20261021-016|FL-102|尺寸超差|返检|82.6|07:51:55',
+'LOT-20261021-017|BK-207|划痕|合格|96.1|07:52:36',
+'LOT-20261021-018|VB-311|砂眼|待复核|91.3|07:53:18',
+'LOT-20261021-019|FL-102|裂纹|合格|94.8|07:54:02',
+'LOT-20261021-020|BK-207|尺寸超差|待复核|88.2|07:54:44',
+'LOT-20261021-021|VB-311|划痕|合格|98.6|07:55:23',
+'LOT-20261021-022|FL-102|砂眼|报废|74.8|07:56:09',
+'LOT-20261021-023|BK-207|裂纹|待复核|85.7|07:56:51',
+'LOT-20261021-024|VB-311|尺寸超差|返检|81.4|07:57:33',
+'LOT-20261021-025|FL-102|划痕|合格|96.9|07:58:16',
+'LOT-20261021-026|BK-207|砂眼|待复核|90.2|07:58:58',
+'LOT-20261021-027|VB-311|裂纹|合格|95.7|07:59:41',
+'LOT-20261021-028|FL-102|尺寸超差|待复核|87.1|08:00:24',
+'LOT-20261021-029|BK-207|划痕|报废|77.6|08:01:07',
+'LOT-20261021-030|VB-311|砂眼|合格|97.4|08:01:49',
+'LOT-20261021-031|FL-102|裂纹|待复核|89.7|08:02:31',
+'LOT-20261021-032|BK-207|尺寸超差|返检|83.2|08:03:14',
+'LOT-20261021-033|VB-311|划痕|待复核|92.1|08:03:56',
+'LOT-20261021-034|FL-102|砂眼|合格|94.3|08:04:39',
+'LOT-20261021-035|BK-207|裂纹|待复核|86.8|08:05:22',
+'LOT-20261021-036|VB-311|尺寸超差|合格|96.4|08:06:05',
+'LOT-20261021-037|FL-102|划痕|待复核|93.6|08:06:48',
+'LOT-20261021-038|BK-207|砂眼|合格|98.3|08:07:30',
+'LOT-20261021-039|VB-311|裂纹|报废|78.9|08:08:13',
+'LOT-20261021-040|FL-102|尺寸超差|待复核|88.9|08:08:55',
+'LOT-20261021-041|BK-207|划痕|待复核|91.7|08:09:38',
+'LOT-20261021-042|VB-311|砂眼|返检|82.1|08:10:20',
+'LOT-20261021-043|FL-102|裂纹|合格|97.1|08:11:03',
+'LOT-20261021-044|BK-207|尺寸超差|待复核|87.4|08:11:45',
+'LOT-20261021-045|VB-311|划痕|合格|98.8|08:12:28',
+'LOT-20261021-046|FL-102|砂眼|待复核|90.5|08:13:10',
+'LOT-20261021-047|BK-207|裂纹|合格|95.2|08:13:53',
+'LOT-20261021-048|VB-311|尺寸超差|报废|75.6|08:14:35',
+'LOT-20261021-049|FL-102|划痕|待复核|92.9|08:15:18',
+'LOT-20261021-050|BK-207|砂眼|返检|84.7|08:16:01',
+'LOT-20261021-051|VB-311|裂纹|待复核|88.4|08:16:43',
+'LOT-20261021-052|FL-102|尺寸超差|合格|96.2|08:17:26',
+'LOT-20261021-053|BK-207|划痕|待复核|91.1|08:18:08',
+'LOT-20261021-054|VB-311|砂眼|合格|97.9|08:18:51',
+'LOT-20261021-055|FL-102|裂纹|待复核|86.1|08:19:33',
+'LOT-20261021-056|BK-207|尺寸超差|报废|73.4|08:20:16',
+'LOT-20261021-057|VB-311|划痕|返检|81.8|08:20:58',
+'LOT-20261021-058|FL-102|砂眼|待复核|93.2|08:21:41',
+'LOT-20261021-059|BK-207|裂纹|合格|94.9|08:22:23',
+'LOT-20261021-060|VB-311|尺寸超差|待复核|89.3|08:23:06',
+'LOT-20261021-061|FL-102|划痕|合格|98.2|08:23:48',
+'LOT-20261021-062|BK-207|砂眼|待复核|90.9|08:24:31',
+'LOT-20261021-063|VB-311|裂纹|合格|96.8|08:25:13',
+'LOT-20261021-064|FL-102|尺寸超差|返检|83.5|08:25:56',
+'LOT-20261021-065|BK-207|划痕|待复核|92.6|08:26:38',
+'LOT-20261021-066|VB-311|砂眼|报废|77.1|08:27:21',
+'LOT-20261021-067|FL-102|裂纹|合格|95.8|08:28:03',
+'LOT-20261021-068|BK-207|尺寸超差|待复核|88.7|08:28:46',
+'LOT-20261021-069|VB-311|划痕|合格|97.6|08:29:28',
+'LOT-20261021-070|FL-102|砂眼|待复核|91.4|08:30:11',
+'LOT-20261021-071|BK-207|裂纹|返检|82.8|08:30:53',
+'LOT-20261021-072|VB-311|尺寸超差|合格|96.5|08:31:36',
+'LOT-20261021-073|FL-102|划痕|待复核|93.8|08:32:18',
+'LOT-20261021-074|BK-207|砂眼|合格|98.5|08:33:01',
+'LOT-20261021-075|VB-311|裂纹|待复核|87.9|08:33:43',
+'LOT-20261021-076|FL-102|尺寸超差|报废|74.2|08:34:26',
+'LOT-20261021-077|BK-207|划痕|合格|95.1|08:35:08',
+'LOT-20261021-078|VB-311|砂眼|待复核|90.6|08:35:51',
+'LOT-20261021-079|FL-102|裂纹|返检|84.4|08:36:33',
+'LOT-20261021-080|BK-207|尺寸超差|待复核|89.9|08:37:16',
+'LOT-20261021-081|VB-311|划痕|合格|97.3|08:37:58',
+'LOT-20261021-082|FL-102|砂眼|待复核|92.7|08:38:41',
+'LOT-20261021-083|BK-207|裂纹|合格|96.3|08:39:23',
+'LOT-20261021-084|VB-311|尺寸超差|待复核|88.1|08:40:06',
+'LOT-20261021-085|FL-102|划痕|报废|76.8|08:40:48',
+'LOT-20261021-086|BK-207|砂眼|待复核|91.9|08:41:31',
+'LOT-20261021-087|VB-311|裂纹|合格|95.5|08:42:13',
+'LOT-20261021-088|FL-102|尺寸超差|待复核|89.5|08:42:56'
+];
+
+/* 各图号的缺陷框坐标池（600×400 视图坐标） */
+var POOL = {
+'FL-102':[
+{c:'划痕',x:336,y:236,w:96,h:26,p:93.2},
+{c:'砂眼',x:214,y:118,w:34,h:30,p:88.5},
+{c:'裂纹',x:208,y:268,w:70,h:22,p:84.1},
+{c:'尺寸超差',x:398,y:156,w:46,h:88,p:81.6},
+{c:'划痕',x:244,y:300,w:84,h:24,p:95.1},
+{c:'砂眼',x:168,y:190,w:36,h:32,p:79.4}
+],
+'BK-207':[
+{c:'划痕',x:210,y:118,w:120,h:24,p:92.8},
+{c:'砂眼',x:366,y:122,w:30,h:28,p:86.9},
+{c:'裂纹',x:296,y:190,w:26,h:86,p:83.6},
+{c:'尺寸超差',x:330,y:176,w:44,h:60,p:80.2},
+{c:'划痕',x:190,y:250,w:96,h:26,p:94.6},
+{c:'砂眼',x:200,y:254,w:30,h:26,p:77.8}
+],
+'VB-311':[
+{c:'划痕',x:176,y:148,w:128,h:26,p:91.9},
+{c:'砂眼',x:276,y:182,w:32,h:30,p:87.3},
+{c:'裂纹',x:268,y:96,w:30,h:44,p:82.7},
+{c:'尺寸超差',x:392,y:158,w:42,h:62,p:80.9},
+{c:'划痕',x:200,y:228,w:110,h:24,p:95.4},
+{c:'砂眼',x:130,y:174,w:26,h:28,p:78.6}
+]
+};
+
+function deriveDefects(idx, part, item){
+var pool = POOL[part], n = 2 + (idx % 3), out = [];
+for(var i = 0; i < n; i++){
+var b = pool[(idx + i * 2) % pool.length];
+var jitter = ((idx * 13 + i * 29) % 70) / 10;
+var conf = Math.min(99.4, Math.max(61.5, b.p - jitter));
+out.push({cat: i === 0 ? item : b.c, x:b.x, y:b.y, w:b.w, h:b.h, conf: Math.round(conf * 10) / 10});
+}
+return out;
+}
+
+var records = SEED.map(function(row, i){
+var f = row.split('|');
+var rec = {
+id:'R' + String(i + 1),
+lot:f[0], part:f[1], partName:PART_NAME[f[1]], item:f[2], judge:f[3],
+conf:Number(f[4]), time:f[5], station:'C-0' + ((i % 6) + 1),
+cats:[], note:'', reviewer:'', reviewTime:''
+};
+rec.defects = deriveDefects(i, rec.part, rec.item);
+return rec;
+});
+records.sort(function(a, b){ return a.time < b.time ? 1 : a.time > b.time ? -1 : 0; });
+
+/* ============ 报告 / 参数 / 设备 ============ */
+var REPORTS = [
+{id:'RP-20261021-01',part:'FL-102',range:'LOT-20261021-001 ~ 014',count:14,pass:92.9,reviewer:'白琳',approve:'罗成',time:'2026-10-21 08:12',status:'已归档'},
+{id:'RP-20261021-02',part:'BK-207',range:'LOT-20261021-015 ~ 028',count:14,pass:85.7,reviewer:'白琳',approve:'罗成',time:'2026-10-21 08:21',status:'已归档'},
+{id:'RP-20261021-03',part:'VB-311',range:'LOT-20261021-029 ~ 041',count:13,pass:76.9,reviewer:'白琳',approve:'罗成',time:'2026-10-21 08:30',status:'待签发'},
+{id:'RP-20261021-04',part:'FL-102',range:'LOT-20261021-042 ~ 053',count:12,pass:91.7,reviewer:'白琳',approve:'罗成',time:'2026-10-21 08:38',status:'待签发'},
+{id:'RP-20261021-05',part:'BK-207',range:'LOT-20261021-054 ~ 066',count:13,pass:84.6,reviewer:'白琳',approve:'罗成',time:'2026-10-21 08:46',status:'待签发'},
+{id:'RP-20261021-06',part:'VB-311',range:'LOT-20261021-067 ~ 079',count:13,pass:78.4,reviewer:'白琳',approve:'罗成',time:'2026-10-21 08:54',status:'已签发'},
+{id:'RP-20261020-51',part:'FL-102',range:'LOT-20261020-201 ~ 214',count:14,pass:93.6,reviewer:'白琳',approve:'罗成',time:'2026-10-20 19:38',status:'已归档'},
+{id:'RP-20261020-52',part:'BK-207',range:'LOT-20261020-215 ~ 227',count:13,pass:86.2,reviewer:'白琳',approve:'罗成',time:'2026-10-20 19:52',status:'已归档'},
+];
+
+var PARAM_DEFS = [
+{k:'confMin',label:'置信度下限',unit:'%',min:60,max:99,step:0.5,def:85,hint:'低于该值的判定自动转人工复核'},
+{k:'tolMm',label:'尺寸公差上限',unit:'mm',min:0.02,max:1.00,step:0.01,def:0.15,hint:'外径与孔位的允收偏差'},
+{k:'scratchMm',label:'划痕长度上限',unit:'mm',min:0.2,max:20,step:0.1,def:4.5,hint:'单条划痕连续长度上限'},
+{k:'poreMm',label:'砂眼直径上限',unit:'mm',min:0.1,max:5,step:0.1,def:0.8,hint:'单个砂眼最大等效直径'},
+{k:'crackLevel',label:'裂纹灵敏度等级',unit:'级',min:1,max:5,step:1,def:4,hint:'等级越高越易触发裂纹复判'},
+{k:'grayDiff',label:'灰度对比阈值',unit:'',min:5,max:80,step:1,def:26,hint:'缺陷区与基准面的灰度落差'},
+{k:'maxDefects',label:'单图最大缺陷数',unit:'处',min:1,max:20,step:1,def:8,hint:'超过该数量直接转返检'},
+{k:'reviewSla',label:'复核超时时长',unit:'min',min:2,max:120,step:1,def:15,hint:'超时记录在队列中置顶提醒'},
+{k:'alarmRun',label:'连续报警阈值',unit:'件',min:1,max:30,step:1,def:6,hint:'同工位连续报警触发停线提示'},
+{k:'lightRef',label:'光源亮度基准',unit:'%',min:20,max:100,step:1,def:68,hint:'环形光源的基准亮度值'},
+{k:'exposureUs',label:'曝光时间',unit:'μs',min:200,max:20000,step:50,def:1600,hint:'高反光零件建议 1500 ~ 1800'},
+{k:'rejLimit',label:'连续拒收上限',unit:'件',min:1,max:50,step:1,def:10,hint:'达到上限需质量主管确认放行'}
+];
+
+var DEVICES = [
+{id:'VC-C01',name:'相机 C-01',type:'相机',model:'CJ-500M · 500 万像素',cell:'一模 上料工位',rate:'24 fps',hb:'08:41:02',status:'在线'},
+{id:'VC-C02',name:'相机 C-02',type:'相机',model:'CJ-500M · 500 万像素',cell:'一模 侧面工位',rate:'24 fps',hb:'08:41:03',status:'在线'},
+{id:'VC-C03',name:'相机 C-03',type:'相机',model:'CJ-1200M · 1200 万像素',cell:'二模 上料工位',rate:'18 fps',hb:'08:40:59',status:'维护中'},
+{id:'VC-C04',name:'相机 C-04',type:'相机',model:'CJ-1200M · 1200 万像素',cell:'二模 底面工位',rate:'18 fps',hb:'08:41:01',status:'在线'},
+{id:'VC-C05',name:'相机 C-05',type:'相机',model:'CJ-500M · 500 万像素',cell:'三模 内孔工位',rate:'24 fps',hb:'08:38:47',status:'离线'},
+{id:'VC-C06',name:'相机 C-06',type:'相机',model:'CJ-500M · 500 万像素',cell:'三模 出料工位',rate:'24 fps',hb:'08:41:04',status:'在线'},
+{id:'LT-L01',name:'光源 L-01',type:'光源',model:'环形白光 · 120 mm',cell:'一模 上料工位',rate:'亮度 68%',hb:'08:41:02',status:'在线'},
+{id:'LT-L02',name:'光源 L-02',type:'光源',model:'条形红光 · 240 mm',cell:'二模 底面工位',rate:'亮度 55%',hb:'08:41:00',status:'在线'},
+{id:'LT-L03',name:'光源 L-03',type:'光源',model:'环形成均AI 标定光源 · 90 mm',cell:'三模 内孔工位',rate:'亮度 0%',hb:'08:36:11',status:'离线'}
+];
+
+/* ============ 状态 ============ */
+var state = {
+module:'workbench',
+qFilter:{judge:'全部', part:'全部', kw:''},
+tFilter:{judge:'全部', part:'全部', kw:''},
+rFilter:{status:'全部'},
+curId:null,
+pick:{judge:null, cats:[], note:''},
+activeDefect:-1,
+reviewCount:0,
+injSeq:89,
+paramRev:3,
+paramSavedAt:'2026-10-21 07:55',
+devices: DEVICES.map(function(d){ return Object.assign({}, d); }),
+logs:[
+{time:'2026-10-21 07:55', user:'白琳', text:'曝光时间由 1800 μs 调整为 1600 μs，抑制高反光过曝'},
+{time:'2026-10-20 19:42', user:'罗成', text:'置信度下限由 82% 调整至 85%，收紧人工复核入口'}
+]
+};
+
+/* ============ 小工具 ============ */
+function $(sel){ return document.querySelector(sel); }
+function esc(s){
+return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function(c){
+return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+});
+}
+function badgeCls(j){
+if(j === '合格') return 'b-ok';
+if(j === '返检') return 'b-back';
+if(j === '报废') return 'b-bad';
+return 'b-wait';
+}
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+function nowTime(){
+var d = new Date();
+return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+}
+function nowStamp(){
+var d = new Date();
+return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+function toast(msg, kind){
+var root = $('#toast-root');
+var el = document.createElement('div');
+el.className = 'toast' + (kind ? ' ' + kind : '');
+el.textContent = msg;
+root.appendChild(el);
+setTimeout(function(){
+el.style.opacity = '0';
+el.style.transform = 'translateY(6px)';
+setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 260);
+}, 2800);
+}
+function current(){ 
+for(var i = 0; i < records.length; i++){ if(records[i].id === state.curId) return records[i]; }
+return null;
+}
+
+/* ============ 缺陷标注图 ============ */
+function holes(cx, cy, r, n, hr){
+var s = '';
+for(var i = 0; i < n; i++){
+var a = -Math.PI / 2 + i * 2 * Math.PI / n;
+s += '<circle cx="' + (cx + Math.cos(a) * r).toFixed(1) + '" cy="' + (cy + Math.sin(a) * r).toFixed(1) +
+'" r="' + hr + '" fill="#15181d" stroke="#4a5563" stroke-width="2"/>';
+}
+return s;
+}
+function partArt(part){
+if(part === 'FL-102'){
+return '<g>' +
+'<circle cx="300" cy="200" r="134" fill="#2a3039" stroke="#4a5563" stroke-width="3"/>' +
+'<circle cx="300" cy="200" r="120" fill="none" stroke="#3a4450" stroke-width="1" stroke-dasharray="7 7"/>' +
+'<circle cx="300" cy="200" r="54" fill="#15181d" stroke="#4a5563" stroke-width="3"/>' +
+holes(300,200,92,6,14) +
+'<path d="M300 146 V124 M356 200 H376 M244 200 H224 M300 254 V276" stroke="#3f4a58" stroke-width="3"/>' +
+'<path d="M300 66 V96" stroke="#3f4a58" stroke-width="4"/>' +
+'</g>';
+}
+if(part === 'BK-207'){
+return '<g>' +
+'<path d="M168 104 H432 V170 H370 V308 H168 Z" fill="#2a3039" stroke="#4a5563" stroke-width="3" stroke-linejoin="round"/>' +
+'<path d="M370 170 V214 H414 V262 H370" fill="none" stroke="#3f4a58" stroke-width="2" stroke-dasharray="6 5"/>' +
+'<circle cx="212" cy="138" r="14" fill="#15181d" stroke="#4a5563" stroke-width="2"/>' +
+'<circle cx="388" cy="138" r="14" fill="#15181d" stroke="#4a5563" stroke-width="2"/>' +
+'<circle cx="212" cy="266" r="14" fill="#15181d" stroke="#4a5563" stroke-width="2"/>' +
+'<circle cx="322" cy="240" r="14" fill="#15181d" stroke="#4a5563" stroke-width="2"/>' +
+'<path d="M168 192 H360" stroke="#3a4450" stroke-width="1" stroke-dasharray="5 6"/>' +
+'</g>';
+}
+return '<g>' +
+'<rect x="150" y="126" width="300" height="148" rx="16" fill="#2a3039" stroke="#4a5563" stroke-width="3"/>' +
+'<rect x="118" y="168" width="34" height="64" rx="5" fill="#242a33" stroke="#4a5563" stroke-width="2"/>' +
+'<rect x="448" y="168" width="34" height="64" rx="5" fill="#242a33" stroke="#4a5563" stroke-width="2"/>' +
+'<rect x="282" y="82" width="36" height="44" fill="#242a33" stroke="#4a5563" stroke-width="2"/>' +
+'<circle cx="300" cy="200" r="44" fill="#15181d" stroke="#4a5563" stroke-width="2"/>' +
+'<circle cx="300" cy="200" r="20" fill="#242a33" stroke="#5b6878" stroke-width="2"/>' +
+'<path d="M182 200 H240 M360 200 H418" stroke="#3f4a58" stroke-width="3"/>' +
+'</g>';
+}
+function defectArt(defects, sel){
+var out = '';
+for(var i = 0; i < defects.length; i++){
+var d = defects[i];
+var col = d.conf >= 90 ? '#a3e635' : d.conf >= 80 ? '#f59e0b' : '#ef4444';
+var on = (i === sel);
+out += '<g class="dbox" data-di="' + i + '">' +
+'<rect x="' + d.x + '" y="' + d.y + '" width="' + d.w + '" height="' + d.h + '" rx="3" fill="' + col +
+'" fill-opacity="' + (on ? 0.17 : 0.07) + '" stroke="' + col + '" stroke-width="' + (on ? 2.6 : 1.6) +
+'" stroke-dasharray="' + (on ? '0' : '6 4') + '"/>' +
+'<rect x="' + d.x + '" y="' + (d.y - 15) + '" width="' + Math.max(64, String(d.cat).length * 12 + 40) +
+'" height="14" rx="2" fill="rgba(21,24,29,.82)"/>' +
+'<text x="' + (d.x + 4) + '" y="' + (d.y - 4) + '" fill="' + col + '" font-size="11">' +
+(i + 1) + ' ' + esc(d.cat) + ' ' + d.conf + '%</text>' +
+'</g>';
+}
+return out;
+}
+
+/* ============ 渲染：队列 ============ */
+function filteredQueue(){
+var f = state.qFilter, kw = f.kw.trim().toUpperCase();
+return records.filter(function(r){
+if(f.judge !== '全部' && r.judge !== f.judge) return false;
+if(f.part !== '全部' && r.part !== f.part) return false;
+if(kw && r.lot.toUpperCase().indexOf(kw) < 0 && r.part.toUpperCase().indexOf(kw) < 0) return false;
+return true;
+});
+}
+function renderQueue(){
+var list = filteredQueue();
+var pending = records.filter(function(r){ return r.judge === '待复核'; }).length;
+$('#queueCount').textContent = '待复核 ' + pending + ' · 本页 ' + list.length;
+var body = $('#queueBody');
+if(!list.length){
+body.innerHTML = '<div class="empty">当前筛选条件下没有记录，<br>请调整判定或图号筛选。</div>';
+return;
+}
+body.innerHTML = list.map(function(r){
+return '<div class="q-item' + (r.id === state.curId ? ' on' : '') + '" data-id="' + r.id + '">' +
+'<div class="q-top"><span class="q-lot">' + esc(r.lot) + '</span>' +
+'<span class="badge ' + badgeCls(r.judge) + '">' + r.judge + '</span></div>' +
+'<div class="q-sub">' + esc(r.part) + ' · ' + esc(r.partName) + ' · ' + esc(r.item) + '</div>' +
+'<div class="q-meta"><span>' + r.conf.toFixed(1) + '%</span><span>' + r.station + '</span><span>' + r.time + '</span></div>' +
+'</div>';
+}).join('');
+}
+
+/* ============ 渲染：中央图像 ============ */
+function renderCenter(){
+var r = current();
+var head = $('#centerHead');
+var svg = $('#centerSvg');
+if(!r){
+head.innerHTML = '<span class="dim">队列中暂未选择记录</span>';
+svg.innerHTML = '';
+$('#centerMeta').innerHTML = '';
+$('#centerFoot').innerHTML = '';
+return;
+}
+head.innerHTML = '<div class="ch-main"><span class="lot-tag">' + esc(r.lot) + '</span>' +
+'<span class="dim">' + esc(r.part) + ' · ' + esc(r.partName) + '</span>' +
+'<span class="badge ' + badgeCls(r.judge) + '">' + r.judge + '</span></div>' +
+'<div class="ch-right"><span>检测项</span><b>' + esc(r.item) + '</b>' +
+'<span>AI 置信度</span><b>' + r.conf.toFixed(1) + '%</b>' +
+'<span>工位</span><b>' + r.station + '</b>' +
+'<span>上件</span><b>' + r.time + '</b></div>';
+svg.innerHTML = partArt(r.part) + defectArt(r.defects, state.activeDefect);
+var cm = {};
+r.defects.forEach(function(d){ cm[d.cat] = (cm[d.cat] || 0) + 1; });
+var meta = Object.keys(cm).map(function(k){
+return '<span class="cm-chip">' + esc(k) + ' ×' + cm[k] + '</span>';
+}).join('');
+$('#centerMeta').innerHTML = meta + '<span class="cm-chip">标注 ' + r.defects.length + ' 处</span>';
+$('#centerFoot').innerHTML = '<span>点击图像上的缺陷框查看类别、置信度与处置建议</span>' +
+'<span><kbd>A</kbd> 合格并提交 <kbd>R</kbd> 返检并提交 <kbd>S</kbd> 报废并提交</span>';
+}
+
+/* ============ 渲染：判定面板 ============ */
+function renderJudge(){
+var host = $('#judgePanel');
+var r = current();
+var pending = records.filter(function(x){ return x.judge === '待复核'; }).length;
+if(!r){
+host.innerHTML = '<div class="p-head"><b>复核判定</b></div>' +
+'<div class="empty">左侧队列中选择一条记录即可开始复核。<br>队列由成均AI 检测引擎实时推送。</div>';
+return;
+}
+var done = r.judge !== '待复核';
+var btns = [
+{j:'合格',cls:'ok',key:'A',hint:'外观与尺寸在允收界线内'},
+{j:'返检',cls:'back',key:'R',hint:'转入返检工位复测后再判定'},
+{j:'报废',cls:'bad',key:'S',hint:'超出允收界线，隔离处置'}
+].map(function(b){
+return '<button class="jbtn ' + b.cls + (state.pick.judge === b.j ? ' on' : '') + '" data-judge="' + b.j + '"' +
+(done ? ' disabled' : '') + '><span class="jl">' + b.j + '</span>' +
+'<span class="jh">' + b.hint + '</span><kbd>' + b.key + '</kbd></button>';
+}).join('');
+
+host.innerHTML = '<div class="p-head"><b>复核判定</b><span class="badge ' + badgeCls(r.judge) + '">' + r.judge + '</span></div>' +
+'<div class="judge-body">' +
+'<div class="info-grid">' +
+'<div><span>批次号</span><b class="mono">' + esc(r.lot) + '</b></div>' +
+'<div><span>图号</span><b class="mono">' + esc(r.part) + '</b></div>' +
+'<div><span>零件名称</span><b>' + esc(r.partName) + '</b></div>' +
+'<div><span>检测项</span><b>' + esc(r.item) + '</b></div>' +
+'<div><span>AI 置信度</span><b class="mono">' + r.conf.toFixed(1) + '%</b></div>' +
+'<div><span>标注缺陷</span><b class="mono">' + r.defects.length + ' 处</b></div>' +
+'<div><span>上件时间</span><b class="mono">' + r.time + '</b></div>' +
+'<div><span>采集工位</span><b class="mono">' + r.station + '</b></div>' +
+'</div>' +
+(done ? '<div class="note-done">该记录已完成复核：' + r.judge + ' · 复核人 ' + esc(r.reviewer || '白琳') +
+' · ' + esc(r.reviewTime || '') + '</div>' : '') +
+'<div class="blk-title">判定结果</div>' +
+'<div class="jbtns">' + btns + '</div>' +
+'<div class="blk-title">缺陷类别（可多选）</div>' +
+'<div class="chips" id="catChips">' + CATS.map(function(c){
+return '<span class="chip' + (state.pick.cats.indexOf(c) >= 0 ? ' on' : '') + '" data-cat="' + c + '">' + c + '</span>';
+}).join('') + '</div>' +
+'<div class="blk-title">复核备注</div>' +
+'<textarea id="noteInput" rows="3" placeholder="填写复核说明、复测结论或处置去向"' + (done ? ' disabled' : '') + '>' +
+esc(state.pick.note) + '</textarea>' +
+'<button class="submit" id="submitBtn"' + (done ? ' disabled' : '') + '>提交复核并加载下一张</button>' +
+'<div class="judge-foot">' +
+'<span>快捷键：A 合格 · R 返检 · S 报废，选择后立即提交</span>' +
+'<span class="mono">本班已复核 ' + state.reviewCount + ' 条 · 队列待复核 ' + pending + ' 条</span>' +
+'</div>' +
+'</div>';
+}
+
+/* ============ 渲染：检测任务 ============ */
+function filteredTasks(){
+var f = state.tFilter, kw = f.kw.trim().toUpperCase();
+return records.filter(function(r){
+if(f.judge !== '全部' && r.judge !== f.judge) return false;
+if(f.part !== '全部' && r.part !== f.part) return false;
+if(kw){
+var hay = (r.lot + ' ' + r.part + ' ' + r.partName + ' ' + r.item).toUpperCase();
+if(hay.indexOf(kw) < 0) return false;
+}
+return true;
+});
+}
+function renderTasks(){
+var list = filteredTasks();
+$('#taskCount').textContent = '共 ' + records.length + ' 条记录 · 当前筛选 ' + list.length + ' 条';
+var rows = $('#taskRows');
+if(!list.length){
+rows.innerHTML = '<tr><td colspan="9"><div class="empty">没有符合条件的检测记录。</div></td></tr>';
+return;
+}
+rows.innerHTML = list.map(function(r){
+return '<tr data-id="' + r.id + '">' +
+'<td class="mono">' + esc(r.lot) + '</td>' +
+'<td class="mono">' + esc(r.part) + '</td>' +
+'<td>' + esc(r.partName) + '</td>' +
+'<td>' + esc(r.item) + '</td>' +
+'<td class="mono">' + r.conf.toFixed(1) + '%</td>' +
+'<td><span class="badge ' + badgeCls(r.judge) + '">' + r.judge + '</span></td>' +
+'<td class="mono">' + r.station + '</td>' +
+'<td class="mono">' + r.time + '</td>' +
+'<td>' + (r.reviewer ? esc(r.reviewer) : '<span class="dim">未复核</span>') + '</td>' +
+'</tr>';
+}).join('');
+}
+
+/* ============ 渲染：检测报告 ============ */
+function filteredReports(){
+var st = state.rFilter.status;
+return REPORTS.filter(function(r){ return st === '全部' || r.status === st; });
+}
+function renderReports(){
+var list = filteredReports();
+$('#reportCount').textContent = '共 ' + REPORTS.length + ' 份 · 当前筛选 ' + list.length + ' 份';
+var host = $('#reportList');
+if(!list.length){
+host.innerHTML = '<div class="empty">该状态下暂无报告。</div>';
+return;
+}
+host.innerHTML = list.map(function(r){
+var cls = r.status === '已归档' ? 'b-wait' : r.status === '已签发' ? 'b-ok' : 'b-back';
+return '<div class="rep-row">' +
+'<div style="min-width:0">' +
+'<div class="rep-id">' + esc(r.id) + ' <span class="badge ' + cls + '">' + r.status + '</span></div>' +
+'<div class="q-sub">图号 ' + esc(r.part) + ' · ' + esc(PART_NAME[r.part]) + ' · 检测 ' + r.count + ' 件 · 合格率 ' + r.pass + '%</div>' +
+'<div class="q-sub mono">' + esc(r.range) + ' · 复核 ' + esc(r.reviewer) + ' · 签发 ' + esc(r.approve) + ' · ' + esc(r.time) + '</div>' +
+'</div>' +
+'<div class="rep-act">' +
+'<button class="btn" data-rep="' + r.id + '">打印视图</button>' +
+'</div>' +
+'</div>';
+}).join('');
+}
+function reportRecords(rep){
+var hit = records.filter(function(r){ return r.part === rep.part; });
+return hit.slice(0, Math.min(rep.count, hit.length));
+}
+function openReport(rep){
+var rows = reportRecords(rep);
+var body = rows.map(function(r){
+return '<tr><td class="mono">' + esc(r.lot) + '</td><td class="mono">' + esc(r.part) + '</td>' +
+'<td>' + esc(r.partName) + '</td><td>' + esc(r.item) + '</td><td class="mono">' + r.conf.toFixed(1) + '%</td>' +
+'<td>' + r.judge + '</td><td class="mono">' + r.time + '</td><td>' + (r.reviewer ? esc(r.reviewer) : '白琳') + '</td></tr>';
+}).join('');
+var html = '<div class="modal-head"><b>检测报告 · ' + esc(rep.id) + '</b>' +
+'<span class="dim" style="font-size:11.5px">成均AI 视觉全检 · 打印视图</span></div>' +
+'<div class="modal-body">' +
+'<div class="print-doc">' +
+'<h1>汽配零部件视觉全检复核报告</h1>' +
+'<div class="p-sub">东升汽配 · 二车间视觉全检线 · 成均AI 检测引擎 v4.2 输出</div>' +
+'<div class="p-grid">' +
+'<div><span>报告编号</span><br><b>' + esc(rep.id) + '</b></div>' +
+'<div><span>图号 / 零件</span><br><b>' + esc(rep.part) + ' · ' + esc(PART_NAME[rep.part]) + '</b></div>' +
+'<div><span>批次范围</span><br><b>' + esc(rep.range) + '</b></div>' +
+'<div><span>检测数量</span><br><b>' + rep.count + ' 件</b></div>' +
+'<div><span>一次合格率</span><br><b>' + rep.pass + '%</b></div>' +
+'<div><span>报告状态</span><br><b>' + rep.status + '</b></div>' +
+'<div><span>质检员</span><br><b>' + esc(rep.reviewer) + '</b></div>' +
+'<div><span>质量主管</span><br><b>' + esc(rep.approve) + '</b></div>' +
+'<div><span>生成时间</span><br><b>' + esc(rep.time) + '</b></div>' +
+'</div>' +
+'<table><thead><tr><th>批次号</th><th>图号</th><th>零件</th><th>检测项</th><th>置信度</th><th>判定</th><th>上件时间</th><th>复核人</th></tr></thead>' +
+'<tbody>' + body + '</tbody></table>' +
+'<div class="p-sign"><span>质检员签字：' + esc(rep.reviewer) + '</span>' +
+'<span>质量主管签字：' + esc(rep.approve) + '</span><span>日期：2026-10-21</span></div>' +
+'<div class="p-foot">本报告由成均AI 视觉全检系统按批次自动汇总生成，判定结论需经质检员人机复核确认后生效。</div>' +
+'</div>' +
+'</div>' +
+'<div class="modal-acts">' +
+'<button class="btn ghost" data-mact="close">关闭</button>' +
+'<button class="btn primary" data-mact="print">打印</button>' +
+'</div>';
+openModal(html);
+}
+
+/* ============ 渲染：参数配置 ============ */
+function renderParamForm(){
+var host = $('#paramForm');
+host.innerHTML = PARAM_DEFS.map(function(d){
+return '<div class="field">' +
+'<label>' + d.label + '</label>' +
+'<div class="inp"><input type="number" data-pk="' + d.k + '" value="' + d.def + '" step="' + d.step +
+'" min="' + d.min + '" max="' + d.max + '"><span class="unit">' + (d.unit || '') + '</span></div>' +
+'<div class="err" data-pe="' + d.k + '"></div>' +
+'<div class="hint">' + d.hint + ' · 允许 ' + d.min + ' ~ ' + d.max + '</div>' +
+'</div>';
+}).join('');
+}
+function renderParamSide(){
+$('#paramVer').textContent = 'v4.2.' + state.paramRev;
+$('#paramTime').textContent = state.paramSavedAt;
+$('#paramLog').innerHTML = state.logs.slice(0, 6).map(function(l){
+return '<div class="log-item"><em>' + esc(l.time) + ' · ' + esc(l.user) + '</em>' + esc(l.text) + '</div>';
+}).join('');
+}
+function saveParams(){
+var ok = true, vals = {}, changed = [];
+PARAM_DEFS.forEach(function(d){
+var input = document.querySelector('[data-pk="' + d.k + '"]');
+var err = document.querySelector('[data-pe="' + d.k + '"]');
+var raw = input.value.trim(), v = Number(raw), msg = '';
+if(raw === '' || isNaN(v)) msg = '请填写数值';
+else if(v < d.min || v > d.max) msg = '须在 ' + d.min + ' ~ ' + d.max + (d.unit ? ' ' + d.unit : '') + ' 之间';
+if(!msg && d.step >= 1 && Math.abs(v - Math.round(v)) > 1e-9) msg = '该参数需为整数';
+if(msg){ ok = false; err.textContent = msg; input.classList.add('bad'); }
+else { err.textContent = ''; input.classList.remove('bad'); vals[d.k] = v; if(String(v) !== String(d.def)) changed.push(d.label); }
+});
+if(!ok){ toast('参数未保存：存在超出允许范围的取值', 'warn'); return; }
+state.paramRev += 1;
+state.paramSavedAt = nowStamp();
+state.logs.unshift({
+time: state.paramSavedAt, user:'白琳',
+text:'保存并下发 ' + PARAM_DEFS.length + ' 项阈值（' + (changed.length ? '调整：' + changed.join('、') : '无取值变化，重新下发') + '）'
+});
+renderParamSide();
+toast('参数已保存并下发至成均AI 检测引擎 · 版本 v4.2.' + state.paramRev);
+}
+function resetParams(){
+PARAM_DEFS.forEach(function(d){
+var input = document.querySelector('[data-pk="' + d.k + '"]');
+var err = document.querySelector('[data-pe="' + d.k + '"]');
+input.value = d.def; input.classList.remove('bad'); err.textContent = '';
+});
+toast('已恢复为成均AI 推荐阈值，尚未保存', 'warn');
+}
+
+/* ============ 渲染：设备管理 ============ */
+function renderDevices(){
+var online = state.devices.filter(function(d){ return d.status === '在线'; }).length;
+$('#devCount').textContent = '共 ' + state.devices.length + ' 台设备 · 在线 ' + online +
+' · 离线 ' + state.devices.filter(function(d){ return d.status === '离线'; }).length +
+' · 维护中 ' + state.devices.filter(function(d){ return d.status === '维护中'; }).length;
+$('#deviceGrid').innerHTML = state.devices.map(function(d, i){
+var dot = d.status === '在线' ? 'on' : d.status === '维护中' ? 'mt' : 'off';
+return '<div class="dev">' +
+'<div class="dev-top"><b>' + esc(d.name) + '</b><span class="dot ' + dot + '"></span></div>' +
+'<div class="dev-model">' + esc(d.model) + '</div>' +
+'<div class="kv"><span>所属工位</span><b>' + esc(d.cell) + '</b></div>' +
+'<div class="kv"><span>' + (d.type === '相机' ? '采集帧率' : '当前参数') + '</span><b>' + esc(d.rate) + '</b></div>' +
+'<div class="kv"><span>状态</span><b>' + d.status + '</b></div>' +
+'<div class="kv"><span>最近心跳</span><b>' + esc(d.hb) + '</b></div>' +
+'<div class="dev-acts">' +
+'<button class="btn" data-dev="start" data-di="' + i + '">启动</button>' +
+'<button class="btn" data-dev="stop" data-di="' + i + '">停止</button>' +
+'<button class="btn" data-dev="maint" data-di="' + i + '">维护</button>' +
+'</div>' +
+'</div>';
+}).join('');
+}
+
+/* ============ 顶部与全局渲染 ============ */
+function renderTop(){
+var pending = records.filter(function(r){ return r.judge === '待复核'; }).length;
+var ok = records.filter(function(r){ return r.judge === '合格'; }).length;
+$('#topPending').textContent = '待复核 ' + pending + ' · 合格 ' + ok;
+}
+function renderAll(){
+renderQueue();
+renderCenter();
+renderJudge();
+renderTasks();
+renderTop();
+}
+
+/* ============ 复核提交 ============ */
+function nextPending(excludeId){
+var list = filteredQueue();
+for(var i = 0; i < list.length; i++){
+if(list[i].judge === '待复核' && list[i].id !== excludeId) return list[i];
+}
+for(var j = 0; j < records.length; j++){
+if(records[j].judge === '待复核' && records[j].id !== excludeId) return records[j];
+}
+return null;
+}
+function commitJudge(){
+var r = current();
+if(!r){ toast('请先在队列中选择一条记录', 'warn'); return; }
+if(r.judge !== '待复核'){ toast('该记录已完成复核，无需重复提交', 'warn'); return; }
+if(!state.pick.judge){ toast('请先选择判定结果：合格 / 返检 / 报废', 'warn'); return; }
+var prev = r.judge;
+r.judge = state.pick.judge;
+r.reviewer = '白琳';
+r.reviewTime = nowTime();
+r.cats = state.pick.cats.slice();
+r.note = state.pick.note;
+state.reviewCount += 1;
+hideDefectPop();
+toast(r.lot + ' 复核完成：' + prev + ' → ' + r.judge + '，已自动加载下一条', 'ok');
+var nxt = nextPending(r.id);
+state.pick = {judge:null, cats:[], note:''};
+state.activeDefect = -1;
+if(nxt){ state.curId = nxt.id; }
+renderAll();
+if(!nxt){
+toast('当前筛选范围内已无待复核记录', 'warn');
+}
+}
+function quickJudge(j){
+var r = current();
+if(!r){ toast('请先在队列中选择一条记录', 'warn'); return; }
+if(r.judge !== '待复核'){ toast('该记录已完成复核', 'warn'); return; }
+state.pick.judge = j;
+commitJudge();
+}
+
+/* ============ 缺陷浮层 ============ */
+function adviceOf(conf){
+if(conf >= 90) return {j:'合格', t:'置信度 90% 以上且缺陷尺寸处于公差带内，建议直接放行'};
+if(conf >= 80) return {j:'返检', t:'置信度位于 80% ~ 90% 区间，建议转返检工位人工复测'};
+return {j:'报废', t:'置信度低于 80% 且超差明显，建议隔离并按报废流程处置'};
+}
+function showDefectPop(x, y){
+var r = current();
+if(!r || state.activeDefect < 0) return;
+var d = r.defects[state.activeDefect];
+var adv = adviceOf(d.conf);
+var pop = $('#defectPop');
+pop.innerHTML = '<div class="dpop-top"><span>缺陷详情 · 第 ' + (state.activeDefect + 1) + ' 处</span>' +
+'<span class="badge ' + (d.conf >= 90 ? 'b-ok' : d.conf >= 80 ? 'b-back' : 'b-bad') + '">' + d.conf + '%</span></div>' +
+'<div class="dpop-body">' +
+'<div class="row"><span>缺陷类别</span><b>' + esc(d.cat) + '</b></div>' +
+'<div class="row"><span>AI 置信度</span><b>' + d.conf + '%</b></div>' +
+'<div class="row"><span>标注位置</span><b class="mono">x ' + d.x + ' · y ' + d.y + '</b></div>' +
+'<div class="row"><span>标注尺寸</span><b class="mono">' + d.w + ' × ' + d.h + ' px</b></div>' +
+'<div class="row"><span>识别引擎</span><b>成均AI CV-3</b></div>' +
+'<div class="dpop-adv">建议：' + adv.t + '</div>' +
+'</div>' +
+'<div class="dpop-acts">' +
+'<button class="btn" data-dp="cat">采纳该类别</button>' +
+'<button class="btn primary" data-dp="judge">按建议判定</button>' +
+'<button class="btn ghost" data-dp="close">关闭</button>' +
+'</div>';
+pop.classList.add('open');
+var w = 248, h = pop.offsetHeight || 230;
+var left = Math.min(window.innerWidth - w - 10, Math.max(10, x + 14));
+var top = Math.min(window.innerHeight - h - 10, Math.max(10, y - 10));
+pop.style.left = left + 'px';
+pop.style.top = top + 'px';
+}
+function hideDefectPop(){
+var pop = $('#defectPop');
+pop.classList.remove('open');
+pop.innerHTML = '';
+}
+
+/* ============ 弹窗 ============ */
+function openModal(html){
+var root = $('#modal-root');
+root.innerHTML = '<div class="modal-card">' + html + '</div>';
+root.classList.add('open');
+}
+function closeModal(){
+var root = $('#modal-root');
+root.classList.remove('open');
+root.innerHTML = '';
+}
+function taskDetail(id){
+var r = null;
+for(var i = 0; i < records.length; i++){ if(records[i].id === id) r = records[i]; }
+if(!r) return;
+var defRows = r.defects.map(function(d, i){
+return '<tr><td>' + (i + 1) + '</td><td>' + esc(d.cat) + '</td><td class="mono">' + d.conf + '%</td>' +
+'<td class="mono">x ' + d.x + ' / y ' + d.y + '</td><td class="mono">' + d.w + ' × ' + d.h + '</td></tr>';
+}).join('');
+var html = '<div class="modal-head"><b>检测记录详情 · ' + esc(r.lot) + '</b>' +
+'<span class="badge ' + badgeCls(r.judge) + '">' + r.judge + '</span></div>' +
+'<div class="modal-body">' +
+'<div class="info-grid" style="margin-bottom:10px">' +
+'<div><span>图号 / 零件</span><b>' + esc(r.part) + ' · ' + esc(r.partName) + '</b></div>' +
+'<div><span>检测项</span><b>' + esc(r.item) + '</b></div>' +
+'<div><span>AI 置信度</span><b class="mono">' + r.conf.toFixed(1) + '%</b></div>' +
+'<div><span>采集工位</span><b class="mono">' + r.station + '</b></div>' +
+'<div><span>上件时间</span><b class="mono">2026-10-21 ' + r.time + '</b></div>' +
+'<div><span>复核状态</span><b>' + (r.reviewer ? esc(r.reviewer) + ' · ' + esc(r.reviewTime) : '未复核') + '</b></div>' +
+'<div><span>缺陷类别</span><b>' + (r.cats && r.cats.length ? esc(r.cats.join('、')) : '未标注') + '</b></div>' +
+'<div><span>复核备注</span><b>' + (r.note ? esc(r.note) : '—') + '</b></div>' +
+'</div>' +
+'<table><thead><tr><th>序号</th><th>缺陷类别</th><th>置信度</th><th>坐标</th><th>标注尺寸</th></tr></thead>' +
+'<tbody>' + defRows + '</tbody></table>' +
+'<div class="hint" style="margin-top:8px">标注坐标基于 600 × 400 检测视图，由成均AI 检测引擎输出。</div>' +
+'</div>' +
+'<div class="modal-acts">' +
+'<button class="btn ghost" data-mact="close">关闭</button>' +
+'<button class="btn primary" data-mact="goto" data-rid="' + r.id + '">转到复核工作台</button>' +
+'</div>';
+openModal(html);
+}
+
+/* ============ 实时接收新记录 ============ */
+function injectRecord(){
+var part = PART_LIST[Math.floor(Math.random() * PART_LIST.length)];
+var item = ITEMS[Math.floor(Math.random() * ITEMS.length)];
+var conf = Math.round((78 + Math.random() * 21) * 10) / 10;
+var idx = state.injSeq++;
+var rec = {
+id:'I' + idx,
+lot:'LOT-20261021-' + String(idx).padStart(3, '0'),
+part:part, partName:PART_NAME[part], item:item, judge:'待复核', conf:conf,
+time:nowTime(), station:'C-0' + (1 + Math.floor(Math.random() * 6)),
+cats:[], note:'', reviewer:'', reviewTime:''
+};
+rec.defects = deriveDefects(idx, part, item);
+records.unshift(rec);
+if(records.length > 200) records.pop();
+if(!current()){ state.curId = rec.id; state.pick = {judge:null, cats:[], note:''}; state.activeDefect = -1; }
+renderAll();
+toast('新检测记录进入队列：' + rec.lot + ' · ' + rec.part, 'ok');
+}
+
+/* ============ 快捷键与时钟 ============ */
+function tickClock(){
+var d = new Date();
+$('#clock').textContent = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+}
+
+/* ============ 下拉框与事件绑定 ============ */
+function buildSelects(){
+function opts(values, labelFn){
+return values.map(function(v){
+return '<option value="' + v + '">' + labelFn(v) + '</option>';
+}).join('');
+}
+var judgeVals = ['全部','待复核','合格','返检','报废'];
+var partVals = ['全部'].concat(PART_LIST);
+$('#qJudge').innerHTML = opts(judgeVals, function(v){ return v === '全部' ? '判定：全部' : '判定：' + v; });
+$('#tJudge').innerHTML = opts(judgeVals, function(v){ return v === '全部' ? '判定：全部' : '判定：' + v; });
+$('#qPart').innerHTML = opts(partVals, function(v){ return v === '全部' ? '图号：全部' : v + ' ' + PART_NAME[v]; });
+$('#tPart').innerHTML = opts(partVals, function(v){ return v === '全部' ? '图号：全部' : v + ' ' + PART_NAME[v]; });
+$('#rStatus').innerHTML = opts(['全部','已归档','待签发','已签发'], function(v){
+return v === '全部' ? '状态：全部' : '状态：' + v;
+});
+}
+function setModule(mod){
+state.module = mod;
+var tabs = document.querySelectorAll('.tab');
+for(var i = 0; i < tabs.length; i++){
+tabs[i].classList.toggle('active', tabs[i].getAttribute('data-mod') === mod);
+}
+var mods = document.querySelectorAll('.mod');
+for(var j = 0; j < mods.length; j++){
+mods[j].classList.toggle('active', mods[j].id === 'mod-' + mod);
+}
+if(mod === 'tasks') renderTasks();
+if(mod === 'reports') renderReports();
+if(mod === 'params') renderParamSide();
+if(mod === 'devices') renderDevices();
+}
+function bindEvents(){
+$('#tabs').addEventListener('click', function(ev){
+var t = ev.target.closest('.tab');
+if(t) setModule(t.getAttribute('data-mod'));
+});
+
+/* 队列筛选 */
+$('#qJudge').addEventListener('change', function(){ state.qFilter.judge = this.value; renderQueue(); });
+$('#qPart').addEventListener('change', function(){ state.qFilter.part = this.value; renderQueue(); });
+$('#qKw').addEventListener('input', function(){ state.qFilter.kw = this.value; renderQueue(); });
+
+/* 队列点击切换当前图 */
+$('#queueBody').addEventListener('click', function(ev){
+var item = ev.target.closest('.q-item');
+if(!item) return;
+state.curId = item.getAttribute('data-id');
+state.pick = {judge:null, cats:[], note:''};
+state.activeDefect = -1;
+hideDefectPop();
+renderQueue();
+renderCenter();
+renderJudge();
+});
+
+/* 缺陷框点击 */
+$('#canvas').addEventListener('click', function(ev){
+var g = ev.target.closest ? ev.target.closest('.dbox') : null;
+if(!g){ hideDefectPop(); state.activeDefect = -1; return; }
+var r = current();
+if(!r) return;
+state.activeDefect = Number(g.getAttribute('data-di'));
+renderCenter();
+showDefectPop(ev.clientX, ev.clientY);
+});
+
+/* 缺陷浮层操作 */
+$('#defectPop').addEventListener('click', function(ev){
+var btn = ev.target.closest('[data-dp]');
+if(!btn) return;
+var act = btn.getAttribute('data-dp');
+var r = current();
+if(act === 'close'){ hideDefectPop(); return; }
+if(!r) return;
+var d = r.defects[state.activeDefect];
+if(!d) return;
+if(act === 'cat'){
+if(state.pick.cats.indexOf(d.cat) < 0) state.pick.cats.push(d.cat);
+renderJudge();
+toast('已把「' + d.cat + '」加入缺陷类别', 'ok');
+hideDefectPop();
+}
+if(act === 'judge'){
+state.pick.judge = adviceOf(d.conf).j;
+renderJudge();
+hideDefectPop();
+toast('已按建议选择判定：' + state.pick.judge, 'ok');
+}
+});
+
+/* 判定面板 */
+var jp = $('#judgePanel');
+jp.addEventListener('input', function(ev){
+if(ev.target && ev.target.id === 'noteInput') state.pick.note = ev.target.value;
+});
+jp.addEventListener('click', function(ev){
+var jb = ev.target.closest('[data-judge]');
+if(jb && !jb.disabled){ state.pick.judge = jb.getAttribute('data-judge'); renderJudge(); return; }
+var chip = ev.target.closest('[data-cat]');
+if(chip){
+var c = chip.getAttribute('data-cat');
+var i = state.pick.cats.indexOf(c);
+if(i >= 0) state.pick.cats.splice(i, 1); else state.pick.cats.push(c);
+renderJudge();
+return;
+}
+if(ev.target.closest('#submitBtn')) commitJudge();
+});
+
+/* 检测任务筛选与行详情 */
+$('#tKw').addEventListener('input', function(){ state.tFilter.kw = this.value; renderTasks(); });
+$('#tJudge').addEventListener('change', function(){ state.tFilter.judge = this.value; renderTasks(); });
+$('#tPart').addEventListener('change', function(){ state.tFilter.part = this.value; renderTasks(); });
+$('#tReset').addEventListener('click', function(){
+state.tFilter = {judge:'全部', part:'全部', kw:''};
+$('#tKw').value = '';
+$('#tJudge').value = '全部';
+$('#tPart').value = '全部';
+renderTasks();
+toast('已重置检测任务筛选条件', 'ok');
+});
+$('#taskRows').addEventListener('click', function(ev){
+var tr = ev.target.closest('tr');
+if(tr && tr.getAttribute('data-id')) taskDetail(tr.getAttribute('data-id'));
+});
+
+/* 报告 */
+$('#rStatus').addEventListener('change', function(){ state.rFilter.status = this.value; renderReports(); });
+$('#rRefresh').addEventListener('click', function(){ renderReports(); toast('报告签发状态已刷新', 'ok'); });
+$('#reportList').addEventListener('click', function(ev){
+var btn = ev.target.closest('[data-rep]');
+if(!btn) return;
+var id = btn.getAttribute('data-rep'), rep = null;
+for(var i = 0; i < REPORTS.length; i++){ if(REPORTS[i].id === id) rep = REPORTS[i]; }
+if(rep) openReport(rep);
+});
+
+/* 参数 */
+$('#paramSave').addEventListener('click', saveParams);
+$('#paramReset').addEventListener('click', resetParams);
+$('#paramForm').addEventListener('input', function(ev){
+var inp = ev.target;
+if(inp && inp.getAttribute('data-pk')){
+inp.classList.remove('bad');
+var err = document.querySelector('[data-pe="' + inp.getAttribute('data-pk') + '"]');
+if(err) err.textContent = '';
+}
+});
+
+/* 设备 */
+$('#deviceGrid').addEventListener('click', function(ev){
+var btn = ev.target.closest('[data-dev]');
+if(!btn) return;
+var i = Number(btn.getAttribute('data-di'));
+var act = btn.getAttribute('data-dev');
+var d = state.devices[i];
+if(!d) return;
+if(act === 'start'){
+if(d.status === '在线'){ toast(d.name + ' 已处于在线状态', 'warn'); return; }
+d.status = '在线'; d.hb = nowTime();
+if(d.type === '光源') d.rate = '亮度 68%';
+toast(d.name + ' 已启动，心跳恢复正常', 'ok');
+} else if(act === 'stop'){
+if(d.status === '离线'){ toast(d.name + ' 已处于停止状态', 'warn'); return; }
+d.status = '离线';
+if(d.type === '光源') d.rate = '亮度 0%';
+toast(d.name + ' 已停止采集，该工位记录转人工复核', 'warn');
+} else if(act === 'maint'){
+d.status = '维护中';
+toast(d.name + ' 已转入维护，检测任务将自动跳过该工位', 'warn');
+}
+renderDevices();
+});
+
+/* 弹窗按钮 */
+$('#modal-root').addEventListener('click', function(ev){
+if(ev.target === $('#modal-root')){ closeModal(); return; }
+var btn = ev.target.closest('[data-mact]');
+if(!btn) return;
+var act = btn.getAttribute('data-mact');
+if(act === 'close') closeModal();
+else if(act === 'print') window.print();
+else if(act === 'goto'){
+var rid = btn.getAttribute('data-rid');
+closeModal();
+setModule('workbench');
+state.curId = rid;
+state.pick = {judge:null, cats:[], note:''};
+state.activeDefect = -1;
+renderAll();
+toast('已切换到该记录的复核视图', 'ok');
+}
+});
+
+/* 快捷键 */
+document.addEventListener('keydown', function(ev){
+if(ev.key === 'Escape'){ closeModal(); hideDefectPop(); return; }
+var t = ev.target;
+if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+if($('#modal-root').classList.contains('open')) return;
+if(state.module !== 'workbench') return;
+var k = String(ev.key).toLowerCase();
+if(k === 'a'){ ev.preventDefault(); quickJudge('合格'); }
+else if(k === 'r'){ ev.preventDefault(); quickJudge('返检'); }
+else if(k === 's'){ ev.preventDefault(); quickJudge('报废'); }
+});
+
+window.addEventListener('resize', hideDefectPop);
+}
+
+/* ============ 启动 ============ */
+function init(){
+buildSelects();
+renderParamForm();
+var first = null;
+for(var i = 0; i < records.length; i++){
+if(records[i].judge === '待复核'){ first = records[i]; break; }
+}
+state.curId = first ? first.id : (records[0] ? records[0].id : null);
+bindEvents();
+renderAll();
+renderReports();
+renderParamSide();
+renderDevices();
+tickClock();
+setInterval(tickClock, 1000);
+setInterval(injectRecord, 11000);
+}
+init();
+})();
+</script>
+</body>
+</html>

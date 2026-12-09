@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>尾矿安全管控智能体 · 选矿厂AI智能体管控平台</title>
+<link rel="stylesheet" href="css/common.css">
+<style>
+.monitor-pt { cursor: pointer; }
+.monitor-pt text { pointer-events: none; }
+.risk-pt { cursor: pointer; }
+.legend-row { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--txt2); margin: 2px 0; }
+.legend-row .lr-c { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+</style>
+</head>
+<body>
+<div class="screen">
+
+  <!-- 顶部栏 -->
+  <div class="topbar">
+    <div class="tb-left">
+      <a class="btn-back" href="index.html"><span data-ic="back"></span>返回首页</a>
+      <div style="margin-left:10px">
+        <div class="tb-title" style="font-size:19px"><span data-ic="dam" style="color:var(--cyan);font-size:20px;margin-right:8px"></span>尾矿安全管控智能体</div>
+        <div class="tb-sub">2#尾矿库 · 多源监测 / 风险预测 / 分级告警 / 合规台账</div>
+      </div>
+    </div>
+    <div class="tb-center"><span class="page-tag">二等库 · 在线监测 18 点位 · 三级预警响应体系</span></div>
+    <div class="tb-right">
+      <span class="tb-status ok" id="tbStatus"><span class="dot ok pulse-cyan"></span>运行正常</span>
+      <div class="tb-item"><span data-ic="clock" style="font-size:16px;color:var(--cyan)"></span><span class="tb-time" data-clock>--:--:--</span></div>
+      <div class="dd" id="ddRefresh">
+        <button class="dd-btn"><span data-ic="refresh"></span><span class="dd-label">刷新 5s</span><span>▾</span></button>
+        <div class="dd-menu">
+          <div class="dd-item" data-dd-val="5s" data-act="setRefresh"><span class="dd-lb">刷新 5s</span></div>
+          <div class="dd-item" data-dd-val="10s" data-act="setRefresh"><span class="dd-lb">刷新 10s</span></div>
+          <div class="dd-item" data-dd-val="30s" data-act="setRefresh"><span class="dd-lb">刷新 30s</span></div>
+        </div>
+      </div>
+      <div class="dd" id="ddDrill">
+        <button class="dd-btn btn-warn" style="border-color:rgba(255,176,32,.5);color:var(--yellow)"><span data-ic="fire"></span><span class="dd-label">场景演练</span><span>▾</span></button>
+        <div class="dd-menu">
+          <div class="dd-item" data-dd-val="rain" data-act="doDrill"><span class="dd-lb">暴雨场景演练</span></div>
+          <div class="dd-sep"></div>
+          <div class="dd-item" data-dd-val="report" data-act="showReport"><span class="dd-lb">生成安全日报</span></div>
+          <div class="dd-item" data-dd-val="ledger" data-act="showLedger"><span class="dd-lb">合规台账</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="body">
+    <!-- 左侧功能标签 -->
+    <div class="fn-tabs" data-tabs="panels">
+      <div class="fn-item active" data-tab="monitor"><span class="fn-ic" data-ic="monitor"></span><span class="fn-name">实时监测</span><span class="fn-en">REALTIME</span></div>
+      <div class="fn-item" data-tab="trend"><span class="fn-ic" data-ic="chart"></span><span class="fn-name">趋势分析</span><span class="fn-en">TREND</span></div>
+      <div class="fn-item" data-tab="alarms"><span class="fn-ic" data-ic="bell"></span><span class="fn-name">告警记录</span><span class="fn-en">ALARM</span></div>
+      <div class="fn-item" data-tab="config"><span class="fn-ic" data-ic="gear"></span><span class="fn-name">参数配置</span><span class="fn-en">CONFIG</span></div>
+      <div class="fn-card fn-foot">
+        <div style="font-weight:700;color:var(--cyan);margin-bottom:5px"><span data-ic="chip" style="margin-right:6px"></span>智能体状态</div>
+        <div class="fc-row"><span>监测链路</span><b class="hl-green">18/18 在线</b></div>
+        <div class="fc-row"><span>位移预测精度</span><b>91.4%</b></div>
+        <div class="fc-row"><span>今日监测记录</span><b>12 条</b></div>
+        <div class="fc-row"><span>本次会话</span><b>8.2 h</b></div>
+      </div>
+    </div>
+
+    <!-- 中部主区 -->
+    <div class="main" id="panels">
+      <!-- ===== 实时监测 ===== -->
+      <div class="tab-panel active" data-panel="monitor">
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <div class="kpi-label">坝体最大水平位移 <span class="kpi-unit">安全阈值 3mm/日</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kDisp">1.2</span><span class="unit">mm/日</span></div>
+            <div class="kpi-foot"><span class="delta flat">◆ 稳定</span><span class="kpi-sub">实测日均值 · 8 个测点</span></div>
+          </div>
+          <div class="kpi-card c-green">
+            <div class="kpi-label">浸润线埋深 <span class="kpi-unit">安全阈值 ≥5m</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kPhreatic">8.5</span><span class="unit">m</span></div>
+            <div class="kpi-foot"><span class="delta up">▲ +0.3m</span><span class="kpi-sub">较昨日 · 埋深越大越安全</span></div>
+          </div>
+          <div class="kpi-card c-warn">
+            <div class="kpi-label">库水位 <span class="kpi-unit">警戒水位 1256.0m</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kLevel">1254.6</span><span class="unit">m</span></div>
+            <div class="kpi-foot"><span class="delta flat" id="kLevelDelta">◆ 正常</span><span class="kpi-sub">距警戒线 1.4m</span></div>
+          </div>
+          <div class="kpi-card c-purple">
+            <div class="kpi-label">坝体渗流量 <span class="kpi-unit">安全阈值 0.8 L/s</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kSeep">0.42</span><span class="unit">L/s</span></div>
+            <div class="kpi-foot"><span class="delta flat">◆ 正常</span><span class="kpi-sub">渗透水质清澈无浑浊</span></div>
+          </div>
+        </div>
+
+        <!-- 尾矿库平面示意 -->
+        <div class="panel" style="flex:1.1;min-height:0">
+          <div class="panel-hd">
+            <div class="ph-t">2#尾矿库平面示意图</div>
+            <div class="ph-r">
+              <span class="legend-row"><span class="lr-c" style="background:var(--cyan)"></span>位移监测点</span>
+              <span class="legend-row"><span class="lr-c" style="background:var(--yellow)"></span>浸润线监测点</span>
+              <span class="legend-row"><span class="lr-c" style="background:var(--red)"></span>风险点</span>
+              <span class="mut">点击监测点/风险点查看详情</span>
+            </div>
+          </div>
+          <div class="panel-bd">
+            <svg viewBox="0 0 900 330" style="width:100%;height:100%" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(41,197,255,.28)"/><stop offset="1" stop-color="rgba(41,197,255,.08)"/></linearGradient>
+                <linearGradient id="dg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16406e"/><stop offset="1" stop-color="#0b2038"/></linearGradient>
+              </defs>
+              <!-- 库区水面 -->
+              <path d="M120 150 Q 300 118 480 138 Q 640 154 780 128 L 780 96 Q 640 120 480 104 Q 300 86 120 116 Z" fill="url(#wg)" stroke="#29c5ff" stroke-width="1.2">
+                <animate attributeName="opacity" values=".85;1;.85" dur="5s" repeatCount="indefinite"/>
+              </path>
+              <path d="M180 128 Q 220 120 260 128 M340 118 Q 380 110 420 118 M520 126 Q 560 118 600 126 M660 118 Q 700 110 740 118" fill="none" stroke="rgba(41,197,255,.6)" stroke-width="1.4"/>
+              <text x="450" y="86" text-anchor="middle" fill="#29c5ff" font-size="15" font-weight="700">库 区 水 面</text>
+              <text x="450" y="106" text-anchor="middle" fill="#8fb0d6" font-size="12">库水位 1254.6 m</text>
+              <!-- 坝体 -->
+              <path d="M120 160 L 780 140 L 840 196 L 60 214 Z" fill="url(#dg2)" stroke="#2ea8ff" stroke-width="2"/>
+              <path d="M60 214 L 840 196" stroke="#29c5ff" stroke-width="2.5"/>
+              <text x="450" y="185" text-anchor="middle" fill="#d9e7ff" font-size="16" font-weight="700">初期坝 + 堆积坝（坝轴线 780m）</text>
+              <text x="450" y="206" text-anchor="middle" fill="#8fb0d6" font-size="12">坝高 62m · 坝顶高程 1258.0m</text>
+              <!-- 排水井 -->
+              <circle cx="200" cy="132" r="10" fill="none" stroke="#ffc53d" stroke-width="1.6"/>
+              <circle cx="200" cy="132" r="3" fill="#ffc53d"/>
+              <text x="200" y="122" text-anchor="middle" fill="#ffc53d" font-size="11">1#排水井</text>
+              <circle cx="640" cy="122" r="10" fill="none" stroke="#ffc53d" stroke-width="1.6"/>
+              <circle cx="640" cy="122" r="3" fill="#ffc53d"/>
+              <text x="640" y="112" text-anchor="middle" fill="#ffc53d" font-size="11">2#排水井</text>
+              <!-- 排洪隧洞 -->
+              <path d="M780 128 L 862 128 L 862 150" fill="none" stroke="#9a6bff" stroke-width="2" stroke-dasharray="6 4"/>
+              <text x="866" y="162" text-anchor="end" fill="#9a6bff" font-size="11">排洪隧洞</text>
+              <!-- 监测点 -->
+              <g class="monitor-pt" data-pt="1">
+                <circle cx="130" cy="218" r="7" fill="#0b2038" stroke="#29c5ff" stroke-width="1.6"/>
+                <text x="130" y="222" text-anchor="middle" fill="#29c5ff" font-size="8">1</text>
+              </g>
+              <g class="monitor-pt" data-pt="2">
+                <circle cx="262" cy="226" r="7" fill="#0b2038" stroke="#29c5ff" stroke-width="1.6"/>
+                <text x="262" y="230" text-anchor="middle" fill="#29c5ff" font-size="8">2</text>
+              </g>
+              <g class="monitor-pt" data-pt="3">
+                <circle cx="396" cy="234" r="7" fill="#0b2038" stroke="#ffc53d" stroke-width="1.6"/>
+                <text x="396" y="238" text-anchor="middle" fill="#ffc53d" font-size="8">3</text>
+              </g>
+              <g class="monitor-pt" data-pt="4">
+                <circle cx="530" cy="238" r="7" fill="#0b2038" stroke="#29c5ff" stroke-width="1.6"/>
+                <text x="530" y="242" text-anchor="middle" fill="#29c5ff" font-size="8">4</text>
+              </g>
+              <g class="monitor-pt" data-pt="5">
+                <circle cx="662" cy="230" r="7" fill="#0b2038" stroke="#29c5ff" stroke-width="1.6"/>
+                <text x="662" y="234" text-anchor="middle" fill="#29c5ff" font-size="8">5</text>
+              </g>
+              <g class="monitor-pt" data-pt="6">
+                <circle cx="790" cy="214" r="7" fill="#0b2038" stroke="#ffc53d" stroke-width="1.6"/>
+                <text x="790" y="218" text-anchor="middle" fill="#ffc53d" font-size="8">6</text>
+              </g>
+              <!-- 风险点 -->
+              <g class="risk-pt" data-risk="erosion">
+                <circle cx="450" cy="160" r="8" fill="none" stroke="#ff4d5e" stroke-width="2">
+                  <animate attributeName="r" values="8;13;8" dur="1.4s" repeatCount="indefinite"/>
+                  <animate attributeName="opacity" values="1;.3;1" dur="1.4s" repeatCount="indefinite"/>
+                </circle>
+                <circle cx="450" cy="160" r="3.5" fill="#ff4d5e"/>
+                <text x="450" y="148" text-anchor="middle" fill="#ff8a8a" font-size="11">坝面冲刷风险点</text>
+              </g>
+              <text x="30" y="260" fill="#5d7fa6" font-size="11">JC-01 坝体位移</text>
+              <text x="30" y="278" fill="#5d7fa6" font-size="11">JC-03/06 浸润线</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="viz-row" style="flex:1;min-height:0;gap:12px;display:flex">
+          <div class="panel">
+            <div class="panel-hd"><div class="ph-t">坝体位移趋势与AI预测</div><div class="ph-r"><span class="mut">实线实测 · 虚线预测 · 红线阈值</span></div></div>
+            <div class="panel-bd"><div class="chart" id="chDisp"></div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-hd"><div class="ph-t">浸润线埋深与库水位</div><div class="ph-r"><span class="mut">双轴 · 近14日</span></div></div>
+            <div class="panel-bd"><div class="chart" id="chPhreatic"></div></div>
+          </div>
+        </div>
+
+        <div class="detail-strip">
+          <div class="panel">
+            <div class="panel-hd"><div class="ph-t">在线监测点实时数据</div><div class="ph-r"><span class="mut" data-hd-update>更新于 刚刚</span></div></div>
+            <div class="panel-bd tbl-scroll"><div id="tblPts"></div></div>
+          </div>
+          <div class="panel" style="max-width:420px">
+            <div class="panel-hd"><div class="ph-t">巡检与处置记录</div><div class="ph-r"><span class="tag info">今日巡检 2 次</span></div></div>
+            <div class="panel-bd" style="overflow-y:auto"><div id="logPanel" style="padding:8px 10px"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 趋势分析 ===== -->
+      <div class="tab-panel" data-panel="trend">
+        <div class="viz">
+          <div class="viz-col c1">
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">坝体位移 · 近30日</div><div class="ph-r"><span class="mut">红线 = 3mm/日</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendDisp"></div></div>
+            </div>
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">渗流量 · 近30日</div><div class="ph-r"><span class="mut">红线 = 0.8 L/s</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendSeep"></div></div>
+            </div>
+          </div>
+          <div class="viz-col c1">
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">库水位 · 近30日</div><div class="ph-r"><span class="mut">警戒 1256.0m</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendLevel"></div></div>
+            </div>
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">浸润线埋深 · 近30日</div><div class="ph-r"><span class="mut">安全线 ≥5m</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendPhr"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 告警记录 ===== -->
+      <div class="tab-panel" data-panel="alarms">
+        <div class="panel" style="flex:1">
+          <div class="panel-hd"><div class="ph-t">安全风险告警记录（近30日）</div><div class="ph-r"><span class="tag err">未处置 0</span><span class="tag gray">已闭环 9</span></div></div>
+          <div class="panel-bd tbl-scroll"><div id="tblAlarms"></div></div>
+        </div>
+      </div>
+
+      <!-- ===== 参数配置 ===== -->
+      <div class="tab-panel" data-panel="config">
+        <div class="panel" style="flex:1">
+          <div class="panel-hd"><div class="ph-t">安全监测与预警参数</div><div class="ph-r"><span class="tag info">修改需安全副厂长权限</span></div></div>
+          <div class="panel-bd pad" style="overflow:auto">
+            <div class="frm" style="max-width:760px;margin:6px auto">
+              <div class="frm-row"><div class="frm-label">位移安全阈值</div><div class="frm-ctrl"><input class="inp" value="3"><div class="inp-hint">mm/日 · 超过触发橙色预警</div></div></div>
+              <div class="frm-row"><div class="frm-label">浸润线最小埋深</div><div class="frm-ctrl"><input class="inp" value="5"><div class="inp-hint">m · 低于该值触发黄色预警</div></div></div>
+              <div class="frm-row"><div class="frm-label">警戒水位</div><div class="frm-ctrl"><input class="inp" value="1256.0"><div class="inp-hint">m · 达到后启动排洪预案</div></div></div>
+              <div class="frm-row"><div class="frm-label">渗流量安全阈值</div><div class="frm-ctrl"><input class="inp" value="0.8"><div class="inp-hint">L/s · 超过或水质浑浊触发黄色预警</div></div></div>
+              <div class="frm-row"><div class="frm-label">监测采样频率</div><div class="frm-ctrl"><select class="sel"><option>位移 10分钟 · 浸润线 30分钟</option><option>位移 5分钟 · 浸润线 15分钟</option><option>位移 30分钟 · 浸润线 1小时</option></select></div></div>
+              <div class="frm-row"><div class="frm-label">AI预测周期</div><div class="frm-ctrl"><select class="sel"><option>未来 7 天（当前）</option><option>未来 3 天</option><option>未来 15 天</option></select></div></div>
+              <div class="frm-row"><div class="frm-label"></div><div class="frm-ctrl flex gap8">
+                <button class="btn btn-primary" id="btnSaveCfg"><span data-ic="check"></span>保存配置</button>
+                <button class="btn btn-ghost" id="btnResetCfg"><span data-ic="refresh"></span>恢复默认</button>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧信息面板 -->
+    <div class="side">
+      <div class="sec">
+        <div class="sec-hd"><div class="sh-t">安全风险告警</div><span class="tag ok" style="font-size:11px">蓝级运行</span></div>
+        <div class="sec-bd" id="alertList"></div>
+      </div>
+      <div class="sec" style="flex:1.15">
+        <div class="sec-hd"><div class="sh-t">巡检处置建议</div><button class="btn btn-sm btn-warn" id="btnWorkOrder">生成巡检工单</button></div>
+        <div class="sec-bd">
+          <div class="m-block" style="margin-bottom:8px">
+            <div class="mb-t"><span data-ic="right"></span>今日巡检路线（AI规划）</div>
+            <div class="mb-txt">东坝肩 → JC-01 → JC-02 → 坝面冲刷点 → JC-04 → 2#排水井 → 西坝肩，全程 <b>2.6 km</b>，预计 75 分钟。</div>
+          </div>
+          <div class="m-block" style="margin-bottom:0">
+            <div class="mb-t"><span data-ic="hand"></span>坝面冲刷处置预案</div>
+            <div class="mb-txt">1. 冲沟回填级配碎石并压实<br>2. 恢复坝面排水沟导流<br>3. 雨季加密巡检至每日 2 次</div>
+          </div>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-hd"><div class="sh-t">合规台账</div><button class="btn btn-sm btn-ghost" id="btnReport">生成日报</button></div>
+        <div class="sec-bd">
+          <div class="sum-row"><span class="sr-k">今日监测记录</span><span class="sr-v cyan">12 条</span></div>
+          <div class="sum-row"><span class="sr-k">班检记录</span><span class="sr-v cyan">2 份已上传</span></div>
+          <div class="sum-row"><span class="sr-k">月度报表</span><span class="sr-v cyan">09月已归档</span></div>
+          <div class="sum-row"><span class="sr-k">政府监管对接</span><span class="sr-v cyan">数据直报正常</span></div>
+          <div class="sum-total"><span class="st-k">合规状态</span><span class="st-v" style="font-size:16px">全部达标</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/echarts.min.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  /* ================= 监测点数据 ================= */
+  var PTS = {
+    1: { t: 'JC-01 坝体位移监测点（东坝肩）', rows: [['水平位移', '1.1 mm/日'], ['垂直位移', '0.4 mm/日'], ['测点状态', '正常'], ['今日数据完整率', '100%']] },
+    2: { t: 'JC-02 坝体位移监测点（东坝段）', rows: [['水平位移', '1.3 mm/日'], ['垂直位移', '0.5 mm/日'], ['测点状态', '正常'], ['今日数据完整率', '100%']] },
+    3: { t: 'JC-03 浸润线监测点（坝中段）', rows: [['浸润线埋深', '8.5 m'], ['渗透压力', '0.06 MPa'], ['测点状态', '正常'], ['较昨日', '+0.3 m（更安全）']] },
+    4: { t: 'JC-04 坝体位移监测点（西坝段）', rows: [['水平位移', '1.0 mm/日'], ['垂直位移', '0.3 mm/日'], ['测点状态', '正常'], ['今日数据完整率', '100%']] },
+    5: { t: 'JC-05 坝体位移监测点（西坝肩）', rows: [['水平位移', '0.9 mm/日'], ['垂直位移', '0.3 mm/日'], ['测点状态', '正常'], ['今日数据完整率', '100%']] },
+    6: { t: 'JC-06 浸润线监测点（西坝段）', rows: [['浸润线埋深', '8.2 m'], ['渗透压力', '0.05 MPa'], ['测点状态', '正常'], ['较昨日', '+0.2 m（更安全）']] }
+  };
+  document.querySelectorAll('.monitor-pt').forEach(function (g) {
+    g.addEventListener('click', function () {
+      var d = PTS[g.getAttribute('data-pt')];
+      XK.modal('<div class="m-block"><div class="mb-t"><span data-ic="target"></span>' + d.t + '</div>' +
+        d.rows.map(function (r) { return '<div class="sum-row"><span class="sr-k">' + r[0] + '</span><span class="sr-v cyan">' + r[1] + '</span></div>'; }).join('') + '</div>' +
+        '<div class="m-block"><div class="mb-t"><span data-ic="check"></span>智能体评价</div><div class="mb-txt">监测数据平稳，位于安全区间，无异常趋势，按既定频率持续监测。</div></div>',
+        { title: '监测点实时数据', icon: 'target', buttons: [{ key: 'c', label: '关闭', cls: 'btn-primary', onclick: XK.closeModal }] });
+    });
+  });
+  document.querySelectorAll('.risk-pt').forEach(function (g) {
+    g.addEventListener('click', function () {
+      XK.modal(
+        '<div class="m-block"><div class="mb-t"><span data-ic="warn"></span>坝面冲刷风险点（现况影像）</div>' +
+        '<div style="border:1px solid var(--line);border-radius:5px;height:150px;background:linear-gradient(160deg,#0d2f55,#071527);display:flex;align-items:center;justify-content:center;overflow:hidden">' +
+        '<svg viewBox="0 0 300 120" style="width:100%;height:100%"><path d="M0 90 Q 60 40 120 70 Q 200 100 300 60 L300 120 L0 120 Z" fill="#12304f"/><path d="M60 66 Q 90 52 120 62 L120 84 Q 90 74 60 88 Z" fill="#0a1c30"/><path d="M120 62 Q 150 56 180 66 L180 88 Q 150 78 120 84 Z" fill="#0a1c30"/><path d="M150 60 Q 170 54 190 58 L190 80 Q 170 76 150 82 Z" fill="#0a1c30"/><path d="M60 66 L62 96 M120 62 L122 92 M180 66 L182 96" stroke="#ff4d5e" stroke-width="2" stroke-dasharray="4 3"/><text x="150" y="30" text-anchor="middle" fill="#ff8a8a" font-size="12">坝面冲沟 3 条（最深处 22cm）</text></svg></div></div>' +
+        '<div class="m-block"><div class="mb-t"><span data-ic="bell"></span>风险评估</div>' +
+        '<div class="mb-txt">风险等级：<b style="color:var(--yellow)">黄色（三级）</b> · 暴雨冲刷形成冲沟，暂不影响坝体稳定，需一周内完成修复。</div></div>' +
+        '<div class="m-block"><div class="mb-t"><span data-ic="hand"></span>处置步骤</div>' +
+        '<div class="mb-txt">1. 冲沟回填级配碎石并分层压实；2. 恢复坝面排水沟导流；3. 修复后连续监测 7 天位移变化；4. 雨季前完成坝面植被恢复。</div></div>',
+        { title: '坝面风险点详情', icon: 'warn', buttons: [
+          { key: 'go', label: '生成处置工单', cls: 'btn-warn', onclick: function () { XK.closeModal(); XK.toast('坝面冲刷处置工单已生成并派发', 'ok', 3200); } },
+          { key: 'c', label: '关闭', cls: 'btn-primary', onclick: XK.closeModal }
+        ] }
+      );
+    });
+  });
+
+  /* ================= 监测点表格 ================= */
+  var PT_ROWS = [
+    ['JC-01', '坝体位移', '东坝肩', '1.1 mm/日', '正常'],
+    ['JC-02', '坝体位移', '东坝段', '1.3 mm/日', '正常'],
+    ['JC-03', '浸润线', '坝中段', '8.5 m', '正常'],
+    ['JC-04', '坝体位移', '西坝段', '1.0 mm/日', '正常'],
+    ['JC-05', '坝体位移', '西坝肩', '0.9 mm/日', '正常'],
+    ['JC-06', '浸润线', '西坝段', '8.2 m', '正常'],
+    ['SW-01', '库水位', '排水井旁', '1254.6 m', '正常'],
+    ['SP-01', '渗流量', '坝脚集水沟', '0.42 L/s', '正常']
+  ];
+  XK.renderTable(document.getElementById('tblPts'), {
+    head: [{ t: '测点' }, { t: '类型' }, { t: '位置' }, { t: '当前值' }, { t: '状态', center: true }],
+    rows: PT_ROWS.map(function (r) {
+      return [{ v: r[0], c: 'cyan' }, r[1], r[2], { v: r[3], bold: true }, { v: '<span class="tag ok">' + r[4] + '</span>', center: true }];
+    })
+  });
+
+  /* ================= 日志 ================= */
+  var logEl = document.getElementById('logPanel');
+  [
+    { time: '15:30', tag: '巡检', cls: 'ok', txt: '当班第二次坝面巡检完成，记录上传 6 条' },
+    { time: '13:10', tag: '监测', cls: 'ok', txt: 'JC-03 浸润线数据完整率 100%，链路正常' },
+    { time: '09:40', tag: '巡检', cls: 'ok', txt: '坝面冲刷点复查：冲沟无扩大趋势' },
+    { time: '07:50', tag: '监测', cls: 'ok', txt: '18 个监测点位晨检全部在线' }
+  ].forEach(function (l) { XK.pushLog(logEl, { time: l.time, tag: l.tag, txt: '<b>' + l.txt + '</b>', tagCls: 'tag ' + l.cls }); });
+
+  /* ================= 告警 ================= */
+  var ALERTS = [
+    { lvl: 3, title: '坝面冲刷', tag: '处置中', tagCls: 'warn', time: '09-29', desc: '暴雨后坝面出现 3 条冲沟（最深 22cm），黄色预警，处置工单已派发，预计一周内修复。' },
+    { lvl: 4, title: '浸润线正常波动', tag: '已闭环', tagCls: 'gray', time: '09-27', desc: '连续降雨后浸润线埋深 8.5→7.9m，仍在安全区间，持续观察。' },
+    { lvl: 4, title: '库水位上升提示', tag: '已闭环', tagCls: 'gray', time: '09-20', desc: '库水位升至 1255.1m，启动排洪系统后回落至 1254.6m。' }
+  ];
+  function renderAlerts() {
+    XK.renderAlerts(document.getElementById('alertList'), ALERTS, function (it) {
+      XK.modal('<div class="m-block"><div class="mb-t"><span data-ic="bell"></span>' + it.title + '</div><div class="mb-txt">' + it.desc + '</div></div>',
+        { title: '风险告警详情', icon: 'bell', buttons: [{ key: 'c', label: '关闭', cls: 'btn-primary', onclick: XK.closeModal }] });
+    });
+  }
+  renderAlerts();
+
+  /* ================= 位移趋势预测 ================= */
+  var dispX = ['09-24', '09-25', '09-26', '09-27', '09-28', '09-29', '09-30', '10-01', '10-02', '10-03', '10-04', '10-05', '10-06', '10-07'];
+  var dispReal = [1.0, 1.1, 0.9, 1.2, 1.1, 1.3, 1.2, null, null, null, null, null, null, null];
+  var dispPred = [null, null, null, null, null, null, 1.2, 1.3, 1.4, 1.3, 1.2, 1.1, 1.0, 0.9];
+  var chDisp = XK.chart('chDisp', {
+    tooltip: { trigger: 'axis' }, legend: { data: ['实测位移', 'AI预测位移'], top: 0 },
+    grid: { left: 10, right: 12, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: dispX, boundaryGap: false },
+    yAxis: { type: 'value', name: 'mm/日', min: 0, max: 4 },
+    series: [
+      { name: '实测位移', type: 'line', data: dispReal, smooth: true, symbol: 'circle', symbolSize: 6, lineStyle: { width: 2.5, color: '#29c5ff' }, itemStyle: { color: '#29c5ff' } },
+      { name: 'AI预测位移', type: 'line', data: dispPred, smooth: true, symbol: 'circle', symbolSize: 5, lineStyle: { width: 2, color: '#ffc53d', type: 'dashed' }, itemStyle: { color: '#ffc53d' },
+        areaStyle: { color: 'rgba(255,197,61,.08)' } },
+      { name: '安全红线', type: 'line', data: dispX.map(function () { return 3; }), symbol: 'none', lineStyle: { width: 1.5, color: 'rgba(255,77,94,.65)', type: 'dashed' }, label: { show: true, formatter: '', fontSize: 0 }, markLine: { silent: true, symbol: 'none', label: { formatter: '阈值 3.0', color: '#ff4d5e', fontSize: 10 }, lineStyle: { color: 'rgba(255,77,94,.65)', type: 'dashed' }, data: [{ yAxis: 3 }] }, tooltip: { show: false }, legendHoverLink: false }
+    ]
+  });
+
+  /* ================= 浸润线/水位 ================= */
+  var phX = [];
+  for (var i = 13; i >= 0; i--) phX.push('09-' + XK.pad(30 - i));
+  function walk(base, amp, dec) { var arr = [], v = base; for (var i = 0; i < phX.length; i++) { v += XK.rnd(-amp, amp); arr.push(+v.toFixed(dec)); } return arr; }
+  XK.chart('chPhreatic', {
+    tooltip: { trigger: 'axis' }, legend: { data: ['浸润线埋深', '库水位'], top: 0 },
+    grid: { left: 10, right: 14, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: phX, boundaryGap: false },
+    yAxis: [{ type: 'value', name: '埋深 m', min: 4, max: 12 }, { type: 'value', name: '水位 m', min: 1252, max: 1257, splitLine: { show: false } }],
+    series: [
+      { name: '浸润线埋深', type: 'line', data: walk(8.3, 0.4, 1), smooth: true, symbol: 'none', lineStyle: { width: 2, color: '#1fe6c3' },
+        markLine: { silent: true, symbol: 'none', label: { formatter: '安全线 5m', color: '#ff4d5e', fontSize: 10 }, lineStyle: { color: 'rgba(255,77,94,.6)', type: 'dashed' }, data: [{ yAxis: 5 }] } },
+      { name: '库水位', type: 'line', yAxisIndex: 1, data: walk(1254.5, 0.25, 2), smooth: true, symbol: 'none', lineStyle: { width: 1.5, color: '#29c5ff' },
+        markLine: { silent: true, symbol: 'none', label: { formatter: '警戒 1256.0', color: '#ffc53d', fontSize: 10 }, lineStyle: { color: 'rgba(255,197,61,.6)', type: 'dashed' }, data: [{ yAxis: 1256 }] } }
+    ]
+  });
+
+  /* ================= 暴雨场景演练 ================= */
+  var drillRain = false;
+  function doDrillRain() {
+    if (drillRain) return;
+    drillRain = true;
+    XK.toast('暴雨预警：库区 1 小时降雨量 42mm，启动黄色预警响应', 'warn', 4400);
+    XK.setStatus(document.getElementById('tbStatus'), 'warn');
+    ALERTS.unshift({ lvl: 3, title: '暴雨黄色预警', tag: '应急响应中', tagCls: 'warn', alerting: true, time: XK.now(), desc: '1小时降雨 42mm：库水位快速上升，浸润线抬升，AI 预测位移将增大，已启动排洪系统并加密监测。' });
+    renderAlerts();
+    XK.pushLog(logEl, { time: XK.now(), tag: '黄色预警', txt: '<b>暴雨场景触发：库水位上升、浸润线抬升</b>', tagCls: 'tag warn' });
+    XK.animateNumber(document.getElementById('kLevel'), 1255.8, { dec: 1 });
+    document.getElementById('kLevelDelta').innerHTML = '▲ 快速上升'; document.getElementById('kLevelDelta').className = 'delta down';
+    XK.animateNumber(document.getElementById('kPhreatic'), 6.2, { dec: 1 });
+    XK.animateNumber(document.getElementById('kSeep'), 0.66, { dec: 2 });
+    setTimeout(function () {
+      XK.toast('AI联动：启动 2#排水井 + 排洪隧洞，加密监测至 5 分钟/次', 'info', 4400);
+      XK.pushLog(logEl, { time: XK.now(), tag: 'AI联动', txt: '<b>排洪系统启动，监测频率加密至 5 分钟/次</b>', tagCls: 'tag info' });
+      setTimeout(function () {
+        XK.animateNumber(document.getElementById('kLevel'), 1255.2, { dec: 1 });
+        document.getElementById('kLevelDelta').innerHTML = '▼ 回落中'; document.getElementById('kLevelDelta').className = 'delta up';
+        XK.animateNumber(document.getElementById('kPhreatic'), 7.6, { dec: 1 });
+        XK.animateNumber(document.getElementById('kSeep'), 0.52, { dec: 2 });
+        XK.setStatus(document.getElementById('tbStatus'), 'ok');
+        ALERTS[0] = { lvl: 3, title: '暴雨黄色预警', tag: '已闭环', tagCls: 'gray', time: XK.now(), desc: '排洪系统有效运行，水位回落，浸润线恢复，AI 预测位移保持在阈值内，预警解除。' };
+        renderAlerts();
+        XK.pushLog(logEl, { time: XK.now(), tag: '预警解除', txt: '<b>水位回落至 1255.2m，暴雨黄色预警解除</b>', tagCls: 'tag ok' });
+        drillRain = false;
+      }, 9000);
+    }, 3200);
+  }
+
+  /* ================= 生成日报 ================= */
+  function showReport() {
+    XK.modal(
+      '<div class="m-block"><div class="mb-t"><span data-ic="doc"></span>尾矿库安全监测日报（2025-09-30）</div>' +
+      '<table class="tbl"><tr><th>监测项目</th><th>今日值</th><th>安全阈值</th><th>结论</th></tr>' +
+      '<tr><td>坝体最大水平位移</td><td class="num">1.2 mm/日</td><td class="num">3.0</td><td class="c-green">正常</td></tr>' +
+      '<tr><td>浸润线最小埋深</td><td class="num">8.2 m</td><td class="num">≥5.0</td><td class="c-green">正常</td></tr>' +
+      '<tr><td>库水位</td><td class="num">1254.6 m</td><td class="num">1256.0</td><td class="c-green">正常</td></tr>' +
+      '<tr><td>渗流量</td><td class="num">0.42 L/s</td><td class="num">0.8</td><td class="c-green">正常</td></tr>' +
+      '<tr><td>监测数据完整率</td><td class="num">100%</td><td class="num">≥95%</td><td class="c-green">达标</td></tr></table></div>' +
+      '<div class="m-block"><div class="mb-t"><span data-ic="check"></span>巡检与处置</div>' +
+      '<div class="mb-txt">今日巡检 <b>2 次</b>，上传记录 <b>12 条</b>；坝面冲刷点修复进行中（黄色预警跟踪中），其余无异常。</div></div>' +
+      '<div class="m-block"><div class="mb-t"><span data-ic="chart"></span>AI 未来7天预测</div>' +
+      '<div class="mb-txt">位移预测峰值 <b>1.4 mm/日</b>（10-03），远低于阈值 3.0；库水位随排洪运行持续回落，整体风险等级维持 <b>蓝色</b>。</div></div>',
+      { title: '安全监测日报', icon: 'doc', buttons: [
+        { key: 'exp', label: '导出并归档', cls: 'btn-primary', onclick: function () { XK.closeModal(); XK.toast('日报已导出并归档至合规台账', 'ok', 3200); } },
+        { key: 'c', label: '关闭', cls: 'btn-ghost', onclick: XK.closeModal }
+      ] }
+    );
+  }
+
+  /* ================= 合规台账 ================= */
+  function showLedger() {
+    XK.modal(
+      '<div class="m-block"><div class="mb-t"><span data-ic="list"></span>安全合规台账（2025年9月）</div>' +
+      '<table class="tbl"><tr><th>台账项目</th><th>频次</th><th>完成情况</th><th>状态</th></tr>' +
+      '<tr><td>坝体位移监测记录</td><td>每日 24 条</td><td class="num">30/30 天</td><td class="c-green">完整</td></tr>' +
+      '<tr><td>浸润线监测记录</td><td>每日 8 条</td><td class="num">30/30 天</td><td class="c-green">完整</td></tr>' +
+      '<tr><td>人工巡检记录</td><td>每日 2 次</td><td class="num">60/60 次</td><td class="c-green">完整</td></tr>' +
+      '<tr><td>应急演练记录</td><td>每月 1 次</td><td class="num">09-18 完成</td><td class="c-green">完成</td></tr>' +
+      '<tr><td>监管数据直报</td><td>实时</td><td class="num">通道正常</td><td class="c-green">正常</td></tr>' +
+      '<tr><td>月度安全评估报告</td><td>每月 1 份</td><td class="num">09-28 归档</td><td class="c-green">归档</td></tr></table></div>' +
+      '<div class="m-block"><div class="mb-t"><span data-ic="check"></span>合规结论</div><div class="mb-txt">9 月全部合规项 <b>100% 完成</b>，未发生安全环保事件，符合《尾矿库安全监督管理规定》要求。</div></div>',
+      { title: '安全合规台账', icon: 'list', buttons: [{ key: 'c', label: '关闭', cls: 'btn-primary', onclick: XK.closeModal }] }
+    );
+  }
+
+  /* ================= 巡检工单 ================= */
+  document.getElementById('btnWorkOrder').addEventListener('click', function () {
+    XK.modal(
+      '<div class="m-block"><div class="mb-t"><span data-ic="doc"></span>巡检工单（AI规划）</div>' +
+      '<table class="tbl"><tr><th>工单号</th><td class="c-cyan num">XJ-2025-0930-006</td><th>巡检类型</th><td>坝面综合巡检</td></tr>' +
+      '<tr><th>路线</th><td colspan="3">东坝肩→JC-01→JC-02→坝面冲刷点→JC-04→2#排水井→西坝肩</td></tr>' +
+      '<tr><th>里程/时长</th><td>2.6 km / 75 分钟</td><th>重点检查</th><td>冲沟修复质量 · 排水沟 · 渗水点</td></tr>' +
+      '<tr><th>执行人</th><td>巡检一班 · 王建国</td><th>要求</th><td>拍照 12 张 · 记录 6 项</td></tr></table></div>' +
+      '<div class="m-block"><div class="mb-t"><span data-ic="check"></span>注意事项</div><div class="mb-txt">坝面冲刷点修复区域注意观察回填沉降；雨天改期并启动应急预案。</div></div>',
+      { title: '巡检工单', icon: 'doc', buttons: [
+        { key: 'go', label: '派发工单', cls: 'btn-primary', onclick: function () { XK.closeModal(); XK.toast('巡检工单 XJ-2025-0930-006 已派发', 'ok', 3200); XK.pushLog(logEl, { time: XK.now(), tag: '工单', txt: '<b>巡检工单已派发（坝面综合巡检）</b>', tagCls: 'tag info' }); } },
+        { key: 'c', label: '关闭', cls: 'btn-ghost', onclick: XK.closeModal }
+      ] }
+    );
+  });
+  document.getElementById('btnReport').addEventListener('click', showReport);
+
+  /* ================= 告警 Tab ================= */
+  var ALARM_ROWS = [
+    ['2025-09-29 16:20', '三级', '坝面冲刷', '暴雨后坝面 3 条冲沟，最深 22cm', '处置中'],
+    ['2025-09-27 22:10', '四级', '浸润线波动', '埋深 8.5→7.9m，安全区间内', '已闭环'],
+    ['2025-09-20 14:05', '四级', '库水位上升', '升至 1255.1m，排洪后回落', '已闭环'],
+    ['2025-09-12 09:30', '三级', '渗流量升高', '0.42→0.61 L/s，雨后正常波动', '已闭环'],
+    ['2025-09-03 18:40', '四级', '监测链路中断', 'JC-04 数据中断 12 分钟，已恢复', '已闭环'],
+    ['2025-08-26 11:15', '三级', '坝体位移增大', '1.2→1.9mm/日，加密监测后回落', '已闭环'],
+    ['2025-08-12 20:30', '二级', '库水位接近警戒', '升至 1255.7m，启动双排洪系统', '已闭环'],
+    ['2025-08-02 15:50', '四级', '渗水点出现', '坝脚新渗水点，水质清澈无浑浊', '已闭环']
+  ];
+  XK.renderTable(document.getElementById('tblAlarms'), {
+    head: [{ t: '时间' }, { t: '等级', center: true }, { t: '类型' }, { t: '内容' }, { t: '状态', center: true }],
+    rows: ALARM_ROWS.map(function (r) {
+      var lvlCls = r[1] === '一级' ? 'lvl-1' : r[1] === '二级' ? 'lvl-2' : r[1] === '三级' ? 'lvl-3' : 'lvl-4';
+      var stCls = r[4] === '已闭环' ? 'gray' : 'warn';
+      return [{ v: r[0], c: 'mut' }, { v: '<span class="lvl ' + lvlCls + '">' + r[1] + '</span>', center: true }, r[2], r[3], { v: '<span class="tag ' + stCls + '">' + r[4] + '</span>', center: true }];
+    })
+  });
+
+  /* ================= 趋势 Tab ================= */
+  function days30() { var arr = []; for (var i = 29; i >= 0; i--) arr.push(i < 20 ? '09-' + XK.pad(30 - i) : '08-' + XK.pad(51 - i)); return arr; }
+  var d30 = days30();
+  function w30(base, amp, dec) { var arr = [], v = base; for (var i = 0; i < d30.length; i++) { v += XK.rnd(-amp, amp); arr.push(+v.toFixed(dec)); } return arr; }
+  function mk30(opt) {
+    return {
+      tooltip: { trigger: 'axis' }, legend: { data: [opt.name], top: 0 },
+      grid: { left: 10, right: 12, top: 32, bottom: 4, containLabel: true },
+      xAxis: { type: 'category', data: d30, boundaryGap: false },
+      yAxis: { type: 'value', name: opt.unit, min: opt.min, max: opt.max },
+      series: [{ name: opt.name, type: 'line', data: opt.data, smooth: true, symbol: 'none', lineStyle: { width: 2, color: opt.color }, areaStyle: { color: opt.area },
+        markLine: opt.line ? { silent: true, symbol: 'none', label: { formatter: opt.lineLabel, color: '#ff4d5e', fontSize: 10 }, lineStyle: { color: 'rgba(255,77,94,.6)', type: 'dashed' }, data: [{ yAxis: opt.line }] } : undefined }]
+    };
+  }
+  XK.chart('chTrendDisp', mk30({ name: '坝体位移', unit: 'mm/日', min: 0, max: 4, color: '#29c5ff', area: 'rgba(41,197,255,.1)', data: w30(1.2, 0.25, 1), line: 3, lineLabel: '阈值 3.0' }));
+  XK.chart('chTrendSeep', mk30({ name: '渗流量', unit: 'L/s', min: 0, max: 1, color: '#9a6bff', area: 'rgba(154,107,255,.1)', data: w30(0.45, 0.06, 2), line: 0.8, lineLabel: '阈值 0.8' }));
+  XK.chart('chTrendLevel', mk30({ name: '库水位', unit: 'm', min: 1252, max: 1257, color: '#1fe6c3', area: 'rgba(31,230,195,.1)', data: w30(1254.5, 0.3, 2), line: 1256, lineLabel: '警戒 1256.0' }));
+  XK.chart('chTrendPhr', mk30({ name: '浸润线埋深', unit: 'm', min: 4, max: 12, color: '#ffc53d', area: 'rgba(255,197,61,.1)', data: w30(8.4, 0.5, 1), line: 5, lineLabel: '安全线 5m' }));
+
+  /* ================= 配置 ================= */
+  document.getElementById('btnSaveCfg').addEventListener('click', function () {
+    XK.toast('安全监测与预警参数已保存并生效', 'ok', 3000);
+    XK.pushLog(logEl, { time: XK.now(), tag: '配置变更', txt: '<b>安全监测预警参数更新（操作人：安全副厂长）</b>', tagCls: 'tag info' });
+  });
+  document.getElementById('btnResetCfg').addEventListener('click', function () { XK.toast('已恢复默认参数', 'info', 2400); });
+
+  /* ================= 动作注册 ================= */
+  XK.actions.setRefresh = function (val) { XK.toast('数据刷新频率已切换为 ' + val, 'info', 2200); };
+  XK.actions.doDrill = function (val) { if (val === 'rain') doDrillRain(); };
+  XK.actions.showReport = showReport;
+  XK.actions.showLedger = showLedger;
+
+  XK.startJitter(5000, function () {
+    document.querySelector('[data-hd-update]').textContent = '更新于 ' + XK.now();
+    if (!drillRain) {
+      XK.animateNumber(document.getElementById('kDisp'), XK.rnd(1.0, 1.4, 1), { dec: 1 });
+      XK.animateNumber(document.getElementById('kSeep'), XK.rnd(0.38, 0.46, 2), { dec: 2 });
+    }
+  });
+})();
+</script>
+</body>
+</html>

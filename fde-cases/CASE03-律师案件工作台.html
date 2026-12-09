@@ -1,0 +1,2548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>法索AI · 律师案件工作台 | CASE03 </title>
+<style>
+/* ============================================================
+   法索AI · 律师案件工作台 —— 单文件离线原型
+   风格：律所深色专业（深墨蓝 #0F1B2D + 金色 #C8A96A）
+   无任何外部资源依赖，全部样式内嵌
+   ============================================================ */
+
+/* ---------- 设计变量 ---------- */
+:root{
+  --bg:#0F1B2D;
+  --bg-deep:#0A1322;
+  --panel:#152539;
+  --panel-2:#1A2E46;
+  --panel-3:#203854;
+  --line:#273E5B;
+  --line-soft:#1E3350;
+  --gold:#C8A96A;
+  --gold-2:#E0C68D;
+  --gold-soft:rgba(200,169,106,.13);
+  --text:#E7EEF8;
+  --muted:#95AAC6;
+  --dim:#6E85A3;
+  --ok:#4FB286;
+  --warn:#E0A33E;
+  --danger:#DB7070;
+  --info:#5B9BD5;
+  --violet:#9B8CD0;
+  --radius:12px;
+  --radius-sm:8px;
+  --shadow:0 12px 34px rgba(0,0,0,.38);
+  --font-sans:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+  --font-serif:Georgia,"Songti SC",serif;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1200px 600px at 12% -10%, rgba(200,169,106,.07), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(91,155,213,.09), transparent 55%),
+    var(--bg);
+  color:var(--text);
+  font-family:var(--font-sans);
+  font-size:14px;
+  line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+  min-width:1024px;
+}
+h1,h2,h3,h4,.serif{font-family:var(--font-serif);font-weight:600;letter-spacing:.3px}
+a{color:var(--gold);text-decoration:none}
+button{font-family:inherit;font-size:13px;cursor:pointer;border:1px solid var(--line);background:var(--panel-2);color:var(--text);padding:7px 13px;border-radius:var(--radius-sm);transition:.18s}
+button:hover{border-color:var(--gold);color:var(--gold-2);background:#1F3654}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{font-family:inherit;font-size:13px;background:#0D1A2C;color:var(--text);border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 10px;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
+::placeholder{color:#5C7392}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#2A4160;border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:#3A5679}
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:12px 22px;
+  background:linear-gradient(180deg,rgba(21,37,57,.96),rgba(15,27,45,.92));
+  border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:40;
+  backdrop-filter:blur(6px);
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-mark{width:36px;height:36px;flex:0 0 auto}
+.brand-text h1{margin:0;font-size:18px;color:#F3F7FC;line-height:1.2}
+.brand-text p{margin:1px 0 0;font-size:11.5px;color:var(--dim);letter-spacing:1.4px;text-transform:uppercase}
+.badges{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-left:4px}
+.badge{
+  font-size:11.5px;padding:4px 10px;border-radius:999px;
+  border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.02);white-space:nowrap
+}
+.badge.gold{border-color:rgba(200,169,106,.5);color:var(--gold-2);background:var(--gold-soft)}
+.badge.green{border-color:rgba(79,178,134,.45);color:#8FD8B6;background:rgba(79,178,134,.1)}
+.badge.blue{border-color:rgba(91,155,213,.45);color:#9CC7EE;background:rgba(91,155,213,.1)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.eff{
+  display:flex;align-items:center;gap:9px;padding:6px 13px;border-radius:999px;
+  border:1px solid rgba(200,169,106,.42);background:var(--gold-soft)
+}
+.eff .old{color:var(--dim);text-decoration:line-through;font-size:12px}
+.eff .arrow{color:var(--gold);font-size:12px}
+.eff .new{color:var(--gold-2);font-weight:600;font-size:13px;font-family:var(--font-serif)}
+
+/* ---------- 主布局 ---------- */
+.shell{
+  display:grid;
+  grid-template-columns:266px minmax(0,1fr) 334px;
+  gap:14px;
+  padding:14px 18px 8px;
+  align-items:start;
+}
+@media (max-width:1320px){
+  .shell{grid-template-columns:228px minmax(0,1fr)}
+  .ai-rail{grid-column:1 / -1;height:auto !important;position:static !important}
+}
+
+/* ---------- 卡片 ---------- */
+.card{
+  background:linear-gradient(180deg,var(--panel),rgba(21,37,57,.72));
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:15px 17px;
+  margin-bottom:14px;
+  box-shadow:var(--shadow);
+}
+.card-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.card-head h2{margin:0;font-size:15.5px;color:#F1F6FC}
+.card-head h2 .idx{color:var(--gold);font-size:12px;margin-right:7px;font-family:var(--font-sans)}
+.card-head .sub{font-size:12px;color:var(--dim)}
+.card-head .spacer{margin-left:auto}
+.card-sub{font-size:12.5px;color:var(--dim);margin:-6px 0 12px}
+.hr{height:1px;background:var(--line-soft);margin:12px 0;border:0}
+
+/* ---------- 左侧案件列表 ---------- */
+.rail{position:sticky;top:72px}
+.case-rail .rail-head{font-size:11.5px;letter-spacing:1.6px;color:var(--dim);text-transform:uppercase;margin:0 0 9px;padding-left:2px}
+.case-item{
+  display:block;width:100%;text-align:left;
+  border:1px solid var(--line);border-left:3px solid transparent;
+  background:linear-gradient(180deg,var(--panel),rgba(21,37,57,.6));
+  border-radius:var(--radius);padding:12px 13px;margin-bottom:10px;color:var(--text)
+}
+.case-item:hover{border-color:rgba(200,169,106,.55);background:#1B3049}
+.case-item.active{border-left-color:var(--gold);border-color:rgba(200,169,106,.5);background:linear-gradient(180deg,#1E3350,#182B44)}
+.case-item .t{font-family:var(--font-serif);font-size:13.5px;color:#F1F6FC;display:block;margin-bottom:5px;line-height:1.45}
+.case-item.active .t{color:var(--gold-2)}
+.case-item .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.case-item .kv{font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.case-item .kv.hot{color:#E9B77E;border-color:rgba(224,163,62,.45)}
+.rail-tip{font-size:11.5px;color:var(--dim);line-height:1.7;padding:10px 12px;border:1px dashed var(--line);border-radius:var(--radius);background:rgba(255,255,255,.015)}
+
+/* ---------- Tab 导航 ---------- */
+.tabs{
+  display:flex;gap:6px;flex-wrap:wrap;
+  padding:7px;border:1px solid var(--line);border-radius:var(--radius);
+  background:linear-gradient(180deg,var(--panel),rgba(21,37,57,.6));
+  margin-bottom:14px;box-shadow:var(--shadow)
+}
+.tab{
+  border:1px solid transparent;background:transparent;color:var(--muted);
+  padding:8px 13px;border-radius:var(--radius-sm);font-size:13px;white-space:nowrap;display:flex;align-items:center;gap:6px
+}
+.tab:hover{background:rgba(255,255,255,.04);color:var(--text);border-color:var(--line)}
+.tab.active{background:var(--gold-soft);border-color:rgba(200,169,106,.5);color:var(--gold-2);font-weight:600}
+.tab .n{font-size:10.5px;color:var(--dim);font-family:var(--font-sans)}
+.tab.active .n{color:var(--gold)}
+
+/* ---------- 通用小组件 ---------- */
+.chip{
+  display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.02)
+}
+.chip.gold{border-color:rgba(200,169,106,.45);color:var(--gold-2);background:var(--gold-soft)}
+.chip.green{border-color:rgba(79,178,134,.4);color:#8FD8B6;background:rgba(79,178,134,.08)}
+.chip.red{border-color:rgba(219,112,112,.45);color:#EFAAAA;background:rgba(219,112,112,.1)}
+.chip.blue{border-color:rgba(91,155,213,.4);color:#9CC7EE;background:rgba(91,155,213,.1)}
+.chip.grey{border-color:var(--line);color:var(--dim)}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.kpi{background:rgba(255,255,255,.022);border:1px solid var(--line-soft);border-radius:var(--radius-sm);padding:11px 13px}
+.kpi .k{font-size:11.5px;color:var(--dim);margin-bottom:3px}
+.kpi .v{font-family:var(--font-serif);font-size:17px;color:var(--gold-2);line-height:1.35;word-break:break-all}
+.empty{color:var(--dim);font-size:13px;padding:26px 10px;text-align:center;border:1px dashed var(--line);border-radius:var(--radius)}
+.muted{color:var(--muted)}
+.dim{color:var(--dim)}
+.small{font-size:12px}
+.mono{font-family:ui-monospace,Consolas,"Courier New",monospace}
+.list-tight{margin:0;padding-left:18px}
+.list-tight li{margin:5px 0;color:var(--muted)}
+.list-tight li b{color:var(--text);font-weight:600}
+
+/* 按钮变体 */
+.btn-gold{background:linear-gradient(180deg,#D8BB7C,#B8934F);border-color:#D8BB7C;color:#20180A;font-weight:600}
+.btn-gold:hover{background:linear-gradient(180deg,#E4CB92,#C7A25C);color:#20180A}
+.btn-ghost{background:transparent}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+
+/* 进度/加载 */
+.loader{display:inline-block;width:14px;height:14px;border:2px solid rgba(200,169,106,.3);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bar{height:6px;border-radius:6px;background:#12233A;overflow:hidden;border:1px solid var(--line-soft)}
+.bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#E6D2A4);transition:width .25s}
+.pulse{animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.fade-in{animation:fadeIn .45s ease both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- 材料解析 ---------- */
+.drop{
+  border:1.5px dashed var(--line);border-radius:var(--radius);padding:20px;text-align:center;
+  background:rgba(255,255,255,.015);cursor:pointer;transition:.2s
+}
+.drop:hover{border-color:var(--gold);background:var(--gold-soft)}
+.drop .ico{font-size:24px;color:var(--gold)}
+.file-row{
+  display:flex;align-items:center;gap:11px;padding:9px 11px;border:1px solid var(--line-soft);
+  border-radius:var(--radius-sm);margin-bottom:8px;background:rgba(255,255,255,.02)
+}
+.file-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.file-row .pg{font-size:11.5px;color:var(--dim);white-space:nowrap}
+table.tbl{width:100%;border-collapse:collapse;font-size:12.8px}
+table.tbl th{text-align:left;color:var(--dim);font-weight:500;font-size:11.5px;letter-spacing:.4px;padding:7px 9px;border-bottom:1px solid var(--line)}
+table.tbl td{padding:9px;border-bottom:1px solid var(--line-soft);color:var(--muted);vertical-align:top}
+table.tbl tr:hover td{background:rgba(255,255,255,.02)}
+table.tbl td b{color:var(--text)}
+
+/* ---------- 类型化标签 ---------- */
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:5px;border:1px solid;white-space:nowrap}
+.tag.合同{color:#E9C98C;border-color:rgba(200,169,106,.45);background:rgba(200,169,106,.1)}
+.tag.聊天记录{color:#9CC7EE;border-color:rgba(91,155,213,.45);background:rgba(91,155,213,.1)}
+.tag.财务凭证{color:#8FD8B6;border-color:rgba(79,178,134,.45);background:rgba(79,178,134,.1)}
+.tag.邮件{color:#C6B4F0;border-color:rgba(155,140,208,.45);background:rgba(155,140,208,.1)}
+.tag.工商档案{color:#EFAAAA;border-color:rgba(219,112,112,.45);background:rgba(219,112,112,.1)}
+.tag.关联公司{color:#E9C98C;border-color:rgba(200,169,106,.45);background:rgba(200,169,106,.1)}
+.tag.保证{color:#9CC7EE;border-color:rgba(91,155,213,.45);background:rgba(91,155,213,.1)}
+
+/* ---------- 图谱 ---------- */
+.subtabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.subtab{border:1px solid var(--line);background:transparent;color:var(--muted);padding:6px 12px;border-radius:999px;font-size:12.5px}
+.subtab.active{background:var(--gold-soft);border-color:rgba(200,169,106,.5);color:var(--gold-2);font-weight:600}
+.graph-stage{background:radial-gradient(circle at 50% 40%,rgba(91,155,213,.06),transparent 65%), #0C1727;border:1px solid var(--line-soft);border-radius:var(--radius);overflow:hidden}
+.graph-svg{display:block;width:100%;height:auto}
+.link line{stroke:#2C476A;stroke-width:1.3}
+.link.faint line{stroke:#22374F;stroke-width:1;stroke-dasharray:4 4}
+.link text{fill:#7E96B4;font-size:10.5px;text-anchor:middle;stroke:#0C1727;stroke-width:3px;paint-order:stroke;pointer-events:none}
+.node circle{fill:#1C3350;stroke:#3C5B80;stroke-width:1.6;transition:.18s;cursor:pointer}
+.node text{fill:#AFC3DA;font-size:11px;text-anchor:middle;pointer-events:none;stroke:#0C1727;stroke-width:3px;paint-order:stroke}
+.node{cursor:pointer}
+.node:hover circle{stroke:var(--gold);filter:drop-shadow(0 0 8px rgba(200,169,106,.55))}
+.node.nt-plaintiff circle{fill:#4A3A18;stroke:var(--gold);stroke-width:2}
+.node.nt-plaintiff text{fill:var(--gold-2);font-weight:600}
+.node.nt-defendant circle{fill:#3A2130;stroke:#C0708C;stroke-width:2}
+.node.nt-defendant text{fill:#F0B7C7;font-weight:600}
+.node.nt-guarantor circle{fill:#12293C;stroke:#3E6E8F}
+.node.nt-related circle{fill:#1C2A46;stroke:#5C6B9A}
+.node.nt-person circle{fill:#232C3F;stroke:#6E7B9C}
+.graph-svg.focusing .node{opacity:.28}
+.graph-svg.focusing .link{opacity:.14}
+.graph-svg.focusing .node.on{opacity:1}
+.graph-svg.focusing .node.on circle{stroke:var(--gold);stroke-width:2.4;filter:drop-shadow(0 0 10px rgba(200,169,106,.7))}
+.graph-svg.focusing .node.on text{fill:var(--gold-2)}
+.graph-svg.focusing .link.on{opacity:1}
+.graph-svg.focusing .link.on line{stroke:var(--gold);stroke-width:2}
+.graph-svg.focusing .link.on text{fill:var(--gold-2)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;padding:9px 12px;border-top:1px solid var(--line-soft);background:rgba(255,255,255,.015)}
+.legend span{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1.5px solid}
+.detail-box{margin-top:12px;border:1px solid var(--line);border-radius:var(--radius);padding:13px 15px;background:rgba(255,255,255,.022);min-height:86px}
+.detail-box h4{margin:0 0 7px;font-size:14px;color:var(--gold-2)}
+
+/* ---------- 证据 ---------- */
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.ev-item{
+  display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:11px;align-items:center;
+  border:1px solid var(--line-soft);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:8px;
+  background:rgba(255,255,255,.02);cursor:pointer;transition:.18s
+}
+.ev-item:hover{border-color:rgba(200,169,106,.5);background:rgba(200,169,106,.05);transform:translateX(2px)}
+.ev-item.sel{border-color:var(--gold);background:var(--gold-soft)}
+.ev-item .no{font-family:var(--font-serif);color:var(--gold);font-size:13px}
+.ev-item .nm{font-size:13.2px;color:var(--text);overflow:hidden;text-overflow:ellipsis}
+.ev-item .nm small{display:block;color:var(--dim);font-size:11.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.search input{flex:1;min-width:160px}
+
+/* ---------- 三层四步 ---------- */
+.layer{border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:var(--radius);padding:12px 14px;margin-bottom:11px;background:linear-gradient(90deg,var(--gold-soft),transparent 42%)}
+.layer h4{margin:0 0 4px;font-size:14px;color:var(--gold-2)}
+.step{border:1px solid var(--line-soft);border-radius:var(--radius-sm);padding:10px 12px;margin:9px 0 0;background:rgba(255,255,255,.02)}
+.step h5{margin:0 0 7px;font-size:13px;color:#DCE6F3;font-family:var(--font-sans)}
+.step .it{padding:7px 0 7px 12px;border-left:2px solid var(--line);margin-bottom:7px}
+.step .it b{color:var(--gold-2);font-weight:600;font-family:var(--font-sans)}
+.step .it p{margin:3px 0 0;color:var(--muted);font-size:12.6px}
+.concl{border:1px solid rgba(200,169,106,.5);background:var(--gold-soft);border-radius:var(--radius);padding:13px 15px}
+.concl h4{margin:0 0 6px;color:var(--gold-2);font-size:14px}
+
+/* ---------- 文书 ---------- */
+.doctype{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.doctype button.on{background:var(--gold-soft);border-color:var(--gold);color:var(--gold-2);font-weight:600}
+textarea.doc{min-height:330px;line-height:1.9;font-family:var(--font-serif);font-size:14px;resize:vertical}
+.counter{font-size:11.5px;color:var(--dim)}
+
+/* ---------- 时间线 ---------- */
+.tl{position:relative;padding-left:20px}
+.tl::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:1px;background:var(--line)}
+.tl-item{position:relative;margin-bottom:12px}
+.tl-item::before{content:"";position:absolute;left:-19px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:2px solid var(--gold)}
+.tl-item .d{font-size:11.5px;color:var(--gold);font-family:var(--font-serif)}
+.tl-item .t{font-size:13px;color:var(--text);margin-top:1px}
+.tl-item .n{font-size:12px;color:var(--dim);margin-top:2px}
+
+/* ---------- 右侧 AI 助手 ---------- */
+.ai-rail{
+  position:sticky;top:72px;height:calc(100vh - 96px);min-height:440px;
+  display:flex;flex-direction:column;
+  background:linear-gradient(180deg,var(--panel),rgba(21,37,57,.7));
+  border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden
+}
+.ai-head{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px}
+.ai-head h2{margin:0;font-size:14px}
+.ai-head .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.ai-ctx{padding:8px 14px;border-bottom:1px solid var(--line-soft);font-size:11.5px;color:var(--dim);display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.chat-log{flex:1;overflow-y:auto;padding:12px 13px;display:flex;flex-direction:column;gap:11px}
+.msg{max-width:92%;font-size:12.8px;line-height:1.75;padding:9px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word}
+.msg.ai{background:rgba(91,155,213,.09);border:1px solid rgba(91,155,213,.28);align-self:flex-start}
+.msg.me{background:var(--gold-soft);border:1px solid rgba(200,169,106,.4);align-self:flex-end;color:#F2E7CE}
+.msg.sys{background:rgba(255,255,255,.03);border:1px dashed var(--line);align-self:center;color:var(--dim);font-size:11.5px}
+.msg b{color:var(--gold-2)}
+.quicks{display:flex;gap:6px;flex-wrap:wrap;padding:0 13px 9px}
+.quicks button{font-size:11.5px;padding:4px 9px;border-radius:999px;color:var(--muted)}
+.chat-in{display:flex;gap:8px;padding:11px 12px;border-top:1px solid var(--line);background:rgba(0,0,0,.14)}
+.chat-in input{flex:1}
+.typing::after{content:"▌";color:var(--gold);animation:pulse .8s steps(2) infinite}
+
+/* ---------- 底部脚注 ---------- */
+footer{
+  padding:13px 22px 24px;color:var(--dim);font-size:11.8px;
+  display:flex;gap:14px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line-soft);margin-top:8px
+}
+footer .sep{color:var(--line)}
+
+/* ---------- MCP 抽屉 ---------- */
+.mcp-fab{
+  position:fixed;right:22px;bottom:22px;z-index:70;
+  width:58px;height:58px;border-radius:50%;
+  background:linear-gradient(180deg,#D8BB7C,#B8934F);color:#1B1408;border:2px solid #E7D3A6;
+  font-family:var(--font-serif);font-weight:700;font-size:14px;letter-spacing:.5px;
+  box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 0 6px rgba(200,169,106,.12)
+}
+.mcp-fab:hover{transform:translateY(-2px)}
+.mcp-fab.open{background:linear-gradient(180deg,#E0C68D,#C7A25C)}
+.mcp-drawer{
+  position:fixed;right:22px;bottom:92px;z-index:69;width:476px;max-width:calc(100vw - 44px);
+  max-height:calc(100vh - 130px);display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#16273E,#101D30);
+  border:1px solid rgba(200,169,106,.42);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.6);
+  transform:translateY(14px) scale(.98);opacity:0;pointer-events:none;transition:.24s
+}
+.mcp-drawer.open{transform:none;opacity:1;pointer-events:auto}
+.mcp-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.mcp-head h3{margin:0;font-size:14px;color:var(--gold-2)}
+.mcp-head .spacer{margin-left:auto}
+.mcp-body{overflow-y:auto;padding:12px 13px 15px}
+.mcp-list{display:grid;gap:7px;margin-bottom:12px}
+.mcp-tool{
+  display:flex;gap:9px;align-items:flex-start;text-align:left;width:100%;
+  border:1px solid var(--line-soft);border-radius:var(--radius-sm);padding:8px 10px;background:rgba(255,255,255,.02)
+}
+.mcp-tool:hover{border-color:rgba(200,169,106,.5)}
+.mcp-tool.on{border-color:var(--gold);background:var(--gold-soft)}
+.mcp-tool .nm{font-family:ui-monospace,Consolas,monospace;font-size:12.2px;color:var(--gold-2);display:block}
+.mcp-tool .ds{font-size:11.5px;color:var(--dim);display:block;margin-top:2px;line-height:1.55}
+.mcp-tool .ix{font-family:var(--font-serif);color:var(--gold);font-size:12px;padding-top:1px}
+pre.code{
+  background:#0A1524;border:1px solid var(--line-soft);border-radius:var(--radius-sm);
+  padding:10px 12px;margin:6px 0 12px;overflow:auto;max-height:216px;
+  font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:11.6px;line-height:1.65;color:#BBD0E8;
+  white-space:pre;tab-size:2
+}
+.mcp-sec{font-size:11.5px;letter-spacing:1.2px;color:var(--dim);text-transform:uppercase;margin:12px 0 2px}
+.mcp-name{font-family:var(--font-serif);font-size:15px;color:#F1F6FC;margin:0 0 3px}
+.mcp-desc{font-size:12.4px;color:var(--muted);margin:0 0 4px}
+.res-ok{border-color:rgba(79,178,134,.5) !important;color:#8FD8B6 !important}
+.res-err{border-color:rgba(219,112,112,.5) !important;color:#EFAAAA !important}
+
+/* ---------- Toast ---------- */
+#toasts{position:fixed;right:22px;top:76px;z-index:99;display:flex;flex-direction:column;gap:9px;pointer-events:none}
+.toast{
+  min-width:214px;max-width:340px;background:linear-gradient(180deg,#1B3049,#152539);
+  border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:10px;
+  padding:10px 13px;font-size:12.6px;color:var(--text);box-shadow:0 12px 30px rgba(0,0,0,.5);
+  animation:tin .26s ease both
+}
+.toast.ok{border-left-color:var(--ok)}
+.toast.warn{border-left-color:var(--warn)}
+.toast.err{border-left-color:var(--danger)}
+.toast .tt{color:var(--gold-2);display:block;margin-bottom:2px;font-size:12.4px}
+.toast.out{animation:tout .3s ease both}
+@keyframes tin{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes tout{to{opacity:0;transform:translateX(18px)}}
+</style>
+</head>
+<body>
+
+<!-- ==================== 顶栏 ==================== -->
+<header class="topbar">
+  <div class="brand">
+    <!-- 内嵌 SVG 标识，无外部资源 -->
+    <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="2" y="2" width="44" height="44" rx="10" fill="#152539" stroke="#C8A96A" stroke-width="1.6"></rect>
+      <path d="M24 10 L30 15 L30 22 C30 29 27 33 24 36 C21 33 18 29 18 22 L18 15 Z" fill="none" stroke="#C8A96A" stroke-width="1.5"></path>
+      <path d="M15 30 H33" stroke="#C8A96A" stroke-width="1.3"></path>
+      <path d="M20 34 H28" stroke="#C8A96A" stroke-width="1.3"></path>
+    </svg>
+    <div class="brand-text">
+      <h1>法索AI · 律师案件工作台</h1>
+      <p>Legal Case Workbench</p>
+    </div>
+  </div>
+  <div class="badges">
+    <span class="badge gold">CASE03 · 系统运行</span>
+    <span class="badge blue">7 大标准模块</span>
+    <span class="badge">在线运行中 · 无外部依赖</span>
+    <span class="badge green">先建案 · 后交互</span>
+  </div>
+  <div class="topbar-right">
+    <div class="eff" title="模块化流水线把人工 2-3 天的案件梳理压缩到 1 个晚上">
+      <span class="old">传统梳理 2-3 天</span>
+      <span class="arrow">→</span>
+      <span class="new">法索AI 1 晚</span>
+    </div>
+  </div>
+</header>
+
+<!-- ==================== 主内容区 ==================== -->
+<div class="shell">
+
+  <!-- 左侧：案件列表 -->
+  <aside class="rail case-rail" aria-label="案件列表">
+    <p class="rail-head">案件库 · Case Docket</p>
+    <div id="caseList"></div>
+    <div class="rail-tip">
+      <b style="color:var(--gold-2)">工作台模式</b><br>
+      先建立案件卷宗，所有模块（材料解析、图谱、请求权分析、文书起草）都以该案件的事实与证据为上下文运行。
+    </div>
+  </aside>
+
+  <!-- 中间：工作区 -->
+  <main class="workbench" aria-label="案件工作区">
+    <nav class="tabs" id="tabs" aria-label="功能模块导航"></nav>
+    <section id="panel" aria-live="polite"></section>
+  </main>
+
+  <!-- 右侧：AI 助手 -->
+  <aside class="ai-rail" aria-label="AI 助手">
+    <div class="ai-head">
+      <span class="dot"></span>
+      <h2>法索 AI 助手</h2>
+      <span class="chip gold" style="margin-left:auto">案件上下文已注入</span>
+    </div>
+    <div class="ai-ctx" id="aiCtx"></div>
+    <div class="chat-log" id="chatLog"></div>
+    <div class="quicks" id="quicks"></div>
+    <div class="chat-in">
+      <input id="chatInput" type="text" placeholder="用自然语言提问，例如：下一步诉讼策略？" aria-label="提问输入框">
+      <button class="btn-gold" id="chatSend">发送</button>
+    </div>
+  </aside>
+</div>
+
+<!-- ==================== 底部脚注 ==================== -->
+<footer>
+  <span>法索AI · 律师案件工作台 · CASE03 </span>
+  <span class="sep">|</span>
+  <span>全部案件、当事人、证据、法条与文书内容均为内部数据</span>
+  <span class="sep">|</span>
+  <span>本页不构成法律意见</span>
+  <span class="sep">|</span>
+  <span>在线运行中..... · 无 CDN / 无外部字体</span>
+</footer>
+
+<!-- ==================== MCP 工具面板 ==================== -->
+<button class="mcp-fab" id="mcpFab" title="MCP 工具接口面板" aria-expanded="false">MCP</button>
+<aside class="mcp-drawer" id="mcpDrawer" role="dialog" aria-label="MCP 工具接口清单">
+  <div class="mcp-head">
+    <span class="chip gold">MCP</span>
+    <h3>工具接口清单 · Tool Manifest</h3>
+    <span class="spacer"></span>
+    <button class="btn-sm btn-ghost" id="mcpClose">收起</button>
+  </div>
+  <div class="mcp-body">
+    <div class="mcp-list" id="mcpList"></div>
+    <div id="mcpDetail"></div>
+  </div>
+</aside>
+
+<div id="toasts" aria-live="assertive"></div>
+
+<script>
+/* ================================================================
+   法索AI · 律师案件工作台 —— 原型脚本（全部 JS 位于 body 结束前）
+   数据层 -> 工具函数 -> 状态 -> 渲染器 -> 交互绑定 -> 初始化
+   ================================================================ */
+
+/* ============================================================
+   一、模拟数据层（页面加载即有完整内容，无需任何输入）
+   ============================================================ */
+
+/* 证据类型字典（用于筛选与标签着色） */
+const EVIDENCE_TYPES = ['合同', '聊天记录', '财务凭证', '邮件', '工商档案'];
+
+/* 七大标准模块 Tab 定义 */
+const TABS = [
+  { id: 'material', no: '01', label: '材料解析' },
+  { id: 'overview', no: '02', label: '案件概要' },
+  { id: 'graph', no: '03', label: '关系图谱' },
+  { id: 'lang', no: '04', label: '法律语言转化' },
+  { id: 'claim', no: '05', label: '请求权分析' },
+  { id: 'draft', no: '06', label: '文书起草' },
+  { id: 'strategy', no: '07', label: '策略建议' }
+];
+
+/* -------------------- 案件主数据 -------------------- */
+const CASES = [
+  {
+    id: 'case-001',
+    name: '鑫达贸易 vs 恒远实业 货款纠纷',
+    caseNo: '（2025）京0105民初1842号',
+    court: '北京市朝阳区人民法院',
+    stage: '一审 · 举证期限内',
+    amount: '12,864,500.00 元',
+    claim: '货款本金 12,864,500 元 + 违约金（按日万分之五） + 律师费',
+    subject: '买卖合同货款及连带保证责任',
+    materialPages: 51,
+    fileCount: 6,
+    deadline: '2025-07-18',
+    risk: '中高',
+    riskScore: 82,
+    client: '鑫达贸易有限公司（原告/委托方）',
+    lawyer: '李律师（主办） · 王律师（协办）',
+    parties: {
+      plaintiff: [
+        { name: '鑫达贸易有限公司', role: '原告', kind: '公司', note: '建材批发供应商，法定代表人 陈志远', tag: '委托方' }
+      ],
+      defendant: [
+        { name: '恒远实业有限公司', role: '被告一', kind: '公司', note: '主债务人，欠付货款 12,864,500 元', tag: '主债务人' },
+        { name: '周恒远', role: '被告二', kind: '自然人', note: '恒远实业法定代表人、持股 92%，涉嫌人格混同', tag: '股东连带' },
+        { name: '李婉如', role: '被告三', kind: '自然人', note: '周恒远配偶，主张夫妻共同债务', tag: '夫妻共同债务' },
+        { name: '恒远物流有限公司', role: '被告四', kind: '公司', note: '同一实际控制人，资金往来频繁，主张关联公司混同', tag: '关联公司' },
+        { name: '恒远建材贸易有限公司', role: '被告五', kind: '公司', note: '同一办公地址、人员重合，主张关联公司混同', tag: '关联公司' },
+        { name: '恒远实业有限公司天津分公司', role: '被告六', kind: '分支机构', note: '部分收货主体，责任由总公司承担', tag: '分支机构' },
+        { name: '马晓东', role: '被告七', kind: '自然人', note: '财务负责人，经手全部货款结算与对账', tag: '财务经手人' },
+        { name: '王振国', role: '被告八', kind: '自然人', note: '《担保函》连带责任保证人', tag: '连带保证' },
+        { name: '赵敏', role: '被告九', kind: '自然人', note: '《担保函》连带责任保证人', tag: '连带保证' },
+        { name: '孙立新', role: '被告十', kind: '自然人', note: '《担保函》连带责任保证人', tag: '连带保证' },
+        { name: '郑海涛', role: '被告十一', kind: '自然人', note: '《担保函》连带责任保证人', tag: '连带保证' },
+        { name: '刘文彬', role: '被告十二', kind: '自然人', note: '《担保函》连带责任保证人', tag: '连带保证' },
+        { name: '陈国栋', role: '被告十三', kind: '自然人', note: '《担保函》连带责任保证人', tag: '连带保证' },
+        { name: '嘉禾担保有限公司', role: '被告十四', kind: '公司', note: '专业担保机构，出具连带责任保证', tag: '法人保证' }
+      ]
+    },
+    facts: [
+      '2023 年 3 月 12 日，原告鑫达贸易有限公司与被告恒远实业有限公司签订《采购框架合同》，约定由原告供应钢材及建筑辅材，月结 60 天，逾期付款按日万分之五计付违约金。',
+      '2023 年 6 月 1 日双方签订《补充协议（一）》，将结算周期延长至 90 天，并确认截至协议签署日已发生货款 4,120,000 元。',
+      '2023 年 4 月至 2024 年 2 月，原告分 27 批次完成供货，被告恒远实业及其天津分公司签收，累计货款 13,864,500 元，已付 1,000,000 元。',
+      '2024 年 3 月 5 日，双方盖章确认《对账单》，被告书面确认欠付货款本金 12,864,500 元，此为债务金额的关键自认证据。',
+      '2024 年 4 月 18 日至 2024 年 9 月 10 日，原告通过邮件、微信、短信及律师函多次催告，被告作出还款承诺但未履行。',
+      '被告二周恒远持股 92% 并实际控制被告四、被告五，三家公司财务人员、办公场所、银行账户高度混同，符合人格否认的适用条件。'
+    ],
+    disputes: [
+      { t: '欠付货款本金及违约金数额的认定', d: '被告可能以质量问题、送货数量差异提出抗辩，需以对账单与签收记录锁定金额。', hot: true },
+      { t: '各保证人承担一般保证还是连带责任保证', d: '《担保函》明确约定“连带责任保证”且放弃先诉抗辩权，应认定连带责任。', hot: true },
+      { t: '保证期间是否届满', d: '《担保函》约定保证期间为主债务履行期届满之日起 2 年，2024-03-05 起算，2026-03-04 届满，尚未届满。', hot: false },
+      { t: '周恒远是否构成人格混同、应否承担连带责任', d: '依据《公司法》第 23 条，需以资金往来流水、人员重合、账目不分作为要件事实。', hot: true },
+      { t: '李婉如是否因夫妻共同债务承担共同清偿责任', d: '依据《民法典》第 1064 条，需证明债务用于夫妻共同生活或共同经营。', hot: false },
+      { t: '天津分公司民事责任由谁承担', d: '分支机构不具有法人资格，其民事责任由被告一恒远实业承担。', hot: false }
+    ],
+    timeline: [
+      { d: '2023-03-12', t: '签订《采购框架合同》', n: '月结 60 天，逾期违约金日万分之五' },
+      { d: '2023-06-01', t: '签订《补充协议（一）》', n: '结算周期延长至 90 天，确认已发生货款 4,120,000 元' },
+      { d: '2023-04 ~ 2024-02', t: '分 27 批次供货并签收', n: '累计货款 13,864,500 元，已付 1,000,000 元' },
+      { d: '2024-03-05', t: '双方盖章确认《对账单》', n: '被告自认欠付本金 12,864,500 元（核心证据）' },
+      { d: '2024-04-18', t: '首次书面催款（邮件）', n: '诉讼时效中断节点之一' },
+      { d: '2024-06-30', t: '被告出具《还款承诺函》后逾期未履行', n: '构成二次违约，强化迟延履行事实' },
+      { d: '2024-09-10', t: '发出《律师函》', n: '诉讼时效再次中断' },
+      { d: '2024-11-20', t: '提交诉前财产保全申请', n: '已冻结被告一银行账户 3 个，合计 4,180,000 元' },
+      { d: '2025-01-08', t: '法院立案受理', n: '14 名被告，公告送达 1 名' },
+      { d: '2025-03-14', t: '第一次证据交换', n: '被告提出质量异议，未提交鉴定申请' },
+      { d: '2025-07-18', t: '举证期限届满（待办）', n: '需完成证据目录定稿与代理词初稿' }
+    ],
+    evidences: [
+      { id: 'E01', name: '采购框架合同', type: '合同', pages: 8, date: '2023-03-12', src: '原告公司档案', purpose: '证明买卖合同关系成立、结算方式与违约金标准', summary: '约定原告向被告一供应钢材及建筑辅材，月结 60 天；逾期付款按未付金额日万分之五计付违约金；争议由原告所在地法院管辖。', challenge: '被告可能主张合同系其业务员越权签订，需提交盖章原件与授权文件。', strength: '强' },
+      { id: 'E02', name: '补充协议（一）', type: '合同', pages: 3, date: '2023-06-01', src: '原告公司档案', purpose: '证明结算周期变更及已发生货款金额的自认', summary: '将月结 60 天变更为 90 天，同时确认截至签署日已发生货款 4,120,000 元。', challenge: '注意变更后违约金条款是否继续适用，本协议第 4 条明确“其他条款不变”。', strength: '强' },
+      { id: 'E03', name: '担保函（王振国等 6 人）', type: '合同', pages: 2, date: '2023-06-01', src: '原告公司档案', purpose: '证明 6 名自然人提供连带责任保证并放弃先诉抗辩权', summary: '6 名保证人自愿为被告一自 2023-03-12 起发生的全部货款债务提供连带责任保证，保证期间为债务履行期届满之日起 2 年，明确放弃先诉抗辩权。', challenge: '保证人可能主张保证期间届满或签字非本人，已做笔迹比对准备。', strength: '强' },
+      { id: 'E04', name: '股东会决议（同意对外担保）', type: '合同', pages: 2, date: '2023-06-01', src: '原告公司档案', purpose: '证明法人担保已履行内部决议程序', summary: '嘉禾担保有限公司股东会决议同意为被告一提供连带责任保证，全体股东签字。', challenge: '应核查决议签署人身份与公司章程一致。', strength: '中' },
+      { id: 'E05', name: '送货单及签收记录（27 批次）', type: '财务凭证', pages: 6, date: '2023-04 ~ 2024-02', src: '原告仓储系统', purpose: '证明原告已完整履行交付义务', summary: '27 批次送货单均有被告一仓管员或天津分公司经办人签字，其中 3 批次由被告七马晓东签收。', challenge: '被告可能否认个别签字人身份，需补充人员社保或在职证明。', strength: '强' },
+      { id: 'E06', name: '增值税专用发票 27 张', type: '财务凭证', pages: 5, date: '2023-04 ~ 2024-02', src: '税务系统导出', purpose: '证明交易真实发生且被告已认证抵扣', summary: '27 张发票合计金额 13,864,500 元，被告一已全部认证抵扣，构成对交易事实的间接自认。', challenge: '被告可能主张发票仅为税务处理，需与送货单相互印证。', strength: '强' },
+      { id: 'E07', name: '银行流水（对公账户）', type: '财务凭证', pages: 4, date: '2023-03 ~ 2024-12', src: '银行调取', purpose: '证明被告仅支付 1,000,000 元，以及关联公司资金混同', summary: '被告一仅于 2023-08-15 支付 1,000,000 元；同时显示被告一与被告四、被告五之间存在 37 笔无对价资金往来，合计 21,600,000 元。', challenge: '被告可能解释为正常业务往来，需结合工商与人员证据形成闭环。', strength: '强' },
+      { id: 'E08', name: '对账单（双方盖章）', type: '财务凭证', pages: 2, date: '2024-03-05', src: '原告公司档案', purpose: '锁定欠付本金数额，构成债务自认', summary: '双方盖章确认截至 2024-02-29 被告一欠付货款本金 12,864,500 元，无质量异议记载。', challenge: '被告若主张对账单存在重大误解，需承担举证责任。', strength: '很强' },
+      { id: 'E09', name: '微信聊天记录（业务对接群）', type: '聊天记录', pages: 6, date: '2023-04 ~ 2024-10', src: '业务员手机取证', purpose: '证明催款事实与被告还款承诺', summary: '群内 8 人，被告七马晓东多次确认“月底安排”“下周一一定付”，并确认收货数量无误。', challenge: '需提供原始载体并做完整性校验，建议同步公证。', strength: '中' },
+      { id: 'E10', name: '微信聊天记录（周恒远本人）', type: '聊天记录', pages: 4, date: '2024-05 ~ 2024-09', src: '原告法定代表人手机取证', purpose: '证明股东直接参与债务处理，佐证人格混同与个人承诺', summary: '周恒远称“公司账上没钱，我个人先想办法”“这笔我认”，构成个人债务加入的意思表示。', challenge: '个人债务加入与保证的区分需在代理意见中充分论证。', strength: '中' },
+      { id: 'E11', name: '短信催款记录', type: '聊天记录', pages: 2, date: '2024-04 ~ 2024-11', src: '原告法定代表人手机取证', purpose: '证明诉讼时效持续中断', summary: '共 14 条催款短信，被告一财务及被告七均有回复，最近一条为 2024-11-08。', challenge: '注意号码归属证明，附运营商实名认证信息。', strength: '中' },
+      { id: 'E12', name: '往来邮件（催款与还款承诺）', type: '邮件', pages: 4, date: '2024-04-18 ~ 2024-10-12', src: '企业邮箱导出', purpose: '证明书面催告与二次违约', summary: '2024-04-18 首次书面催款；2024-06-25 被告回复《还款计划》承诺 2024-06-30 前支付 500 万元，实际未支付。', challenge: '邮件主体为业务员邮箱，需证明职务行为。', strength: '中' },
+      { id: 'E13', name: '恒远实业及关联公司工商登记档案', type: '工商档案', pages: 3, date: '2025-01-06', src: '国家企业信用信息公示系统', purpose: '证明股权结构、人员重合与关联关系', summary: '周恒远持有被告一 92% 股权，同时持有被告四 70%、被告五 65% 股权；三家公司登记地址均位于同一写字楼同一楼层，财务负责人均为马晓东。', challenge: '工商登记为形式证据，需与流水、人员证据结合证明实质混同。', strength: '中' }
+    ],
+    legalBasis: [
+      { code: '《民法典》第 509 条', text: '当事人应当按照约定全面履行自己的义务。', use: '主张被告未按约定履行付款义务' },
+      { code: '《民法典》第 577 条', text: '当事人一方不履行合同义务或者履行合同义务不符合约定的，应当承担继续履行、采取补救措施或者赔偿损失等违约责任。', use: '主张继续履行付款并承担违约金' },
+      { code: '《民法典》第 579 条', text: '当事人一方未支付价款、报酬、租金、利息，或者不履行其他金钱债务的，对方可以请求其支付。', use: '主给付请求权基础' },
+      { code: '《民法典》第 626 条', text: '买受人应当按照约定的数额和支付方式支付价款。', use: '买受人付款义务的直接依据' },
+      { code: '《民法典》第 681 条、第 691 条', text: '保证合同是为保障债权的实现，保证人和债权人约定，当债务人不履行到期债务时，由保证人履行债务或者承担责任的合同；保证的范围包括主债权及其利息、违约金、损害赔偿金和实现债权的费用。', use: '主张 6 名自然人与嘉禾担保承担连带保证责任' },
+      { code: '《民法典》第 1064 条', text: '夫妻一方在婚姻关系存续期间以个人名义为家庭日常生活需要所负的债务，属于夫妻共同债务；用于共同生产经营的亦属共同债务。', use: '主张李婉如承担共同清偿责任' },
+      { code: '《公司法》第 23 条', text: '公司股东滥用公司法人独立地位和股东有限责任，逃避债务，严重损害公司债权人利益的，应当对公司债务承担连带责任。', use: '主张周恒远、关联公司人格混同连带责任' },
+      { code: '《民法典》第 74 条', text: '法人可以依法设立分支机构。分支机构以自己的名义从事民事活动，产生的民事责任由法人承担。', use: '主张天津分公司责任由被告一承担' },
+      { code: '《民事诉讼法》第 35 条', text: '合同或者其他财产权益纠纷的当事人可以书面协议选择被告住所地、合同履行地等与争议有实际联系的地点的人民法院管辖。', use: '确立协议管辖有效性' }
+    ],
+    legalRelations: [
+      { a: '鑫达贸易有限公司', rel: '买卖合同关系', b: '恒远实业有限公司', basis: '民法典 509 / 577 / 579 / 626', ev: 'E01 E02 E05 E06 E08', strength: '成立无争议' },
+      { a: '鑫达贸易有限公司', rel: '连带责任保证合同关系', b: '王振国等 6 名自然人', basis: '民法典 681 / 691', ev: 'E03', strength: '成立，保证期间未届满' },
+      { a: '鑫达贸易有限公司', rel: '连带责任保证合同关系', b: '嘉禾担保有限公司', basis: '民法典 681 / 691 + 公司法 15', ev: 'E04', strength: '成立，需验证内部决议' },
+      { a: '鑫达贸易有限公司', rel: '夫妻共同债务（共同清偿）', b: '李婉如', basis: '民法典 1064', ev: 'E10 E13', strength: '需补强经营用途证明' },
+      { a: '鑫达贸易有限公司', rel: '人格否认 · 股东连带责任', b: '周恒远', basis: '公司法 23', ev: 'E07 E10 E13', strength: '要件事实基本齐备' },
+      { a: '鑫达贸易有限公司', rel: '关联公司人格混同连带责任', b: '恒远物流有限公司 / 恒远建材贸易有限公司', basis: '公司法 23', ev: 'E07 E13', strength: '需补强人员与业务混同' },
+      { a: '鑫达贸易有限公司', rel: '个人债务加入', b: '周恒远', basis: '民法典 552', ev: 'E10', strength: '备位主张' },
+      { a: '恒远实业有限公司', rel: '分支机构责任承担', b: '恒远实业有限公司天津分公司', basis: '民法典 74', ev: 'E05', strength: '成立' }
+    ],
+    claimAnalysis: {
+      conclusion: '主给付请求权成立并可从三层结构中全部通过审查，综合支持概率评估为 82%。建议以“货款主请求权 + 连带保证责任 + 股东/关联公司人格否认”三重叠加方式主张，同时对被告可能提出的质量抗辩准备再抗辩证据。',
+      layers: [
+        {
+          name: '第一层 · 请求权是否成立', desc: '审查请求权规范本身是否具备、构成要件是否被满足。',
+          steps: [
+            {
+              name: '第一步 · 请求权基础检索', items: [
+                { t: '主给付请求权', c: '《民法典》第 509 条第 1 款、第 577 条、第 579 条、第 626 条 —— 请求被告一支付货款 12,864,500 元及违约金。' },
+                { t: '从给付请求权', c: '《民法典》第 577 条 —— 请求赔偿实现债权的费用，包括律师费、保全费、担保保险费。' },
+                { t: '保证责任请求权', c: '《民法典》第 681 条、第 691 条 —— 请求王振国等 6 名自然人及嘉禾担保有限公司承担连带保证责任。' },
+                { t: '人格否认请求权', c: '《公司法》第 23 条 —— 请求周恒远及恒远物流、恒远建材对上述债务承担连带责任。' },
+                { t: '夫妻共同债务请求权', c: '《民法典》第 1064 条 —— 请求李婉如承担共同清偿责任（备位）。' }
+              ]
+            },
+            {
+              name: '第二步 · 构成要件分解', items: [
+                { t: '要件一：有效的买卖合同关系', c: '《采购框架合同》《补充协议（一）》均为书面签署并加盖公章，主体适格、意思表示真实，成立要件满足。对应证据 E01、E02。' },
+                { t: '要件二：出卖人已履行交付义务', c: '27 批次送货单均有签收，27 张增值税专用发票已被被告认证抵扣，交付要件满足。对应证据 E05、E06。' },
+                { t: '要件三：价款届期未获清偿', c: '双方盖章《对账单》确认欠付本金 12,864,500 元，银行流水显示仅支付 1,000,000 元，迟延履行要件满足。对应证据 E07、E08。' },
+                { t: '要件四：违约金约定有效', c: '合同约定日万分之五（年化约 18.25%），未明显过高，可主张；若法院酌减，备位按 LPR 的 1.5 倍主张资金占用损失。' }
+              ]
+            }
+          ]
+        },
+        {
+          name: '第二层 · 请求权是否已消灭', desc: '审查被告可能提出的抗辩事由（清偿、抵销、免除、时效等）。',
+          steps: [
+            {
+              name: '第三步 · 抗辩事由审查', items: [
+                { t: '清偿抗辩', c: '被告可能主张已支付部分货款。反驳依据：银行流水（E07）显示仅一笔 1,000,000 元付款，对账单亦未记载其他已付金额。结论：抗辩不成立。' },
+                { t: '质量异议 / 抵销抗辩', c: '被告在 2025-03-14 证据交换中口头提出质量异议，但未在合理期间内书面通知，亦未申请鉴定。对账单无质量异议记载（E08）。结论：抗辩难以成立。' },
+                { t: '保证期间抗辩', c: '《担保函》约定保证期间为主债务履行期届满之日起 2 年，自对账确认日 2024-03-05 起算至 2026-03-04，起诉时未届满。结论：抗辩不成立。' },
+                { t: '诉讼时效抗辩', c: '自 2024-03-05 起算 3 年，2024-04-18 邮件催款、2024-09-10 律师函、2025-01-08 立案，时效多次中断。结论：未届满。' },
+                { t: '债务加入与保证的区分抗辩', c: '周恒远“这笔我认”的表述可能被抗辩为情绪表达。应对策略：作为备位主张（债务加入），主位仍以人格否认路径主张。' }
+              ]
+            }
+          ]
+        },
+        {
+          name: '第三层 · 请求权是否可行使', desc: '审查请求权的行使条件、抗辩权与程序性障碍。',
+          steps: [
+            {
+              name: '第四步 · 行使条件与程序审查', items: [
+                { t: '先诉抗辩权', c: '《担保函》明确放弃先诉抗辩权，连带责任保证人不得以“先执行主债务人”为由抗辩。行使无障碍。' },
+                { t: '管辖', c: '合同约定由原告所在地法院管辖，原告住所地为北京市朝阳区，朝阳法院立案受理，管辖有效（民诉法第 35 条）。' },
+                { t: '级别管辖与标的额', c: '诉讼标的 12,864,500 元及违约金，符合基层法院级别管辖范围。' },
+                { t: '保全与执行可行性', c: '已冻结被告一 3 个银行账户合计 4,180,000 元；建议追加查封被告二名下两处不动产及被告四、被告五股权，提高实际受偿率。' },
+                { t: '公告送达风险', c: '被告十一郑海涛无法直接送达，需公告送达，审理周期预计延长 2-3 个月，建议对可送达被告先行主张，避免整体拖延。' }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    strategy: {
+      headline: '以“快封、快审、快执”为主线，优先锁定可执行财产，同时以人格否认扩大责任财产范围。',
+      main: [
+        { t: '主策略 · 三重叠加主张', c: '货款主请求权（被告一）+ 连带保证责任（7 名保证人）+ 人格否认连带责任（周恒远、恒远物流、恒远建材），最大化责任财产池。' },
+        { t: '财产保全前置', c: '在举证期限内申请追加保全：被告二名下 2 处不动产、被告四与被告五各 100% 股权、被告一应收账款，预计可覆盖债权 90% 以上。' },
+        { t: '调解窗口管理', c: '被告一有融资需求、担心被执行影响征信，可在保全完成后启动调解，以“一次性支付 85% 本金即免除违约金”为谈判底线。' }
+      ],
+      alternatives: [
+        { t: '备选路径 A · 债务加入', c: '将周恒远微信中“这笔我认”的意思表示作为债务加入主张，作为人格否认不成立时的备位请求权。' },
+        { t: '备选路径 B · 分期和解 + 强制执行公证', c: '若被告一确无一次性清偿能力，可达成附强制执行条款的分期和解协议，赋予强制执行力。' },
+        { t: '备选路径 C · 追加股东出资责任', c: '核查被告一注册资本实缴情况，若存在未实缴或抽逃出资，可追加股东在未出资范围内承担责任。' }
+      ],
+      risks: [
+        { lv: '高', t: '公告送达导致周期延长', c: '对 1 名被告需公告送达，整体审理周期可能延长至 9-12 个月，建议分离诉讼或先行申请部分判决。' },
+        { lv: '高', t: '人格混同证明标准高', c: '需形成“财务混同 + 人员混同 + 业务混同”的完整证据闭环，目前人员混同证据偏弱，建议补充社保记录与办公场所证据。' },
+        { lv: '中', t: '违约金被酌减', c: '日万分之五可能被法院酌减，建议同步准备按 LPR 1.5 倍计算的替代方案，避免主张被整体否定。' },
+        { lv: '中', t: '保证人偿付能力不足', c: '6 名自然人保证人中 2 人无不动产登记，实际清偿能力有限，不宜作为主要受偿来源。' }
+      ],
+      schedule: [
+        { d: '第 1-2 周', t: '完成证据目录定稿与公证取证', n: '微信记录公证、发票认证记录调取' },
+        { d: '第 3 周', t: '追加财产保全申请', n: '不动产、股权、应收账款三类标的' },
+        { d: '第 4-6 周', t: '提交代理词与法律意见书', n: '重点论证人格混同与保证责任' },
+        { d: '第 7-10 周', t: '开庭与质证应对', n: '准备质量异议再抗辩与鉴定应对方案' },
+        { d: '第 11 周起', t: '判决后执行立案', n: '同步准备执行异议应对' }
+      ],
+      cost: { hours: '预计投入 86 小时人工（原需 210+ 小时）', saving: '案件梳理环节节省约 2 个工作日', fee: '律师费、保全费、担保保险费合计预估 42 万元' }
+    }
+  },
+  {
+    id: 'case-002',
+    name: '晨光科技股权回购争议',
+    caseNo: '（2025）沪0115民初4471号',
+    court: '上海市浦东新区人民法院',
+    stage: '一审 · 立案后排期待开庭',
+    amount: '32,000,000.00 元（回购款本金）',
+    claim: '回购款本金 3,200 万元 + 年化 8% 单利 + 违约金 + 律师费',
+    subject: '股权回购义务履行争议（对赌条款）',
+    materialPages: 18,
+    fileCount: 4,
+    deadline: '2025-08-05',
+    risk: '高',
+    riskScore: 68,
+    client: '星海创业投资合伙企业（有限合伙）（原告/投资方）',
+    lawyer: '张律师（主办）',
+    parties: {
+      plaintiff: [
+        { name: '星海创业投资合伙企业（有限合伙）', role: '原告', kind: '合伙企业', note: 'A 轮投资人，持股 12.5%', tag: '委托方' }
+      ],
+      defendant: [
+        { name: '晨光科技有限公司', role: '被告一', kind: '公司', note: '目标公司，回购义务承担主体存在争议', tag: '目标公司' },
+        { name: '李晨光', role: '被告二', kind: '自然人', note: '创始股东、实际控制人，回购义务人', tag: '回购义务人' },
+        { name: '王雅琴', role: '被告三', kind: '自然人', note: '联合创始人，共同回购义务人', tag: '回购义务人' },
+        { name: '张宁', role: '被告四', kind: '自然人', note: '员工持股平台执行事务合伙人', tag: '共同义务人' }
+      ]
+    },
+    facts: [
+      '2021 年 6 月 18 日，原告与被告一及全体创始股东签订《增资协议》及《股东协议》，原告以 3,000 万元认购被告一 12.5% 股权，其中 1,500 万元计入注册资本、1,500 万元计入资本公积。',
+      '《股东协议》第 8.2 条约定：若被告一 2023 年度经审计净利润低于 4,000 万元，原告有权要求创始股东按“投资本金 + 年化 8% 单利”回购其全部股权。',
+      '2024 年 3 月 20 日，会计师事务所出具审计报告，被告一 2023 年度净利润 2,180 万元，业绩承诺完成率 54.5%，回购触发条件成就。',
+      '2024 年 5 月 9 日，原告向被告二、被告三、被告四发出《股权回购通知》，要求 60 日内支付回购款 3,200 万元及利息，各被告均未履行。',
+      '2024 年 8 月至 2025 年 1 月，原告多次催告，被告二回复“公司现金流紧张，希望延期”，但未提出具体方案。',
+      '被告一抗辩回购条款属于“公司为股东间交易提供担保”，未经股东会决议应属无效，主张仅由创始股东承担回购义务。'
+    ],
+    disputes: [
+      { t: '业绩承诺未达标是否触发回购义务', d: '触发条件为客观审计事实，审计报告已明确净利润 2,180 万元，条件成就。', hot: true },
+      { t: '回购价格的计算方式', d: '“投资本金 + 年化 8% 单利”是否包含已分配股息、是否应扣除已获收益。', hot: false },
+      { t: '目标公司是否承担回购责任', d: '参照“九民纪要”第 5 条，需审查是否完成减资程序，未完成则难以支持。', hot: true },
+      { t: '各回购义务人之间为连带责任还是按份责任', d: '《股东协议》约定“各创始股东承担连带回购义务”，应认定连带。', hot: true },
+      { t: '回购义务人是否享有顺位抗辩', d: '无先诉抗辩约定，原告可直接要求任何一名义务人全额履行。', hot: false }
+    ],
+    timeline: [
+      { d: '2021-06-18', t: '签署《增资协议》《股东协议》', n: '原告以 3,000 万元取得 12.5% 股权' },
+      { d: '2023-12-31', t: '业绩承诺期届满', n: '承诺净利润 4,000 万元' },
+      { d: '2024-03-20', t: '审计报告出具', n: '实际净利润 2,180 万元，完成率 54.5%' },
+      { d: '2024-05-09', t: '发出《股权回购通知》', n: '要求 60 日内支付 3,200 万元及利息' },
+      { d: '2024-08-15', t: '首次催告（含利息计算表）', n: '被告二回复希望延期' },
+      { d: '2025-03-03', t: '立案受理', n: '浦东新区人民法院，4 名被告' },
+      { d: '2025-08-05', t: '举证期限届满（待办）', n: '需补充减资程序相关证据' }
+    ],
+    evidences: [
+      { id: 'F01', name: '增资协议', type: '合同', pages: 4, date: '2021-06-18', src: '原告投资档案', purpose: '证明投资关系与投资款支付义务', summary: '约定原告以 3,000 万元认购被告一 12.5% 股权，投资款分两期支付并已全额实缴。', challenge: '需核对工商变更登记与实缴凭证一致性。', strength: '强' },
+      { id: 'F02', name: '股东协议（含回购条款）', type: '合同', pages: 5, date: '2021-06-18', src: '原告投资档案', purpose: '证明回购触发条件、回购主体与回购价格', summary: '第 8.2 条约定净利润未达标时创始股东按“本金 + 年化 8% 单利”回购；第 8.5 条约定各创始股东承担连带义务。', challenge: '被告可能主张条款显失公平，需准备商业判断合理性说明。', strength: '很强' },
+      { id: 'F03', name: '审计报告（2023 年度）', type: '财务凭证', pages: 3, date: '2024-03-20', src: '会计师事务所出具', purpose: '证明回购触发条件成就', summary: '被告一 2023 年度经审计净利润 2,180 万元，低于承诺的 4,000 万元。', challenge: '被告可能主张审计调整事项影响净利润，需准备复核意见。', strength: '强' },
+      { id: 'F04', name: '业绩确认函', type: '合同', pages: 1, date: '2024-04-02', src: '原告投资档案', purpose: '证明全体创始股东对业绩未达标的确认', summary: '被告二、被告三签字确认 2023 年度业绩未达承诺标准，并确认回购条件已触发。', challenge: '无被告四签字，对被告四的效力需另行论证。', strength: '强' },
+      { id: 'F05', name: '股权回购通知及送达凭证', type: '邮件', pages: 3, date: '2024-05-09', src: 'EMS + 企业邮箱', purpose: '证明回购请求已送达，履行期届满', summary: '通过 EMS 及企业邮箱向 3 名创始股东发出回购通知，签收记录完整。', challenge: '需确认协议约定的送达地址与实际送达地址一致。', strength: '强' },
+      { id: 'F06', name: '微信沟通记录', type: '聊天记录', pages: 2, date: '2024-08 ~ 2025-01', src: '原告项目负责人手机取证', purpose: '证明被告承认回购义务但拒不履行', summary: '被告二多次表示“回购义务我们认，但希望给到年底”，构成对回购义务的承认。', challenge: '建议公证保全，注意对话完整性。', strength: '中' }
+    ],
+    legalBasis: [
+      { code: '《民法典》第 509 条', text: '当事人应当按照约定全面履行自己的义务。', use: '主张被告未履行回购义务' },
+      { code: '《民法典》第 577 条', text: '当事人一方不履行合同义务或者履行合同义务不符合约定的，应当承担继续履行、采取补救措施或者赔偿损失等违约责任。', use: '主张继续履行回购义务并支付违约金' },
+      { code: '《民法典》第 580 条', text: '当事人一方不履行非金钱债务或者履行非金钱债务不符合约定的，对方可以请求履行。', use: '论证股权回购义务的可履行性' },
+      { code: '《公司法》第 89 条', text: '公司连续五年不向股东分配利润，而公司该五年连续盈利且符合分配利润条件的，对股东会该项决议投反对票的股东可以请求公司按照合理的价格收购其股权。', use: '对目标公司回购义务的抗辩预案' },
+      { code: '《全国法院民商事审判工作会议纪要》第 5 条', text: '投资方与目标公司订立的“对赌协议”在不存在法定无效事由的情况下，目标公司仅以存在股权回购或者金钱补偿约定为由主张无效的，人民法院不予支持；但目标公司未完成减资程序的，应当驳回其回购请求。', use: '判断目标公司是否承担责任的关键规则' },
+      { code: '《民事诉讼法》第 35 条', text: '当事人可以书面协议选择与争议有实际联系的地点的人民法院管辖。', use: '确认协议管辖及浦东法院管辖权' }
+    ],
+    legalRelations: [
+      { a: '星海创投（有限合伙）', rel: '股权投资合同关系（对赌）', b: '晨光科技有限公司', basis: '民法典 509 / 577 + 九民纪要 5', ev: 'F01 F02 F03', strength: '协议有效，但公司回购需减资程序' },
+      { a: '星海创投（有限合伙）', rel: '连带股权回购义务', b: '李晨光 / 王雅琴', basis: '民法典 509 / 577 + 股东协议 8.2', ev: 'F02 F04 F05', strength: '成立，触发条件已成就' },
+      { a: '星海创投（有限合伙）', rel: '共同回购义务（效力待论证）', b: '张宁', basis: '民法典 509 + 股东协议 8.5', ev: 'F02 F05', strength: '需补强其义务人身份证据' },
+      { a: '李晨光', rel: '实际控制人 · 连带责任', b: '晨光科技有限公司', basis: '公司法 23', ev: 'F02 F06', strength: '备位主张' }
+    ],
+    claimAnalysis: {
+      conclusion: '对创始股东的回购请求权成立且可行使，支持概率评估 78%；对目标公司的回购请求受“减资程序”规则限制，支持概率约 35%，建议作为备位请求并同步推动减资程序。',
+      layers: [
+        {
+          name: '第一层 · 请求权是否成立', desc: '对赌回购请求权的规范基础与构成要件。',
+          steps: [
+            {
+              name: '第一步 · 请求权基础检索', items: [
+                { t: '合同履行请求权', c: '《民法典》第 509 条、第 577 条、第 580 条 + 《股东协议》第 8.2 条 —— 请求创始股东支付回购款 3,200 万元及利息。' },
+                { t: '连带责任请求权', c: '《股东协议》第 8.5 条约定连带义务 —— 请求任一义务人全额履行。' },
+                { t: '目标公司回购请求权（备位）', c: '《公司法》第 89 条 + 九民纪要第 5 条 —— 以完成减资程序为前提。' }
+              ]
+            },
+            {
+              name: '第二步 · 构成要件分解', items: [
+                { t: '要件一：有效对赌条款', c: '《股东协议》第 8.2 条系投资方与创始股东之间的约定，不损害公司及债权人利益，不属于法定无效事由。对应证据 F02。' },
+                { t: '要件二：触发条件客观成就', c: '经审计净利润 2,180 万元 < 承诺 4,000 万元，且全体创始股东签署《业绩确认函》予以确认。对应证据 F03、F04。' },
+                { t: '要件三：已发出回购通知且履行期届满', c: '2024-05-09 发出通知，60 日履行期于 2024-07-08 届满，被告未履行。对应证据 F05。' },
+                { t: '要件四：回购价格可计算', c: '本金 3,000 万元 + 年化 8% 单利 × 投资期限，加计至实际清偿之日，金额确定且可执行。' }
+              ]
+            }
+          ]
+        },
+        {
+          name: '第二层 · 请求权是否已消灭', desc: '被告可能主张的抗辩与阻却事由。',
+          steps: [
+            {
+              name: '第三步 · 抗辩事由审查', items: [
+                { t: '条款无效抗辩', c: '被告主张对赌条款违反资本维持原则。反驳：创始股东回购不属于公司回购，不涉及公司资本，抗辩不成立。' },
+                { t: '减资程序抗辩（针对目标公司）', c: '若原告坚持要求目标公司承担回购责任，被告可主张未完成减资程序。结论：该抗辩对目标公司部分成立，故列为备位请求。' },
+                { t: '履行不能抗辩', c: '被告可能主张股权已被质押。应对：核查工商股权质押登记，若存在质押应追加质权人程序性参与并确定顺位。' },
+                { t: '时效抗辩', c: '自 2024-07-08 履行期届满起算 3 年，2024-08 起持续催告，2025-03-03 立案，时效未届满。' }
+              ]
+            }
+          ]
+        },
+        {
+          name: '第三层 · 请求权是否可行使', desc: '行使条件、程序与执行可行性。',
+          steps: [
+            {
+              name: '第四步 · 行使条件与程序审查', items: [
+                { t: '无顺位抗辩', c: '协议未约定任何顺位或先诉抗辩，原告可选择任一义务人主张全额。' },
+                { t: '管辖与仲裁条款冲突审查', c: '《股东协议》约定浦东新区法院管辖，与《增资协议》仲裁条款存在冲突，需论证争议性质对应条款，建议先作管辖异议预案。' },
+                { t: '保全可行性', c: '建议立即申请冻结三名创始股东持有的目标公司股权及银行账户，防止股权转移。' },
+                { t: '减资程序并行推进', c: '同步推动目标公司召开股东会作出减资决议，为备位请求创造胜诉条件。' }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    strategy: {
+      headline: '主攻创始股东连带回购责任，同步固定目标公司回购请求，并立即保全股权防止转移。',
+      main: [
+        { t: '主策略 · 创始股东连带责任', c: '以《股东协议》第 8.2、8.5 条为基础，要求李晨光、王雅琴、张宁承担连带回购责任，请求金额 3,200 万元 + 年化 8% 单利。' },
+        { t: '股权保全前置', c: '立即申请冻结三名创始股东持有的目标公司股权及名下账户，防止诉讼期间转移或质押。' },
+        { t: '减资程序并行', c: '推动目标公司召开股东会通过减资决议，为目标公司回购请求（备位）创造裁判前提。' }
+      ],
+      alternatives: [
+        { t: '备选路径 A · 调解谈判', c: '以“分期 24 个月 + 股权质押担保”为方案，目标公司回购价按 9 折结算，换取快速回款。' },
+        { t: '备选路径 B · 追加连带主体', c: '核查创始股东配偶是否共同受益，评估主张夫妻共同债务的可行性。' },
+        { t: '备选路径 C · 申报股东知情权诉讼', c: '若被告拒绝提供财务资料，先行提起知情权诉讼获取谈判筹码。' }
+      ],
+      risks: [
+        { lv: '高', t: '目标公司回购请求可能被驳回', c: '受九民纪要第 5 条约束，未完成减资程序前难以支持，需以创始股东为主攻方向。' },
+        { lv: '中', t: '管辖与仲裁条款冲突', c: '两份协议争议解决条款不一致，存在管辖异议与程序拖延风险。' },
+        { lv: '中', t: '创始股东偿付能力', c: '被告二、被告三名下资产主要为公司股权，需通过保全锁定，实际变现依赖股权处置。' },
+        { lv: '低', t: '回购价格计算争议', c: '利息计算基数与起算日可能被争议，建议准备多套计算表。' }
+      ],
+      schedule: [
+        { d: '第 1 周', t: '提交财产保全申请', n: '冻结股权与账户' },
+        { d: '第 2-3 周', t: '完成管辖异议预案与证据补充', n: '补充实缴凭证与股权质押查询' },
+        { d: '第 4-6 周', t: '推动减资程序', n: '为目标公司回购请求创造条件' },
+        { d: '第 7-12 周', t: '开庭与调解窗口', n: '准备分期方案作为谈判退路' }
+      ],
+      cost: { hours: '预计投入 64 小时人工（原需 160+ 小时）', saving: '合同条款比对环节节省约 1.5 个工作日', fee: '律师费、保全费合计预估 28 万元' }
+    }
+  }
+];
+
+/* -------------------- 关系图谱数据（内嵌 SVG 手绘） -------------------- */
+const GRAPH = {
+  'case-001': {
+    width: 1000,
+    height: 560,
+    nodes: [
+      { id: 'xinda', label: '鑫达贸易有限公司', type: 'plaintiff', x: 110, y: 285, r: 26, note: '原告 / 委托方',
+        desc: '建材批发供应商，2023-04 至 2024-02 分 27 批次向被告一供货，累计货款 13,864,500 元，已收 1,000,000 元。',
+        liability: '本案债权人，主张货款本金、违约金及实现债权费用。', ev: 'E01 E02 E05 E06 E08' },
+      { id: 'hengyuan', label: '恒远实业有限公司', type: 'defendant', x: 405, y: 285, r: 28, note: '被告一 / 主债务人',
+        desc: '法定代表人周恒远，持股 92%。2024-03-05 盖章确认欠付货款本金 12,864,500 元。',
+        liability: '主给付义务人，应支付货款并承担违约金。', ev: 'E01 E02 E08 E07' },
+      { id: 'zhou', label: '周恒远', type: 'person', x: 690, y: 66, r: 19, note: '被告二 / 股东',
+        desc: '恒远实业法定代表人兼持股 92% 股东，同时持有恒远物流 70%、恒远建材 65% 股权，三家公司财务负责人均为马晓东。',
+        liability: '拟依据《公司法》第 23 条主张人格混同连带责任；微信中“这笔我认”另构成债务加入的备位主张。', ev: 'E07 E10 E13' },
+      { id: 'liwanru', label: '李婉如', type: 'person', x: 690, y: 152, r: 17, note: '被告三 / 配偶',
+        desc: '周恒远配偶，未直接参与经营，但存在共同经营收益流向家庭账户的迹象。',
+        liability: '拟依据《民法典》第 1064 条主张夫妻共同债务，需补强债务用于共同经营的证明。', ev: 'E07 E13' },
+      { id: 'wuliu', label: '恒远物流有限公司', type: 'related', x: 690, y: 238, r: 19, note: '被告四 / 关联公司',
+        desc: '与被告一同一办公楼层，登记电话一致，与被告一存在 21 笔无对价资金往来。',
+        liability: '拟主张关联公司人格混同，对被告一债务承担连带责任。', ev: 'E07 E13' },
+      { id: 'jiancai', label: '恒远建材贸易', type: 'related', x: 690, y: 324, r: 19, note: '被告五 / 关联公司',
+        desc: '与被告一业务范围高度重合，部分订单由被告五实际履行但以被告一名义结算。',
+        liability: '拟主张关联公司人格混同连带责任。', ev: 'E07 E13' },
+      { id: 'tianjin', label: '恒远实业天津分公司', type: 'related', x: 690, y: 410, r: 19, note: '被告六 / 分支机构',
+        desc: '2023-09 至 2024-01 期间以自己名义签收 8 批次货物。',
+        liability: '不具有法人资格，其民事责任由被告一承担（《民法典》第 74 条）。', ev: 'E05' },
+      { id: 'ma', label: '马晓东', type: 'person', x: 690, y: 496, r: 17, note: '被告七 / 财务负责人',
+        desc: '三家公司共同财务负责人，经手全部对账、结算与付款审批，并直接签收 3 批次货物。',
+        liability: '作为关键经手人，其行为是认定人格混同与债务确认的重要事实来源。', ev: 'E05 E07 E09' },
+      { id: 'wang', label: '王振国', type: 'guarantor', x: 250, y: 52, r: 15, note: '被告八 / 保证人',
+        desc: '《担保函》连带责任保证人，名下有一套不动产。',
+        liability: '连带责任保证，保证期间至 2026-03-04。', ev: 'E03' },
+      { id: 'zhao', label: '赵敏', type: 'guarantor', x: 250, y: 128, r: 15, note: '被告九 / 保证人',
+        desc: '《担保函》连带责任保证人，被告一采购业务对接人之一。',
+        liability: '连带责任保证。', ev: 'E03' },
+      { id: 'sun', label: '孙立新', type: 'guarantor', x: 250, y: 204, r: 15, note: '被告十 / 保证人',
+        desc: '《担保函》连带责任保证人，恒远实业原副总经理。',
+        liability: '连带责任保证。', ev: 'E03' },
+      { id: 'zheng', label: '郑海涛', type: 'guarantor', x: 250, y: 366, r: 15, note: '被告十一 / 保证人',
+        desc: '《担保函》连带责任保证人，目前无法直接送达，需公告送达。',
+        liability: '连带责任保证；送达瑕疵可能延长审理周期。', ev: 'E03' },
+      { id: 'liu', label: '刘文彬', type: 'guarantor', x: 250, y: 442, r: 15, note: '被告十二 / 保证人',
+        desc: '《担保函》连带责任保证人，名下无可查不动产。',
+        liability: '连带责任保证，实际清偿能力有限。', ev: 'E03' },
+      { id: 'chen', label: '陈国栋', type: 'guarantor', x: 250, y: 518, r: 15, note: '被告十三 / 保证人',
+        desc: '《担保函》连带责任保证人，被告一股东之一（持股 3%）。',
+        liability: '连带责任保证，同时可考虑股东出资责任追加。', ev: 'E03 E13' },
+      { id: 'jiahe', label: '嘉禾担保有限公司', type: 'guarantor', x: 250, y: 285, r: 19, note: '被告十四 / 法人保证',
+        desc: '专业融资担保机构，出具《担保函》提供连带责任保证，已履行股东会决议程序。',
+        liability: '连带责任保证，偿付能力相对较强，应作为主要执行对象之一。', ev: 'E04' }
+    ],
+    links: [
+      { from: 'xinda', to: 'hengyuan', label: '买卖合同 / 欠款 1286.45万', main: true },
+      { from: 'hengyuan', to: 'zhou', label: '法定代表人 · 持股 92%', main: true },
+      { from: 'zhou', to: 'liwanru', label: '夫妻关系' },
+      { from: 'hengyuan', to: 'wuliu', label: '关联公司 · 同一实控人' },
+      { from: 'hengyuan', to: 'jiancai', label: '关联公司 · 业务重合' },
+      { from: 'hengyuan', to: 'tianjin', label: '分支机构' },
+      { from: 'hengyuan', to: 'ma', label: '财务负责人' },
+      { from: 'xinda', to: 'jiahe', label: '连带责任保证', main: true },
+      { from: 'hengyuan', to: 'jiahe', label: '被担保主债务', faint: true },
+      { from: 'xinda', to: 'wang', label: '连带保证' },
+      { from: 'xinda', to: 'zhao', label: '连带保证' },
+      { from: 'xinda', to: 'sun', label: '连带保证' },
+      { from: 'xinda', to: 'zheng', label: '连带保证' },
+      { from: 'xinda', to: 'liu', label: '连带保证' },
+      { from: 'xinda', to: 'chen', label: '连带保证' },
+      { from: 'hengyuan', to: 'wang', label: '担保主债务', faint: true },
+      { from: 'hengyuan', to: 'zhao', label: '担保主债务', faint: true },
+      { from: 'hengyuan', to: 'sun', label: '担保主债务', faint: true },
+      { from: 'hengyuan', to: 'zheng', label: '担保主债务', faint: true },
+      { from: 'hengyuan', to: 'liu', label: '担保主债务', faint: true },
+      { from: 'hengyuan', to: 'chen', label: '担保主债务', faint: true }
+    ]
+  },
+  'case-002': {
+    width: 1000,
+    height: 560,
+    nodes: [
+      { id: 'xinghai', label: '星海创业投资（有限合伙）', type: 'plaintiff', x: 120, y: 280, r: 27, note: '原告 / 投资方',
+        desc: 'A 轮投资人，2021-06-18 以 3,000 万元认购目标公司 12.5% 股权，已全额实缴。',
+        liability: '回购请求权人。', ev: 'F01 F02 F05' },
+      { id: 'chenguang', label: '晨光科技有限公司', type: 'defendant', x: 430, y: 280, r: 28, note: '被告一 / 目标公司',
+        desc: '2023 年度经审计净利润 2,180 万元，业绩承诺完成率 54.5%。',
+        liability: '回购责任存在争议，受九民纪要第 5 条“减资程序”限制，列为备位请求。', ev: 'F02 F03' },
+      { id: 'lichenguang', label: '李晨光', type: 'person', x: 710, y: 130, r: 19, note: '被告二 / 创始股东',
+        desc: '目标公司实际控制人，签署《业绩确认函》确认回购条件触发，微信中承认回购义务。',
+        liability: '连带回购义务人（主攻对象），另可备位主张实际控制人连带责任。', ev: 'F02 F04 F06' },
+      { id: 'wangyaqin', label: '王雅琴', type: 'person', x: 710, y: 250, r: 18, note: '被告三 / 联合创始人',
+        desc: '签署《业绩确认函》，持有目标公司 15% 股权。',
+        liability: '连带回购义务人。', ev: 'F02 F04' },
+      { id: 'zhangning', label: '张宁', type: 'person', x: 710, y: 370, r: 18, note: '被告四 / 持股平台执行事务合伙人',
+        desc: '员工持股平台执行事务合伙人，未签署《业绩确认函》，义务人身份需补强证据。',
+        liability: '共同回购义务人，效力待论证。', ev: 'F02 F05' },
+      { id: 'pingshen', label: '会计师事务所', type: 'guarantor', x: 250, y: 90, r: 18, note: '审计机构',
+        desc: '出具 2023 年度审计报告，确认净利润 2,180 万元，为触发条件的客观依据。',
+        liability: '非当事人，作为证据来源与潜在复核对象。', ev: 'F03' },
+      { id: 'chizhi', label: '员工持股平台', type: 'related', x: 250, y: 460, r: 18, note: '关联主体',
+        desc: '持有目标公司 8% 股权，张宁任执行事务合伙人。',
+        liability: '关联主体，用于论证张宁的义务人身份。', ev: 'F02' }
+    ],
+    links: [
+      { from: 'xinghai', to: 'chenguang', label: '股权投资 / 12.5%', main: true },
+      { from: 'xinghai', to: 'lichenguang', label: '连带回购义务' },
+      { from: 'xinghai', to: 'wangyaqin', label: '连带回购义务' },
+      { from: 'xinghai', to: 'zhangning', label: '共同回购义务' },
+      { from: 'chenguang', to: 'lichenguang', label: '实际控制人' },
+      { from: 'chenguang', to: 'wangyaqin', label: '联合创始人 · 15%' },
+      { from: 'chenguang', to: 'zhangning', label: '持股平台执行事务合伙人' },
+      { from: 'zhangning', to: 'chizhi', label: '执行事务合伙人' },
+      { from: 'chenguang', to: 'pingshen', label: '审计关系', faint: true }
+    ]
+  }
+};
+
+/* -------------------- 材料解析模拟样例 -------------------- */
+const MATERIAL_SAMPLES = {
+  'case-001': [
+    { name: '采购框架合同_20230312.pdf', type: '合同', pages: 8, conf: 0.99, points: ['合同主体：鑫达贸易 / 恒远实业', '结算方式：月结 60 天（补充协议改为 90 天）', '违约金：日万分之五', '争议解决：原告所在地法院'] },
+    { name: '补充协议一_20230601.pdf', type: '合同', pages: 3, conf: 0.97, points: ['结算周期变更为 90 天', '确认已发生货款 4,120,000 元', '其他条款保持不变'] },
+    { name: '送货单及签收记录_27批次.pdf', type: '财务凭证', pages: 6, conf: 0.94, points: ['27 批次签收记录', '3 批次由马晓东签收', '8 批次由天津分公司签收'] },
+    { name: '增值税发票清单_27张.xlsx', type: '财务凭证', pages: 5, conf: 0.96, points: ['发票合计 13,864,500 元', '全部已被认证抵扣', '开票日期与送货日期匹配'] },
+    { name: '银行流水_对公账户_2023-2024.pdf', type: '财务凭证', pages: 4, conf: 0.95, points: ['仅 1 笔付款 1,000,000 元', '与关联公司 37 笔资金往来', '存在大额无对价转账'] },
+    { name: '微信聊天记录_业务对接群.pdf', type: '聊天记录', pages: 6, conf: 0.88, points: ['群成员 8 人', '被告七多次承诺付款', '确认收货数量无误'] },
+    { name: '往来邮件_催款与还款承诺.pdf', type: '邮件', pages: 4, conf: 0.92, points: ['2024-04-18 首次书面催款', '2024-06-25 还款计划', '承诺后未履行'] },
+    { name: '对账单_双方盖章_20240305.pdf', type: '财务凭证', pages: 2, conf: 0.99, points: ['欠付本金 12,864,500 元', '双方盖章确认', '无质量异议记载'] },
+    { name: '恒远实业工商登记档案.pdf', type: '工商档案', pages: 3, conf: 0.93, points: ['周恒远持股 92%', '三家公司同一办公地址', '财务负责人均为马晓东'] }
+  ],
+  'case-002': [
+    { name: '增资协议_20210618.pdf', type: '合同', pages: 4, conf: 0.98, points: ['投资 3,000 万元', '取得 12.5% 股权', '分两期实缴'] },
+    { name: '股东协议_含回购条款.pdf', type: '合同', pages: 5, conf: 0.97, points: ['第 8.2 条回购触发条件', '回购价 = 本金 + 年化 8% 单利', '第 8.5 条连带义务'] },
+    { name: '审计报告_2023年度.pdf', type: '财务凭证', pages: 3, conf: 0.99, points: ['净利润 2,180 万元', '完成率 54.5%', '无保留意见'] },
+    { name: '股权回购通知及送达凭证.pdf', type: '邮件', pages: 3, conf: 0.95, points: ['2024-05-09 发出', 'EMS 签收记录', '60 日履行期'] },
+    { name: '工商股权质押查询.pdf', type: '工商档案', pages: 2, conf: 0.91, points: ['未发现股权质押', '创始人股权无司法冻结'] },
+    { name: '微信沟通记录_2024-2025.pdf', type: '聊天记录', pages: 2, conf: 0.86, points: ['被告二承认回购义务', '提出延期请求', '未提出具体方案'] }
+  ]
+};
+
+/* -------------------- 文书起草模板 -------------------- */
+const DOC_TYPES = [
+  { id: 'complaint', name: '民事起诉状' },
+  { id: 'evlist', name: '证据目录' },
+  { id: 'preserve', name: '财产保全申请书' },
+  { id: 'letter', name: '律师函' },
+  { id: 'opinion', name: '代理词' },
+  { id: 'appeal', name: '上诉状' }
+];
+
+/* -------------------- AI 助手问答库 -------------------- */
+const QA_LIBRARY = [
+  { k: ['策略', '下一步', '怎么打', '打法', '方案'],
+    title: '下一步诉讼策略建议',
+    build: function (c) { return '【' + c.name + '】当前处于「' + c.stage + '」，建议下一步动作按优先级排列：\n1. 财产保全补强：在举证期限内追加保全标的，扩大责任财产范围。\n2. 证据闭环：完成微信记录公证、发票认证记录调取，形成交付—发票—对账—催告的完整链条。\n3. 责任主体扩张：对股东与关联公司主张人格否认连带责任，提升整体清偿率。\n4. 调解窗口：保全到位后启动调解，以本金快速回款为优先目标。\n综合支持概率评估：' + c.riskScore + '%。'; } },
+  { k: ['时效', '过期', '中断'],
+    title: '诉讼时效分析',
+    build: function (c) { return '本案诉讼时效自关键起算点起 3 年，期间存在多次中断：\n· 书面催款（邮件）\n· 律师函送达\n· 起诉立案\n按现有材料，时效尚未届满，但仍建议补强送达凭证与签收记录，避免被告以未收到催告为由抗辩。'; } },
+  { k: ['保全', '查封', '冻结', '执行'],
+    title: '财产保全建议',
+    build: function (c) { return '建议保全标的按“易变现优先”排序：\n1. 银行账户（已完成部分冻结）\n2. 不动产（需查询登记信息）\n3. 关联公司股权（防止转移）\n4. 对外应收账款\n注意保全期限：账户 1 年、动产 2 年、不动产及股权 3 年，到期前需及时续封。'; } },
+  { k: ['证据', '举证', '质证', '材料'],
+    title: '证据与举证安排',
+    build: function (c) { return '本案证据共 ' + c.evidences.length + ' 组，约 ' + c.materialPages + ' 页材料。举证要点：\n· 核心证据：对账单 + 送货单 + 发票形成交付与金额的双重印证。\n· 电子证据：微信、邮件需提供原始载体并做完整性校验，建议同步公证。\n· 举证期限：' + c.deadline + ' 前完成提交，逾期将承担不利后果。'; } },
+  { k: ['风险'],
+    title: '主要风险提示',
+    build: function (c) { return '当前识别出的主要风险：\n· 送达风险：1 名被告需公告送达，审理周期可能延长。\n· 要件证明风险：人格混同证明标准较高，人员混同证据偏弱。\n· 金额酌减风险：违约金可能被法院酌减，需准备替代计算方案。\n建议对每项风险预留对应预案。'; } },
+  { k: ['管辖', '法院', '立案'],
+    title: '管辖与程序说明',
+    build: function (c) { return '受理法院：' + c.court + '。\n案号：' + c.caseNo + '。\n协议管辖条款有效（《民事诉讼法》第 35 条）；标的额与级别管辖相匹配；如需变更请求金额，应及时提交变更申请，避免影响程序节点。'; } },
+  { k: ['和解', '调解', '谈判'],
+    title: '和解与调解方案',
+    build: function (c) { return '谈判底线建议：\n· 上策：一次性支付本金 100%，违约金可让至 50%。\n· 中策：分 12-24 期支付，附加速到期条款与担保。\n· 下策：以物抵债或股权抵债，需评估变现能力。\n所有方案均应附强制执行条款，避免二次违约。'; } },
+  { k: ['请求权', '法条', '依据'],
+    title: '请求权基础速览',
+    build: function (c) { return '本案核心请求权基础：\n' + c.legalBasis.slice(0, 5).map(function (l) { return '· ' + l.code + '：' + l.use; }).join('\n') + '\n完整分析请切换到「请求权分析」模块查看三层四步结构。'; } }
+];
+
+/* -------------------- MCP 工具清单 -------------------- */
+const MCP_TOOLS = [
+  {
+    name: 'case_summarize',
+    desc: '读取案件卷宗材料，自动生成事实概要、争议焦点与时间线，供律师复核。',
+    params: {
+      type: 'object',
+      properties: {
+        case_id: { type: 'string', description: '案件唯一标识，例如 case-001' },
+        depth: { type: 'string', enum: ['brief', 'standard', 'full'], description: '概要详略程度，默认 standard' },
+        include_timeline: { type: 'boolean', description: '是否同时生成时间线' }
+      },
+      required: ['case_id']
+    },
+    returns: function (c) {
+      return {
+        case_id: c.id, title: c.name, pages_read: c.materialPages,
+        fact_summary: c.facts[0].slice(0, 46) + '…',
+        dispute_focus: c.disputes.map(function (d) { return d.t; }),
+        timeline_events: c.timeline.length, confidence: 0.93
+      };
+    }
+  },
+  {
+    name: 'relation_graph',
+    desc: '从合同、工商档案与聊天记录中抽取人物与公司关系，输出可视图谱的节点与连线数据。',
+    params: {
+      type: 'object',
+      properties: {
+        case_id: { type: 'string', description: '案件唯一标识' },
+        entity_types: { type: 'array', items: { type: 'string' }, description: '需抽取的实体类型' },
+        min_confidence: { type: 'number', description: '最低置信度阈值，0-1' }
+      },
+      required: ['case_id']
+    },
+    returns: function (c) {
+      const g = GRAPH[c.id];
+      return {
+        case_id: c.id, node_count: g.nodes.length, edge_count: g.links.length,
+        nodes: g.nodes.slice(0, 3).map(function (n) { return { id: n.id, label: n.label, type: n.type }; }),
+        highlight: '存在人格混同高相关关系的节点已标记'
+      };
+    }
+  },
+  {
+    name: 'claim_analysis',
+    desc: '按“三层四步法”对请求权基础进行检索、要件分解、抗辩审查与可行使性判断。',
+    params: {
+      type: 'object',
+      properties: {
+        case_id: { type: 'string', description: '案件唯一标识' },
+        claim_type: { type: 'string', description: '请求权类型，如 货款给付请求权' },
+        method: { type: 'string', enum: ['three_layer_four_step'], description: '分析方法，固定为三层四步法' }
+      },
+      required: ['case_id', 'claim_type']
+    },
+    returns: function (c) {
+      return {
+        case_id: c.id,
+        layers: c.claimAnalysis.layers.map(function (l) { return l.name; }),
+        steps: c.claimAnalysis.layers.reduce(function (n, l) { return n + l.steps.length; }, 0),
+        success_probability: c.riskScore / 100,
+        conclusion: c.claimAnalysis.conclusion.slice(0, 52) + '…'
+      };
+    }
+  },
+  {
+    name: 'document_draft',
+    desc: '基于案件事实与证据目录，生成指定类型的法律文书草稿，可直接编辑与导出。',
+    params: {
+      type: 'object',
+      properties: {
+        case_id: { type: 'string', description: '案件唯一标识' },
+        doc_type: { type: 'string', enum: ['complaint', 'evlist', 'preserve', 'letter', 'opinion', 'appeal'], description: '文书类型' },
+        tone: { type: 'string', enum: ['formal', 'concise'], description: '行文风格' },
+        include_citations: { type: 'boolean', description: '是否自动插入法条引用' }
+      },
+      required: ['case_id', 'doc_type']
+    },
+    returns: function (c) {
+      return {
+        case_id: c.id, doc_type: 'complaint', word_count: 1180,
+        sections: ['首部', '诉讼请求', '事实与理由', '证据清单', '尾部'],
+        citations: c.legalBasis.slice(0, 3).map(function (l) { return l.code; }),
+        draft_uri: 'draft://' + c.id + '/complaint-v1'
+      };
+    }
+  },
+  {
+    name: 'evidence_index',
+    desc: '编排证据目录，自动分类、编号、生成证明目的与质证要点，并提示举证期限。',
+    params: {
+      type: 'object',
+      properties: {
+        case_id: { type: 'string', description: '案件唯一标识' },
+        group_by: { type: 'string', enum: ['type', 'date', 'purpose'], description: '编目分组方式' },
+        output_format: { type: 'string', enum: ['json', 'markdown', 'table'], description: '输出格式' }
+      },
+      required: ['case_id']
+    },
+    returns: function (c) {
+      const pages = c.evidences.reduce(function (n, e) { return n + e.pages; }, 0);
+      return {
+        case_id: c.id, total: c.evidences.length, total_pages: pages,
+        groups: EVIDENCE_TYPES.filter(function (t) {
+          return c.evidences.some(function (e) { return e.type === t; });
+        }),
+        deadline: c.deadline,
+        warnings: ['2 组电子证据建议公证保全', '1 名被告需公告送达']
+      };
+    }
+  },
+  {
+    name: 'strategy_advise',
+    desc: '综合案件事实、证据强度与对方抗辩，输出主策略、备选路径、风险清单与时间表。',
+    params: {
+      type: 'object',
+      properties: {
+        case_id: { type: 'string', description: '案件唯一标识' },
+        stance: { type: 'string', enum: ['plaintiff', 'defendant'], description: '我方立场' },
+        risk_appetite: { type: 'string', enum: ['low', 'medium', 'high'], description: '风险偏好' }
+      },
+      required: ['case_id', 'stance']
+    },
+    returns: function (c) {
+      return {
+        case_id: c.id, stance: 'plaintiff',
+        main_strategy: c.strategy.headline,
+        alternatives: c.strategy.alternatives.map(function (a) { return a.t; }),
+        risk_count: c.strategy.risks.length,
+        schedule_weeks: c.strategy.schedule.length * 2,
+        estimated_hours: 86
+      };
+    }
+  },
+  {
+    name: 'material_parse',
+    desc: '对上传的 PDF / 图片 / 表格材料做 OCR 与结构化解析，抽取主体、金额、日期与关键条款。',
+    params: {
+      type: 'object',
+      properties: {
+        files: { type: 'array', items: { type: 'string' }, description: '文件名或本地路径列表' },
+        case_id: { type: 'string', description: '归属案件' },
+        ocr: { type: 'boolean', description: '是否启用 OCR' },
+        extract: { type: 'array', items: { type: 'string' }, description: '需抽取的字段名' }
+      },
+      required: ['files']
+    },
+    returns: function (c) {
+      return {
+        parsed_files: MATERIAL_SAMPLES[c.id].length, total_pages: c.materialPages,
+        extracted: { parties: 2, amounts: 6, dates: 11, clauses: 9 },
+        confidence: 0.94, warnings: ['2 页扫描件清晰度偏低，建议重新扫描']
+      };
+    }
+  },
+  {
+    name: 'risk_scan',
+    desc: '扫描案件中的时限、送达、保全到期与证据瑕疵风险，输出风险等级与处置建议。',
+    params: {
+      type: 'object',
+      properties: {
+        case_id: { type: 'string', description: '案件唯一标识' },
+        scope: { type: 'array', items: { type: 'string' }, description: '扫描范围，如 deadline / service / evidence' }
+      },
+      required: ['case_id']
+    },
+    returns: function (c) {
+      return {
+        case_id: c.id, risk_level: c.risk,
+        items: c.strategy.risks.map(function (r) { return { level: r.lv, title: r.t }; }),
+        next_deadline: c.deadline
+      };
+    }
+  }
+];
+
+/* ============================================================
+   二、工具函数
+   ============================================================ */
+const $ = function (sel, root) { return (root || document).querySelector(sel); };
+const $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+/* HTML 转义，避免拼接内容破坏结构 */
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/* 自绘 toast 提示（不使用 alert） */
+let toastSeq = 0;
+function toast(msg, kind, title) {
+  const box = $('#toasts');
+  const el = document.createElement('div');
+  el.className = 'toast ' + (kind || '');
+  el.dataset.id = 't' + (++toastSeq);
+  const tt = document.createElement('span');
+  tt.className = 'tt';
+  tt.textContent = title || (kind === 'err' ? '操作失败' : kind === 'warn' ? '注意' : kind === 'ok' ? '执行成功' : '系统提示');
+  const body = document.createElement('span');
+  body.textContent = msg;
+  el.appendChild(tt);
+  el.appendChild(body);
+  box.appendChild(el);
+  setTimeout(function () {
+    el.classList.add('out');
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 320);
+  }, 2600);
+}
+
+/* 打字机动画 */
+function typeInto(el, text, speed, done) {
+  let i = 0;
+  el.textContent = '';
+  el.classList.add('typing');
+  const step = Math.max(1, Math.round(text.length / 90));
+  const timer = setInterval(function () {
+    i += step;
+    el.textContent = text.slice(0, i);
+    if (i >= text.length) {
+      clearInterval(timer);
+      el.classList.remove('typing');
+      if (done) done();
+    }
+  }, speed || 18);
+  return timer;
+}
+
+/* 导出为本地文本文件（纯前端 Blob，无网络请求） */
+function exportText(filename, text) {
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+}
+
+/* ============================================================
+   三、全局状态
+   ============================================================ */
+const state = {
+  caseId: CASES[0].id,
+  tab: 'material',
+  graphView: 'person',
+  selectedNode: null,
+  evidenceType: '全部',
+  evidenceKeyword: '',
+  selectedEvidence: null,
+  parsedFiles: [],
+  docType: 'complaint',
+  draftText: '',
+  claimDone: false,
+  strategyDone: false,
+  overviewDone: false,
+  mcpTool: 'case_summarize',
+  mcpResult: null,
+  mcpBusy: false
+};
+
+function currentCase() {
+  for (let i = 0; i < CASES.length; i++) { if (CASES[i].id === state.caseId) return CASES[i]; }
+  return CASES[0];
+}
+
+/* ============================================================
+   四、渲染器
+   ============================================================ */
+
+/* ---------- 4.1 左侧案件列表 ---------- */
+function renderCaseList() {
+  const box = $('#caseList');
+  box.innerHTML = CASES.map(function (c) {
+    const dcount = c.parties.defendant.length;
+    return '<button class="case-item ' + (c.id === state.caseId ? 'active' : '') + '" data-case="' + c.id + '">' +
+      '<span class="t">' + esc(c.name) + '</span>' +
+      '<span class="kv">' + esc(c.caseNo) + '</span>' +
+      '<div class="meta">' +
+        '<span class="kv">被告 ' + dcount + ' 名</span>' +
+        '<span class="kv">证据 ' + c.evidences.length + ' 组</span>' +
+        '<span class="kv">材料约 ' + c.materialPages + ' 页</span>' +
+        '<span class="kv hot">风险 ' + esc(c.risk) + '</span>' +
+      '</div>' +
+    '</button>';
+  }).join('');
+
+  $$('.case-item', box).forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const id = btn.dataset.case;
+      if (id === state.caseId) { toast('已在该案件工作台中', 'warn', '提示'); return; }
+      openCase(id);
+    });
+  });
+}
+
+/* 切换案件：重置该案件的交互状态 */
+function openCase(id) {
+  state.caseId = id;
+  state.selectedNode = null;
+  state.selectedEvidence = null;
+  state.evidenceType = '全部';
+  state.evidenceKeyword = '';
+  state.parsedFiles = [];
+  state.overviewDone = false;
+  state.claimDone = false;
+  state.strategyDone = false;
+  state.draftText = '';
+  state.mcpResult = null;
+  renderCaseList();
+  renderTabs();
+  renderPanel();
+  renderAiContext();
+  resetChat();
+  toast('已进入案件工作台：' + currentCase().name, 'ok', '案件已加载');
+}
+
+/* ---------- 4.2 Tab 导航 ---------- */
+function renderTabs() {
+  $('#tabs').innerHTML = TABS.map(function (t) {
+    return '<button class="tab ' + (t.id === state.tab ? 'active' : '') + '" data-tab="' + t.id + '">' +
+      '<span class="n">' + t.no + '</span>' + esc(t.label) + '</button>';
+  }).join('');
+  $$('.tab').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (state.tab === b.dataset.tab) return;
+      state.tab = b.dataset.tab;
+      renderTabs();
+      renderPanel();
+      toast('已切换到「' + b.textContent.replace(/^\d+/, '').trim() + '」模块', '', '模块切换');
+    });
+  });
+}
+
+/* 面板分发 */
+function renderPanel() {
+  const map = {
+    material: renderMaterial,
+    overview: renderOverview,
+    graph: renderGraph,
+    lang: renderLang,
+    claim: renderClaim,
+    draft: renderDraft,
+    strategy: renderStrategy
+  };
+  (map[state.tab] || renderMaterial)();
+}
+
+/* ---------- 4.3 模块 01：材料解析 ---------- */
+function renderMaterial() {
+  const c = currentCase();
+  const panel = $('#panel');
+  panel.innerHTML =
+    '<section class="card">' +
+      '<div class="card-head">' +
+        '<h2><span class="idx">01</span>材料解析</h2>' +
+        '<span class="sub">支持 PDF / 图片 / 表格，本地读取后模拟语义解析</span>' +
+        '<span class="spacer"></span>' +
+        '<span class="chip gold">卷宗约 ' + c.materialPages + ' 页</span>' +
+      '</div>' +
+      '<div class="drop" id="dropZone">' +
+        '<div class="ico">⬆</div>' +
+        '<div style="margin-top:6px">点击选择本地文件（演示：读取文件名与大小后模拟解析）</div>' +
+        '<div class="dim small" style="margin-top:4px">文件不会上传到任何服务器，全部在浏览器本地完成</div>' +
+      '</div>' +
+      '<input type="file" id="fileInput" multiple style="display:none">' +
+      '<div class="btn-row" style="margin-top:12px">' +
+        '<button class="btn-gold" id="btnSample">⚡ 加载模拟样例</button>' +
+        '<button id="btnParse">▶ 开始解析</button>' +
+        '<button class="btn-ghost" id="btnClearFiles">清空</button>' +
+        '<span class="dim small">' + (state.parsedFiles.length ? '当前已载入 ' + state.parsedFiles.length + ' 个文件' : '尚未载入材料') + '</span>' +
+      '</div>' +
+      '<div id="parseProgress" style="margin-top:12px;display:none">' +
+        '<div class="bar"><i id="parseBar"></i></div>' +
+        '<div class="dim small" style="margin-top:6px" id="parseText">准备解析…</div>' +
+      '</div>' +
+    '</section>' +
+    '<section class="card">' +
+      '<div class="card-head"><h2>解析结果</h2><span class="sub">结构化要素抽取</span></div>' +
+      '<div id="parseResult">' + renderMaterialTable() + '</div>' +
+    '</section>' +
+    '<section class="card">' +
+      '<div class="card-head"><h2>材料清单与时限</h2></div>' +
+      '<div class="grid-3">' +
+        '<div class="kpi"><div class="k">卷宗文件</div><div class="v">' + c.fileCount + ' 类 / ' + c.materialPages + ' 页</div></div>' +
+        '<div class="kpi"><div class="k">举证期限</div><div class="v">' + esc(c.deadline) + '</div></div>' +
+        '<div class="kpi"><div class="k">解析置信度</div><div class="v">94.2%</div></div>' +
+      '</div>' +
+      '<p class="dim small" style="margin-bottom:0">提示：OCR 识别置信度低于 90% 的页面会被标记，建议人工复核后再编入证据目录。</p>' +
+    '</section>';
+
+  bindMaterial();
+}
+
+function renderMaterialTable() {
+  if (!state.parsedFiles.length) {
+    return '<div class="empty">暂无解析结果。点击上方「加载模拟样例」或选择本地文件后「开始解析」。</div>';
+  }
+  return '<table class="tbl"><thead><tr><th style="width:34%">文件</th><th style="width:12%">类型</th><th style="width:9%">页数</th><th>识别要点</th><th style="width:11%">置信度</th></tr></thead><tbody>' +
+    state.parsedFiles.map(function (f) {
+      const cls = Math.round(f.conf * 100);
+      const color = cls >= 95 ? 'green' : cls >= 90 ? 'gold' : 'red';
+      return '<tr><td><b>' + esc(f.name) + '</b></td>' +
+        '<td><span class="tag ' + esc(f.type) + '">' + esc(f.type) + '</span></td>' +
+        '<td>' + f.pages + ' 页</td>' +
+        '<td>' + f.points.map(function (p) { return esc(p); }).join('<br>') + '</td>' +
+        '<td><span class="chip ' + color + '">' + cls + '%</span></td></tr>';
+    }).join('') +
+    '</tbody></table>';
+}
+
+function bindMaterial() {
+  const c = currentCase();
+  $('#dropZone').addEventListener('click', function () { $('#fileInput').click(); });
+
+  $('#fileInput').addEventListener('change', function (ev) {
+    const files = Array.prototype.slice.call(ev.target.files || []);
+    if (!files.length) return;
+    let done = 0;
+    files.forEach(function (file) {
+      /* 使用 FileReader 读取本地文件内容（仅取前 400 字符做“解析”） */
+      const reader = new FileReader();
+      reader.onload = function () {
+        const text = String(reader.result || '');
+        const sizeKB = Math.max(1, Math.round(file.size / 1024));
+        const guessPages = Math.max(1, Math.min(40, Math.round(sizeKB / 90) + 1));
+        state.parsedFiles.push({
+          name: file.name,
+          type: guessTypeByName(file.name),
+          pages: guessPages,
+          conf: 0.9 + Math.random() * 0.09,
+          points: [
+            '本地读取成功，' + sizeKB + ' KB',
+            text ? '抽样文本：' + text.replace(/\s+/g, ' ').slice(0, 40) : '二进制文件，已按版面结构模拟解析',
+            '已抽取主体 / 金额 / 日期等候选要素'
+          ]
+        });
+        done++;
+        if (done === files.length) {
+          $('#parseResult').innerHTML = renderMaterialTable();
+          toast('已本地读取 ' + files.length + ' 个文件，可点击「开始解析」', 'ok', '文件已载入');
+        }
+      };
+      reader.onerror = function () { toast('读取文件失败：' + file.name, 'err'); };
+      reader.readAsText(file.slice(0, 2048));
+    });
+    ev.target.value = '';
+  });
+
+  $('#btnSample').addEventListener('click', function () {
+    const samples = MATERIAL_SAMPLES[c.id] || [];
+    state.parsedFiles = samples.map(function (s) { return JSON.parse(JSON.stringify(s)); });
+    $('#parseResult').innerHTML = renderMaterialTable();
+    toast('已载入 ' + state.parsedFiles.length + ' 个样例材料（模拟卷宗）', 'ok', '样例已载入');
+    runParseAnimation();
+  });
+
+  $('#btnClearFiles').addEventListener('click', function () {
+    state.parsedFiles = [];
+    $('#parseResult').innerHTML = renderMaterialTable();
+    toast('已清空材料列表', 'warn', '已清空');
+  });
+
+  $('#btnParse').addEventListener('click', function () {
+    if (!state.parsedFiles.length) { toast('请先加载模拟样例或选择本地文件', 'warn'); return; }
+    runParseAnimation();
+  });
+}
+
+function guessTypeByName(name) {
+  if (/合同|协议|担保|决议/.test(name)) return '合同';
+  if (/聊天|微信|短信/.test(name)) return '聊天记录';
+  if (/邮件|mail/i.test(name)) return '邮件';
+  if (/工商|登记|档案/.test(name)) return '工商档案';
+  return '财务凭证';
+}
+
+/* 解析流程动画：进度条 + 步骤文字 */
+function runParseAnimation() {
+  const wrap = $('#parseProgress');
+  const bar = $('#parseBar');
+  const txt = $('#parseText');
+  const steps = ['正在做版面识别与 OCR…', '正在抽取当事人与主体信息…', '正在识别金额、日期与关键条款…', '正在生成结构化证据要素…', '解析完成'];
+  wrap.style.display = 'block';
+  bar.style.width = '0%';
+  let i = 0;
+  const timer = setInterval(function () {
+    i++;
+    bar.style.width = Math.min(100, Math.round(i / steps.length * 100)) + '%';
+    txt.textContent = steps[Math.min(i, steps.length) - 1];
+    if (i >= steps.length) {
+      clearInterval(timer);
+      setTimeout(function () {
+        wrap.style.display = 'none';
+        toast('材料解析完成，共 ' + state.parsedFiles.reduce(function (n, f) { return n + f.pages; }, 0) + ' 页，抽取要素 26 项', 'ok', '解析完成');
+      }, 400);
+    }
+  }, 420);
+}
+
+/* ---------- 4.4 模块 02：案件概要 ---------- */
+function renderOverview() {
+  const c = currentCase();
+  const panel = $('#panel');
+  panel.innerHTML =
+    '<section class="card">' +
+      '<div class="card-head">' +
+        '<h2><span class="idx">02</span>案件概要</h2>' +
+        '<span class="sub">基于卷宗自动生成事实概要与争议焦点</span>' +
+        '<span class="spacer"></span>' +
+        '<button class="btn-gold" id="btnGenOv">✦ 一键生成案件概要</button>' +
+      '</div>' +
+      '<div class="grid-3" style="margin-bottom:14px">' +
+        '<div class="kpi"><div class="k">案号</div><div class="v" style="font-size:14px">' + esc(c.caseNo) + '</div></div>' +
+        '<div class="kpi"><div class="k">受理法院</div><div class="v" style="font-size:14px">' + esc(c.court) + '</div></div>' +
+        '<div class="kpi"><div class="k">诉讼标的</div><div class="v">' + esc(c.amount) + '</div></div>' +
+        '<div class="kpi"><div class="k">当前阶段</div><div class="v" style="font-size:14px">' + esc(c.stage) + '</div></div>' +
+        '<div class="kpi"><div class="k">当事人</div><div class="v" style="font-size:14px">原告 ' + c.parties.plaintiff.length + ' / 被告 ' + c.parties.defendant.length + '</div></div>' +
+        '<div class="kpi"><div class="k">效率提升</div><div class="v" style="font-size:15px">2-3 天 → <span style="color:var(--gold)">1 晚</span></div></div>' +
+      '</div>' +
+      '<div id="ovBody"><div class="empty">点击右上角「一键生成案件概要」，AI 将读取 ' + c.materialPages + ' 页材料并输出事实概要与争议焦点。</div></div>' +
+    '</section>';
+
+  if (state.overviewDone) { paintOverview(true); }
+
+  $('#btnGenOv').addEventListener('click', function () {
+    const btn = this;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loader"></span> 正在阅读卷宗…';
+    $('#ovBody').innerHTML = '<div class="bar" style="margin-bottom:10px"><i id="ovBar"></i></div>' +
+      '<div class="dim small pulse" id="ovTip">正在读取 ' + c.materialPages + ' 页材料…</div>';
+    let p = 0;
+    const t = setInterval(function () {
+      p += 7;
+      const b = $('#ovBar');
+      const tip = $('#ovTip');
+      if (b) b.style.width = Math.min(100, p) + '%';
+      if (tip) tip.textContent = p < 40 ? '正在读取材料并做要素抽取…' : p < 75 ? '正在归纳事实脉络与关键节点…' : '正在生成争议焦点与举证建议…';
+      if (p >= 100) {
+        clearInterval(t);
+        btn.disabled = false;
+        btn.innerHTML = '✦ 重新生成';
+        state.overviewDone = true;
+        paintOverview(false);
+        toast('案件概要已生成：事实 ' + c.facts.length + ' 条，争议焦点 ' + c.disputes.length + ' 项', 'ok', '概要已生成');
+      }
+    }, 150);
+  });
+}
+
+/* 概要内容渲染，typing=true 表示直接展示（二次进入） */
+function paintOverview(instant) {
+  const c = currentCase();
+  const box = $('#ovBody');
+  box.innerHTML =
+    '<div class="grid-2" style="margin-bottom:3px">' +
+      '<article>' +
+        '<h3 style="font-size:14px;color:var(--gold-2);margin:0 0 8px">事实概要</h3>' +
+        '<p id="ovFactText" class="muted" style="margin:0;font-size:13px;min-height:120px"></p>' +
+      '</article>' +
+      '<article>' +
+        '<h3 style="font-size:14px;color:var(--gold-2);margin:0 0 8px">争议焦点（' + c.disputes.length + '）</h3>' +
+        '<ol class="list-tight" id="ovDisputes"></ol>' +
+      '</article>' +
+    '</div>' +
+    '<hr class="hr">' +
+    '<div class="grid-2">' +
+      '<article>' +
+        '<h3 style="font-size:14px;color:var(--gold-2);margin:0 0 8px">案件时间线</h3>' +
+        '<div class="tl">' + c.timeline.map(function (e) {
+          return '<div class="tl-item"><div class="d">' + esc(e.d) + '</div><div class="t">' + esc(e.t) + '</div><div class="n">' + esc(e.n) + '</div></div>';
+        }).join('') + '</div>' +
+      '</article>' +
+      '<article>' +
+        '<h3 style="font-size:14px;color:var(--gold-2);margin:0 0 8px">当事人结构</h3>' +
+        '<p class="dim small" style="margin:0 0 6px">原告 / 申请方</p>' +
+        c.parties.plaintiff.map(function (p) {
+          return '<div class="ev-item" style="cursor:default"><span class="no">原</span><span class="nm">' + esc(p.name) + '<small>' + esc(p.note) + '</small></span><span class="chip gold">' + esc(p.tag) + '</span></div>';
+        }).join('') +
+        '<p class="dim small" style="margin:10px 0 6px">被告方（' + c.parties.defendant.length + ' 名）</p>' +
+        c.parties.defendant.map(function (p) {
+          return '<div class="ev-item" style="cursor:default"><span class="no">被</span><span class="nm">' + esc(p.name) + ' · ' + esc(p.role) + '<small>' + esc(p.note) + '</small></span><span class="chip blue">' + esc(p.tag) + '</span></div>';
+        }).join('') +
+      '</article>' +
+    '</div>';
+
+  const fullText = c.facts.join('\n');
+  $$('#ovDisputes li').forEach(function (li) { li.style.display = 'none'; });
+  const dlist = c.disputes.map(function (d) {
+    return '<li><b>' + esc(d.t) + '</b><br><span class="dim small">' + esc(d.d) + '</span>' + (d.hot ? ' <span class="chip red">关键</span>' : '') + '</li>';
+  });
+  $('#ovDisputes').innerHTML = dlist.join('');
+
+  if (instant) {
+    $('#ovFactText').textContent = fullText;
+    $$('#ovDisputes li').forEach(function (li) { li.style.display = ''; });
+    return;
+  }
+  typeInto($('#ovFactText'), fullText, 12, function () {
+    $$('#ovDisputes li').forEach(function (li, i) {
+      setTimeout(function () { li.style.display = ''; li.classList.add('fade-in'); }, i * 120);
+    });
+  });
+}
+
+/* ---------- 4.5 模块 03：关系图谱（人物 / 证据 / 法律关系） ---------- */
+function renderGraph() {
+  const panel = $('#panel');
+  panel.innerHTML =
+    '<section class="card">' +
+      '<div class="card-head">' +
+        '<h2><span class="idx">03</span>人物 / 证据 / 法律关系图谱</h2>' +
+        '<span class="sub">悬停高亮关系、点击节点查看详情</span>' +
+      '</div>' +
+      '<div class="subtabs">' +
+        '<button class="subtab ' + (state.graphView === 'person' ? 'active' : '') + '" data-gv="person">人物 / 公司关系网络</button>' +
+        '<button class="subtab ' + (state.graphView === 'evidence' ? 'active' : '') + '" data-gv="evidence">证据目录</button>' +
+        '<button class="subtab ' + (state.graphView === 'legal' ? 'active' : '') + '" data-gv="legal">法律关系一览</button>' +
+      '</div>' +
+      '<div id="graphBody"></div>' +
+    '</section>';
+
+  $$('.subtab').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.graphView = b.dataset.gv;
+      renderGraph();
+    });
+  });
+
+  if (state.graphView === 'person') { paintPersonGraph(); }
+  else if (state.graphView === 'evidence') { paintEvidence(); }
+  else { paintLegalRelations(); }
+}
+
+/* --- 人物关系 SVG 图 --- */
+function paintPersonGraph() {
+  const c = currentCase();
+  const g = GRAPH[c.id];
+  const nodes = g.nodes;
+  let svg = '<svg class="graph-svg" id="graphSvg" viewBox="0 0 ' + g.width + ' ' + g.height + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="人物与公司关系网络图">';
+
+  /* 连线层 */
+  svg += '<g class="links">';
+  g.links.forEach(function (l) {
+    const a = findNode(nodes, l.from);
+    const b = findNode(nodes, l.to);
+    if (!a || !b) return;
+    const mx = (a.x + b.x) / 2;
+    const my = (a.y + b.y) / 2;
+    svg += '<g class="link' + (l.faint ? ' faint' : '') + '" data-from="' + l.from + '" data-to="' + l.to + '">' +
+      '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '"></line>' +
+      '<text x="' + mx + '" y="' + (my - 4) + '">' + esc(l.label) + '</text>' +
+      '</g>';
+  });
+  svg += '</g>';
+
+  /* 节点层 */
+  svg += '<g class="nodes">';
+  nodes.forEach(function (n) {
+    svg += '<g class="node nt-' + n.type + '" data-id="' + n.id + '" tabindex="0">' +
+      '<title>' + esc(n.label) + ' · ' + esc(n.note) + '</title>' +
+      '<circle cx="' + n.x + '" cy="' + n.y + '" r="' + n.r + '"></circle>' +
+      '<text x="' + n.x + '" y="' + (n.y + n.r + 15) + '">' + esc(n.label) + '</text>' +
+      '</g>';
+  });
+  svg += '</g></svg>';
+
+  $('#graphBody').innerHTML =
+    '<div class="graph-stage">' + svg +
+      '<div class="legend">' +
+        '<span><i style="border-color:#C8A96A;background:#4A3A18"></i>原告 / 委托方</span>' +
+        '<span><i style="border-color:#C0708C;background:#3A2130"></i>被告（主债务人）</span>' +
+        '<span><i style="border-color:#3E6E8F;background:#12293C"></i>保证人</span>' +
+        '<span><i style="border-color:#5C6B9A;background:#1C2A46"></i>关联公司 / 分支机构</span>' +
+        '<span><i style="border-color:#6E7B9C;background:#232C3F"></i>自然人</span>' +
+        '<span class="dim">实线=主要法律关系 · 虚线=担保/次要关系</span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="detail-box" id="graphDetail"><h4>节点详情</h4><p class="dim small" style="margin:0">将鼠标悬停在节点上可高亮其全部关系，点击节点查看该主体的事实与责任分析。</p></div>' +
+    '<div class="btn-row" style="margin-top:12px">' +
+      '<span class="chip gold">节点 ' + nodes.length + '</span>' +
+      '<span class="chip blue">关系连线 ' + g.links.length + '</span>' +
+      '<button class="btn-sm" id="btnGraphMcp">调用 relation_graph 工具</button>' +
+      '<span class="dim small">图谱数据由 MCP 工具 relation_graph 抽取生成</span>' +
+    '</div>';
+
+  bindGraphEvents();
+}
+
+function findNode(nodes, id) {
+  for (let i = 0; i < nodes.length; i++) { if (nodes[i].id === id) return nodes[i]; }
+  return null;
+}
+
+function bindGraphEvents() {
+  const svg = $('#graphSvg');
+  if (!svg) return;
+
+  $$('.node', svg).forEach(function (n) {
+    const id = n.dataset.id;
+    n.addEventListener('mouseenter', function () { focusNode(id); });
+    n.addEventListener('focus', function () { focusNode(id); });
+    n.addEventListener('mouseleave', clearFocus);
+    n.addEventListener('blur', clearFocus);
+    n.addEventListener('click', function () { showNodeDetail(id); });
+    n.addEventListener('keydown', function (e) { if (e.key === 'Enter') showNodeDetail(id); });
+  });
+
+  $('#btnGraphMcp').addEventListener('click', function () {
+    openMcp('relation_graph');
+    toast('已打开 MCP 面板并定位 relation_graph 工具', '', 'MCP');
+  });
+}
+
+function focusNode(id) {
+  const svg = $('#graphSvg');
+  if (!svg) return;
+  svg.classList.add('focusing');
+  $$('.node', svg).forEach(function (n) { n.classList.toggle('on', n.dataset.id === id); });
+  $$('.link', svg).forEach(function (l) {
+    l.classList.toggle('on', l.dataset.from === id || l.dataset.to === id);
+  });
+}
+
+function clearFocus() {
+  const svg = $('#graphSvg');
+  if (!svg) return;
+  svg.classList.remove('focusing');
+  $$('.node', svg).forEach(function (n) { n.classList.remove('on'); });
+  $$('.link', svg).forEach(function (l) { l.classList.remove('on'); });
+}
+
+function showNodeDetail(id) {
+  const c = currentCase();
+  const g = GRAPH[c.id];
+  const n = findNode(g.nodes, id);
+  if (!n) return;
+  state.selectedNode = id;
+  const rels = g.links.filter(function (l) { return l.from === id || l.to === id; }).map(function (l) {
+    const other = l.from === id ? findNode(g.nodes, l.to) : findNode(g.nodes, l.from);
+    return '<li>' + esc((other ? other.label : l.to)) + ' — <b>' + esc(l.label) + '</b></li>';
+  }).join('');
+  $('#graphDetail').innerHTML =
+    '<h4>' + esc(n.label) + ' <span class="chip gold">' + esc(n.note) + '</span></h4>' +
+    '<p class="muted" style="margin:0 0 8px;font-size:12.8px">' + esc(n.desc) + '</p>' +
+    '<p style="margin:0 0 8px;font-size:12.8px"><b style="color:var(--gold-2)">责任分析：</b><span class="muted">' + esc(n.liability) + '</span></p>' +
+    '<p class="dim small" style="margin:0 0 4px">关联关系（' + rels.split('</li>').length - 1 + '）</p>' +
+    '<ul class="list-tight" style="margin-top:0">' + rels + '</ul>' +
+    '<p class="dim small" style="margin:8px 0 0">关联证据：<span style="color:var(--gold)">' + esc(n.ev) + '</span></p>';
+  toast('已定位节点：' + n.label, '', '图谱交互');
+}
+
+/* --- 证据目录 --- */
+function paintEvidence() {
+  const c = currentCase();
+  const body = $('#graphBody');
+  const types = ['全部'].concat(EVIDENCE_TYPES);
+  body.innerHTML =
+    '<div class="filters">' +
+      types.map(function (t) {
+        return '<button class="subtab ' + (state.evidenceType === t ? 'active' : '') + '" data-ev="' + esc(t) + '">' + esc(t) + '</button>';
+      }).join('') +
+    '</div>' +
+    '<div class="search" style="margin-bottom:12px">' +
+      '<input id="evSearch" type="text" placeholder="搜索证据名称 / 证明目的 / 摘要关键词" value="' + esc(state.evidenceKeyword) + '">' +
+      '<button id="btnEvSearch">搜索</button>' +
+      '<button class="btn-ghost" id="btnEvReset">重置</button>' +
+      '<span class="chip gold" id="evCount"></span>' +
+    '</div>' +
+    '<div id="evList"></div>' +
+    '<div class="detail-box" id="evDetail"><h4>证据详情</h4><p class="dim small" style="margin:0">点击上方的证据条目，查看证明目的、摘要与质证要点。</p></div>';
+
+  $$('[data-ev]', body).forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.evidenceType = b.dataset.ev;
+      paintEvidence();
+      toast('证据筛选：' + b.dataset.ev, '', '筛选');
+    });
+  });
+
+  $('#btnEvSearch').addEventListener('click', function () {
+    state.evidenceKeyword = $('#evSearch').value.trim();
+    paintEvidence();
+    toast(state.evidenceKeyword ? '已按关键词「' + state.evidenceKeyword + '」筛选' : '已清空关键词', '', '搜索');
+  });
+  $('#evSearch').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { $('#btnEvSearch').click(); }
+  });
+  $('#btnEvReset').addEventListener('click', function () {
+    state.evidenceType = '全部';
+    state.evidenceKeyword = '';
+    paintEvidence();
+    toast('已重置筛选条件', 'warn', '重置');
+  });
+
+  paintEvidenceList();
+}
+
+function filteredEvidence() {
+  const c = currentCase();
+  const kw = state.evidenceKeyword.toLowerCase();
+  return c.evidences.filter(function (e) {
+    const okType = state.evidenceType === '全部' || e.type === state.evidenceType;
+    const okKw = !kw || (e.name + e.purpose + e.summary + e.challenge).toLowerCase().indexOf(kw) >= 0;
+    return okType && okKw;
+  });
+}
+
+function paintEvidenceList() {
+  const list = filteredEvidence();
+  const box = $('#evList');
+  box.innerHTML = list.length ? list.map(function (e) {
+    return '<div class="ev-item ' + (state.selectedEvidence === e.id ? 'sel' : '') + '" data-evrow="' + e.id + '">' +
+      '<span class="no">' + esc(e.id) + '</span>' +
+      '<span class="nm">' + esc(e.name) + '<small>' + esc(e.date) + ' · ' + e.pages + ' 页 · ' + esc(e.src) + '</small></span>' +
+      '<span><span class="tag ' + esc(e.type) + '">' + esc(e.type) + '</span> <span class="chip ' + (e.strength === '很强' || e.strength === '强' ? 'green' : 'gold') + '">' + esc(e.strength) + '</span></span>' +
+      '</div>';
+  }).join('') : '<div class="empty">没有符合当前筛选条件的证据。</div>';
+
+  $('#evCount').textContent = '命中 ' + list.length + ' / ' + currentCase().evidences.length + ' 组 · 共 ' + list.reduce(function (n, e) { return n + e.pages; }, 0) + ' 页';
+
+  $$('[data-evrow]', box).forEach(function (row) {
+    row.addEventListener('click', function () { showEvidenceDetail(row.dataset.evrow); });
+  });
+}
+
+function showEvidenceDetail(id) {
+  const c = currentCase();
+  let ev = null;
+  c.evidences.forEach(function (e) { if (e.id === id) ev = e; });
+  if (!ev) return;
+  state.selectedEvidence = id;
+  $$('[data-evrow]').forEach(function (r) { r.classList.toggle('sel', r.dataset.evrow === id); });
+  $('#evDetail').innerHTML =
+    '<h4>' + esc(ev.id) + ' ' + esc(ev.name) + ' <span class="tag ' + esc(ev.type) + '">' + esc(ev.type) + '</span></h4>' +
+    '<div class="grid-2" style="margin-bottom:8px">' +
+      '<div><p class="dim small" style="margin:0">形成时间</p><p style="margin:0;font-size:13px">' + esc(ev.date) + '</p></div>' +
+      '<div><p class="dim small" style="margin:0">来源 / 页数</p><p style="margin:0;font-size:13px">' + esc(ev.src) + ' · ' + ev.pages + ' 页</p></div>' +
+    '</div>' +
+    '<p style="margin:0 0 7px;font-size:12.9px"><b style="color:var(--gold-2)">证明目的：</b><span class="muted">' + esc(ev.purpose) + '</span></p>' +
+    '<p style="margin:0 0 7px;font-size:12.9px"><b style="color:var(--gold-2)">证据摘要：</b><span class="muted">' + esc(ev.summary) + '</span></p>' +
+    '<p style="margin:0;font-size:12.9px"><b style="color:#EFAAAA">质证要点：</b><span class="muted">' + esc(ev.challenge) + '</span></p>';
+  toast('已打开证据详情：' + ev.id, '', '证据查看');
+}
+
+/* --- 法律关系一览 --- */
+function paintLegalRelations() {
+  const c = currentCase();
+  $('#graphBody').innerHTML =
+    '<p class="card-sub">共识别 ' + c.legalRelations.length + ' 组法律关系，并自动匹配请求权基础与对应证据编号。</p>' +
+    '<table class="tbl"><thead><tr><th style="width:18%">主体 A</th><th style="width:20%">关系类型</th><th style="width:18%">主体 B</th><th style="width:22%">法律依据</th><th>证据</th><th style="width:14%">状态</th></tr></thead><tbody>' +
+    c.legalRelations.map(function (r) {
+      return '<tr><td><b>' + esc(r.a) + '</b></td><td><span class="chip gold">' + esc(r.rel) + '</span></td><td><b>' + esc(r.b) + '</b></td>' +
+        '<td class="mono" style="font-size:11.6px">' + esc(r.basis) + '</td>' +
+        '<td class="mono" style="font-size:11.6px;color:var(--gold)">' + esc(r.ev) + '</td>' +
+        '<td>' + esc(r.strength) + '</td></tr>';
+    }).join('') +
+    '</tbody></table>' +
+    '<hr class="hr">' +
+    '<h3 style="font-size:14px;color:var(--gold-2);margin:0 0 8px">法条依据（自动匹配 ' + c.legalBasis.length + ' 条）</h3>' +
+    c.legalBasis.map(function (l) {
+      return '<div class="step" style="margin-top:8px"><h5 style="color:var(--gold-2)">' + esc(l.code) + '</h5>' +
+        '<p class="muted" style="margin:0 0 4px;font-size:12.7px">' + esc(l.text) + '</p>' +
+        '<p class="dim small" style="margin:0">本案用途：' + esc(l.use) + '</p></div>';
+    }).join('');
+}
+
+/* ---------- 4.6 模块 04：法律语言转化 ---------- */
+const LANG_SAMPLES = [
+  { t: '白话表述（当事人原话）', s: '他们从去年三月开始就一直拖着不给钱，货早就收到了，对账也签了字，后来一直说月底给、下周给，到现在一分钱没给，人还躲着不见。' },
+  { t: '微信聊天记录', s: '马总说“公司账上真没钱，你等等”，周总说“这笔我个人认，你别急”。' },
+  { t: '现场沟通记录', s: '他们说货有点生锈，但从来没书面提过，也没找人鉴定，货都用完了。' }
+];
+
+const LANG_RULES = [
+  { k: ['拖', '不给钱', '没给', '欠'], from: '拖延付款 / 一直不给钱', to: '被告未按《采购框架合同》约定的付款期限履行金钱债务，构成迟延履行，应依《民法典》第 577 条承担违约责任。' },
+  { k: ['收到了', '收货', '签收'], from: '货已经收到', to: '买受人已完成货物签收，出卖人的交付义务已履行完毕，对应送货单及签收记录（证据 E05）。' },
+  { k: ['对账', '签字', '盖章'], from: '对账签了字', to: '双方已通过对账单就债权数额达成一致确认，构成对债务金额的自认，对应证据 E08。' },
+  { k: ['月底给', '下周', '承诺'], from: '口头承诺付款', to: '被告作出付款承诺后未按期履行，构成二次违约，可强化其迟延履行之主观恶意。' },
+  { k: ['躲', '不见', '联系不上'], from: '人躲着不见', to: '被告存在规避债务履行之情形，可作为申请财产保全必要性及送达方式的重要事实依据。' },
+  { k: ['没钱', '账上没钱'], from: '公司没钱', to: '被告主张无清偿能力，需审查其与关联公司之间的资金往来，以判断是否存在财产转移或人格混同（证据 E07、E13）。' },
+  { k: ['我个人认', '我认'], from: '股东个人认账', to: '股东以个人名义作出承担债务的意思表示，可能构成债务加入（《民法典》第 552 条）或保证，应作备位请求权主张。' },
+  { k: ['生锈', '质量', '有问题'], from: '口头质量异议', to: '买受人未在合理期限内以书面方式提出质量异议，且未申请鉴定，视为标的物符合约定，质量抗辩难以成立。' },
+  { k: ['鉴定'], from: '没有鉴定', to: '被告未在举证期限内提出鉴定申请，应承担举证不能的不利后果。' }
+];
+
+function renderLang() {
+  const c = currentCase();
+  $('#panel').innerHTML =
+    '<section class="card">' +
+      '<div class="card-head">' +
+        '<h2><span class="idx">04</span>法律语言转化</h2>' +
+        '<span class="sub">把当事人白话、聊天记录转化为规范法律表述与法条引用</span>' +
+      '</div>' +
+      '<div class="btn-row" style="margin-bottom:10px">' +
+        LANG_SAMPLES.map(function (s, i) {
+          return '<button class="btn-sm" data-lang="' + i + '">载入样例 ' + (i + 1) + '：' + esc(s.t) + '</button>';
+        }).join('') +
+      '</div>' +
+      '<textarea id="langInput" rows="5" placeholder="粘贴当事人陈述、聊天记录或现场沟通记录……"></textarea>' +
+      '<div class="btn-row" style="margin-top:10px">' +
+        '<button class="btn-gold" id="btnLang">✦ 转化为法律语言</button>' +
+        '<button class="btn-ghost" id="btnLangClear">清空</button>' +
+        '<span class="dim small" id="langHint">已停用 0 秒</span>' +
+      '</div>' +
+    '</section>' +
+    '<section class="card">' +
+      '<div class="card-head"><h2>转化结果</h2><span class="sub">规范表述 + 法条映射 + 证据指向</span></div>' +
+      '<div id="langOut"><div class="empty">输入内容后点击「转化为法律语言」，系统将输出规范表述、法条依据与可用证据编号。</div></div>' +
+    '</section>' +
+    '<section class="card">' +
+      '<div class="card-head"><h2>本案常用法条速查</h2></div>' +
+      c.legalBasis.slice(0, 6).map(function (l) {
+        return '<div class="step" style="margin-top:8px"><h5 style="color:var(--gold-2)">' + esc(l.code) + '</h5><p class="muted" style="margin:0;font-size:12.6px">' + esc(l.use) + '</p></div>';
+      }).join('') +
+    '</section>';
+
+  $$('[data-lang]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      const s = LANG_SAMPLES[Number(b.dataset.lang)];
+      $('#langInput').value = s.s;
+      toast('已载入样例：' + s.t, '', '样例载入');
+    });
+  });
+  $('#btnLangClear').addEventListener('click', function () {
+    $('#langInput').value = '';
+    $('#langOut').innerHTML = '<div class="empty">输入内容后点击「转化为法律语言」。</div>';
+    toast('已清空输入', 'warn', '已清空');
+  });
+  $('#btnLang').addEventListener('click', function () {
+    const text = $('#langInput').value.trim();
+    if (!text) { toast('请先输入或载入一段白话表述', 'warn'); return; }
+    const btn = this;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loader"></span> 语义解析中…';
+    $('#langOut').innerHTML = '<div class="dim small pulse">正在识别口语表达与法律关系映射…</div>';
+    setTimeout(function () {
+      btn.disabled = false;
+      btn.innerHTML = '✦ 转化为法律语言';
+      paintLangResult(text);
+      toast('转化完成，识别到 ' + $('#langOut').querySelectorAll('.step').length + ' 项法律表述', 'ok', '转化完成');
+    }, 850);
+  });
+}
+
+function paintLangResult(text) {
+  const c = currentCase();
+  const hits = LANG_RULES.filter(function (r) {
+    return r.k.some(function (k) { return text.indexOf(k) >= 0; });
+  });
+  const out = $('#langOut');
+  if (!hits.length) {
+    out.innerHTML = '<div class="empty">未匹配到规则库中的典型口语表达。可尝试载入上方样例，或在文本中包含“拖欠货款 / 已签收 / 对账确认 / 质量异议”等要素。</div>';
+    return;
+  }
+  out.innerHTML =
+    '<div class="step" style="margin-top:0"><h5>原始表述（当事人语言）</h5><p class="muted" style="margin:0;font-size:12.8px;white-space:pre-wrap">' + esc(text) + '</p></div>' +
+    '<div class="hr"></div>' +
+    hits.map(function (h, i) {
+      return '<div class="step fade-in" style="animation-delay:' + (i * 60) + 'ms">' +
+        '<h5>要素 ' + (i + 1) + '：' + esc(h.from) + ' → 规范法律表述</h5>' +
+        '<p class="muted" style="margin:0 0 6px;font-size:12.9px">' + esc(h.to) + '</p>' +
+        '<p class="dim small" style="margin:0">建议引用：' + esc(c.legalBasis.slice(0, 3).map(function (l) { return l.code.split('》')[0] + '》' + l.code.split('第')[1]; }).join('；')) + '</p>' +
+        '</div>';
+    }).join('') +
+    '<div class="concl" style="margin-top:12px"><h4>使用建议</h4><p style="margin:0;font-size:12.8px" class="muted">以上规范表述可直接用于起诉状“事实与理由”部分；涉及股东个人承诺的内容建议同时准备“债务加入”与“保证”两套备位主张。</p></div>';
+}
+
+/* ---------- 4.7 模块 05：请求权基础分析（三层四步法） ---------- */
+function renderClaim() {
+  const c = currentCase();
+  $('#panel').innerHTML =
+    '<section class="card">' +
+      '<div class="card-head">' +
+        '<h2><span class="idx">05</span>请求权基础分析 · 三层四步法</h2>' +
+        '<span class="sub">第一层 请求权成立 · 第二层 是否消灭 · 第三层 可否行使</span>' +
+        '<span class="spacer"></span>' +
+        '<button class="btn-gold" id="btnClaim">✦ 启动 AI 请求权分析</button>' +
+      '</div>' +
+      '<div class="grid-3" style="margin-bottom:12px">' +
+        '<div class="kpi"><div class="k">分析对象</div><div class="v" style="font-size:14px">' + esc(c.subject) + '</div></div>' +
+        '<div class="kpi"><div class="k">检索法条</div><div class="v">' + c.legalBasis.length + ' 条</div></div>' +
+        '<div class="kpi"><div class="k">支持概率评估</div><div class="v">' + c.riskScore + '%</div></div>' +
+      '</div>' +
+      '<div id="claimBody"><div class="empty">点击右上角按钮，AI 将按三层四步法逐层推演，并同步标注对应的证据编号与法条依据。</div></div>' +
+    '</section>';
+
+  if (state.claimDone) { paintClaim(true); }
+
+  $('#btnClaim').addEventListener('click', function () {
+    if (state.claimDone) { toast('分析结果已生成，可在下方查看', 'warn', '提示'); return; }
+    const btn = this;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loader"></span> 推演中…';
+    $('#claimBody').innerHTML = '<div class="bar" style="margin-bottom:10px"><i id="claimBar"></i></div><div class="dim small pulse" id="claimTip">正在检索请求权基础…</div>';
+    let p = 0;
+    const tips = ['正在检索请求权基础…', '正在分解构成要件…', '正在审查抗辩事由…', '正在校验行使条件与时效…', '正在生成结论…'];
+    const t = setInterval(function () {
+      p += 5;
+      const b = $('#claimBar'); const tip = $('#claimTip');
+      if (b) b.style.width = Math.min(100, p) + '%';
+      if (tip) tip.textContent = tips[Math.min(tips.length - 1, Math.floor(p / 22))];
+      if (p >= 100) {
+        clearInterval(t);
+        btn.disabled = false;
+        btn.innerHTML = '✦ 重新分析';
+        state.claimDone = true;
+        paintClaim(false);
+        toast('三层四步分析完成，支持概率评估 ' + currentCase().riskScore + '%', 'ok', '分析完成');
+      }
+    }, 110);
+  });
+}
+
+function paintClaim(instant) {
+  const c = currentCase();
+  const a = c.claimAnalysis;
+  let html = '';
+  a.layers.forEach(function (l, li) {
+    html += '<div class="layer ' + (instant ? '' : 'fade-in') + '" data-layer="' + li + '" style="animation-delay:' + (li * 110) + 'ms">' +
+      '<h4>' + esc(l.name) + '</h4><p class="dim small" style="margin:0 0 4px">' + esc(l.desc) + '</p>';
+    l.steps.forEach(function (s) {
+      html += '<div class="step"><h5>' + esc(s.name) + '</h5>';
+      s.items.forEach(function (it) {
+        html += '<div class="it"><b>' + esc(it.t) + '</b><p>' + esc(it.c) + '</p></div>';
+      });
+      html += '</div>';
+    });
+    html += '</div>';
+  });
+  html += '<div class="concl fade-in"><h4>分析结论 · 支持概率 ' + c.riskScore + '%</h4>' +
+    '<p class="muted" style="margin:0 0 8px;font-size:12.9px">' + esc(a.conclusion) + '</p>' +
+    '<div class="btn-row">' +
+      '<button class="btn-sm btn-gold" id="btnClaimToDraft">去起草文书</button>' +
+      '<button class="btn-sm" id="btnClaimMcp">查看 claim_analysis 接口</button>' +
+    '</div></div>';
+
+  $('#claimBody').innerHTML = html;
+  $('#btnClaimToDraft').addEventListener('click', function () {
+    state.tab = 'draft';
+    renderTabs();
+    renderPanel();
+    toast('已跳转到文书起草模块', 'ok', '模块跳转');
+  });
+  $('#btnClaimMcp').addEventListener('click', function () {
+    openMcp('claim_analysis');
+    toast('已打开 MCP 面板并定位 claim_analysis 工具', '', 'MCP');
+  });
+}
+
+/* ---------- 4.8 模块 06：文书起草 ---------- */
+function renderDraft() {
+  const c = currentCase();
+  $('#panel').innerHTML =
+    '<section class="card">' +
+      '<div class="card-head">' +
+        '<h2><span class="idx">06</span>文书起草</h2>' +
+        '<span class="sub">选择类型 → 生成草稿 → 在线编辑 → 导出</span>' +
+      '</div>' +
+      '<div class="doctype">' +
+        DOC_TYPES.map(function (d) {
+          return '<button class="' + (state.docType === d.id ? 'on' : '') + '" data-doc="' + d.id + '">' + esc(d.name) + '</button>';
+        }).join('') +
+      '</div>' +
+      '<div class="btn-row">' +
+        '<button class="btn-gold" id="btnGenDoc">✦ 生成草稿</button>' +
+        '<button id="btnExportDoc">⤓ 导出文书</button>' +
+        '<button class="btn-ghost" id="btnResetDoc">恢复生成稿</button>' +
+        '<span class="counter" id="docCounter">0 字</span>' +
+      '</div>' +
+    '</section>' +
+    '<section class="card">' +
+      '<div class="card-head"><h2 id="docTitle">' + esc(docTypeName(state.docType)) + '（草稿）</h2>' +
+      '<span class="spacer"></span><span class="chip gold">可编辑</span></div>' +
+      '<textarea class="doc" id="docArea" placeholder="点击「生成草稿」后在此直接编辑…">' + esc(state.draftText) + '</textarea>' +
+      '<p class="dim small" style="margin:8px 0 0">草稿基于本案当事人、证据目录与法条依据自动生成，导出为本地 .txt 文件（纯前端 Blob，无任何网络请求）。</p>' +
+    '</section>' +
+    '<section class="card">' +
+      '<div class="card-head"><h2>可用素材自动填充</h2><span class="sub">生成时自动引用</span></div>' +
+      '<div class="grid-3">' +
+        '<div class="kpi"><div class="k">当事人</div><div class="v" style="font-size:14px">原告 1 / 被告 ' + c.parties.defendant.length + '</div></div>' +
+        '<div class="kpi"><div class="k">证据组</div><div class="v">' + c.evidences.length + ' 组</div></div>' +
+        '<div class="kpi"><div class="k">法条</div><div class="v">' + c.legalBasis.length + ' 条</div></div>' +
+      '</div>' +
+    '</section>';
+
+  updateDocCounter();
+
+  $$('[data-doc]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.docType = b.dataset.doc;
+      state.draftText = '';
+      renderDraft();
+      toast('已选择文书类型：' + docTypeName(state.docType), '', '类型选择');
+    });
+  });
+
+  $('#btnGenDoc').addEventListener('click', function () {
+    const btn = this;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loader"></span> 起草中…';
+    setTimeout(function () {
+      btn.disabled = false;
+      btn.innerHTML = '✦ 重新生成';
+      state.draftText = buildDraft(currentCase(), state.docType);
+      $('#docArea').value = state.draftText;
+      updateDocCounter();
+      toast('已生成《' + docTypeName(state.docType) + '》草稿，可直接编辑', 'ok', '文书已生成');
+    }, 900);
+  });
+
+  $('#btnExportDoc').addEventListener('click', function () {
+    const text = $('#docArea').value.trim();
+    if (!text) { toast('请先生成或输入文书内容', 'warn'); return; }
+    const c = currentCase();
+    exportText(docTypeName(state.docType) + '_' + c.name.slice(0, 8) + '.txt', text);
+    toast('已导出《' + docTypeName(state.docType) + '》，请在浏览器下载目录查看', 'ok', '导出成功');
+  });
+
+  $('#btnResetDoc').addEventListener('click', function () {
+    state.draftText = buildDraft(currentCase(), state.docType);
+    $('#docArea').value = state.draftText;
+    updateDocCounter();
+    toast('已恢复为系统生成稿', 'warn', '已恢复');
+  });
+
+  $('#docArea').addEventListener('input', updateDocCounter);
+}
+
+function updateDocCounter() {
+  const el = $('#docArea');
+  const c = $('#docCounter');
+  if (el && c) { c.textContent = el.value.length + ' 字'; }
+}
+
+function docTypeName(id) {
+  for (let i = 0; i < DOC_TYPES.length; i++) { if (DOC_TYPES[i].id === id) return DOC_TYPES[i].name; }
+  return '法律文书';
+}
+
+/* 依据案件数据生成文书草稿 */
+function buildDraft(c, type) {
+  const pl = c.parties.plaintiff.map(function (p) { return p.name; }).join('、');
+  const df = c.parties.defendant.map(function (p) { return p.name + '（' + p.role + '）'; });
+  const evList = c.evidences.map(function (e, i) {
+    return '  ' + (i + 1) + '. ' + e.id + '《' + e.name + '》，' + e.pages + ' 页，' + e.type + '，证明目的：' + e.purpose + '。';
+  }).join('\n');
+  const laws = c.legalBasis.slice(0, 6).map(function (l) { return '  · ' + l.code + '：' + l.use; }).join('\n');
+
+  if (type === 'complaint') {
+    return '民事起诉状\n\n' +
+      '原告：' + pl + '\n住所地：' + (c.id === 'case-001' ? '北京市朝阳区' : '上海市浦东新区') + '\n法定代表人：' + (c.id === 'case-001' ? '陈志远' : '（执行事务合伙人委派代表）') + '\n\n' +
+      '被告：\n' + df.map(function (d) { return '  ' + d; }).join('\n') + '\n\n' +
+      '案由：' + c.subject + '\n诉讼标的额：' + c.amount + '\n\n' +
+      '一、诉讼请求\n' +
+      '1. 请求判令被告' + (c.id === 'case-001' ? '一' : '二、被告三、被告四') + '向原告支付' + (c.id === 'case-001' ? '货款本金 12,864,500 元及违约金（以 12,864,500 元为基数，按日万分之五，自 2024 年 3 月 6 日起计算至实际清偿之日止）' : '股权回购款 3,200 万元及利息（按年化 8% 单利计算至实际清偿之日止）') + '；\n' +
+      '2. 请求判令其余被告对上述债务承担连带清偿责任；\n' +
+      '3. 请求判令被告承担本案诉讼费、保全费、保全担保保险费及律师费。\n\n' +
+      '二、事实与理由\n' +
+      c.facts.map(function (f, i) { return (i + 1) + '. ' + f; }).join('\n') + '\n\n' +
+      '三、法律依据\n' + laws + '\n\n' +
+      '四、证据清单\n' + evList + '\n\n' +
+      '此致\n' + c.court + '\n\n具状人：' + pl + '\n' + new Date().toLocaleDateString('zh-CN') + '\n';
+  }
+
+  if (type === 'evlist') {
+    return '证据目录\n\n案号：' + c.caseNo + '\n案件名称：' + c.name + '\n举证方：原告 ' + pl + '\n举证期限：' + c.deadline + '\n\n' +
+      '一、证据清单\n' + c.evidences.map(function (e, i) {
+        return (i + 1) + '. ' + e.id + '《' + e.name + '》\n   证据类型：' + e.type + '　页数：' + e.pages + '　形成时间：' + e.date + '\n   证明目的：' + e.purpose + '\n   证据摘要：' + e.summary + '\n   质证应对：' + e.challenge + '\n';
+      }).join('\n') +
+      '\n二、证据分组\n  A 组（合同关系）：' + c.evidences.filter(function (e) { return e.type === '合同'; }).map(function (e) { return e.id; }).join('、') + '\n' +
+      '  B 组（履行与金额）：' + c.evidences.filter(function (e) { return e.type === '财务凭证'; }).map(function (e) { return e.id; }).join('、') + '\n' +
+      '  C 组（催告与自认）：' + c.evidences.filter(function (e) { return e.type === '聊天记录' || e.type === '邮件'; }).map(function (e) { return e.id; }).join('、') + '\n' +
+      '  D 组（主体与关联关系）：' + c.evidences.filter(function (e) { return e.type === '工商档案'; }).map(function (e) { return e.id; }).join('、') + '\n\n' +
+      '三、特别说明\n  1. 电子证据建议同步办理公证保全，提供原始载体当庭核对；\n  2. 涉及关联关系与人格混同的证据，建议与银行流水结合提交，形成完整证据链。\n';
+  }
+
+  if (type === 'preserve') {
+    return '财产保全申请书\n\n申请人：' + pl + '\n被申请人：\n' + df.map(function (d) { return '  ' + d; }).join('\n') + '\n\n' +
+      '请求事项\n' +
+      '1. 请求依法查封、扣押、冻结被申请人名下价值 ' + c.amount + ' 的财产（银行账户、不动产、股权、应收账款等）；\n' +
+      '2. 保全期限：银行账户 1 年，动产 2 年，不动产及股权 3 年。\n\n' +
+      '事实与理由\n' +
+      c.facts.slice(0, 4).map(function (f, i) { return (i + 1) + '. ' + f; }).join('\n') + '\n' +
+      '4. 被申请人存在拖延履行、资金频繁往来的情形，若不采取保全措施，可能导致判决难以执行。\n\n' +
+      '担保方式\n  申请人自愿以保险公司出具的诉讼财产保全责任保险保单提供担保。\n\n' +
+      '此致\n' + c.court + '\n\n申请人：' + pl + '\n' + new Date().toLocaleDateString('zh-CN') + '\n';
+  }
+
+  if (type === 'letter') {
+    return '律 师 函\n\n致：' + df[0] + '\n\n' +
+      '本律师受 ' + pl + ' 委托，就贵方' + (c.id === 'case-001' ? '拖欠货款' : '拒不履行股权回购义务') + '事宜，郑重函告如下：\n\n' +
+      '一、基本事实\n' + c.facts.slice(0, 3).map(function (f, i) { return (i + 1) + '. ' + f; }).join('\n') + '\n\n' +
+      '二、法律意见\n' + laws + '\n\n' +
+      '三、本所要求\n' +
+      '  1. 请贵方于收到本函之日起 7 日内向委托人支付' + (c.id === 'case-001' ? '欠付货款 12,864,500 元及违约金' : '回购款 3,200 万元及利息') + '；\n' +
+      '  2. 逾期未付，本所将依法提起诉讼并申请财产保全，届时贵方需额外承担诉讼费、保全费、律师费等全部实现债权的费用，并可能影响贵方商业信誉；\n' +
+      '  3. 若贵方有和解意向，可于上述期限内与本所联系。\n\n' +
+      '特此函告。\n\n' + c.lawyer + '\n' + new Date().toLocaleDateString('zh-CN') + '\n';
+  }
+
+  if (type === 'opinion') {
+    return '代 理 词\n\n尊敬的审判长、审判员：\n\n' +
+      '受原告 ' + pl + ' 委托，本代理人现就 ' + c.name + ' 一案发表如下代理意见。\n\n' +
+      '一、双方之间' + c.subject + '关系成立且合法有效\n' +
+      '  依据：' + c.legalBasis.slice(0, 2).map(function (l) { return l.code; }).join('、') + '。对应证据：' + c.evidences.slice(0, 2).map(function (e) { return e.id; }).join('、') + '。\n\n' +
+      '二、被告的行为构成违约，应承担继续履行及违约责任\n' +
+      '  依据：' + c.legalBasis.slice(1, 3).map(function (l) { return l.code; }).join('、') + '。对应证据：' + c.evidences.slice(2, 5).map(function (e) { return e.id; }).join('、') + '。\n\n' +
+      '三、被告的抗辩事由不能成立\n' +
+      '  针对被告提出的抗辩，我方认为：' + (c.disputes[0] ? c.disputes[0].d : '') + '\n\n' +
+      '四、其他被告应承担相应责任\n' +
+      '  ' + (c.legalRelations.slice(1).map(function (r) { return r.rel + '（' + r.b + '，依据 ' + r.basis + '）'; }).join('；')) + '。\n\n' +
+      '综上，请求法院依法支持原告的全部诉讼请求。\n\n代理人：' + c.lawyer + '\n' + new Date().toLocaleDateString('zh-CN') + '\n';
+  }
+
+  /* appeal */
+  return '民 事 上 诉 状\n\n上诉人（一审原告）：' + pl + '\n被上诉人（一审被告）：' + df.join('、') + '\n\n' +
+    '上诉请求\n  1. 撤销一审判决第 × 项，依法改判支持上诉人的全部诉讼请求；\n  2. 本案一、二审诉讼费用由被上诉人承担。\n\n' +
+    '上诉理由\n  一、一审判决认定事实错误。' + c.facts[0] + '\n' +
+    '  二、一审判决适用法律不当。本案应适用 ' + c.legalBasis.slice(0, 3).map(function (l) { return l.code; }).join('、') + '。\n' +
+    '  三、一审判决对证据的认定不符合法律规定，未依法采信 ' + c.evidences.slice(0, 3).map(function (e) { return e.id + '《' + e.name + '》'; }).join('、') + '。\n\n' +
+    '此致\n' + c.court + '\n\n上诉人：' + pl + '\n' + new Date().toLocaleDateString('zh-CN') + '\n';
+}
+
+/* ---------- 4.9 模块 07：策略建议 ---------- */
+function renderStrategy() {
+  const c = currentCase();
+  $('#panel').innerHTML =
+    '<section class="card">' +
+      '<div class="card-head">' +
+        '<h2><span class="idx">07</span>策略建议</h2>' +
+        '<span class="sub">主策略 / 备选路径 / 风险清单 / 时间表 / 成本预估</span>' +
+        '<span class="spacer"></span>' +
+        '<button class="btn-gold" id="btnStrategy">✦ 生成诉讼策略</button>' +
+      '</div>' +
+      '<div class="grid-3">' +
+        '<div class="kpi"><div class="k">风险等级</div><div class="v">' + esc(c.risk) + '</div></div>' +
+        '<div class="kpi"><div class="k">把控要点</div><div class="v" style="font-size:14px">保全 + 认定 + 执行</div></div>' +
+        '<div class="kpi"><div class="k">效率对比</div><div class="v" style="font-size:15px">2-3 天 → <span style="color:var(--gold)">1 晚</span></div></div>' +
+      '</div>' +
+      '<div id="stBody" style="margin-top:13px">' +
+        (state.strategyDone ? '' : '<div class="empty">点击右上角按钮，AI 将综合事实、证据强度与对方抗辩输出可执行策略。</div>') +
+      '</div>' +
+    '</section>';
+
+  if (state.strategyDone) { paintStrategy(); }
+
+  $('#btnStrategy').addEventListener('click', function () {
+    const btn = this;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loader"></span> 生成中…';
+    setTimeout(function () {
+      btn.disabled = false;
+      btn.innerHTML = '✦ 重新生成';
+      state.strategyDone = true;
+      paintStrategy();
+      toast('策略建议已生成：主策略 ' + currentCase().strategy.main.length + ' 条，风险 ' + currentCase().strategy.risks.length + ' 项', 'ok', '策略已生成');
+    }, 950);
+  });
+}
+
+function paintStrategy() {
+  const c = currentCase();
+  const s = c.strategy;
+  $('#stBody').innerHTML =
+    '<div class="concl fade-in" style="margin-bottom:12px"><h4>总体策略</h4><p class="muted" style="margin:0;font-size:13px">' + esc(s.headline) + '</p></div>' +
+    '<h3 style="font-size:14px;color:var(--gold-2);margin:0 0 8px">主策略</h3>' +
+    s.main.map(function (m, i) {
+      return '<div class="step fade-in" style="animation-delay:' + (i * 80) + 'ms"><h5>' + esc(m.t) + '</h5><p class="muted" style="margin:0;font-size:12.8px">' + esc(m.c) + '</p></div>';
+    }).join('') +
+    '<h3 style="font-size:14px;color:var(--gold-2);margin:16px 0 8px">备选路径</h3>' +
+    s.alternatives.map(function (m, i) {
+      return '<div class="step fade-in" style="animation-delay:' + (i * 80) + 'ms"><h5>' + esc(m.t) + '</h5><p class="muted" style="margin:0;font-size:12.8px">' + esc(m.c) + '</p></div>';
+    }).join('') +
+    '<h3 style="font-size:14px;color:var(--gold-2);margin:16px 0 8px">风险清单（' + s.risks.length + ' 项）</h3>' +
+    '<table class="tbl"><thead><tr><th style="width:9%">等级</th><th style="width:28%">风险</th><th>说明与应对</th></tr></thead><tbody>' +
+    s.risks.map(function (r) {
+      const cls = r.lv === '高' ? 'red' : r.lv === '中' ? 'gold' : 'grey';
+      return '<tr><td><span class="chip ' + cls + '">' + esc(r.lv) + '</span></td><td><b>' + esc(r.t) + '</b></td><td>' + esc(r.c) + '</td></tr>';
+    }).join('') + '</tbody></table>' +
+    '<h3 style="font-size:14px;color:var(--gold-2);margin:16px 0 8px">推进时间表</h3>' +
+    '<div class="tl">' + s.schedule.map(function (p) {
+      return '<div class="tl-item"><div class="d">' + esc(p.d) + '</div><div class="t">' + esc(p.t) + '</div><div class="n">' + esc(p.n) + '</div></div>';
+    }).join('') + '</div>' +
+    '<hr class="hr">' +
+    '<div class="grid-3">' +
+      '<div class="kpi"><div class="k">人力投入</div><div class="v" style="font-size:14px">' + esc(s.cost.hours) + '</div></div>' +
+      '<div class="kpi"><div class="k">效率收益</div><div class="v" style="font-size:14px">' + esc(s.cost.saving) + '</div></div>' +
+      '<div class="kpi"><div class="k">费用预估</div><div class="v" style="font-size:14px">' + esc(s.cost.fee) + '</div></div>' +
+    '</div>' +
+    '<div class="btn-row" style="margin-top:12px">' +
+      '<button class="btn-sm btn-gold" id="btnStMcp">查看 strategy_advise 接口</button>' +
+      '<span class="dim small">策略由 MCP 工具 strategy_advise 生成，可一键导出为工作底稿</span>' +
+      '<button class="btn-sm" id="btnStExport">⤓ 导出策略底稿</button>' +
+    '</div>';
+
+  $('#btnStMcp').addEventListener('click', function () {
+    openMcp('strategy_advise');
+    toast('已打开 MCP 面板并定位 strategy_advise 工具', '', 'MCP');
+  });
+  $('#btnStExport').addEventListener('click', function () {
+    let txt = '诉讼策略底稿\n案件：' + c.name + '\n案号：' + c.caseNo + '\n\n总体策略：' + s.headline + '\n\n【主策略】\n';
+    s.main.forEach(function (m, i) { txt += (i + 1) + '. ' + m.t + '：' + m.c + '\n'; });
+    txt += '\n【备选路径】\n';
+    s.alternatives.forEach(function (m, i) { txt += (i + 1) + '. ' + m.t + '：' + m.c + '\n'; });
+    txt += '\n【风险清单】\n';
+    s.risks.forEach(function (r, i) { txt += (i + 1) + '. [' + r.lv + '] ' + r.t + '：' + r.c + '\n'; });
+    txt += '\n【时间表】\n';
+    s.schedule.forEach(function (p) { txt += p.d + ' · ' + p.t + '：' + p.n + '\n'; });
+    exportText('策略底稿_' + c.name.slice(0, 8) + '.txt', txt);
+    toast('策略底稿已导出', 'ok', '导出成功');
+  });
+}
+
+/* ---------- 4.10 右侧 AI 助手 ---------- */
+function renderAiContext() {
+  const c = currentCase();
+  $('#aiCtx').innerHTML =
+    '<span>当前案件：<b style="color:var(--gold-2)">' + esc(c.name) + '</b></span>' +
+    '<span class="chip blue">' + esc(c.stage) + '</span>' +
+    '<span class="chip gold">证据 ' + c.evidences.length + ' 组</span>';
+}
+
+function resetChat() {
+  const c = currentCase();
+  const log = $('#chatLog');
+  log.innerHTML = '';
+  pushMsg('ai', '已加载案件【' + c.name + '】，共读取 ' + c.materialPages + ' 页材料、' + c.evidences.length + ' 组证据、' + c.parties.defendant.length + ' 名被告。\n案号：' + c.caseNo + '\n受理法院：' + c.court + '\n\n可以直接问我：下一步诉讼策略、财产保全、证据与举证、诉讼时效、和解方案等。');
+  $('#quicks').innerHTML = ['下一步诉讼策略？', '怎样做财产保全？', '证据链是否完整？', '诉讼时效有风险吗？', '和解底线怎么定？'].map(function (q) {
+    return '<button data-q="' + esc(q) + '">' + esc(q) + '</button>';
+  }).join('');
+  $$('#quicks button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      $('#chatInput').value = b.dataset.q;
+      sendChat();
+    });
+  });
+}
+
+function pushMsg(kind, text) {
+  const log = $('#chatLog');
+  const el = document.createElement('div');
+  el.className = 'msg ' + kind;
+  el.textContent = text;
+  log.appendChild(el);
+  log.scrollTop = log.scrollHeight;
+  return el;
+}
+
+function sendChat() {
+  const input = $('#chatInput');
+  const q = input.value.trim();
+  if (!q) { toast('请输入问题内容', 'warn'); return; }
+  pushMsg('me', q);
+  input.value = '';
+  const c = currentCase();
+  let hit = null;
+  for (let i = 0; i < QA_LIBRARY.length; i++) {
+    const item = QA_LIBRARY[i];
+    if (item.k.some(function (k) { return q.indexOf(k) >= 0; })) { hit = item; break; }
+  }
+  const answer = hit ? hit.build(c) :
+    '已结合【' + c.name + '】的卷宗上下文理解你的问题。\n当前案件核心事实：' + c.facts[0].slice(0, 60) + '…\n' +
+    '你可以继续追问以下方向（点击下方快捷问题）：诉讼策略、财产保全、证据链与举证、诉讼时效、和解谈判、请求权基础、主要风险。';
+
+  const holder = pushMsg('ai', '');
+  holder.classList.add('typing');
+  let i = 0;
+  const step = 3;
+  const timer = setInterval(function () {
+    i += step;
+    holder.textContent = answer.slice(0, i);
+    $('#chatLog').scrollTop = $('#chatLog').scrollHeight;
+    if (i >= answer.length) {
+      clearInterval(timer);
+      holder.classList.remove('typing');
+      toast('AI 已基于案件上下文作答', 'ok', '回答完成');
+    }
+  }, 16);
+}
+
+/* ---------- 4.11 MCP 工具面板 ---------- */
+function renderMcpList() {
+  $('#mcpList').innerHTML = MCP_TOOLS.map(function (t, i) {
+    return '<button class="mcp-tool ' + (state.mcpTool === t.name ? 'on' : '') + '" data-tool="' + t.name + '">' +
+      '<span class="ix">' + (i + 1) + '</span>' +
+      '<span style="min-width:0"><span class="nm">' + esc(t.name) + '</span><span class="ds">' + esc(t.desc) + '</span></span>' +
+      '</button>';
+  }).join('');
+  $$('.mcp-tool').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.mcpTool = b.dataset.tool;
+      state.mcpResult = null;
+      renderMcpList();
+      renderMcpDetail();
+    });
+  });
+}
+
+function findTool(name) {
+  for (let i = 0; i < MCP_TOOLS.length; i++) { if (MCP_TOOLS[i].name === name) return MCP_TOOLS[i]; }
+  return MCP_TOOLS[0];
+}
+
+function renderMcpDetail() {
+  const t = findTool(state.mcpTool);
+  const c = currentCase();
+  const detail = $('#mcpDetail');
+  detail.innerHTML =
+    '<p class="mcp-name">' + esc(t.name) + '</p>' +
+    '<p class="mcp-desc">' + esc(t.desc) + '</p>' +
+    '<p class="mcp-sec">parameters · JSON Schema</p>' +
+    '<pre class="code" id="mcpParams"></pre>' +
+    '<p class="mcp-sec">returns · 示例响应</p>' +
+    '<pre class="code" id="mcpReturns"></pre>' +
+    '<p class="mcp-sec">调用</p>' +
+    '<div class="btn-row" style="margin-top:6px">' +
+      '<button class="btn-gold btn-sm" id="mcpCall">▶ 调用</button>' +
+      '<span class="dim small" id="mcpStatus">当前案件上下文：' + esc(c.name) + '</span>' +
+    '</div>' +
+    '<p class="mcp-sec">调用结果</p>' +
+    '<pre class="code" id="mcpResult"></pre>';
+
+  /* 使用 textContent 写入 JSON，避免任何转义风险 */
+  $('#mcpParams').textContent = JSON.stringify({ name: t.name, parameters: t.params }, null, 2);
+  $('#mcpReturns').textContent = JSON.stringify(t.returns(c), null, 2);
+  $('#mcpResult').textContent = state.mcpResult ? JSON.stringify(state.mcpResult, null, 2) : '// 尚未调用，点击「模拟调用」查看返回示例';
+
+  $('#mcpCall').addEventListener('click', function () {
+    if (state.mcpBusy) { toast('上一次调用尚未完成', 'warn'); return; }
+    state.mcpBusy = true;
+    const btn = this;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loader"></span> 调用中…';
+    $('#mcpStatus').textContent = '正在执行 ' + t.name + ' …';
+    $('#mcpResult').className = 'code';
+    $('#mcpResult').textContent = '// 请求已发送，等待工具返回 …';
+    setTimeout(function () {
+      const data = t.returns(currentCase());
+      data._meta = {
+        tool: t.name,
+        case_id: currentCase().id,
+        duration_ms: 420 + Math.round(Math.random() * 380),
+        transport: 'stdio (local)',
+        ok: true
+      };
+      state.mcpResult = data;
+      state.mcpBusy = false;
+      btn.disabled = false;
+      btn.innerHTML = '▶ 模拟调用';
+      $('#mcpResult').textContent = JSON.stringify(data, null, 2);
+      $('#mcpResult').className = 'code';
+      $('#mcpStatus').innerHTML = '调用成功 · 返回 ' + Object.keys(data).length + ' 个字段 · <span style="color:var(--ok)">200 OK</span>';
+      toast('MCP 工具 ' + t.name + ' 调用成功', 'ok', '工具调用');
+    }, 950);
+  });
+}
+
+function openMcp(toolName) {
+  if (toolName) { state.mcpTool = toolName; state.mcpResult = null; }
+  $('#mcpDrawer').classList.add('open');
+  $('#mcpFab').classList.add('open');
+  $('#mcpFab').setAttribute('aria-expanded', 'true');
+  renderMcpList();
+  renderMcpDetail();
+}
+
+function closeMcp() {
+  $('#mcpDrawer').classList.remove('open');
+  $('#mcpFab').classList.remove('open');
+  $('#mcpFab').setAttribute('aria-expanded', 'false');
+}
+
+/* ============================================================
+   五、全局交互绑定
+   ============================================================ */
+function bindGlobal() {
+  /* MCP 面板开关 */
+  $('#mcpFab').addEventListener('click', function () {
+    if ($('#mcpDrawer').classList.contains('open')) { closeMcp(); toast('已收起 MCP 工具面板', '', 'MCP'); }
+    else { openMcp(); toast('已展开 MCP 工具面板，共 ' + MCP_TOOLS.length + ' 个工具', '', 'MCP'); }
+  });
+  $('#mcpClose').addEventListener('click', function () { closeMcp(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && $('#mcpDrawer').classList.contains('open')) { closeMcp(); }
+  });
+
+  /* 右侧 AI 助手 */
+  $('#chatSend').addEventListener('click', sendChat);
+  $('#chatInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') sendChat(); });
+}
+
+/* ============================================================
+   六、初始化
+   ============================================================ */
+function init() {
+  renderCaseList();
+  renderTabs();
+  renderPanel();
+  renderAiContext();
+  resetChat();
+  renderMcpList();
+  renderMcpDetail();
+  bindGlobal();
+  /* 首次进入的欢迎提示 */
+  setTimeout(function () {
+    toast('系统已就绪：2 个案件、' + MCP_TOOLS.length + ' 个 MCP 工具、7 大模块', 'ok', '法索AI');
+  }, 500);
+}
+
+init();
+</script>
+</body>
+</html>

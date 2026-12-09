@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>制造业 AI 带教平台（CASE01）</title>
+<style>
+/* ============ 设计令牌：工业蓝灰工作台 ============ */
+:root{
+  --navy:#16232F;
+  --navy2:#1B2A38;
+  --navy3:#22384B;
+  --primary:#1F4E79;
+  --primary2:#2E75B6;
+  --primary3:#DCE9F5;
+  --amber:#F2A93B;
+  --bg:#EEF2F6;
+  --card:#FFFFFF;
+  --text:#1F2937;
+  --muted:#6B7A8C;
+  --line:#DCE4EC;
+  --ok:#2E9E6B;
+  --warn:#E08A2B;
+  --bad:#D9534F;
+  --radius:10px;
+  --shadow:0 1px 2px rgba(22,35,47,.06),0 6px 18px rgba(22,35,47,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+  background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+
+/* ============ 布局骨架 ============ */
+.app{display:flex;align-items:stretch;min-height:100vh;min-width:1080px}
+.sidebar{
+  flex:0 0 238px;background:linear-gradient(180deg,var(--navy) 0%,var(--navy2) 60%,var(--navy3) 100%);
+  color:#C7D3DF;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;
+}
+.brand{display:flex;gap:10px;align-items:center;padding:18px 16px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.brand .mark{
+  width:36px;height:36px;border-radius:9px;flex:0 0 36px;
+  background:linear-gradient(140deg,var(--primary2),var(--primary));
+  display:grid;place-items:center;box-shadow:0 4px 12px rgba(46,117,182,.35);
+}
+.brand .mark svg{width:20px;height:20px}
+.brand b{display:block;color:#fff;font-size:14.5px;letter-spacing:.4px}
+.brand small{display:block;color:#7E93A6;font-size:11px;letter-spacing:.6px}
+.nav{padding:12px 10px;display:flex;flex-direction:column;gap:3px;overflow:auto;flex:1}
+.nav-title{font-size:11px;color:#63798D;padding:10px 8px 4px;letter-spacing:1.2px}
+.nav button{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  background:transparent;border:0;color:#B9C7D6;padding:9px 10px;border-radius:8px;
+  transition:background .16s,color .16s;font-size:13.5px;
+}
+.nav button svg{width:17px;height:17px;flex:0 0 17px;opacity:.85}
+.nav button:hover{background:rgba(46,117,182,.18);color:#E7EEF5}
+.nav button.active{background:linear-gradient(90deg,rgba(46,117,182,.42),rgba(46,117,182,.14));color:#fff;box-shadow:inset 3px 0 0 var(--amber)}
+.nav button .pill{margin-left:auto;background:var(--amber);color:#3A2A0C;font-size:10.5px;font-weight:700;border-radius:9px;padding:1px 6px}
+.sidebar-foot{padding:12px 16px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;color:#6E8496;line-height:1.7}
+
+.main-col{flex:1;min-width:0;display:flex;flex-direction:column}
+
+/* ============ 顶栏 / 面包屑 ============ */
+.topbar{
+  position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line);padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+}
+.crumb{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);flex:1;min-width:0}
+.crumb b{color:var(--primary);font-weight:600}
+.crumb span.sep{color:#B7C3CE}
+.topbar .meta{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#F3F7FB;border:1px solid var(--line);border-radius:20px;padding:3px 10px;font-size:12px;color:#42566B}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(140deg,var(--primary2),var(--primary));color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+
+/* ============ 主内容 ============ */
+main{padding:20px 24px 8px;flex:1}
+.view{display:none;animation:fade .22s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:20px;margin:0 0 4px;color:var(--primary);letter-spacing:.3px}
+h2{font-size:15.5px;margin:0 0 12px;color:var(--primary);display:flex;align-items:center;gap:8px}
+h2::before{content:"";width:4px;height:15px;border-radius:2px;background:var(--amber)}
+h3{font-size:13.5px;margin:0 0 8px;color:#33465C}
+.sub{color:var(--muted);font-size:12.5px;margin:0 0 16px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(196px,1fr))}
+.g-kb{grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr)}
+.g-map{grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+.card.tight{padding:13px 14px}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+
+/* ============ KPI ============ */
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 15px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;right:-24px;top:-24px;width:74px;height:74px;border-radius:50%;background:var(--primary3);opacity:.55}
+.kpi .k-label{font-size:12px;color:var(--muted);position:relative}
+.kpi .k-val{font-size:26px;font-weight:700;color:var(--primary);position:relative;letter-spacing:.5px}
+.kpi .k-val small{font-size:12px;font-weight:600;color:var(--muted);margin-left:3px}
+.kpi .k-foot{font-size:11.5px;color:var(--muted);position:relative}
+.up{color:var(--ok);font-weight:600}
+.down{color:var(--bad);font-weight:600}
+
+/* ============ 按钮 ============ */
+.btn{
+  border:1px solid var(--primary);background:var(--primary);color:#fff;border-radius:8px;
+  padding:7px 14px;font-size:13px;transition:.16s;display:inline-flex;align-items:center;gap:6px;
+}
+.btn:hover{background:#173F63;border-color:#173F63}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:#fff;color:var(--primary)}
+.btn.ghost:hover{background:var(--primary3)}
+.btn.amber{background:var(--amber);border-color:var(--amber);color:#3A2A0C;font-weight:600}
+.btn.amber:hover{background:#E09B29;border-color:#E09B29}
+.btn.sm{padding:4px 10px;font-size:12px;border-radius:7px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* ============ 表单 ============ */
+.field{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=text],input[type=search],textarea,select{
+  border:1px solid var(--line);border-radius:8px;padding:8px 11px;background:#fff;outline:none;transition:.16s;min-width:0;
+}
+input[type=text]:focus,input[type=search]:focus,textarea:focus,select:focus{border-color:var(--primary2);box-shadow:0 0 0 3px rgba(46,117,182,.14)}
+.grow{flex:1;min-width:180px}
+label.lb{font-size:12.5px;color:var(--muted)}
+
+/* ============ 标签 / 徽标 ============ */
+.tag{display:inline-block;font-size:11.5px;border-radius:6px;padding:1px 7px;background:#EEF3F8;color:#4A6076;border:1px solid #E1E9F1;white-space:nowrap}
+.tag.ok{background:#E8F6EF;color:#1E7A52;border-color:#CBE9DA}
+.tag.warn{background:#FDF3E3;color:#9A6316;border-color:#F6E0BA}
+.tag.bad{background:#FDECEC;color:#A33636;border-color:#F6CFCF}
+.tag.blue{background:#E9F1FA;color:var(--primary);border-color:#D3E3F5}
+.tag.amber{background:#FEF4E4;color:#8E5D12;border-color:#F7E2BE}
+
+/* ============ 进度条 / 环形 ============ */
+.bar{height:9px;border-radius:6px;background:#E7EDF3;overflow:hidden;flex:1;min-width:70px}
+.bar>i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--primary2),var(--primary));transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.bar.amber>i{background:linear-gradient(90deg,#F6C164,var(--amber))}
+.bar.green>i{background:linear-gradient(90deg,#5CC08E,var(--ok))}
+.bar-row{display:flex;align-items:center;gap:10px}
+.bar-row .pct{font-size:12px;color:var(--muted);width:38px;text-align:right;font-variant-numeric:tabular-nums}
+
+.ring{position:relative;width:120px;height:120px;border-radius:50%;display:grid;place-items:center;flex:0 0 120px;
+  background:conic-gradient(var(--rc,var(--primary2)) calc(var(--p,0)*1%),#E5ECF3 0);transition:background .8s}
+.ring>span{width:86px;height:86px;border-radius:50%;background:#fff;display:grid;place-items:center;
+  font-size:20px;font-weight:700;color:var(--primary);font-variant-numeric:tabular-nums;box-shadow:inset 0 1px 3px rgba(22,35,47,.06)}
+.ring-row{display:flex;gap:22px;flex-wrap:wrap;align-items:center}
+.ring-cap{text-align:center;font-size:12.5px;color:var(--muted);margin-top:6px}
+
+/* ============ 表格 / 列表 ============ */
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #EDF1F6}
+th{background:#F6F9FC;color:#4A6076;font-weight:600;font-size:12px;position:sticky;top:0}
+tbody tr:hover{background:#F8FBFE}
+.scroll-y{max-height:330px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{border:1px solid var(--line);border-radius:9px;padding:12px 13px;background:#fff;transition:.16s}
+.item:hover{border-color:#BFD6EC;box-shadow:0 3px 12px rgba(31,78,121,.07)}
+.item-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.item-t{font-weight:600;color:#26374A;font-size:13.5px}
+.item-m{font-size:12px;color:var(--muted);margin-top:3px}
+.item-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.kv{display:flex;gap:8px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.kv b{color:#33465C;font-weight:600}
+
+/* ============ 问答 / 出处卡片 ============ */
+.answer{border-left:3px solid var(--primary2);background:linear-gradient(90deg,#F7FBFF,#fff);border-radius:0 9px 9px 0;padding:12px 14px}
+.answer .a-head{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-bottom:6px;flex-wrap:wrap}
+.answer .a-body{font-size:13.5px;color:#26374A;white-space:pre-wrap}
+.src{border:1px dashed #C9DAEA;border-radius:8px;padding:8px 10px;background:#FAFCFF;font-size:12.2px;color:#42566B;margin-top:8px}
+.src b{color:var(--primary)}
+.chat{display:flex;flex-direction:column;gap:12px;max-height:420px;overflow:auto;padding:4px 2px}
+.msg{max-width:86%;display:flex;gap:9px;align-items:flex-start}
+.msg .who{width:30px;height:30px;border-radius:50%;flex:0 0 30px;display:grid;place-items:center;font-size:11.5px;font-weight:700;color:#fff;background:var(--primary2)}
+.msg.ai .who{background:linear-gradient(140deg,var(--primary2),var(--primary))}
+.msg.me{flex-direction:row-reverse;align-self:flex-end}
+.msg.me .who{background:#7E93A6}
+.bubble{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.3px;color:#26374A}
+.msg.me .bubble{background:var(--primary3);border-color:#CBE0F4}
+.bubble .src{margin-top:8px}
+
+/* ============ 知识地图 ============ */
+.map-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(184px,1fr));gap:14px}
+.stage{background:#F8FBFE;border:1px solid var(--line);border-radius:9px;padding:11px}
+.stage-h{font-size:12.5px;font-weight:700;color:var(--primary);display:flex;align-items:center;gap:6px;margin-bottom:9px}
+.stage-h i{width:18px;height:18px;border-radius:5px;background:var(--primary);color:#fff;font-size:11px;display:grid;place-items:center;font-style:normal}
+.node{width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 9px;margin-bottom:8px;transition:.16s}
+.node:hover{border-color:var(--primary2);transform:translateX(2px)}
+.node.sel{border-color:var(--primary2);box-shadow:0 0 0 3px rgba(46,117,182,.15)}
+.node .n-t{font-size:12.8px;font-weight:600;color:#26374A}
+.node .n-m{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:4px}
+
+/* ============ 上传 / 解析 ============ */
+.drop{border:1.6px dashed #BFD3E6;border-radius:10px;background:#F9FCFF;padding:18px;text-align:center;transition:.18s}
+.drop.hot{border-color:var(--amber);background:#FFFAF1}
+.drop .ico{width:38px;height:38px;margin:0 auto 8px;border-radius:10px;background:var(--primary3);display:grid;place-items:center;color:var(--primary)}
+.preview{margin-top:12px;display:flex;gap:14px;flex-wrap:wrap}
+.preview .pv-box{width:172px;min-height:132px;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff;display:grid;place-items:center}
+.preview img{width:100%;display:block}
+.paper{width:100%;padding:12px;font-size:10.5px;color:#5E6E7E;line-height:1.75;
+  background-image:repeating-linear-gradient(#fff 0 15px,#F1F6FA 15px 16px)}
+.paper b{display:block;color:var(--primary);font-size:11.5px;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid #E2EAF2}
+.paper em{font-style:normal;display:block;height:46px;margin-top:8px;border:1px solid #E2EAF2;border-radius:4px;
+  background:repeating-linear-gradient(90deg,#FAFCFE 0 12px,#EFF5FA 12px 24px)}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.step{flex:1;min-width:96px;border:1px solid var(--line);border-radius:8px;padding:8px 9px;background:#fff;font-size:12px;color:var(--muted);position:relative;transition:.25s}
+.step .s-t{font-weight:600;color:#5E7186;font-size:12.2px}
+.step.doing{border-color:var(--amber);background:#FFFAF0;color:#8E5D12}
+.step.doing .s-t{color:#8E5D12}
+.step.done{border-color:#BFE3D0;background:#F3FBF7;color:#1E7A52}
+.step.done .s-t{color:#1E7A52}
+.step.done::after{content:"✓";position:absolute;right:8px;top:6px;color:var(--ok);font-weight:700}
+
+/* ============ 课程 ============ */
+.course{border:1px solid var(--line);border-radius:10px;padding:13px;background:#fff;display:flex;flex-direction:column;gap:9px;transition:.16s}
+.course:hover{box-shadow:0 5px 16px rgba(31,78,121,.08);border-color:#C6DAEC}
+.course .c-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.course .c-code{font-size:11.5px;color:var(--primary2);font-weight:700;letter-spacing:.4px}
+.course .c-name{font-size:13.8px;font-weight:600;color:#26374A;margin-top:1px}
+.cal{display:grid;grid-template-columns:repeat(14,1fr);gap:5px}
+.cal i{aspect-ratio:1/1;border-radius:4px;background:#E9EFF5;display:block}
+.cal i.on{background:var(--primary2)}
+.cal i.hot{background:var(--amber)}
+.cal i.today{box-shadow:0 0 0 2px rgba(242,169,59,.5)}
+
+/* ============ 看板 ============ */
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{background:#F2F6FA;border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:13px;color:#4A6076;transition:.16s;display:flex;align-items:center;gap:7px}
+.tab:hover{border-color:#BFD6EC}
+.tab.active{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+.tab.active .mini{background:rgba(255,255,255,.25);color:#fff}
+.mini{font-size:11px;background:#E3EBF3;color:#4A6076;border-radius:9px;padding:0 6px}
+.timeline{border-left:2px solid #DDE6EE;margin-left:6px;padding-left:14px;display:flex;flex-direction:column;gap:12px}
+.tl-item{position:relative;font-size:12.8px}
+.tl-item::before{content:"";position:absolute;left:-21px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--primary2);box-shadow:0 0 0 3px #EAF2FA}
+.tl-item.amber::before{background:var(--amber);box-shadow:0 0 0 3px #FDF3E3}
+.tl-when{font-size:11.5px;color:var(--muted)}
+
+/* ============ 测试集 ============ */
+.metric{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.metric .m-info{flex:1;min-width:150px}
+.metric .m-info b{font-size:13.5px;color:#26374A}
+.gate{font-size:12px;color:var(--muted)}
+.gate .pass{color:var(--ok);font-weight:700}
+
+/* ============ 弹窗 / toast ============ */
+.mask{position:fixed;inset:0;background:rgba(16,28,40,.5);z-index:80;display:none;align-items:center;justify-content:center;padding:24px}
+.mask.show{display:flex}
+.modal{background:#fff;border-radius:12px;width:100%;max-width:560px;max-height:86vh;overflow:auto;box-shadow:0 24px 60px rgba(10,20,30,.35);animation:pop .2s ease}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.modal-h{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.modal-h b{color:var(--primary);font-size:15px}
+.modal-b{padding:16px 18px}
+.modal-f{padding:13px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:9px;background:#FAFCFE}
+.x{background:transparent;border:0;font-size:19px;color:#8A9AA9;line-height:1;padding:2px 6px;border-radius:6px}
+.x:hover{background:#F0F4F8;color:#42566B}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 12px;margin-bottom:8px;font-size:13.2px;transition:.16s}
+.opt:hover{border-color:var(--primary2);background:#F7FBFF}
+.opt.pick{border-color:var(--primary2);background:var(--primary3);font-weight:600}
+.opt.right{border-color:#BFE3D0;background:#F3FBF7}
+.opt.wrong{border-color:#F6CFCF;background:#FDECEC}
+
+#toasts{position:fixed;left:262px;bottom:24px;z-index:120;display:flex;flex-direction:column;gap:9px;max-width:380px}
+.toast{background:#1F2E3D;color:#EAF1F7;border-radius:9px;padding:10px 13px;font-size:13px;box-shadow:0 10px 26px rgba(15,25,35,.3);
+  display:flex;gap:9px;align-items:flex-start;animation:slide .22s ease;border-left:4px solid var(--primary2)}
+.toast.ok{border-left-color:var(--ok)}
+.toast.warn{border-left-color:var(--amber)}
+.toast.err{border-left-color:var(--bad)}
+.toast b{color:#fff}
+@keyframes slide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ============ MCP 面板 ============ */
+#mcpFab{
+  position:fixed;right:26px;bottom:26px;z-index:90;width:62px;height:62px;border-radius:50%;border:0;
+  background:linear-gradient(140deg,var(--primary2),var(--primary));color:#fff;font-size:13px;font-weight:700;letter-spacing:.5px;
+  box-shadow:0 10px 26px rgba(31,78,121,.42);display:grid;place-items:center;transition:.18s;
+}
+#mcpFab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(31,78,121,.5)}
+#mcpFab .dot{position:absolute;top:9px;right:9px;width:10px;height:10px;border-radius:50%;background:var(--amber);border:2px solid #fff}
+#mcpDrawer{
+  position:fixed;right:26px;bottom:100px;z-index:95;width:min(680px,calc(100vw - 60px));max-height:min(76vh,660px);
+  background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 26px 60px rgba(12,24,36,.32);
+  display:none;flex-direction:column;overflow:hidden;
+}
+#mcpDrawer.show{display:flex;animation:pop .2s ease}
+.mcp-h{background:linear-gradient(120deg,var(--navy2),var(--primary));color:#fff;padding:12px 15px;display:flex;align-items:center;gap:10px}
+.mcp-h b{font-size:14px}
+.mcp-h small{color:#B7CBDE;font-size:11.5px}
+.mcp-h .x{color:#C9D8E6;margin-left:auto}
+.mcp-h .x:hover{background:rgba(255,255,255,.14);color:#fff}
+.mcp-body{display:grid;grid-template-columns:196px minmax(0,1fr);min-height:0;flex:1}
+.mcp-list{border-right:1px solid var(--line);overflow:auto;background:#F8FBFE;padding:8px}
+.mcp-list button{display:block;width:100%;text-align:left;border:1px solid transparent;background:transparent;border-radius:8px;padding:8px 9px;margin-bottom:4px;transition:.16s}
+.mcp-list button:hover{background:#EFF5FB}
+.mcp-list button.active{background:#fff;border-color:#C6DAEC;box-shadow:0 2px 8px rgba(31,78,121,.09)}
+.mcp-list code{font-size:12.2px;color:var(--primary);font-weight:600;font-family:ui-monospace,Consolas,"Courier New",monospace}
+.mcp-list .m-m{font-size:11.2px;color:var(--muted);display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcp-detail{overflow:auto;padding:13px 15px;min-width:0}
+.mcp-detail h4{margin:0 0 4px;font-size:14px;color:var(--primary);font-family:ui-monospace,Consolas,monospace}
+.mcp-detail p{margin:0 0 10px;font-size:12.6px;color:#4A6076}
+pre.json{background:#16232F;color:#C9E1F5;border-radius:8px;padding:10px 12px;font-size:11.8px;line-height:1.6;
+  font-family:ui-monospace,Consolas,"Courier New",monospace;overflow:auto;max-height:230px;margin:0;white-space:pre}
+.sec-label{font-size:11.5px;color:var(--muted);letter-spacing:.6px;margin:12px 0 5px;display:flex;align-items:center;gap:7px}
+.sec-label::after{content:"";flex:1;height:1px;background:var(--line)}
+.spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;display:inline-block;animation:sp .7s linear infinite;vertical-align:-2px}
+.spin.dark{border-color:rgba(31,78,121,.25);border-top-color:var(--primary)}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toolbar-note{font-size:11.5px;color:var(--muted)}
+
+/* ============ 脚注 ============ */
+footer.foot{border-top:1px solid var(--line);background:#fff;padding:14px 24px;display:flex;justify-content:space-between;gap:14px;
+  flex-wrap:wrap;font-size:12px;color:var(--muted)}
+footer.foot .dotsep{color:#C7D3DF;margin:0 6px}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ================= 侧边栏 ================= -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 20V9l6-4 6 4v11"></path><path d="M15 20V12h6v8"></path><path d="M7 20v-4h4v4"></path>
+        </svg>
+      </div>
+      <div>
+        <b>AI 带教平台</b>
+        <small>SKILLFORGE · MENTOR</small>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <div class="nav-title">工 作 台</div>
+      <button data-view="dashboard" class="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="8" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="3" y="15" width="7" height="6" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect></svg>
+        <span>总览驾驶舱</span>
+      </button>
+      <button data-view="kb">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 5a2 2 0 0 1 2-2h6v18H6a2 2 0 0 0-2 2z"></path><path d="M20 5a2 2 0 0 0-2-2h-6v18h6a2 2 0 0 1 2 2z"></path></svg>
+        <span>经验知识库</span>
+      </button>
+      <button data-view="map">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="6" cy="6" r="2.4"></circle><circle cx="18" cy="7" r="2.4"></circle><circle cx="12" cy="18" r="2.4"></circle><path d="M7.9 7.4 10.5 16M16.6 8.9 13.4 16"></path></svg>
+        <span>知识地图</span>
+      </button>
+      <button data-view="ask">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a8 8 0 1 1-3.4-6.5"></path><path d="M9.5 9.5a2.6 2.6 0 1 1 3.4 2.5c-.6.2-.9.7-.9 1.3v.4"></path><path d="M12 17h.01"></path></svg>
+        <span>新人问答助手</span><span class="pill">AI</span>
+      </button>
+      <button data-view="course">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 6h11a3 3 0 0 1 3 3v9H7a3 3 0 0 1-3-3z"></path><path d="M18 9h2v9h-2"></path><path d="M8 10h6"></path></svg>
+        <span>在线课程打卡</span>
+      </button>
+
+      <div class="nav-title">带 教 管 理</div>
+      <button data-view="board">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 4h16v12H4z"></path><path d="M9 20h6M12 16v4"></path><path d="M8 12l2.5-3 2.5 2 3-4"></path></svg>
+        <span>带教进度看板</span>
+      </button>
+      <button data-view="testset">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 3h6v4l4 11a2 2 0 0 1-1.9 3H6.9A2 2 0 0 1 5 18L9 7z"></path><path d="M10 13h4"></path></svg>
+        <span>测试集验收</span>
+      </button>
+      <button data-view="escalate">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v10"></path><path d="M8 9l4 4 4-4"></path><path d="M5 21h14"></path><path d="M5 17h14v4H5z"></path></svg>
+        <span>复杂问题回流</span><span class="pill" id="navEscPill">6</span>
+      </button>
+      <button data-view="iteration">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 12a8 8 0 1 1-2.3-5.6"></path><path d="M20 4v5h-5"></path></svg>
+        <span>陪跑迭代</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      部署环境：零部件制造业加工厂<br>
+      版本 v0.9.4-prototype
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <!-- ================= 顶栏 ================= -->
+    <header class="topbar">
+      <nav class="crumb" id="crumb" aria-label="面包屑导航">
+        <span>首页</span><span class="sep">/</span><b>总览驾驶舱</b>
+      </nav>
+      <div class="meta">
+        <span class="chip"><i></i>知识库在线</span>
+        <span class="chip">召回率 82.4%</span>
+        <select id="lineFilterTop" aria-label="产线切换" style="padding:4px 8px;font-size:12.5px">
+          <option>全部产线</option>
+          <option>一号线 · 法兰盘机加工</option>
+          <option>二号线 · 齿轮箱装配</option>
+          <option>三号线 · 电机定子绕线</option>
+          <option>四号线 · 壳体压铸</option>
+          <option>五号线 · 总成检测</option>
+        </select>
+        <span class="avatar">师傅</span>
+      </div>
+    </header>
+
+    <!-- ================= 主内容区 ================= -->
+    <main id="main">
+
+      <!-- ---------- 视图 1：总览驾驶舱 ---------- -->
+      <section class="view active" id="view-dashboard" aria-label="总览驾驶舱">
+        <h1>总览驾驶舱</h1>
+        <p class="sub">把老师傅的隐性经验沉淀成可检索、可验证、可复用的知识资产 —— 数据截至 2024-06-18 09:20。</p>
+
+        <div class="grid g4" style="margin-bottom:16px">
+          <div class="kpi">
+            <div class="k-label">已入库 SOP 文档</div>
+            <div class="k-val">5 <small>份</small></div>
+            <div class="k-foot">覆盖 5 条产线 · 解析率 <span class="up">95.8%</span></div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">老师傅经验 QA</div>
+            <div class="k-val">20 <small>组</small></div>
+            <div class="k-foot">本周新增 <span class="up">+4</span> 组 · 平均被引用 46 次</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">在训新人</div>
+            <div class="k-val">3 <small>人</small></div>
+            <div class="k-foot">1 人在训 · 1 人临验收 · 1 人已上岗</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">AI 首次解答率</div>
+            <div class="k-val">78.6<small>%</small></div>
+            <div class="k-foot">转人工 21.4% · 环比 <span class="up">+6.2pt</span></div>
+          </div>
+        </div>
+
+        <div class="grid g2">
+          <section class="card" aria-label="新人学习进度">
+            <h2>新人带教进度</h2>
+            <div id="dashProgress" class="list"></div>
+          </section>
+
+          <section class="card" aria-label="近七日问答趋势">
+            <h2>近 7 日问答量 vs 转人工</h2>
+            <div id="dashTrend"></div>
+            <div class="btn-row" style="margin-top:12px;gap:18px;font-size:12px;color:var(--muted)">
+              <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--primary2)"></span> AI 直接解答</span>
+              <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--amber)"></span> 转人工</span>
+            </div>
+          </section>
+        </div>
+
+        <div class="grid g2" style="margin-top:16px">
+          <section class="card" aria-label="异常待办">
+            <h2>待跟进事项</h2>
+            <div class="list" id="dashTodo"></div>
+          </section>
+          <section class="card" aria-label="高频问题排行">
+            <h2>高频问题 TOP 6</h2>
+            <div class="list" id="dashHot"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ---------- 视图 2：经验知识库 ---------- -->
+      <section class="view" id="view-kb" aria-label="经验知识库">
+        <h1>经验知识库</h1>
+        <p class="sub">文档解析 + 分块向量化 + RAG 混合检索，把 20 年车间经验变成新人可随时提问的知识。</p>
+
+        <div class="grid g-kb">
+          <div class="grid" style="gap:16px">
+            <section class="card" aria-label="知识库检索提问">
+              <h2>知识库提问（返回带出处的答案）</h2>
+              <div class="field">
+                <input type="text" id="kbQuery" class="grow" placeholder="例如：车削法兰盘端面出现振纹怎么处理？">
+                <button class="btn" id="kbAskBtn">检索并生成答案</button>
+              </div>
+              <div class="btn-row" style="margin-top:9px">
+                <span class="toolbar-note">快捷示例：</span>
+                <button class="btn ghost sm kb-demo">M6 攻丝老断丝锥</button>
+                <button class="btn ghost sm kb-demo">齿轮箱空载噪声超标</button>
+                <button class="btn ghost sm kb-demo">压铸壳体气孔怎么调模温</button>
+              </div>
+              <div id="kbAnswer" style="margin-top:13px"></div>
+            </section>
+
+            <section class="card" aria-label="SOP 文档列表">
+              <div class="card-h">
+                <h2 style="margin:0">产线 SOP 文档（5 份）</h2>
+                <div class="btn-row">
+                  <input type="search" id="docSearch" placeholder="搜索文档 / 标签" style="width:170px">
+                  <select id="docStatus">
+                    <option value="">全部状态</option>
+                    <option value="已入库">已入库</option>
+                    <option value="解析中">解析中</option>
+                    <option value="待复核">待复核</option>
+                  </select>
+                </div>
+              </div>
+              <div class="list" id="docList"></div>
+              <div class="toolbar-note" id="docCount" style="margin-top:10px"></div>
+            </section>
+          </div>
+
+          <div class="grid" style="gap:16px">
+            <section class="card" aria-label="文档上传与解析">
+              <h2>上传 SOP 并解析入库</h2>
+              <div class="drop" id="dropZone">
+                <div class="ico">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px">
+                    <path d="M12 16V4"></path><path d="M8 8l4-4 4 4"></path><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+                  </svg>
+                </div>
+                <div style="font-size:13px;color:#42566B">拖拽扫描件 / 照片到此处，或</div>
+                <div class="btn-row" style="justify-content:center;margin-top:9px">
+                  <button class="btn sm" id="pickFileBtn">选择本地图片</button>
+                  <button class="btn ghost sm" id="sampleDocBtn">加载模拟样例</button>
+                </div>
+                <input type="file" id="fileInput" accept="image/*" hidden>
+                <div class="toolbar-note" style="margin-top:7px">支持 JPG / PNG · 单文件 ≤ 10MB · 离线演示不上传任何服务器</div>
+              </div>
+
+              <div class="preview" id="uploadPreview"></div>
+              <div class="steps" id="parseSteps" style="display:none"></div>
+              <div id="parseResult" style="margin-top:12px"></div>
+            </section>
+
+            <section class="card" aria-label="知识库统计">
+              <h2>知识库健康度</h2>
+              <div class="list" id="kbStats"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 视图 3：知识地图 ---------- -->
+      <section class="view" id="view-map" aria-label="知识地图">
+        <h1>知识地图</h1>
+        <p class="sub">按工序组织的知识点拓扑：8 个核心知识点、掌握度与高频问题分布一目了然。点击节点查看详情。</p>
+
+        <div class="grid g-map">
+          <section class="card" aria-label="工序知识点拓扑">
+            <h2>工序 → 知识点拓扑</h2>
+            <div class="map-flow" id="mapFlow"></div>
+          </section>
+
+          <div class="grid" style="gap:16px">
+            <section class="card" aria-label="知识点详情">
+              <h2>知识点详情</h2>
+              <div id="kpDetail"><div class="toolbar-note">请在左侧点击任意知识点节点。</div></div>
+            </section>
+            <section class="card" aria-label="高频问题">
+              <h2>本工序高频问题</h2>
+              <div class="list" id="kpHot"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 视图 4：新人问答助手 ---------- -->
+      <section class="view" id="view-ask" aria-label="新人问答助手">
+        <h1>新人问答助手</h1>
+        <p class="sub">常见问题 AI 先答（带出处），复杂问题自动转人工师傅，并回流进知识库形成闭环。</p>
+
+        <div class="grid g-kb">
+          <section class="card" aria-label="对话区">
+            <div class="card-h">
+              <h2 style="margin:0">与 AI 带教助手对话</h2>
+              <div class="tabs" id="askUserTabs"></div>
+            </div>
+            <div class="chat" id="chat"></div>
+            <div class="field" style="margin-top:12px">
+              <input type="text" id="askInput" class="grow" placeholder="输入你的问题，例如：预紧扭矩扳手点检怎么做？">
+              <button class="btn" id="askSendBtn">发送</button>
+            </div>
+            <div class="btn-row" style="margin-top:9px">
+              <span class="toolbar-note">常见问题：</span>
+              <button class="btn ghost sm ask-q">扭矩扳手每天点检怎么做</button>
+              <button class="btn ghost sm ask-q">齿轮啮合间隙超差能放行吗</button>
+              <button class="btn ghost sm ask-q">三坐标同轴度和现场检具不一致</button>
+            </div>
+            <div class="btn-row" style="margin-top:6px">
+              <span class="toolbar-note">复杂问题（会转人工）：</span>
+              <button class="btn ghost sm ask-c">为什么这批铸件毛坯余量总是波动？</button>
+            </div>
+          </section>
+
+          <div class="grid" style="gap:16px">
+            <section class="card" aria-label="AI 解答能力">
+              <h2>AI 解答能力水位</h2>
+              <div class="list" id="askAbility"></div>
+            </section>
+            <section class="card" aria-label="转人工队列">
+              <h2>转人工队列</h2>
+              <div class="list" id="askEscQueue"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 视图 5：在线课程打卡 ---------- -->
+      <section class="view" id="view-course" aria-label="在线课程打卡">
+        <h1>在线课程打卡</h1>
+        <p class="sub">学习进度 + 问答验收双通道：只有通过课后问答才计入有效学时，杜绝"挂课不学"。</p>
+
+        <div class="grid g4" style="margin-bottom:16px">
+          <div class="kpi"><div class="k-label">课程总数</div><div class="k-val">6 <small>门</small></div><div class="k-foot">总时长 430 分钟</div></div>
+          <div class="kpi"><div class="k-label">王小明 已完成</div><div class="k-val" id="kpiCourseDone">2 <small>门</small></div><div class="k-foot">有效学时 <b>3.1h</b></div></div>
+          <div class="kpi"><div class="k-label">问答验收通过率</div><div class="k-val">83<small>%</small></div><div class="k-foot">首答正确 15 / 18 次</div></div>
+          <div class="kpi"><div class="k-label">连续打卡</div><div class="k-val">8 <small>天</small></div><div class="k-foot">最高纪录 21 天</div></div>
+        </div>
+
+        <section class="card" aria-label="打卡日历">
+          <div class="card-h">
+            <h2 style="margin:0">近 14 天打卡记录（王小明）</h2>
+            <div class="toolbar-note">蓝 = 完成打卡 · 琥珀 = 当日有问答验收</div>
+          </div>
+          <div class="cal" id="calGrid"></div>
+        </section>
+
+        <section class="card" style="margin-top:16px" aria-label="课程列表">
+          <h2>课程列表</h2>
+          <div class="grid g3" id="courseList"></div>
+        </section>
+      </section>
+
+      <!-- ---------- 视图 6：带教进度看板 ---------- -->
+      <section class="view" id="view-board" aria-label="带教进度看板">
+        <h1>带教进度看板</h1>
+        <p class="sub">师傅视角：切换新人查看学习进度、问答表现与验收状态。</p>
+
+        <div class="card">
+          <div class="card-h">
+            <h2 style="margin:0">选择新人</h2>
+            <div class="tabs" id="boardTabs"></div>
+          </div>
+          <div id="boardDetail"></div>
+        </div>
+      </section>
+
+      <!-- ---------- 视图 7：测试集验收 ---------- -->
+      <section class="view" id="view-testset" aria-label="测试集验收">
+        <h1>测试集验收</h1>
+        <p class="sub">以固定测试集对知识库做可复现验收：文档解析率 ≥ 95%、问题召回率 ≥ 80% 方可上线。</p>
+
+        <div class="grid g2" style="margin-bottom:16px">
+          <section class="card metric" aria-label="解析率指标">
+            <div class="ring" id="ringParse" style="--p:0;--rc:#2E75B6"><span>0%</span></div>
+            <div class="m-info">
+              <b>文档解析率</b>
+              <div class="gate">验收门槛 <span class="pass">≥ 95%</span> · 240 页扫描件抽样</div>
+              <div class="bar-row" style="margin-top:9px"><div class="bar"><i style="width:0%"></i></div><span class="pct">—</span></div>
+              <div class="toolbar-note" style="margin-top:6px">失败样例：倾斜扫描 2 页、表格跨页 3 页</div>
+            </div>
+          </section>
+          <section class="card metric" aria-label="召回率指标">
+            <div class="ring" id="ringRecall" style="--p:0;--rc:#F2A93B"><span>0%</span></div>
+            <div class="m-info">
+              <b>问题召回率（Top5）</b>
+              <div class="gate">验收门槛 <span class="pass">≥ 80%</span> · 200 条真实提问</div>
+              <div class="bar-row" style="margin-top:9px"><div class="bar amber"><i style="width:0%"></i></div><span class="pct">—</span></div>
+              <div class="toolbar-note" style="margin-top:6px">未召回 35 条，其中 21 条为跨工序综合性问题</div>
+            </div>
+          </section>
+        </div>
+
+        <section class="card">
+          <div class="card-h">
+            <h2 style="margin:0">验收批次</h2>
+            <div class="btn-row">
+              <select id="tsSet">
+                <option>测试集 A · 机加工（80 条）</option>
+                <option>测试集 B · 装配（70 条）</option>
+                <option>测试集 C · 检测（50 条）</option>
+              </select>
+              <button class="btn amber" id="tsRunBtn">运行验收</button>
+            </div>
+          </div>
+          <div class="scroll-y">
+            <table>
+              <thead>
+                <tr><th style="width:88px">用例号</th><th>提问</th><th style="width:150px">期望出处</th><th style="width:70px">解析</th><th style="width:70px">召回</th><th style="width:70px">相关度</th></tr>
+              </thead>
+              <tbody id="tsBody"></tbody>
+            </table>
+          </div>
+          <div class="toolbar-note" id="tsNote" style="margin-top:10px">展示抽样用例 12 / 240 条。点击「运行验收」重新计算指标。</div>
+        </section>
+      </section>
+
+      <!-- ---------- 视图 8：复杂问题回流 ---------- -->
+      <section class="view" id="view-escalate" aria-label="复杂问题回流">
+        <h1>复杂问题回流</h1>
+        <p class="sub">AI 答不了的问题不丢：转人工 → 师傅解答 → 沉淀为新 QA 重新入库，形成经验闭环。</p>
+
+        <section class="card">
+          <div class="card-h">
+            <h2 style="margin:0">回流工单</h2>
+            <div class="btn-row">
+              <input type="search" id="escSearch" placeholder="搜索问题 / 师傅" style="width:190px">
+              <select id="escStatus">
+                <option value="">全部状态</option>
+                <option value="待师傅解答">待师傅解答</option>
+                <option value="已解答待入库">已解答待入库</option>
+                <option value="已入库">已入库</option>
+              </select>
+            </div>
+          </div>
+          <div class="list" id="escList"></div>
+          <div class="toolbar-note" id="escCount" style="margin-top:10px"></div>
+        </section>
+      </section>
+
+      <!-- ---------- 视图 9：陪跑迭代 ---------- -->
+      <section class="view" id="view-iteration" aria-label="陪跑迭代">
+        <h1>陪跑迭代</h1>
+        <p class="sub">上线不是终点：以双周为节奏，用一线数据驱动知识库与模型的持续调优。</p>
+
+        <div class="grid g2">
+          <section class="card" aria-label="迭代时间线">
+            <h2>双周迭代记录</h2>
+            <div class="timeline" id="iterTimeline"></div>
+          </section>
+          <div class="grid" style="gap:16px">
+            <section class="card" aria-label="指标趋势">
+              <h2>核心指标趋势</h2>
+              <div class="list" id="iterMetrics"></div>
+            </section>
+            <section class="card" aria-label="下个迭代计划">
+              <h2>下一个迭代计划</h2>
+              <div class="list" id="iterPlan"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ================= 脚注 ================= -->
+    <footer class="foot">
+      <div>
+        <b style="color:#42566B">制造业 AI 带教平台 · CASE01</b>
+        <span class="dotsep">|</span>场景：零部件制造企业 · 老师傅经验沉淀与新人带教
+      </div>
+      <div>
+        全部数据为可拉取数据，仅用于内部
+        <span class="dotsep">|</span>在线多文件
+        <span class="dotsep">|</span>v0.9.4
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- ================= MCP 工具面板 ================= -->
+<button id="mcpFab" title="查看系统 MCP 工具接口">
+  <span class="dot"></span>MCP
+</button>
+
+<aside id="mcpDrawer" aria-label="MCP 工具面板">
+  <div class="mcp-h">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" style="width:18px;height:18px">
+      <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"></path><path d="M12 12v9"></path><path d="M4 7.5l8 4.5 8-4.5"></path>
+    </svg>
+    <div>
+      <b>MCP 工具面板</b>
+      <small id="mcpCount">已注册 8 个 tool</small>
+    </div>
+    <button class="x" id="mcpClose" title="关闭">×</button>
+  </div>
+  <div class="mcp-body">
+    <div class="mcp-list" id="mcpList"></div>
+    <div class="mcp-detail" id="mcpDetail"></div>
+  </div>
+</aside>
+
+<!-- ================= 弹窗与 toast ================= -->
+<div class="mask" id="mask">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="课程学习">
+    <div class="modal-h">
+      <b id="modalTitle">课程学习</b>
+      <button class="x" id="modalClose" title="关闭">×</button>
+    </div>
+    <div class="modal-b" id="modalBody"></div>
+    <div class="modal-f" id="modalFoot"></div>
+  </div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+/* =========================================================================
+ *  制造业 AI 带教平台 （全部内嵌，无外部依赖）
+ *  1. 模拟数据层  2. 渲染层  3. 交互层  4. MCP 工具面板
+ * ========================================================================= */
+
+/* ------------------------- 0. 基础工具函数 ------------------------- */
+const $  = (sel, root) => (root || document).querySelector(sel);
+const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
+
+/** HTML 转义，防止模拟数据中的符号破坏结构 */
+function esc(str){
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/** 自绘 toast 提示（不使用 alert） */
+function toast(message, type, title){
+  const box = $('#toasts');
+  const el = document.createElement('div');
+  el.className = 'toast ' + (type || '');
+  const head = title ? '<b>' + esc(title) + '</b><br>' : '';
+  el.innerHTML = head + esc(message);
+  box.appendChild(el);
+  setTimeout(function(){
+    el.style.transition = 'opacity .3s, transform .3s';
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(6px)';
+    setTimeout(function(){ el.remove(); }, 320);
+  }, 3200);
+}
+
+/** 简单延时封装 */
+const wait = ms => new Promise(res => setTimeout(res, ms));
+
+/* ------------------------- 1. 模拟数据层 ------------------------- */
+
+/* 1.1 五条产线 SOP 文档 */
+const sopDocs = [
+  { id:'SOP-01', name:'法兰盘车削作业指导书', line:'一号线 · 法兰盘机加工', pages:24, chunks:186, parseRate:98.6,
+    status:'已入库', updated:'2024-05-12', owner:'张建国', tags:['车削','对刀','刀具寿命'] },
+  { id:'SOP-02', name:'齿轮箱装配与扭矩控制规范', line:'二号线 · 齿轮箱装配', pages:31, chunks:242, parseRate:97.1,
+    status:'已入库', updated:'2024-05-20', owner:'陈志远', tags:['装配','扭矩','啮合间隙'] },
+  { id:'SOP-03', name:'电机定子绕线机换型作业指导书', line:'三号线 · 电机定子绕线', pages:18, chunks:131, parseRate:95.4,
+    status:'已入库', updated:'2024-05-28', owner:'刘海涛', tags:['绕线','张力','换型'] },
+  { id:'SOP-04', name:'壳体压铸工艺参数卡（含气孔判定）', line:'四号线 · 壳体压铸', pages:27, chunks:203, parseRate:93.2,
+    status:'待复核', updated:'2024-06-04', owner:'孙立群', tags:['压铸','模温','气孔'] },
+  { id:'SOP-05', name:'总成检测与三坐标测量程序说明', line:'五号线 · 总成检测', pages:22, chunks:168, parseRate:96.8,
+    status:'已入库', updated:'2024-06-11', owner:'周雅雯', tags:['三坐标','同轴度','缺陷分级'] }
+];
+
+/* 1.2 老师傅经验 QA（20 组） */
+const mentorQA = [
+  { id:'QA-01', q:'车削法兰盘端面出现振纹，转速已经降到 400 转还是有纹路，怎么处理？',
+    a:'先别再降转速。振纹多数来自刀具悬伸过长或刀片刃口磨损：①检查刀杆悬伸是否超过刀柄直径的 4 倍，超了换加粗刀杆；②检查刀片后刀面磨损带是否大于 0.3mm，超了立即换新刀片；③若仍存在，把进给量从 0.15 提到 0.22 mm/r 试切 3 件观察。',
+    master:'张建国', line:'一号线', tag:'车削振纹', hits:128 },
+  { id:'QA-02', q:'45 钢攻丝老是断丝锥，尤其 M6 以下的小孔。',
+    a:'M6 以下改用螺旋槽丝锥配挤压攻丝，底孔按 0.45×螺距放大 0.02mm；切削液换成极压乳化液，浓度提到 12%；每攻 30 孔退一次屑。手工攻丝时每转 1/2 圈回退 1/4 圈。',
+    master:'张建国', line:'一号线', tag:'攻丝', hits:96 },
+  { id:'QA-03', q:'齿轮箱装配后空载噪声 78 分贝，判定超标，怎么定位？',
+    a:'先做单点排除：①手转输入轴听啮合声，有周期性敲击说明齿侧间隙不均；②用红丹粉查接触斑点，应位于齿面中部，占齿高 40%-60%；③检查轴承压装是否歪斜。多数 78 分贝案例是啮合间隙偏小 0.03mm 以内。',
+    master:'陈志远', line:'二号线', tag:'齿轮噪声', hits:87 },
+  { id:'QA-04', q:'压铸壳体气孔在 X 光下呈分散状，模具温度该怎么调？',
+    a:'分散性气孔通常是卷气而非缩孔：把模温从 180℃ 提到 200-215℃，压射速度降低一档，增压建压时间提前 15ms；排气槽深度控制在 0.05-0.08mm，过深反而跑料。调整后连续做 20 模看趋势再定。',
+    master:'孙立群', line:'四号线', tag:'压铸气孔', hits:74 },
+  { id:'QA-05', q:'三坐标测量程序跑出来的同轴度比现场检具大 0.02mm，以哪个为准？',
+    a:'以三坐标为准。现场检具是通止规性质的定性工具，分辨率不够。先确认三坐标探针是否校准、测点数是否≥16 点、温度是否恒定 20±2℃。若差值持续存在，把检具送计量室做 MSA 分析。',
+    master:'周雅雯', line:'五号线', tag:'测量一致性', hits:69 },
+  { id:'QA-06', q:'定子绕线机换型后张力报警频繁，怎么快速恢复？',
+    a:'按顺序查：①张力轮是否有漆包线残留物；②张力弹簧是否按新线径重新标定（换型必须重标）；③放线架阻尼是否与线径匹配。多数报警来自换型后忘了重标张力值，重新标定后跑 5 个空循环即可恢复。',
+    master:'刘海涛', line:'三号线', tag:'绕线张力', hits:58 },
+  { id:'QA-07', q:'法兰盘热处理后变形导致平面度超差，能不能在机加工前补一道去应力？',
+    a:'可以，但要在半精加工后、精加工前加一道 180℃×4h 的去应力退火，且装炉时用平板垫平。注意别在粗加工前做，效果有限还增加周期。经验上能把后续平面度超差率从 8% 降到 2% 以内。',
+    master:'张建国', line:'一号线', tag:'热处理变形', hits:52 },
+  { id:'QA-08', q:'装配线上预紧扭矩扳手每天点检怎么做才不算走过场？',
+    a:'三件套：①每天开班用扭矩检定仪打 3 个点（下限、标称、上限），记录偏差；②偏差超 ±4% 立即停线校扳手；③每周做一次 10 次重复性测试。点检记录要有实测数值而不是打勾，否则审核时算无效记录。',
+    master:'陈志远', line:'二号线', tag:'扭矩点检', hits:64 },
+  { id:'QA-09', q:'铝件加工粘刀严重，用什么切削液配比？',
+    a:'铝件要用不含游离氯的乳化液，浓度 8%-10%，pH 值维持 8.5-9.2；主轴转速提高、每齿进给加大到 0.12mm 以上，让切削厚度超过刃口钝圆半径。刀片选 PVD 涂层、大前角，别用未涂层刀片。',
+    master:'张建国', line:'一号线', tag:'铝件粘刀', hits:47 },
+  { id:'QA-10', q:'来料光谱分析仪标样过期了还能不能继续用？',
+    a:'不能。过期标样只能做趋势参考，不能出具判定结论。临时措施：用一块在有效期内的控样做验证，偏差在允许范围内可短期延用到换新标样为止，但来料判定报告必须注明"标样超期，结果仅供参考"，并由品质主管签字。',
+    master:'周雅雯', line:'五号线', tag:'来料检验', hits:41 },
+  { id:'QA-11', q:'轴承压装后手感有轻微卡点，需要拆开重装吗？',
+    a:'先量化再决定：用扭力计测转动力矩，若波动小于均值 15% 属正常磨合，跑合 30 分钟后复测；若波动大于 25% 或伴随异响，必须拆检，通常是压装歪斜导致滚道压痕，这种不可逆，一定要拆。',
+    master:'陈志远', line:'二号线', tag:'轴承压装', hits:45 },
+  { id:'QA-12', q:'数控程序里 G54 和 G55 混用，换型后经常撞刀风险怎么规避？',
+    a:'建立工件坐标系单一来源：换型必须调用固定子程序把 G54 置零后再由对刀仪写入，禁止手工输入；程序头加 G54 强制指令；首件空运行提高 Z 轴 50mm 走一遍轨迹。三条做到位基本可消除撞刀。',
+    master:'张建国', line:'一号线', tag:'程序安全', hits:56 },
+  { id:'QA-13', q:'齿轮啮合间隙要求 0.08~0.12mm，实测 0.15mm 能不能放行？',
+    a:'不能直接放行。间隙偏大会引起冲击噪声和早期点蚀。先看是否可通过调整垫片选配修正；若批量超差说明齿厚公差或中心距有系统性问题，必须走偏差申请由工艺工程师评估，附 200 小时跑合数据才能有条件放行。',
+    master:'陈志远', line:'二号线', tag:'啮合间隙', hits:71 },
+  { id:'QA-14', q:'电机总成检测工位节拍 45 秒压不下来，瓶颈在哪？',
+    a:'先分动作测时：拆成上料、定位、测量、判定、下料五段。八成瓶颈在"判定"环节靠人工看数值。把判定逻辑做进测量程序自动出结果，可省 12-15 秒。其次是上料，改成双工位交替可再省 8 秒。',
+    master:'刘海涛', line:'三号线', tag:'节拍优化', hits:38 },
+  { id:'QA-15', q:'刀具寿命管理靠人工记录，经常漏记，有没有简易办法？',
+    a:'用机床宏程序按主轴累计切削时间自动计时，到阈值在操作面板弹出换刀提示并写入日志表。这样既不依赖人记，又能导出真实寿命曲线做参数优化。初期可先用"每班交接时扫码录入"过渡。',
+    master:'张建国', line:'一号线', tag:'刀具寿命', hits:49 },
+  { id:'QA-16', q:'冬季车间温度低，首件尺寸普遍偏小 0.01mm，怎么补偿？',
+    a:'铝合金线膨胀系数约 23×10⁻⁶/℃，温差 10℃ 对 100mm 尺寸影响约 0.023mm，所以现象是真实的。做法：①首件在恒温 20℃ 下复测再判定；②冬季对关键尺寸加 0.01mm 补偿并记录；③长远看给精测间加恒温，比改程序更靠谱。',
+    master:'周雅雯', line:'五号线', tag:'温度补偿', hits:44 },
+  { id:'QA-17', q:'铸件毛坯余量忽大忽小，能不能要求供应商缩公差？',
+    a:'先拿数据说话：连续测 30 件毛坯实际余量，算出 Cp/Cpk。余量波动大通常是模具磨损或浇口位置问题。把实测数据发给供应商做 8D，同时自己留一次粗加工余量能力评估，双管齐下比单纯压公差更有效。',
+    master:'孙立群', line:'四号线', tag:'毛坯余量', hits:33 },
+  { id:'QA-18', q:'新员工快速上手三坐标测量，最有效的练习路径是什么？',
+    a:'四步走：第 1 天只练探针校准和工件找正；第 2-3 天照抄现有程序跑 20 个标准件，建立"数值手感"；第 4-5 天自己编简单圆的测量程序；第 2 周开始练同轴度/位置度这类关联特征。切忌一上来就学复杂 GD&T。',
+    master:'周雅雯', line:'五号线', tag:'培训路径', hits:61 },
+  { id:'QA-19', q:'装配线防错装置误报率 5%，如何降低？',
+    a:'误报主要来自传感器灵敏度和定位一致性。先统计误报集中在哪个工位；把接近开关换成对射式光电，加装机械预定位减少工件晃动；对程序加 200ms 去抖。一般两周内可把误报压到 1% 以下。',
+    master:'陈志远', line:'二号线', tag:'防错装置', hits:36 },
+  { id:'QA-20', q:'老师傅退休前，经验怎么在两周内沉淀下来？',
+    a:'按"提问驱动"而不是"讲课"来沉淀：先用知识地图列出该工序 20 个高频异常场景，逐条请师傅口述处理步骤并录像；由 AI 转写成结构化 QA 请师傅逐条确认签字；确认后入库并对新人做一次测试集验证。这样两周能沉淀 20-30 组高价值 QA。',
+    master:'全体师傅', line:'全产线', tag:'知识沉淀', hits:102 }
+];
+
+/* 1.3 三个新人 */
+const newcomers = [
+  { id:'N1', name:'王小明', short:'王', week:'第 2 周', phase:'基础工序认知', line:'一号线 · 法兰盘机加工',
+    master:'张建国', progress:32, clockDays:8, askCount:34, escCount:6, accept:'未开始', acceptScore:null, status:'在训',
+    modules:[
+      { name:'安全与工艺纪律入门', p:100 }, { name:'法兰盘车削标准作业', p:55 }, { name:'三坐标测量基础', p:0 }
+    ],
+    quiz:'首答正确率 76%',
+    timeline:[
+      { when:'06-11', text:'完成入厂安全教育，通过第 1 次问答验收（92 分）', amber:false },
+      { when:'06-14', text:'首次独立装夹试切，平面度超差 0.02mm，师傅现场纠正', amber:true },
+      { when:'06-17', text:'在知识库提问 9 次，其中 1 次"表面粗糙度判级"未回答好，已转人工', amber:true },
+      { when:'06-18', text:'今日完成 2 门课程打卡，累计有效学时 3.1h', amber:false }
+    ] },
+  { id:'N2', name:'李华', short:'李', week:'第 4 周', phase:'装配技能进阶', line:'二号线 · 齿轮箱装配',
+    master:'陈志远', progress:68, clockDays:17, askCount:52, escCount:4, accept:'待安排', acceptScore:null, status:'临验收',
+    modules:[
+      { name:'齿轮箱装配与扭矩控制', p:80 }, { name:'外观缺陷判定与分级', p:60 }, { name:'设备日常点检', p:30 }
+    ],
+    quiz:'首答正确率 88%',
+    timeline:[
+      { when:'05-28', text:'进入二号线装配工位，完成扭矩扳手点检专项训练', amber:false },
+      { when:'06-05', text:'独立完成 12 台齿轮箱装配，噪声一次合格率 83%', amber:false },
+      { when:'06-12', text:'提出啮合间隙超差判定问题，AI 已回答并附 SOP-02 出处', amber:false },
+      { when:'06-18', text:'师傅评价：可安排下周进入验收测试集，重点补强缺陷分级', amber:true }
+    ] },
+  { id:'N3', name:'赵磊', short:'赵', week:'已验收', phase:'独立上岗', line:'三号线 / 五号线',
+    master:'刘海涛', progress:100, clockDays:40, askCount:118, escCount:2, accept:'已通过', acceptScore:92, status:'已上岗',
+    modules:[
+      { name:'电机定子绕线换型', p:100 }, { name:'三坐标测量基础', p:100 }, { name:'外观缺陷判定与分级', p:100 }
+    ],
+    quiz:'首答正确率 94%',
+    timeline:[
+      { when:'05-02', text:'完成全部 6 门课程，累计有效学时 7.2h', amber:false },
+      { when:'05-10', text:'测试集验收 92 分，召回验证 86%，一次通过', amber:false },
+      { when:'05-20', text:'独立上岗，当月提出 3 条 SOP 优化建议全部采纳', amber:false },
+      { when:'06-18', text:'反向贡献 2 组经验 QA 入库，成为"新人带新人"教员', amber:true }
+    ] }
+];
+
+/* 1.4 八个知识点 */
+const knowledgePoints = [
+  { id:'KP1', name:'材质光谱分析判定', stage:'来料检验', stageNo:'1', diff:'中', mastery:82, freq:3, docs:'SOP-05',
+    desc:'按批次抽检光谱，识别材质错发与混料风险。',
+    tips:['每批必做光谱，不能凭外观判断','标样超期只能做趋势参考','异常件单独隔离挂红牌'] },
+  { id:'KP2', name:'尺寸抽检基准与频次', stage:'来料检验', stageNo:'1', diff:'低', mastery:91, freq:2, docs:'SOP-05',
+    desc:'按 AQL 抽样表确定抽检数量与判定 / 加严规则。',
+    tips:['关键尺寸加严一级抽样','首件必检 + 过程巡检双轨','记录实测值而非打勾'] },
+  { id:'KP3', name:'刀具装夹与对刀', stage:'机加工', stageNo:'2', diff:'中', mastery:74, freq:5, docs:'SOP-01',
+    desc:'刀杆悬伸、刀片更换与对刀仪使用的标准动作。',
+    tips:['悬伸不超过刀柄直径 4 倍','换刀后必对刀并空运行','刀片磨损带 >0.3mm 立即更换'] },
+  { id:'KP4', name:'切削参数与振纹控制', stage:'机加工', stageNo:'2', diff:'高', mastery:63, freq:8, docs:'SOP-01',
+    desc:'转速 / 进给 / 切深的匹配，振纹与粘刀的成因排查。',
+    tips:['先查装夹刚性再调参数','铝件避免低进给粘刀','振纹优先动进给而非降转速'] },
+  { id:'KP5', name:'齿轮啮合间隙调整', stage:'装配', stageNo:'3', diff:'高', mastery:58, freq:7, docs:'SOP-02',
+    desc:'通过垫片选配控制齿侧间隙与接触斑点。',
+    tips:['接触斑点应位于齿面中部','间隙超差走偏差申请','批量超差查中心距'] },
+  { id:'KP6', name:'扭矩与预紧控制', stage:'装配', stageNo:'3', diff:'中', mastery:79, freq:4, docs:'SOP-02',
+    desc:'扭矩扳手点检、拧紧顺序与防松措施。',
+    tips:['每天开班三点检定','偏差超 ±4% 停线校扳','对角拧紧分 2 步到位'] },
+  { id:'KP7', name:'三坐标测量程序', stage:'检测', stageNo:'4', diff:'高', mastery:55, freq:6, docs:'SOP-05',
+    desc:'探针校准、找正与关联特征（同轴度 / 位置度）测量。',
+    tips:['测点数不低于 16 点','恒温 20±2℃ 再精测','程序变更需版本留痕'] },
+  { id:'KP8', name:'外观缺陷判定与分级', stage:'检测', stageNo:'4', diff:'中', mastery:68, freq:5, docs:'SOP-05',
+    desc:'按缺陷类别与严重度分级，判定返修 / 让步 / 报废。',
+    tips:['对照限度样板而非凭记忆','让步接收必须有签字','缺陷照片同步入知识库'] }
+];
+
+/* 1.5 六门课程（含课后问答验收） */
+const courses = [
+  { id:'C-01', code:'SAFE-101', name:'安全与工艺纪律入门', line:'全产线', minutes:45, lessons:6, progress:100, status:'已完成',
+    quiz:[{ q:'发现设备安全光栅被遮挡无法触发报警时，正确做法是？',
+      options:['先继续生产，下班再报修','立即停机并挂"禁止操作"牌后上报','绕开光栅手动操作','找同事确认能否凑合用到下班'],
+      answer:1, explain:'安全装置失效必须立即停机挂牌并上报，任何"先用后修"都属于违章操作。' }] },
+  { id:'C-02', code:'TURN-201', name:'法兰盘车削标准作业', line:'一号线', minutes:90, lessons:8, progress:55, status:'学习中',
+    quiz:[{ q:'车削端面出现明显振纹，且刀杆悬伸超过刀柄直径 4 倍，首选措施是？',
+      options:['继续降低主轴转速到 300 转','更换加粗刀杆或缩短悬伸','加大切深一次切完','提高切削液浓度'],
+      answer:1, explain:'悬伸过长会显著降低刚性，是振纹首要成因；降转速通常只是掩盖问题。' }] },
+  { id:'C-03', code:'ASM-210', name:'齿轮箱装配与扭矩控制', line:'二号线', minutes:75, lessons:7, progress:40, status:'学习中',
+    quiz:[{ q:'扭矩扳手每日点检偏差超过多少时应立即停线校准？',
+      options:['±1%','±4%','±10%','±15%'],
+      answer:1, explain:'点检偏差超过 ±4% 即停止使用该扳手并送校，否则拧紧结果不可信。' }] },
+  { id:'C-04', code:'CMM-130', name:'三坐标测量基础', line:'五号线', minutes:120, lessons:10, progress:0, status:'未开始',
+    quiz:[{ q:'三坐标与现场检具对同一同轴度结果不一致时，应以哪个为准？',
+      options:['以现场检具为准，更快','以三坐标为准，并排查探针校准与温度','取两者平均值','重新加工后再说'],
+      answer:1, explain:'三坐标是可溯源的定量测量，检具多为定性工具；差异大时应做 MSA 分析。' }] },
+  { id:'C-05', code:'QC-140', name:'外观缺陷判定与分级', line:'五号线', minutes:60, lessons:5, progress:30, status:'学习中',
+    quiz:[{ q:'判定外观缺陷时，最可靠的依据是？',
+      options:['凭老师傅口述经验','对照标准限度样板并记录照片','按客户投诉历史推断','以最严格标准一刀切'],
+      answer:1, explain:'限度样板是双方认可的可视化基准，配合照片留档才能保证判定一致性。' }] },
+  { id:'C-06', code:'EQP-110', name:'设备日常点检与异常上报', line:'全产线', minutes:40, lessons:6, progress:0, status:'未开始',
+    quiz:[{ q:'点检记录只打"√"没有实测数值，会产生什么后果？',
+      options:['没有影响，效率更高','审核时视为无效记录，趋势分析无从谈起','只要师傅签字就有效','可以后续补填'],
+      answer:1, explain:'没有实测数值的记录无法做趋势分析，体系审核时会被判定为无效记录。' }] }
+];
+
+/* 1.6 测试集抽样用例（12 / 240 条） */
+const testCases = [
+  { id:'TC-001', q:'振纹怎么消除',     src:'SOP-01 §4.2',  parse:'通过', recall:'命中', score:0.94 },
+  { id:'TC-002', q:'M6 攻丝断丝锥',    src:'QA-02',        parse:'通过', recall:'命中', score:0.91 },
+  { id:'TC-003', q:'齿轮箱噪声 78 分贝', src:'QA-03',       parse:'通过', recall:'命中', score:0.89 },
+  { id:'TC-004', q:'压铸气孔模温',     src:'SOP-04 §3.1',  parse:'失败', recall:'命中', score:0.72 },
+  { id:'TC-005', q:'同轴度以哪个为准', src:'QA-05',        parse:'通过', recall:'命中', score:0.93 },
+  { id:'TC-006', q:'绕线张力报警',     src:'SOP-03 §2.4',  parse:'通过', recall:'未命中', score:0.58 },
+  { id:'TC-007', q:'扭矩扳手点检',     src:'SOP-02 §5.1',  parse:'通过', recall:'命中', score:0.90 },
+  { id:'TC-008', q:'毛坯余量波动原因', src:'跨工序 · 无单一出处', parse:'通过', recall:'未命中', score:0.44 },
+  { id:'TC-009', q:'轴承压装卡点',     src:'QA-11',        parse:'通过', recall:'命中', score:0.87 },
+  { id:'TC-010', q:'G54 G55 撞刀风险', src:'QA-12',        parse:'通过', recall:'命中', score:0.92 },
+  { id:'TC-011', q:'缺陷分级判定标准', src:'SOP-05 §6.3',  parse:'通过', recall:'命中', score:0.85 },
+  { id:'TC-012', q:'节拍下不来怎么优化', src:'跨工序 · 需人工归纳', parse:'通过', recall:'未命中', score:0.51 }
+];
+
+/* 1.7 复杂问题回流工单 */
+const escalations = [
+  { id:'ESC-2401', q:'为什么这批铸件毛坯余量总是波动？是模具问题还是供应商批次问题？', from:'王小明', master:'孙立群',
+    time:'06-18 08:42', status:'待师傅解答', reason:'跨工序综合判断，知识库无单一出处', sources:'已附带 30 件实测余量数据' },
+  { id:'ESC-2402', q:'三号线绕线机换型后张力报警，是否与车间湿度变化有关？', from:'李华', master:'刘海涛',
+    time:'06-17 15:10', status:'待师傅解答', reason:'涉及环境因素，AI 置信度 0.41 低于阈值', sources:'已附报警日志 12 条' },
+  { id:'ESC-2403', q:'能否把法兰盘粗加工余量下调 0.3mm 以缩短节拍？', from:'王小明', master:'张建国',
+    time:'06-17 09:25', status:'已解答待入库', reason:'涉及工艺变更评审，需工艺工程师确认', sources:'师傅已答复：需先做毛坯一致性验证' },
+  { id:'ESC-2404', q:'客户要求把外观缺陷判定从二级放宽到三级，如何评估风险？', from:'赵磊', master:'周雅雯',
+    time:'06-16 14:05', status:'已解答待入库', reason:'涉及客户标准，超出知识库覆盖范围', sources:'师傅已答复并附历史投诉数据' },
+  { id:'ESC-2405', q:'压铸模具排气槽深度 0.1mm 会不会导致跑料？', from:'李华', master:'孙立群',
+    time:'06-15 11:30', status:'已入库', reason:'原 SOP-04 未覆盖边界值', sources:'已沉淀为 QA-21 写入 SOP-04 §3.4' },
+  { id:'ESC-2406', q:'新人两周内独立上岗的判定标准应该怎么定？', from:'赵磊', master:'陈志远',
+    time:'06-14 16:50', status:'已入库', reason:'管理类问题，原知识库无对应条目', sources:'已沉淀为带教标准 SOP-06 草案' }
+];
+
+/* 1.8 陪跑迭代记录 */
+const iterations = [
+  { round:'Sprint 1', when:'05-06 ~ 05-17', title:'知识库冷启动',
+    change:'导入 5 份 SOP、沉淀前 12 组师傅经验 QA，打通文档解析链路',
+    metric:'解析率 88.0% → 93.5%', amber:false },
+  { round:'Sprint 2', when:'05-20 ~ 05-31', title:'检索质量优化',
+    change:'上线混合检索（向量 + BM25 重排），补充同义词表（振纹/颤振/刀纹）',
+    metric:'召回率 64.0% → 76.2%', amber:false },
+  { round:'Sprint 3', when:'06-03 ~ 06-14', title:'带教流程闭环',
+    change:'接入课程打卡与问答验收、转人工队列、看板指标口径统一',
+    metric:'AI 首次解答率 61% → 74%', amber:false },
+  { round:'Sprint 4', when:'06-17 ~ 06-28', title:'验收门槛达标（进行中）',
+    change:'修复跨页表格解析、补充跨工序综合类问答的归纳模板',
+    metric:'解析率 95.8% / 召回率 82.4%', amber:true }
+];
+
+const iterMetrics = [
+  { name:'文档解析率', from:88.0, to:95.8, gate:'≥ 95%', pass:true },
+  { name:'问题召回率', from:64.0, to:82.4, gate:'≥ 80%', pass:true },
+  { name:'AI 首次解答率', from:61.0, to:78.6, gate:'≥ 70%', pass:true },
+  { name:'新人平均上手周期', from:42, to:26, gate:'≤ 30 天', pass:true, unit:'天' },
+  { name:'转人工占比', from:39.0, to:21.4, gate:'≤ 25%', pass:true }
+];
+
+const iterPlan = [
+  { t:'跨工序综合问答模板', d:'针对 21 条未召回的综合类问题，建立多文档归纳模板', tag:'P0' },
+  { t:'解析健壮性加固', d:'倾斜扫描与跨页表格的预处理算法升级', tag:'P0' },
+  { t:'师傅经验结构化表单', d:'把口述录音一键转成结构化 QA 草稿供师傅确认', tag:'P1' },
+  { t:'新人能力画像', d:'按知识点掌握度自动推荐下一门课程与练习', tag:'P1' }
+];
+
+/* 1.9 近 7 日问答趋势 */
+const askTrend = [
+  { day:'06-12', ai:42, esc:13 }, { day:'06-13', ai:55, esc:15 }, { day:'06-14', ai:38, esc:11 },
+  { day:'06-15', ai:24, esc:6 },  { day:'06-16', ai:47, esc:12 }, { day:'06-17', ai:61, esc:14 },
+  { day:'06-18', ai:29, esc:9 }
+];
+
+/* ------------------------- 2. 视图切换与面包屑 ------------------------- */
+const viewTitles = {
+  dashboard:'总览驾驶舱', kb:'经验知识库', map:'知识地图', ask:'新人问答助手',
+  course:'在线课程打卡', board:'带教进度看板', testset:'测试集验收',
+  escalate:'复杂问题回流', iteration:'陪跑迭代'
+};
+
+function switchView(view){
+  $$('.view').forEach(v => v.classList.remove('active'));
+  const target = $('#view-' + view);
+  if (target) target.classList.add('active');
+  $$('#nav button').forEach(b => b.classList.toggle('active', b.getAttribute('data-view') === view));
+  $('#crumb').innerHTML = '<span>首页</span><span class="sep">/</span><b>' + esc(viewTitles[view] || '') + '</b>';
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+/* ------------------------- 3. 视图 1：总览驾驶舱 ------------------------- */
+function renderDashboard(){
+  /* 新人进度条 */
+  $('#dashProgress').innerHTML = newcomers.map(function(n){
+    return '<div class="item">' +
+      '<div class="item-h"><div><div class="item-t">' + esc(n.name) +
+        ' <span class="tag blue">' + esc(n.week) + '</span> <span class="tag">' + esc(n.line) + '</span></div>' +
+        '<div class="item-m">带教师傅 ' + esc(n.master) + ' · ' + esc(n.phase) + ' · 打卡 ' + n.clockDays + ' 天</div></div>' +
+        '<span class="tag ' + (n.progress >= 100 ? 'ok' : (n.progress >= 60 ? 'blue' : 'warn')) + '">' + esc(n.status) + '</span></div>' +
+      '<div class="bar-row" style="margin-top:9px"><div class="bar' + (n.progress >= 100 ? ' green' : '') + '"><i style="width:' + n.progress + '%"></i></div>' +
+        '<span class="pct">' + n.progress + '%</span></div></div>';
+  }).join('');
+
+  /* 趋势条形图 */
+  const maxVal = Math.max.apply(null, askTrend.map(t => t.ai + t.esc));
+  $('#dashTrend').innerHTML = askTrend.map(function(t){
+    const total = t.ai + t.esc;
+    const aiW = Math.round(t.ai / maxVal * 100);
+    const escW = Math.round(t.esc / maxVal * 100);
+    return '<div class="bar-row" style="margin-bottom:8px">' +
+      '<span style="width:48px;font-size:11.5px;color:var(--muted)">' + t.day + '</span>' +
+      '<div style="flex:1;display:flex;height:14px;border-radius:4px;overflow:hidden;background:#E7EDF3">' +
+        '<i style="width:' + aiW + '%;background:linear-gradient(90deg,#2E75B6,#1F4E79);display:block"></i>' +
+        '<i style="width:' + escW + '%;background:linear-gradient(90deg,#F6C164,#F2A93B);display:block"></i>' +
+      '</div>' +
+      '<span class="pct" style="width:56px">' + total + ' 次</span></div>';
+  }).join('');
+
+  /* 待办 */
+  const todos = [
+    { t:'王小明 · 表面粗糙度判级问题未解答好', d:'已转人工张建国，尚未回复', tag:'bad', tagText:'待回复' },
+    { t:'SOP-04 压铸工艺参数卡解析率 93.2%', d:'低于 95% 门槛，需重新解析', tag:'warn', tagText:'待复核' },
+    { t:'李华 · 建议下周安排验收测试', d:'师傅评价已达标，等待排期确认', tag:'blue', tagText:'待排期' },
+    { t:'Sprint 4 验收目标', d:'解析率 95.8% / 召回 82.4%，均已达门槛', tag:'ok', tagText:'已达标' }
+  ];
+  $('#dashTodo').innerHTML = todos.map(function(x){
+    return '<div class="item"><div class="item-h"><div><div class="item-t">' + esc(x.t) + '</div>' +
+      '<div class="item-m">' + esc(x.d) + '</div></div><span class="tag ' + x.tag + '">' + esc(x.tagText) + '</span></div></div>';
+  }).join('');
+
+  /* 高频问题 */
+  const hot = mentorQA.slice().sort((a,b) => b.hits - a.hits).slice(0,6);
+  const maxHit = hot[0].hits;
+  $('#dashHot').innerHTML = hot.map(function(q){
+    return '<div class="bar-row"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
+      esc(q.q) + '</span><span class="tag">' + esc(q.tag) + '</span>' +
+      '<div class="bar amber" style="max-width:110px"><i style="width:' + Math.round(q.hits / maxHit * 100) + '%"></i></div>' +
+      '<span class="pct" style="width:44px">' + q.hits + '</span></div>';
+  }).join('');
+}
+
+/* ------------------------- 4. 视图 2：经验知识库 ------------------------- */
+
+/** 复杂问题信号词：命中即转人工，避免给出不确定答案 */
+const COMPLEX_HINTS = ['为什么','根本原因','跨工序','设计','优化','能不能改','能不能把','风险','评估',
+  '标准怎么定','供应商','综合判断','趋势','放宽','下调'];
+
+/** 判断是否属于"AI 不该直接回答"的复杂问题 */
+function isComplex(q){
+  return COMPLEX_HINTS.some(function(h){ return q.indexOf(h) >= 0; });
+}
+
+/** 检索匹配：分词命中 + 字符二元组重合度打分，选出最相关的老师傅 QA */
+function matchQA(query){
+  const q = query.trim();
+  if (!q) return null;
+  const tokens = q.split(/[\s,，。？?、；;：:]+/).filter(t => t.length >= 1);
+  const qs = q.replace(/[\s,，。？?、；;：:0-9a-zA-Z.~\-]/g, ''); /* 去掉标点数字，仅留中文主干 */
+  let best = null, bestScore = 0;
+
+  mentorQA.forEach(function(item){
+    const hay = item.q + '|' + item.tag + '|' + item.a;
+    let score = 0;
+
+    /* 1) 整词命中：问题描述 > 标签 > 答案正文 */
+    tokens.forEach(function(t){
+      if (t.length < 2) return;
+      if (item.q.indexOf(t) >= 0) score += 3;
+      if (item.tag.indexOf(t) >= 0) score += 3;
+      if (item.a.indexOf(t) >= 0) score += 1;
+    });
+
+    /* 2) 字符二元组重合度，抗口语化改写 */
+    let hit = 0, total = 0;
+    for (let i = 0; i + 1 < qs.length; i++){
+      const bg = qs.substr(i, 2);
+      total++;
+      if (hay.indexOf(bg) >= 0) hit++;
+    }
+    if (total > 0) score += Math.round(hit / total * 6);
+
+    /* 3) 句首两字命中（如"车削""齿轮""三坐"）给予加权 */
+    if (qs.length >= 2){
+      const head = qs.substr(0, 2);
+      if (item.q.indexOf(head) >= 0 || item.tag.indexOf(head) >= 0) score += 3;
+    }
+
+    if (score > bestScore){ bestScore = score; best = item; }
+  });
+
+  return best ? { item: best, score: bestScore } : null;
+}
+
+/** 渲染带出处的答案卡片 */
+function renderAnswer(container, query){
+  const hit = matchQA(query);
+  const complex = isComplex(query);
+
+  if (!hit || hit.score < 4 || complex){
+    container.innerHTML =
+      '<div class="answer" style="border-left-color:var(--amber)">' +
+        '<div class="a-head"><span class="tag amber">置信度不足 · 转人工</span>' +
+        '<span>AI 未在知识库中找到可直接引用的权威出处</span></div>' +
+        '<div class="a-body">这个问题超出知识库当前覆盖范围，已自动创建回流工单，转交对应产线的老师傅人工解答。' +
+        '师傅解答完成后会由 AI 整理成结构化 QA，经确认后重新入库。</div>' +
+        '<div class="src"><b>工单号：</b>ESC-' + (2400 + Math.floor(Math.random()*90) + 10) +
+        ' · <b>指派师傅：</b>孙立群（四号线）· <b>状态：</b>待师傅解答</div>' +
+      '</div>';
+    toast('问题已转人工：超出知识库覆盖范围，已创建回流工单', 'warn', '已转人工师傅');
+    return;
+  }
+
+  const it = hit.item;
+  const conf = Math.min(0.96, 0.62 + hit.score * 0.04);
+  container.innerHTML =
+    '<div class="answer">' +
+      '<div class="a-head"><span class="tag ok">AI 直接解答</span>' +
+      '<span>置信度 ' + conf.toFixed(2) + ' · 检索耗时 ' + (110 + Math.floor(Math.random()*60)) + ' ms</span>' +
+      '<span class="tag blue">' + esc(it.tag) + '</span></div>' +
+      '<div class="a-body">' + esc(it.a) + '</div>' +
+      '<div class="src"><b>出处 1 ·</b> 老师傅经验 QA ' + esc(it.id) + '（' + esc(it.master) + ' · ' + esc(it.line) + '）<br>' +
+        '<b>出处 2 ·</b> 关联 SOP：' +
+        esc((sopDocs.find(d => d.line.indexOf(it.line) === 0) || sopDocs[0]).name) +
+        ' · 历史被引用 ' + it.hits + ' 次</div>' +
+    '</div>';
+  toast('检索完成，答案已附 2 条出处', 'ok', '知识库已作答');
+}
+
+/** 渲染文档列表（支持搜索与状态筛选） */
+function renderDocs(){
+  const kw = ($('#docSearch').value || '').trim().toLowerCase();
+  const st = $('#docStatus').value;
+  const list = sopDocs.filter(function(d){
+    const hitKw = !kw || (d.name + d.id + d.tags.join('') + d.line).toLowerCase().indexOf(kw) >= 0;
+    const hitSt = !st || d.status === st;
+    return hitKw && hitSt;
+  });
+  $('#docList').innerHTML = list.length ? list.map(function(d){
+    const cls = d.parseRate >= 96 ? 'ok' : (d.parseRate >= 95 ? 'blue' : 'warn');
+    return '<article class="item">' +
+      '<div class="item-h">' +
+        '<div><div class="item-t">' + esc(d.name) + '</div>' +
+        '<div class="item-m">' + esc(d.id) + ' · ' + esc(d.line) + ' · ' + d.pages + ' 页 / ' + d.chunks + ' 个知识块 · 负责人 ' + esc(d.owner) + ' · 更新 ' + esc(d.updated) + '</div></div>' +
+        '<span class="tag ' + (d.status === '已入库' ? 'ok' : 'warn') + '">' + esc(d.status) + '</span>' +
+      '</div>' +
+      '<div class="bar-row" style="margin-top:10px"><div class="bar' + (d.parseRate >= 96 ? ' green' : ' amber') + '"><i style="width:' + d.parseRate + '%"></i></div>' +
+      '<span class="pct" style="width:52px">' + d.parseRate + '%</span></div>' +
+      '<div class="item-tags">' + d.tags.map(t => '<span class="tag">' + esc(t) + '</span>').join('') +
+      '<span class="tag ' + cls + '">解析率' + (d.parseRate >= 95 ? '达标' : '偏低') + '</span></div>' +
+    '</article>';
+  }).join('') : '<div class="toolbar-note">没有匹配的文档，请调整关键词或筛选条件。</div>';
+  $('#docCount').textContent = '共 ' + list.length + ' / ' + sopDocs.length + ' 份文档 · 点击上方"上传 SOP 并解析入库"可新增';
+}
+
+/** 知识库健康度 */
+function renderKbStats(){
+  const stats = [
+    { name:'文档解析覆盖率', v:95.8, note:'目标 ≥ 95%' },
+    { name:'问答召回率（Top5）', v:82.4, note:'目标 ≥ 80%' },
+    { name:'QA 条目平均被引用', v:46, note:'单位：次 / 条', max:120 },
+    { name:'知识块总量', v:930, note:'来自 5 份 SOP 解析', max:1200 }
+  ];
+  $('#kbStats').innerHTML = stats.map(function(s){
+    const pct = s.max ? Math.round(s.v / s.max * 100) : s.v;
+    return '<div><div class="bar-row"><span style="flex:1">' + esc(s.name) + '</span>' +
+      '<b style="color:var(--primary)">' + s.v + (s.max ? '' : '%') + '</b></div>' +
+      '<div class="bar-row" style="margin-top:6px"><div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
+      '<div class="toolbar-note">' + esc(s.note) + '</div></div>';
+  }).join('');
+}
+
+/* ---------- 上传解析流程（FileReader + 模拟识别） ---------- */
+const parseStepDefs = ['上传文件', '版面识别', '文本切分', '向量化', '入库完成'];
+
+function renderSteps(activeIndex){
+  const box = $('#parseSteps');
+  box.style.display = 'flex';
+  box.innerHTML = parseStepDefs.map(function(s, i){
+    const cls = i < activeIndex ? 'done' : (i === activeIndex ? 'doing' : '');
+    return '<div class="step ' + cls + '"><div class="s-t">' + esc(s) + '</div>' +
+      '<div style="font-size:11px">' + (i < activeIndex ? '已完成' : (i === activeIndex ? '处理中…' : '等待')) + '</div></div>';
+  }).join('');
+}
+
+function showPreviewImage(src){
+  $('#uploadPreview').innerHTML = '<div><div class="pv-box"><img src="' + src + '" alt="本地扫描件预览"></div>' +
+    '<div class="toolbar-note" style="margin-top:6px">本地图片预览（未上传服务器）</div></div>';
+}
+
+function showPreviewSample(){
+  /* 纯 CSS 绘制的"扫描件"示意图，避免任何外部资源 */
+  $('#uploadPreview').innerHTML = '<div><div class="pv-box"><div class="paper">' +
+    '<b>作业指导书 SOP-05（模拟样例）</b>' +
+    '4.1 工位安全要求<br>4.2 设备开机自检步骤<br>4.3 首件检测项目表<br>4.4 判定与记录要求' +
+    '<em></em>5.1 异常上报流程<br>5.2 交接班记录' +
+    '</div></div><div class="toolbar-note" style="margin-top:6px">模拟样例：22 页扫描件（示意）</div></div>';
+}
+
+async function runParseFlow(label){
+  $('#parseResult').innerHTML = '';
+  for (let i = 0; i < parseStepDefs.length; i++){
+    renderSteps(i);
+    await wait(430);
+  }
+  renderSteps(parseStepDefs.length);
+
+  const rate = (94 + Math.random() * 4.8).toFixed(1);
+  const chunks = 120 + Math.floor(Math.random() * 130);
+  const ok = parseFloat(rate) >= 95;
+  $('#parseResult').innerHTML =
+    '<div class="answer" style="border-left-color:' + (ok ? 'var(--ok)' : 'var(--amber)') + '">' +
+      '<div class="a-head"><span class="tag ' + (ok ? 'ok' : 'warn') + '">' + (ok ? '解析率达标' : '解析率偏低') + '</span>' +
+      '<span>' + esc(label) + '</span></div>' +
+      '<div class="a-body">识别完成：共解析 ' + (18 + Math.floor(Math.random()*10)) + ' 页，切分知识块 ' + chunks +
+        ' 个，解析率 ' + rate + '%。' +
+        (ok ? '已自动生成 3 条候选经验 QA，等待责任师傅确认入库。' :
+              '低于 95% 门槛，建议重新扫描或人工补录表格区域。') + '</div>' +
+      '<div class="src"><b>入库结果：</b>已写入 SOP-0' + (1 + Math.floor(Math.random()*5)) + ' 版本 v' +
+        (1 + Math.floor(Math.random()*3)) + '.' + Math.floor(Math.random()*9) +
+        ' · <b>解析率：</b>' + rate + '%</div></div>';
+  toast('解析完成，解析率 ' + rate + '%' + (ok ? '，已入库' : '，建议人工复核'), ok ? 'ok' : 'warn', '文档解析');
+}
+
+/* ------------------------- 5. 视图 3：知识地图 ------------------------- */
+function renderMap(){
+  const stages = ['来料检验', '机加工', '装配', '检测'];
+  $('#mapFlow').innerHTML = stages.map(function(st, idx){
+    const kps = knowledgePoints.filter(k => k.stage === st);
+    return '<div class="stage"><div class="stage-h"><i>' + (idx + 1) + '</i>' + esc(st) + '</div>' +
+      kps.map(function(k){
+        return '<button class="node" data-kp="' + k.id + '">' +
+          '<div class="n-t">' + esc(k.name) + '</div>' +
+          '<div class="n-m"><span>掌握度 ' + k.mastery + '%</span><span>高频 ' + k.freq + ' 问</span></div>' +
+          '<div class="bar' + (k.mastery >= 75 ? ' green' : (k.mastery >= 65 ? '' : ' amber')) + '" style="margin-top:6px;height:6px"><i style="width:' + k.mastery + '%"></i></div>' +
+        '</button>';
+      }).join('') + '</div>';
+  }).join('');
+
+  $$('.node').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      selectKp(btn.getAttribute('data-kp'));
+    });
+  });
+}
+
+function selectKp(id){
+  const k = knowledgePoints.find(x => x.id === id);
+  if (!k) return;
+  $$('.node').forEach(n => n.classList.toggle('sel', n.getAttribute('data-kp') === id));
+  const level = k.diff === '高' ? 'bad' : (k.diff === '中' ? 'warn' : 'ok');
+  $('#kpDetail').innerHTML =
+    '<div class="item-h"><div><div class="item-t">' + esc(k.name) + '</div>' +
+      '<div class="item-m">工序：' + esc(k.stage) + ' · 关联文档 ' + esc(k.docs) + '</div></div>' +
+      '<span class="tag ' + level + '">难度 ' + esc(k.diff) + '</span></div>' +
+    '<p style="font-size:13px;margin:10px 0 8px">' + esc(k.desc) + '</p>' +
+    '<div class="bar-row"><span style="width:64px;font-size:12.5px;color:var(--muted)">掌握度</span>' +
+      '<div class="bar' + (k.mastery >= 75 ? ' green' : ' amber') + '"><i style="width:' + k.mastery + '%"></i></div>' +
+      '<span class="pct">' + k.mastery + '%</span></div>' +
+    '<div class="sec-label">师傅经验要点</div>' +
+    '<ul style="margin:0;padding-left:18px;font-size:12.8px;color:#3B4E63">' +
+      k.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+
+  const hot = mentorQA.filter(q => q.line.indexOf(k.stage) >= 0 || q.tag.indexOf(k.name.slice(0,3)) >= 0);
+  const list = (hot.length ? hot : mentorQA).slice(0,3);
+  $('#kpHot').innerHTML = list.map(function(q){
+    return '<div class="item tight"><div class="item-t" style="font-size:13px">' + esc(q.q) + '</div>' +
+      '<div class="item-m">' + esc(q.master) + ' · ' + esc(q.line) + ' · 被引用 ' + q.hits + ' 次</div></div>';
+  }).join('');
+  toast('已定位知识点：' + k.name, '', '知识地图');
+}
+
+/* ------------------------- 6. 视图 4：问答助手 ------------------------- */
+let askUser = newcomers[0];
+
+function pushMsg(role, html){
+  const wrap = document.createElement('div');
+  wrap.className = 'msg ' + role;
+  const who = role === 'me' ? (askUser ? askUser.short : '我') : 'AI';
+  wrap.innerHTML = '<div class="who">' + esc(who) + '</div><div class="bubble">' + html + '</div>';
+  $('#chat').appendChild(wrap);
+  $('#chat').scrollTop = $('#chat').scrollHeight;
+}
+
+function aiAnswer(query){
+  const hit = matchQA(query);
+  const complex = isComplex(query);
+  if (!hit || hit.score < 4 || complex){
+    const escId = 'ESC-' + (2410 + Math.floor(Math.random()*80));
+    pushMsg('ai',
+      '<b style="color:var(--amber)">这个问题我需要请教师傅 👨‍🏭</b><br>' +
+      '知识库中没有可直接引用的权威出处（置信度低于 0.60），已自动创建回流工单，避免给你不准确的答案。<br>' +
+      '<div class="src"><b>工单号：</b>' + escId + '<br><b>指派师傅：</b>' + esc((newcomers.find(n => n.id === askUser.id) || newcomers[0]).master) +
+      '（' + esc(askUser.line) + '）<br><b>预计响应：</b>4 小时内<br><b>状态：</b>待师傅解答</div>');
+    askUser.escCount += 1;
+    toast('已转人工师傅，工单 ' + escId, 'warn', 'AI 无法直接解答');
+    return;
+  }
+  const it = hit.item;
+  pushMsg('ai',
+    esc(it.a) +
+    '<div class="src"><b>出处：</b>' + esc(it.id) + ' · ' + esc(it.master) + '（' + esc(it.line) + '）<br>' +
+    '<b>关联 SOP：</b>' + esc((sopDocs.find(d => d.line.indexOf(it.line) === 0) || sopDocs[0]).name) + '</div>');
+  askUser.askCount += 1;
+  toast('AI 已作答并附出处', 'ok', '问答助手');
+}
+
+function renderAskSide(){
+  $('#askUserTabs').innerHTML = newcomers.map(n =>
+    '<button class="tab' + (n.id === askUser.id ? ' active' : '') + '" data-user="' + n.id + '">' + esc(n.name) +
+    '<span class="mini">' + esc(n.week) + '</span></button>').join('');
+  $$('#askUserTabs .tab').forEach(function(b){
+    b.addEventListener('click', function(){
+      askUser = newcomers.find(n => n.id === b.getAttribute('data-user'));
+      renderAskSide();
+      $('#chat').innerHTML = '';
+      pushMsg('ai', '你好，我是 <b>' + esc(askUser.name) + '</b> 的 AI 带教助手。已加载 ' + esc(askUser.line) +
+        ' 的 SOP 与老师傅经验。常见问题我直接回答并给出出处，超出范围的问题会自动转人工。');
+      toast('已切换问答身份：' + askUser.name, '', '问答助手');
+    });
+  });
+
+  const ability = [
+    { n:'常见操作类问题', v:94 }, { n:'参数与判定类问题', v:81 },
+    { n:'异常排查类问题', v:72 }, { n:'跨工序综合类问题', v:43 }
+  ];
+  $('#askAbility').innerHTML = ability.map(function(a){
+    return '<div><div class="bar-row"><span style="flex:1;font-size:12.8px">' + esc(a.n) + '</span>' +
+      '<b style="color:var(--primary);font-size:12.5px">' + a.v + '%</b></div>' +
+      '<div class="bar-row" style="margin-top:6px"><div class="bar' + (a.v >= 80 ? ' green' : (a.v >= 60 ? '' : ' amber')) + '"><i style="width:' + a.v + '%"></i></div></div></div>';
+  }).join('');
+
+  const queue = escalations.filter(e => e.status === '待师傅解答');
+  $('#askEscQueue').innerHTML = queue.length ? queue.map(function(e){
+    return '<div class="item tight"><div class="item-t" style="font-size:12.8px">' + esc(e.q) + '</div>' +
+      '<div class="item-m">' + esc(e.id) + ' · ' + esc(e.from) + ' → ' + esc(e.master) + ' · ' + esc(e.time) + '</div></div>';
+  }).join('') : '<div class="toolbar-note">当前没有待处理工单。</div>';
+}
+
+/* ------------------------- 7. 视图 5：课程打卡 ------------------------- */
+let currentCourse = null;
+
+function renderCourses(){
+  $('#courseList').innerHTML = courses.map(function(c){
+    const done = c.progress >= 100;
+    return '<article class="course">' +
+      '<div class="c-top"><div><div class="c-code">' + esc(c.code) + '</div>' +
+        '<div class="c-name">' + esc(c.name) + '</div>' +
+        '<div class="item-m">' + esc(c.line) + ' · ' + c.minutes + ' 分钟 · ' + c.lessons + ' 节</div></div>' +
+        '<span class="tag ' + (done ? 'ok' : (c.progress > 0 ? 'blue' : '')) + '">' + esc(c.status) + '</span></div>' +
+      '<div class="bar-row"><div class="bar' + (done ? ' green' : '') + '"><i style="width:' + c.progress + '%"></i></div>' +
+        '<span class="pct">' + c.progress + '%</span></div>' +
+      '<div class="btn-row"><button class="btn ' + (done ? 'ghost' : 'amber') + ' sm" data-course="' + c.id + '">' +
+        (done ? '复习并重新打卡' : (c.progress > 0 ? '继续学习' : '开始学习')) + '</button>' +
+        '<span class="toolbar-note">需通过问答验收</span></div>' +
+    '</article>';
+  }).join('');
+
+  $$('[data-course]').forEach(function(b){
+    b.addEventListener('click', function(){ openCourse(b.getAttribute('data-course')); });
+  });
+}
+
+function renderCalendar(){
+  const today = 13; /* 演示基准索引 */
+  let html = '';
+  for (let i = 0; i < 14; i++){
+    const cls = i < 8 ? 'on' : (i === 8 ? 'hot' : (i > today ? '' : 'on'));
+    html += '<i class="' + cls + (i === 13 ? ' today' : '') + '" title="第 ' + (i + 1) + ' 天"></i>';
+  }
+  $('#calGrid').innerHTML = html;
+}
+
+function openCourse(id){
+  currentCourse = courses.find(c => c.id === id);
+  if (!currentCourse) return;
+  const q = currentCourse.quiz[0];
+  $('#modalTitle').textContent = currentCourse.code + ' · ' + currentCourse.name;
+  $('#modalBody').innerHTML =
+    '<div class="kv" style="margin-bottom:12px"><span>时长 <b>' + currentCourse.minutes + ' 分钟</b></span>' +
+      '<span>课节 <b>' + currentCourse.lessons + ' 节</b></span><span>当前进度 <b>' + currentCourse.progress + '%</b></span></div>' +
+    '<div class="sec-label">课后问答验收（必答）</div>' +
+    '<div style="font-size:13.5px;color:#26374A;margin-bottom:10px">' + esc(q.q) + '</div>' +
+    '<div id="quizOpts">' + q.options.map(function(o, i){
+      return '<button class="opt" data-opt="' + i + '">' + String.fromCharCode(65 + i) + '. ' + esc(o) + '</button>';
+    }).join('') + '</div>' +
+    '<div id="quizFeedback"></div>';
+  $('#modalFoot').innerHTML = '<button class="btn ghost" id="quizCancel">稍后再学</button>' +
+    '<button class="btn amber" id="quizSubmit">提交并打卡</button>';
+  $('#mask').classList.add('show');
+
+  let picked = -1;
+  $$('#quizOpts .opt').forEach(function(b){
+    b.addEventListener('click', function(){
+      picked = parseInt(b.getAttribute('data-opt'), 10);
+      $$('#quizOpts .opt').forEach(x => x.classList.remove('pick'));
+      b.classList.add('pick');
+    });
+  });
+
+  $('#quizCancel').addEventListener('click', closeModal);
+  $('#quizSubmit').addEventListener('click', function(){
+    if (picked < 0){ toast('请先选择一个答案再提交', 'warn', '问答验收'); return; }
+    $$('#quizOpts .opt').forEach(function(x, i){
+      if (i === q.answer) x.classList.add('right');
+      else if (i === picked) x.classList.add('wrong');
+    });
+    const ok = picked === q.answer;
+    $('#quizFeedback').innerHTML = '<div class="src" style="border-style:solid;border-color:' +
+      (ok ? '#BFE3D0' : '#F6CFCF') + ';background:' + (ok ? '#F3FBF7' : '#FDECEC') + '">' +
+      '<b>' + (ok ? '回答正确 ✓ 已记入有效学时' : '回答错误 ✗ 本次不计入有效学时') + '</b><br>' + esc(q.explain) + '</div>';
+
+    if (ok){
+      const gain = currentCourse.progress >= 100 ? 0 : 20;
+      currentCourse.progress = Math.min(100, currentCourse.progress + gain);
+      if (currentCourse.progress >= 100){ currentCourse.status = '已完成'; }
+      else { currentCourse.status = '学习中'; }
+      renderCourses();
+      const doneCount = courses.filter(c => c.progress >= 100).length;
+      $('#kpiCourseDone').innerHTML = doneCount + ' <small>门</small>';
+      toast('打卡成功，"' + currentCourse.name + '" 进度 ' + currentCourse.progress + '%（+' + gain + '%）', 'ok', '问答验收通过');
+      setTimeout(closeModal, 900);
+    } else {
+      toast('答案不正确，请复习后重新打卡', 'err', '问答验收未通过');
+      setTimeout(closeModal, 1100);
+    }
+  });
+}
+
+function closeModal(){
+  $('#mask').classList.remove('show');
+}
+
+/* ------------------------- 8. 视图 6：带教看板 ------------------------- */
+let boardUser = newcomers[0];
+
+function renderBoard(){
+  $('#boardTabs').innerHTML = newcomers.map(n =>
+    '<button class="tab' + (n.id === boardUser.id ? ' active' : '') + '" data-board="' + n.id + '">' +
+    esc(n.name) + '<span class="mini">' + n.progress + '%</span></button>').join('');
+  $$('#boardTabs .tab').forEach(function(b){
+    b.addEventListener('click', function(){
+      boardUser = newcomers.find(n => n.id === b.getAttribute('data-board'));
+      renderBoard();
+      toast('已切换新人：' + boardUser.name + '（' + boardUser.week + '）', '', '带教看板');
+    });
+  });
+
+  const n = boardUser;
+  $('#boardDetail').innerHTML =
+    '<div class="grid g4" style="margin:4px 0 16px">' +
+      '<div class="kpi"><div class="k-label">总进度</div><div class="k-val">' + n.progress + '<small>%</small></div>' +
+        '<div class="k-foot">' + esc(n.phase) + '</div></div>' +
+      '<div class="kpi"><div class="k-label">累计打卡</div><div class="k-val">' + n.clockDays + '<small>天</small></div>' +
+        '<div class="k-foot">问答验收 ' + esc(n.quiz) + '</div></div>' +
+      '<div class="kpi"><div class="k-label">知识库提问</div><div class="k-val">' + n.askCount + '<small>次</small></div>' +
+        '<div class="k-foot">转人工 ' + n.escCount + ' 次</div></div>' +
+      '<div class="kpi"><div class="k-label">验收状态</div><div class="k-val" style="font-size:19px">' + esc(n.accept) + '</div>' +
+        '<div class="k-foot">' + (n.acceptScore ? '得分 ' + n.acceptScore + ' 分' : '尚未安排测试集验收') + '</div></div>' +
+    '</div>' +
+    '<div class="grid g2">' +
+      '<div><div class="sec-label">学习模块进度</div>' +
+        n.modules.map(function(m){
+          return '<div class="bar-row" style="margin-bottom:9px"><span style="width:150px;font-size:12.8px">' + esc(m.name) + '</span>' +
+            '<div class="bar' + (m.p >= 100 ? ' green' : (m.p > 0 ? '' : ' amber')) + '"><i style="width:' + m.p + '%"></i></div>' +
+            '<span class="pct">' + m.p + '%</span></div>';
+        }).join('') +
+        '<div class="kv" style="margin-top:12px"><span>带教师傅 <b>' + esc(n.master) + '</b></span>' +
+        '<span>所属 <b>' + esc(n.line) + '</b></span><span>阶段 <b>' + esc(n.week) + '</b></span></div>' +
+      '</div>' +
+      '<div><div class="sec-label">带教记录</div><div class="timeline">' +
+        n.timeline.map(function(t){
+          return '<div class="tl-item' + (t.amber ? ' amber' : '') + '"><div class="tl-when">' + esc(t.when) + '</div>' +
+            '<div>' + esc(t.text) + '</div></div>';
+        }).join('') +
+      '</div></div>' +
+    '</div>';
+}
+
+/* ------------------------- 9. 视图 7：测试集验收 ------------------------- */
+const tsMetrics = { parse:95.8, recall:82.4 };
+
+function renderTestset(animate){
+  $('#tsBody').innerHTML = testCases.map(function(c){
+    const pOk = c.parse === '通过', rOk = c.recall === '命中';
+    return '<tr><td>' + esc(c.id) + '</td><td>' + esc(c.q) + '</td><td>' + esc(c.src) + '</td>' +
+      '<td><span class="tag ' + (pOk ? 'ok' : 'bad') + '">' + esc(c.parse) + '</span></td>' +
+      '<td><span class="tag ' + (rOk ? 'ok' : 'warn') + '">' + esc(c.recall) + '</span></td>' +
+      '<td>' + c.score.toFixed(2) + '</td></tr>';
+  }).join('');
+
+  setRing('#ringParse', tsMetrics.parse, animate);
+  setRing('#ringRecall', tsMetrics.recall, animate);
+}
+
+function setRing(sel, value, animate){
+  const el = $(sel);
+  const bar = el.parentElement.querySelector('.bar > i');
+  const pct = el.parentElement.querySelector('.pct');
+  if (!animate){
+    el.style.setProperty('--p', value);
+    el.querySelector('span').textContent = value.toFixed(1) + '%';
+    if (bar) bar.style.width = value + '%';
+    if (pct) pct.textContent = value.toFixed(1) + '%';
+    return;
+  }
+  el.style.setProperty('--p', 0);
+  el.querySelector('span').textContent = '0%';
+  let cur = 0;
+  const timer = setInterval(function(){
+    cur += value / 28;
+    if (cur >= value){ cur = value; clearInterval(timer); }
+    el.style.setProperty('--p', cur);
+    el.querySelector('span').textContent = cur.toFixed(1) + '%';
+    if (bar) bar.style.width = cur + '%';
+    if (pct) pct.textContent = cur.toFixed(1) + '%';
+  }, 30);
+}
+
+async function runTestset(){
+  const btn = $('#tsRunBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> 运行中…';
+  $('#tsNote').textContent = '正在运行测试集：' + $('#tsSet').value + ' …';
+  await wait(1200);
+
+  tsMetrics.parse = parseFloat((95 + Math.random() * 2.6).toFixed(1));
+  tsMetrics.recall = parseFloat((80 + Math.random() * 4.5).toFixed(1));
+  renderTestset(true);
+
+  btn.disabled = false;
+  btn.textContent = '运行验收';
+  const pass = tsMetrics.parse >= 95 && tsMetrics.recall >= 80;
+  $('#tsNote').textContent = '最近一次运行：解析率 ' + tsMetrics.parse + '%（门槛 ≥95%）、召回率 ' +
+    tsMetrics.recall + '%（门槛 ≥80%）→ ' + (pass ? '验收通过' : '未通过');
+  toast('验收完成：解析率 ' + tsMetrics.parse + '% / 召回率 ' + tsMetrics.recall + '%' +
+    (pass ? '，已通过门槛' : '，未达标需继续优化'), pass ? 'ok' : 'err', '测试集验收');
+}
+
+/* ------------------------- 10. 视图 8：复杂问题回流 ------------------------- */
+function renderEscalations(){
+  const kw = ($('#escSearch').value || '').trim().toLowerCase();
+  const st = $('#escStatus').value;
+  const list = escalations.filter(function(e){
+    const hitKw = !kw || (e.q + e.master + e.from + e.id).toLowerCase().indexOf(kw) >= 0;
+    const hitSt = !st || e.status === st;
+    return hitKw && hitSt;
+  });
+
+  $('#escList').innerHTML = list.length ? list.map(function(e){
+    const cls = e.status === '已入库' ? 'ok' : (e.status === '已解答待入库' ? 'blue' : 'warn');
+    return '<article class="item"><div class="item-h">' +
+      '<div><div class="item-t">' + esc(e.q) + '</div>' +
+      '<div class="item-m">' + esc(e.id) + ' · 提问人 ' + esc(e.from) + ' → 师傅 ' + esc(e.master) + ' · ' + esc(e.time) + '</div></div>' +
+      '<span class="tag ' + cls + '">' + esc(e.status) + '</span></div>' +
+      '<div class="item-m">转人工原因：' + esc(e.reason) + '</div>' +
+      '<div class="item-m">' + esc(e.sources) + '</div>' +
+      '<div class="btn-row" style="margin-top:9px">' +
+        '<button class="btn ghost sm esc-act" data-esc="' + e.id + '">' +
+          (e.status === '待师傅解答' ? '模拟师傅解答' : (e.status === '已解答待入库' ? '确认并入库' : '已归档')) + '</button>' +
+        '<span class="toolbar-note">' + (e.status === '已入库' ? '已沉淀为知识库条目' : '') + '</span>' +
+      '</div></article>';
+  }).join('') : '<div class="toolbar-note">没有匹配的工单。</div>';
+
+  $('#escCount').textContent = '共 ' + list.length + ' / ' + escalations.length + ' 条工单 · 待师傅解答 ' +
+    escalations.filter(e => e.status === '待师傅解答').length + ' 条';
+
+  const pending = escalations.filter(e => e.status === '待师傅解答').length;
+  const pill = $('#navEscPill');
+  if (pending > 0){ pill.style.display = ''; pill.textContent = pending; } else { pill.style.display = 'none'; }
+
+  $$('.esc-act').forEach(function(b){
+    b.addEventListener('click', function(){
+      const item = escalations.find(x => x.id === b.getAttribute('data-esc'));
+      if (!item || item.status === '已入库'){ toast('该工单已归档入库', '', '回流工单'); return; }
+      if (item.status === '待师傅解答'){
+        item.status = '已解答待入库';
+        item.sources = '师傅已解答：' + (mentorQA.find(q => q.master === item.master) || mentorQA[0]).a.slice(0, 42) + '…';
+        toast('师傅 ' + item.master + ' 已解答，等待确认入库', 'ok', '回流工单');
+      } else {
+        item.status = '已入库';
+        toast('已沉淀为新 QA 并写入知识库', 'ok', '回流工单');
+      }
+      renderEscalations();
+      renderAskSide();
+    });
+  });
+}
+
+/* ------------------------- 11. 视图 9：陪跑迭代 ------------------------- */
+function renderIteration(){
+  $('#iterTimeline').innerHTML = iterations.map(function(it){
+    return '<div class="tl-item' + (it.amber ? ' amber' : '') + '">' +
+      '<div class="tl-when">' + esc(it.round) + ' · ' + esc(it.when) + '</div>' +
+      '<div style="font-weight:600;color:#26374A">' + esc(it.title) + '</div>' +
+      '<div style="color:#4A6076">' + esc(it.change) + '</div>' +
+      '<div><span class="tag blue">' + esc(it.metric) + '</span></div></div>';
+  }).join('');
+
+  $('#iterMetrics').innerHTML = iterMetrics.map(function(m){
+    const unit = m.unit || '%';
+    return '<div><div class="bar-row"><span style="flex:1;font-size:12.8px">' + esc(m.name) + '</span>' +
+      '<span class="tag ' + (m.pass ? 'ok' : 'warn') + '">' + esc(m.gate) + '</span></div>' +
+      '<div class="bar-row" style="margin-top:6px"><div class="bar green"><i style="width:' +
+        Math.min(100, m.name.indexOf('周期') >= 0 ? 100 - m.to : m.to) + '%"></i></div>' +
+      '<span class="pct" style="width:96px">' + m.from + unit + ' → ' + m.to + unit + '</span></div></div>';
+  }).join('');
+
+  $('#iterPlan').innerHTML = iterPlan.map(function(p){
+    return '<div class="item tight"><div class="item-h"><div class="item-t" style="font-size:13px">' + esc(p.t) + '</div>' +
+      '<span class="tag ' + (p.tag === 'P0' ? 'bad' : 'amber') + '">' + esc(p.tag) + '</span></div>' +
+      '<div class="item-m">' + esc(p.d) + '</div></div>';
+  }).join('');
+}
+
+/* ------------------------- 12. MCP 工具面板 ------------------------- */
+const mcpTools = [
+  {
+    name:'knowledge_search',
+    label:'知识库语义检索',
+    description:'在 SOP 文档与老师傅经验 QA 中执行混合检索（向量召回 + 关键词重排），返回带出处的知识片段与相似度分数，供上层问答与推荐复用。',
+    parameters:{
+      type:'object',
+      properties:{
+        query:{ type:'string', description:'自然语言问题或关键词' },
+        line:{ type:'string', description:'产线过滤，可选，如「一号线」' },
+        top_k:{ type:'integer', description:'返回片段条数，默认 5', default:5 },
+        min_score:{ type:'number', description:'相似度阈值，低于该值不返回', default:0.62 }
+      },
+      required:['query']
+    },
+    returns:{
+      query:'车削端面振纹怎么处理',
+      took_ms:128,
+      chunks:[
+        { id:'SOP-01#c-042', source:'法兰盘车削作业指导书', page:11, score:0.94, text:'刀杆悬伸不得超过刀柄直径的 4 倍，否则端面易产生振纹……' },
+        { id:'QA-01', source:'张建国 · 一号线', page:null, score:0.91, text:'先别再降转速，检查悬伸与刀片后刀面磨损带是否大于 0.3mm……' }
+      ]
+    },
+    run:function(){
+      return {
+        query:'车削端面振纹怎么处理', took_ms:118 + Math.floor(Math.random()*40),
+        chunks:[
+          { id:'SOP-01#c-042', source:'法兰盘车削作业指导书', page:11, score:0.94, text:'刀杆悬伸不得超过刀柄直径的 4 倍，否则端面易产生振纹……' },
+          { id:'QA-01', source:'张建国 · 一号线', page:null, score:0.91, text:'先别再降转速，检查悬伸与刀片后刀面磨损带是否大于 0.3mm……' },
+          { id:'SOP-01#c-057', source:'法兰盘车削作业指导书', page:14, score:0.83, text:'振纹排查顺序：装夹刚性 → 刀具悬伸 → 刀片磨损 → 切削参数……' }
+        ]
+      };
+    }
+  },
+  {
+    name:'question_answer',
+    label:'新人问答（带出处）',
+    description:'面向新人的问答接口：先走知识库检索，命中则生成带出处引用的答案；置信度低于阈值时返回 need_human=true，由上层转入人工队列。',
+    parameters:{
+      type:'object',
+      properties:{
+        question:{ type:'string', description:'新人提出的原始问题' },
+        user_id:{ type:'string', description:'提问新人 ID，用于记录学习画像' },
+        line:{ type:'string', description:'所属产线，用于收窄检索范围' },
+        threshold:{ type:'number', description:'转人工置信度阈值，默认 0.60', default:0.6 }
+      },
+      required:['question','user_id']
+    },
+    returns:{
+      answer:'先别再降转速，检查刀杆悬伸与刀片磨损带……',
+      confidence:0.93,
+      need_human:false,
+      citations:[{ type:'qa', id:'QA-01', master:'张建国' }],
+      took_ms:236
+    },
+    run:function(){
+      const qa = mentorQA[Math.floor(Math.random()*mentorQA.length)];
+      return {
+        answer:qa.a.slice(0, 58) + '……', confidence:0.93, need_human:false,
+        citations:[{ type:'qa', id:qa.id, master:qa.master }, { type:'sop', id:'SOP-01', section:'§4.2' }],
+        took_ms:210 + Math.floor(Math.random()*80)
+      };
+    }
+  },
+  {
+    name:'course_submit',
+    label:'课程打卡提交',
+    description:'提交某门课程的课后问答验收结果。仅当 answer_correct 为 true 时计入有效学时并推进课程进度，否则本次打卡不生效。',
+    parameters:{
+      type:'object',
+      properties:{
+        user_id:{ type:'string', description:'新人 ID' },
+        course_id:{ type:'string', description:'课程 ID，如 C-02' },
+        quiz_id:{ type:'string', description:'课后问答题目 ID' },
+        answer_index:{ type:'integer', description:'所选选项下标，从 0 开始' },
+        elapsed_sec:{ type:'integer', description:'本次学习时长（秒）' }
+      },
+      required:['user_id','course_id','answer_index']
+    },
+    returns:{ accepted:true, progress:75, effective_hours:4.2, message:'打卡成功，进度 55% → 75%' },
+    run:function(){
+      const c = courses[Math.floor(Math.random()*courses.length)];
+      const gain = 20;
+      return { accepted:true, course_id:c.id, progress:Math.min(100, c.progress + gain), gain:gain,
+        effective_hours:4.2, message:'打卡成功，进度 ' + c.progress + '% → ' + Math.min(100, c.progress + gain) + '%' };
+    }
+  },
+  {
+    name:'progress_query',
+    label:'带教进度查询',
+    description:'查询指定新人的带教进度快照：总体进度、模块完成度、打卡天数、问答与转人工次数、验收状态。师傅看板直接消费该接口。',
+    parameters:{
+      type:'object',
+      properties:{
+        user_id:{ type:'string', description:'新人 ID，留空返回全部在训新人' },
+        include_modules:{ type:'boolean', description:'是否返回模块级明细', default:true }
+      },
+      required:[]
+    },
+    returns:{ users:[{ user_id:'N1', name:'王小明', progress:32, clock_days:8, accept_status:'未开始' }] },
+    run:function(){
+      return { users: newcomers.map(function(n){
+        return { user_id:n.id, name:n.name, week:n.week, progress:n.progress, clock_days:n.clockDays,
+          ask_count:n.askCount, escalate_count:n.escCount, accept_status:n.accept,
+          modules:n.modules.map(m => ({ name:m.name, progress:m.p })) };
+      }) };
+    }
+  },
+  {
+    name:'mentor_escalate',
+    label:'复杂问题转人工',
+    description:'当 AI 置信度不足或问题超出知识库覆盖范围时，创建转人工工单并指派给对应产线的老师傅，返回工单号与预计响应时间。',
+    parameters:{
+      type:'object',
+      properties:{
+        question:{ type:'string', description:'需人工解答的原始问题' },
+        user_id:{ type:'string', description:'提问新人 ID' },
+        master:{ type:'string', description:'指定师傅姓名，可选；留空则按产线自动指派' },
+        reason:{ type:'string', description:'转人工原因' },
+        attachments:{ type:'array', items:{ type:'string' }, description:'附带的日志 / 图片引用' }
+      },
+      required:['question','user_id']
+    },
+    returns:{ ticket_id:'ESC-2431', assignee:'张建国', sla_hours:4, status:'待师傅解答' },
+    run:function(){
+      return { ticket_id:'ESC-' + (2420 + Math.floor(Math.random()*70)), assignee:'张建国',
+        line:'一号线', sla_hours:4, status:'待师傅解答', created_at:'2024-06-18 09:31' };
+    }
+  },
+  {
+    name:'testset_eval',
+    label:'测试集验收评估',
+    description:'在固定测试集上运行知识库验收，计算文档解析率与 Top-K 召回率，并与门槛（解析率 ≥95%、召回率 ≥80%）比较给出通过判定。',
+    parameters:{
+      type:'object',
+      properties:{
+        testset_id:{ type:'string', description:'测试集 ID，如 TS-A' },
+        top_k:{ type:'integer', description:'召回评估的 K 值，默认 5', default:5 },
+        gates:{ type:'object', description:'验收门槛配置',
+          properties:{ parse_rate:{ type:'number' }, recall_rate:{ type:'number' } } }
+      },
+      required:['testset_id']
+    },
+    returns:{ parse_rate:95.8, recall_rate:82.4, passed:true, failed_cases:['TC-004','TC-006'] },
+    run:function(){
+      const p = parseFloat((95 + Math.random()*2.6).toFixed(1));
+      const r = parseFloat((80 + Math.random()*4.4).toFixed(1));
+      return { testset_id:'TS-A', total:240, parse_rate:p, recall_rate:r,
+        gates:{ parse_rate:95, recall_rate:80 }, passed:(p >= 95 && r >= 80),
+        failed_cases:['TC-004','TC-006','TC-008'],
+        took_ms:4820 + Math.floor(Math.random()*1500) };
+    }
+  },
+  {
+    name:'doc_ingest',
+    label:'SOP 文档解析入库',
+    description:'提交扫描件或 PDF 进行版面识别、文本切分与向量化写库，返回解析率、知识块数量与是否需要人工复核。',
+    parameters:{
+      type:'object',
+      properties:{
+        file_name:{ type:'string', description:'文件名' },
+        file_type:{ type:'string', enum:['pdf','jpg','png'], description:'文件类型' },
+        line:{ type:'string', description:'归属产线' },
+        auto_vectorize:{ type:'boolean', description:'是否自动向量化入库', default:true }
+      },
+      required:['file_name','file_type']
+    },
+    returns:{ doc_id:'SOP-06', parse_rate:96.8, chunks:158, need_review:false },
+    run:function(){
+      const rate = parseFloat((94 + Math.random()*4.6).toFixed(1));
+      return { doc_id:'SOP-0' + (1 + Math.floor(Math.random()*6)), pages:18 + Math.floor(Math.random()*12),
+        parse_rate:rate, chunks:120 + Math.floor(Math.random()*120), need_review: rate < 95,
+        vectorized:true, took_ms:6400 + Math.floor(Math.random()*2000) };
+    }
+  },
+  {
+    name:'iteration_review',
+    label:'陪跑迭代复盘',
+    description:'按迭代周期汇总知识库与带教指标变化、未召回问题清单与下一迭代建议，用于双周复盘会。',
+    parameters:{
+      type:'object',
+      properties:{
+        sprint:{ type:'string', description:'迭代编号，如 Sprint 4' },
+        include_failed_cases:{ type:'boolean', description:'是否包含未召回问题明细', default:true }
+      },
+      required:['sprint']
+    },
+    returns:{ sprint:'Sprint 4', recall_rate:{ from:76.2, to:82.4 }, suggestions:['补充跨工序归纳模板'] },
+    run:function(){
+      return { sprint:'Sprint 4', period:'06-17 ~ 06-28',
+        recall_rate:{ from:76.2, to:82.4 }, parse_rate:{ from:93.5, to:95.8 },
+        ai_first_answer_rate:{ from:74.0, to:78.6 },
+        unresolved:['TC-006 绕线张力报警','TC-008 毛坯余量波动','TC-012 节拍优化'],
+        suggestions:['补充跨工序综合问答归纳模板','加固倾斜扫描件预处理','为「节拍优化」建立专项知识点'] };
+    }
+  }
+];
+
+let mcpActive = mcpTools[0];
+
+function renderMcpList(){
+  $('#mcpCount').textContent = '已注册 ' + mcpTools.length + ' 个 tool';
+  $('#mcpList').innerHTML = mcpTools.map(function(t){
+    return '<button data-tool="' + esc(t.name) + '" class="' + (t.name === mcpActive.name ? 'active' : '') + '">' +
+      '<code>' + esc(t.name) + '</code><span class="m-m">' + esc(t.label) + '</span></button>';
+  }).join('');
+  $$('#mcpList button').forEach(function(b){
+    b.addEventListener('click', function(){
+      mcpActive = mcpTools.find(t => t.name === b.getAttribute('data-tool'));
+      renderMcpList();
+      renderMcpDetail();
+    });
+  });
+}
+
+function renderMcpDetail(result, loading){
+  const t = mcpActive;
+  const paramJson = JSON.stringify(t.parameters, null, 2);
+  const retJson = JSON.stringify(t.returns, null, 2);
+  $('#mcpDetail').innerHTML =
+    '<h4>' + esc(t.name) + '</h4>' +
+    '<div style="margin:-2px 0 8px"><span class="tag blue">' + esc(t.label) + '</span></div>' +
+    '<p>' + esc(t.description) + '</p>' +
+    '<div class="sec-label">parameters（JSON Schema）</div>' +
+    '<pre class="json" id="mcpParams"></pre>' +
+    '<div class="sec-label">returns（示例）</div>' +
+    '<pre class="json" id="mcpReturns"></pre>' +
+    '<div class="sec-label">模拟调用</div>' +
+    '<textarea id="mcpArgs" rows="3" style="width:100%;font-family:ui-monospace,Consolas,monospace;font-size:11.8px"></textarea>' +
+    '<div class="btn-row" style="margin-top:9px">' +
+      '<button class="btn amber" id="mcpCallBtn">模拟调用</button>' +
+      '<span class="toolbar-note" id="mcpCallNote">将按当前参数返回模拟结果</span>' +
+    '</div>' +
+    '<div class="sec-label">调用结果</div>' +
+    '<pre class="json" id="mcpResult"></pre>';
+
+  /* 用 textContent 写入，避免 JSON 中的符号被解析成 HTML */
+  $('#mcpParams').textContent = paramJson;
+  $('#mcpReturns').textContent = retJson;
+  $('#mcpArgs').value = JSON.stringify(t.exampleArgs || {}, null, 1);
+  $('#mcpResult').textContent = result ? JSON.stringify(result, null, 2) : '// 尚未调用，点击「模拟调用」查看返回结果';
+
+  $('#mcpCallBtn').addEventListener('click', function(){ callMcpTool(); });
+}
+
+async function callMcpTool(){
+  const btn = $('#mcpCallBtn');
+  const out = $('#mcpResult');
+  const note = $('#mcpCallNote');
+
+  /* 参数合法性校验 */
+  let args = {};
+  const raw = $('#mcpArgs').value.trim();
+  if (raw){
+    try { args = JSON.parse(raw); }
+    catch (e){
+      toast('参数不是合法 JSON，请检查后重试', 'err', 'MCP 调用失败');
+      out.textContent = '// 参数解析失败：' + e.message;
+      return;
+    }
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> 调用中…';
+  note.textContent = 'POST mcp://skillforge/' + mcpActive.name + ' 请求已发送…';
+  out.textContent = '// 调用中，等待 ' + mcpActive.name + ' 返回…';
+
+  await wait(900 + Math.floor(Math.random() * 600));
+
+  const result = mcpActive.run(args);
+  result._tool = mcpActive.name;
+  result._ok = true;
+  out.textContent = JSON.stringify(result, null, 2);
+  btn.disabled = false;
+  btn.textContent = '模拟调用';
+  note.textContent = '调用成功 · 返回 ' + Object.keys(result).length + ' 个字段';
+  toast('MCP 工具 ' + mcpActive.name + ' 调用成功', 'ok', 'MCP 调用结果');
+}
+
+function toggleMcp(force){
+  const box = $('#mcpDrawer');
+  const open = typeof force === 'boolean' ? force : !box.classList.contains('show');
+  box.classList.toggle('show', open);
+  if (open){ renderMcpList(); renderMcpDetail(); }
+}
+
+/* ------------------------- 13. 事件绑定与初始化 ------------------------- */
+function bindEvents(){
+  /* 侧边栏导航 */
+  $$('#nav button').forEach(function(b){
+    b.addEventListener('click', function(){ switchView(b.getAttribute('data-view')); });
+  });
+
+  /* 知识库提问 */
+  $('#kbAskBtn').addEventListener('click', function(){
+    const q = $('#kbQuery').value.trim();
+    if (!q){ toast('请输入要检索的问题', 'warn', '知识库'); return; }
+    toast('正在检索知识库…', '', 'RAG 检索');
+    setTimeout(function(){ renderAnswer($('#kbAnswer'), q); }, 420);
+  });
+  $('#kbQuery').addEventListener('keydown', function(e){
+    if (e.key === 'Enter') $('#kbAskBtn').click();
+  });
+  $$('.kb-demo').forEach(function(b){
+    b.addEventListener('click', function(){
+      /* 把快捷按钮的短句补全成完整问题，便于检索命中 */
+      $('#kbQuery').value = b.textContent.trim().replace(/^(M6|齿轮箱|压铸)/, function(m){
+        return { 'M6':'45 钢 M6', '齿轮箱':'齿轮箱装配后', '压铸':'压铸壳体' }[m] || m;
+      });
+      $('#kbAskBtn').click();
+    });
+  });
+
+  /* 文档搜索与筛选 */
+  $('#docSearch').addEventListener('input', renderDocs);
+  $('#docStatus').addEventListener('change', renderDocs);
+
+  /* 上传解析 */
+  $('#pickFileBtn').addEventListener('click', function(){ $('#fileInput').click(); });
+  $('#fileInput').addEventListener('change', function(e){
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    if (!/^image\//.test(f.type)){ toast('请选择图片格式的扫描件（JPG / PNG）', 'err', '文件格式不支持'); return; }
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      showPreviewImage(ev.target.result);
+      toast('已读取本地文件：' + f.name + '（' + Math.round(f.size / 1024) + ' KB）', 'ok', '文件已加载');
+      runParseFlow(f.name);
+    };
+    reader.onerror = function(){ toast('文件读取失败，请重试', 'err', 'FileReader'); };
+    reader.readAsDataURL(f);
+  });
+  $('#sampleDocBtn').addEventListener('click', function(){
+    showPreviewSample();
+    toast('已加载模拟样例文档（22 页扫件示意）', '', '样例加载');
+    runParseFlow('SOP-05 模拟样例（22 页）');
+  });
+
+  /* 拖拽上传 */
+  const dz = $('#dropZone');
+  ['dragenter','dragover'].forEach(function(ev){
+    dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.add('hot'); });
+  });
+  ['dragleave','drop'].forEach(function(ev){
+    dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.remove('hot'); });
+  });
+  dz.addEventListener('drop', function(e){
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!f){ toast('未检测到文件', 'warn', '拖拽上传'); return; }
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      showPreviewImage(ev.target.result);
+      toast('已通过拖拽读取：' + f.name, 'ok', '文件已加载');
+      runParseFlow(f.name);
+    };
+    reader.readAsDataURL(f);
+  });
+
+  /* 问答助手 */
+  $('#askSendBtn').addEventListener('click', function(){
+    const v = $('#askInput').value.trim();
+    if (!v){ toast('请输入问题内容', 'warn', '问答助手'); return; }
+    pushMsg('me', esc(v));
+    $('#askInput').value = '';
+    setTimeout(function(){ aiAnswer(v); }, 380);
+  });
+  $('#askInput').addEventListener('keydown', function(e){
+    if (e.key === 'Enter') $('#askSendBtn').click();
+  });
+  $$('.ask-q, .ask-c').forEach(function(b){
+    b.addEventListener('click', function(){
+      $('#askInput').value = b.textContent.trim();
+      $('#askSendBtn').click();
+    });
+  });
+
+  /* 测试集 */
+  $('#tsRunBtn').addEventListener('click', runTestset);
+
+  /* 回流工单筛选 */
+  $('#escSearch').addEventListener('input', renderEscalations);
+  $('#escStatus').addEventListener('change', renderEscalations);
+
+  /* 顶栏产线切换 */
+  $('#lineFilterTop').addEventListener('change', function(){
+    toast('已切换数据范围：' + $('#lineFilterTop').value, 'ok', '筛选条件');
+  });
+
+  /* 弹窗 */
+  $('#modalClose').addEventListener('click', closeModal);
+  $('#mask').addEventListener('click', function(e){ if (e.target === $('#mask')) closeModal(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeModal(); });
+
+  /* MCP 面板 */
+  $('#mcpFab').addEventListener('click', function(){ toggleMcp(); });
+  $('#mcpClose').addEventListener('click', function(){ toggleMcp(false); });
+}
+
+function init(){
+  renderDashboard();
+  renderDocs();
+  renderKbStats();
+  renderMap();
+  selectKp('KP4');
+  renderAskSide();
+  pushMsg('ai', '你好，我是 AI 带教助手。已加载本产线的 SOP 与老师傅经验库，常见问题我会直接回答并给出出处；' +
+    '复杂问题我会转给师傅，不会给你不确定的答案。');
+  renderCourses();
+  $('#kpiCourseDone').innerHTML = courses.filter(c => c.progress >= 100).length + ' <small>门</small>';
+  renderCalendar();
+  renderBoard();
+  renderTestset(false);
+  renderEscalations();
+  renderIteration();
+  bindEvents();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

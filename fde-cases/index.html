@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FDE 企业AI落地案例集</title>
+<style>
+:root{--bg:#0b1020;--card:#141b31;--line:#232c4d;--tx:#e8ecf8;--tx2:#93a0c4;--accent:#38bdf8}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;min-height:100vh;background-image:radial-gradient(1200px 500px at 80% -10%,rgba(56,189,248,.12),transparent),radial-gradient(900px 400px at -10% 110%,rgba(124,58,237,.12),transparent)}
+.wrap{max-width:1480px;margin:0 auto;padding:56px 48px 80px}
+header{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:14px}
+h1{font-size:34px;letter-spacing:1px;font-weight:800}
+h1 em{font-style:normal;color:var(--accent)}
+.sub{color:var(--tx2);font-size:14px;line-height:1.7;margin-bottom:8px}
+.badges{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
+.badge{font-size:12.5px;padding:7px 14px;border:1px solid var(--line);border-radius:999px;color:var(--tx2)}
+.badge b{color:var(--tx);font-weight:600}
+.hint{font-size:13px;color:#5f6c96;border:1px dashed #2a3460;border-radius:12px;padding:14px 18px;margin:20px 0 30px;line-height:1.8;background:rgba(20,27,49,.5)}
+.hint code{color:var(--accent);background:#1a2340;padding:1px 7px;border-radius:6px;font-size:12.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 20px 18px;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:10px;position:relative;transition:.2s;overflow:hidden}
+.card:hover{transform:translateY(-4px);border-color:#3b4a85;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.card .bar{position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,var(--accent))}
+.card .num{font-size:11.5px;letter-spacing:2px;color:var(--c,var(--accent));font-weight:700}
+.card h3{font-size:17.5px;font-weight:700;letter-spacing:.3px}
+.card .d{font-size:12.5px;color:var(--tx2);line-height:1.65;flex:1}
+.card .meta{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#66729c}
+.card .tag{padding:3px 10px;border:1px solid var(--line);border-radius:999px}
+.card .go{color:var(--accent)}
+footer{text-align:center;color:#5f6c96;font-size:12.5px;margin-top:52px;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>FDE 企业AI落地案例集 <em>· 24个系统</em></h1>
+      <p class="sub">每个系统都对应案例集中的真实业务场景：内嵌数据、右下角带MCP工具面板（工具接口清单+调用）。</p>
+    </div>
+  </header>
+  <div class="badges">
+    <span class="badge">案例数 <b>24</b></span>
+    <span class="badge">行业 <b>16+</b></span>
+    <span class="badge">全部 <b>在线运行中</b></span>
+    <span class="badge">每套含 <b>MCP工具面板</b></span>
+  </div>
+  <div class="hint">
+    💡 使用方式：点击任意卡片进入系统（也可直接双击文件夹中的 <code>CASExx-*</code>）。<br>
+    🔌 每个系统右下角都有 <code>MCP</code> 按钮：展开后可查看该系统的工具接口（name / parameters / 返回示例）并调用能力视图，为工具服务的规格。
+  </div>
+  <div class="grid" id="grid"></div>
+  <footer>
+    FDE 企业AI落地案例集 · 系统合集｜基于 24 个真实企业AI落地案例构建<br>
+  </footer>
+</div>
+<script>
+const cases = [
+ [1,"制造业AI带教平台","把老师傅经验变成AI可用的知识，新人培训可追踪","制造","CASE01-制造业AI带教平台.html","#2E75B6"],
+ [2,"车管所智能审核","材料识别+合规判断+RPA流转，办件15分钟→3.5分钟","政务","CASE02-车管所智能审核.html","#123C69"],
+ [3,"律师案件工作台","案件概要、关系图谱、请求权分析与文书起草","法律","CASE03-律师案件工作台.html","#C8A96A"],
+ [4,"城市规划研判平台","地图上的AI Copilot：选址研判与报告生成","城市规划","CASE04-城市规划研判平台.html","#5A7D5C"],
+ [5,"TikTok达人建联","达人匹配+拍摄脚本+履约催办，履约周期30天→18天","跨境电商","CASE05-TikTok达人建联.html","#25F4EE"],
+ [6,"跨境物流装载规划","算法装载+装车指导图，稳定冲过98方保本线","物流","CASE06-跨境物流装载规划.html","#FF6B1A"],
+ [7,"研发Spec工作台","Spec驱动的AI Coding研发协作体系","研发","CASE07-研发Spec工作台.html","#7C3AED"],
+ [8,"工业物料语义检索","语义检索+重复拦截，从源头减少错误采购","工业采购","CASE08-工业物料语义检索.html","#1B7F4D"],
+ [9,"财务报销智能执行","钉钉报销→AI判断→监督兜底→RPA执行","财务","CASE09-财务报销智能执行.html","#0089FF"],
+ [10,"零售智能对账","双数据自动比对，隐藏差异1-2%曝光","零售","CASE10-零售智能对账.html","#E86A17"],
+ [11,"外贸资料管家","一句话找文件、图像破案、数据不出企业","外贸","CASE11-外贸资料管家.html","#5B4636"],
+ [12,"鞋服电商素材工厂","公司级AI出图+三层一致性验收+素材资产库","电商","CASE12-鞋服电商素材工厂.html","#E75480"],
+ [13,"消防维保数字化","月检表电子化+AI辅助填写+老板风险看板","消防","CASE13-消防维保数字化.html","#D7263D"],
+ [14,"国企AI工作流","合同审查Agent+员工自助搭Agent","国企","CASE14-国企AI工作流.html","#9E1F1F"],
+ [15,"本地生活文案量产","商户参数化+文案量产+数据回流调优","短视频","CASE15-本地生活文案量产.html","#7B2FF7"],
+ [16,"电信网络分析Agent","聊天式问数分析，同问同答、分钟级洞察","电信","CASE16-电信网络分析Agent.html","#00D4FF"],
+ [17,"非标制造智能报价","图纸解析→物料匹配→成本报价，减少50%工作量","制造","CASE17-非标制造智能报价.html","#FFC845"],
+ [18,"生物科技销售数智化","经营大盘+AI陪练+简历筛选，培训2月→3周","生物医药","CASE18-生物科技销售数智化.html","#2E9E5B"],
+ [19,"消费品包装审核","包装预检：NRV复算、法规拦截、可溯源","消费品","CASE19-消费品包装审核.html","#34B37E"],
+ [20,"制造经营透明看板","订单全链路透明+异常飞书提醒","制造","CASE20-制造经营透明看板.html","#38BDF8"],
+ [21,"消防施工图AI生成","CAD解析+规范引擎，消防施工图数天→30分钟","建筑","CASE21-消防施工图AI生成.html","#5B86C5"],
+ [22,"跨境电商库存补货","库存-补货-广告三联动，人工搬运变数据流动","跨境电商","CASE22-跨境电商库存补货.html","#FFB703"],
+ [23,"工程租赁智能接单","长尾询价自动承接，把老板的时间还给大客户","工程租赁","CASE23-工程租赁智能接单.html","#F4840B"],
+ [24,"跨境快消动销平台","Sell In/Through口径对齐，每个数字点得开","快消","CASE24-跨境快消动销平台.html","#E63946"],
+];
+const grid = document.getElementById('grid');
+cases.forEach(([n,t,d,tag,file,c]) => {
+  const a = document.createElement('a');
+  a.className = 'card'; a.href = file; a.style.setProperty('--c', c);
+  a.innerHTML = `<div class="bar"></div>
+    <div class="num">CASE ${String(n).padStart(2,'0')}</div>
+    <h3>${t}</h3>
+    <div class="d">${d}</div>
+    <div class="meta"><span class="tag">${tag}</span><span class="go">进入 系统 →</span></div>`;
+  grid.appendChild(a);
+});
+</script>
+</body>
+</html>

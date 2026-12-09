@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成均AI · 智能排产中枢</title>
+<style>
+:root{
+  --bg:#100D08; --bg2:#15110A; --panel:#1C170E; --panel2:#261E12; --panel3:#332818;
+  --line:#2B2114; --line2:#3D2F1C;
+  --ink:#FBF2E3; --ink2:#C9B48F; --ink3:#8A7654;
+  --gold:#F5B841; --gold-d:#D97706; --amber:#F59E0B; --cyan:#38BDF8; --violet:#A78BFA;
+  --green:#34D399; --red:#F87171; --blue:#60A5FA;
+  --r:12px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:13px; line-height:1.5; overflow:hidden;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#3D2F1C;border-radius:6px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- top ---------- */
+.topbar{
+  height:58px;background:linear-gradient(90deg,#120E07,#1E160B 45%,#161009);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;gap:13px;
+  padding:0 18px;position:relative;z-index:40;
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.4px;font-size:14px}
+.brand .logo{width:30px;height:30px;border-radius:9px;
+  background:linear-gradient(140deg,var(--gold),#B45309);display:grid;place-items:center;
+  font-size:15px;color:#2B1E00;font-weight:800}
+.brand small{font-weight:400;color:var(--ink3);font-size:11px;margin-left:6px}
+.tb-sep{width:1px;height:22px;background:var(--line2)}
+.tb-crumb{font-size:12px;color:var(--ink2)}
+.tb-crumb b{color:var(--gold);font-weight:600}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:9px;font-size:12px}
+.chipx{background:rgba(245,184,65,.10);border:1px solid rgba(245,184,65,.35);color:var(--gold);
+  padding:3px 10px;border-radius:20px;font-size:11.5px;display:flex;align-items:center;gap:6px}
+.dot-live{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(52,211,153,.7);
+  animation:live 1.8s infinite}
+@keyframes live{0%{box-shadow:0 0 0 0 rgba(52,211,153,.6)}70%{box-shadow:0 0 0 8px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+.chipx.violet{background:rgba(167,139,250,.10);border-color:rgba(167,139,250,.35);color:var(--violet)}
+.chipx.cyan{background:rgba(56,189,248,.10);border-color:rgba(56,189,248,.35);color:var(--cyan)}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--gold);color:#2B1E00;
+  display:grid;place-items:center;font-weight:800;font-size:11px}
+.clock{font-variant-numeric:tabular-nums;color:var(--ink2)}
+
+/* ---------- layout ---------- */
+.app{display:flex;height:calc(100vh - 58px);overflow:hidden}
+.sidenav{width:206px;flex:0 0 206px;background:var(--bg2);border-right:1px solid var(--line);
+  padding:12px 9px;overflow-y:auto}
+.nav-group{font-size:10.5px;color:var(--ink3);padding:13px 10px 6px;letter-spacing:.8px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;cursor:pointer;
+  color:var(--ink2);font-size:12.5px;transition:.14s;margin-bottom:2px;user-select:none;position:relative}
+.nav-item:hover{background:var(--panel2);color:var(--ink)}
+.nav-item.on{background:linear-gradient(90deg,rgba(245,184,65,.18),rgba(245,184,65,.04));
+  color:var(--gold);font-weight:600}
+.nav-item.on:before{content:'';position:absolute;left:0;top:9px;bottom:9px;width:3px;
+  border-radius:2px;background:var(--gold)}
+.nav-item .ic{width:17px;text-align:center;font-size:13px}
+.nav-item .bdg{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;
+  padding:1px 6px;border-radius:9px}
+.nav-item .bdg.ok{background:rgba(52,211,153,.22);color:var(--green)}
+.nav-foot{margin-top:14px;padding:10px;border:1px solid var(--line);border-radius:10px;
+  background:var(--panel);font-size:11px;color:var(--ink2);line-height:1.75}
+.nav-foot b{color:var(--gold)}
+
+.main{flex:1;overflow-y:auto;padding:16px 18px 70px}
+.view{display:none;animation:fade .2s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+.page-head{display:flex;align-items:flex-end;gap:12px;margin-bottom:14px}
+.page-head h1{margin:0;font-size:18px;letter-spacing:.3px}
+.page-head p{margin:0;color:var(--ink3);font-size:12px}
+.page-head .sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* ---------- panels ---------- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  margin-bottom:14px;overflow:hidden}
+.panel-h{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.panel-h h3{margin:0;font-size:13.5px;font-weight:650}
+.panel-h .sub{color:var(--ink3);font-size:11.5px}
+.panel-h .sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.panel-b{padding:14px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g5{grid-template-columns:repeat(5,1fr)}
+.g6{grid-template-columns:repeat(6,1fr)}
+.g23{grid-template-columns:2fr 3fr}
+.g32{grid-template-columns:3fr 2fr}
+.g25{grid-template-columns:2fr 5fr}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{margin-left:auto}
+.divider{height:1px;background:var(--line);margin:12px 0}
+.muted{color:var(--ink3)}
+.mini{font-size:11.5px;color:var(--ink3);line-height:1.7}
+.nowrap{white-space:nowrap}
+.center{display:grid;place-items:center}
+.mono{font-family:ui-monospace,Consolas,monospace}
+
+/* ---------- big number ---------- */
+.big{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:var(--r);padding:13px 15px;position:relative;overflow:hidden}
+.big:after{content:'';position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;
+  background:radial-gradient(circle,rgba(245,184,65,.14),transparent 70%)}
+.big .lb{font-size:11.5px;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.big .vv{font-size:28px;font-weight:800;letter-spacing:-1px;margin-top:5px;font-variant-numeric:tabular-nums}
+.big .vv small{font-size:13px;font-weight:600;color:var(--ink2);margin-left:4px;letter-spacing:0}
+.big .ft{font-size:11.5px;color:var(--ink3);margin-top:4px}
+.big.gd .vv{color:var(--gold)}
+.big.gr .vv{color:var(--green)}
+.big.rd .vv{color:var(--red)}
+.big.am .vv{color:var(--amber)}
+.big.vi .vv{color:var(--violet)}
+.big.bl .vv{color:var(--blue)}
+.big.cy .vv{color:var(--cyan)}
+
+/* ---------- buttons ---------- */
+.btn{border:1px solid var(--line2);background:var(--panel2);color:var(--ink);border-radius:8px;
+  padding:6px 12px;cursor:pointer;transition:.14s;font-size:12.5px;white-space:nowrap}
+.btn:hover{border-color:var(--gold);color:var(--gold);background:rgba(245,184,65,.08)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(135deg,var(--gold),#B45309);border-color:transparent;
+  color:#2B1E00;font-weight:700}
+.btn.primary:hover{color:#2B1E00;filter:brightness(1.08)}
+.btn.green{background:linear-gradient(135deg,var(--green),#059669);border-color:transparent;color:#04150B;font-weight:700}
+.btn.violet{background:linear-gradient(135deg,var(--violet),#7C3AED);border-color:transparent;color:#14082E;font-weight:700}
+.btn.danger{border-color:rgba(248,113,113,.5);color:var(--red)}
+.btn.danger:hover{background:rgba(248,113,113,.1);border-color:var(--red);color:var(--red)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn.on{background:linear-gradient(90deg,rgba(245,184,65,.22),rgba(245,184,65,.05));border-color:var(--gold-d);color:var(--gold)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ---------- loop diagram ---------- */
+.loop{display:flex;align-items:stretch;gap:0;flex-wrap:nowrap;overflow-x:auto;padding:4px 2px}
+.node{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line2);border-radius:11px;
+  padding:11px 12px;position:relative;display:flex;flex-direction:column;gap:5px}
+.node .tag{font-size:10.5px;letter-spacing:.6px;font-weight:700}
+.node .t{font-size:13px;font-weight:700}
+.node .d{font-size:11px;color:var(--ink3);line-height:1.5}
+.node.gold{border-top:3px solid var(--gold)}
+.node.gold .tag{color:var(--gold)}
+.node.violet{border-top:3px solid var(--violet)}
+.node.violet .tag{color:var(--violet)}
+.node.green{border-top:3px solid var(--green)}
+.node.green .tag{color:var(--green)}
+.node.plain{border-top:3px solid var(--cyan)}
+.node.plain .tag{color:var(--cyan)}
+.arrow{align-self:center;color:var(--ink3);font-size:16px;padding:0 6px;white-space:nowrap}
+.arrow.fb{align-self:center;color:var(--green);font-size:11px;writing-mode:vertical-lr;padding:0}
+
+/* ---------- table ---------- */
+table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+table.t th{text-align:left;color:var(--ink3);font-weight:600;font-size:11px;letter-spacing:.4px;
+  padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t tr:last-child td{border-bottom:none}
+table.t tr.row-h:hover td{background:var(--panel2)}
+table.t tr.sel td{background:rgba(245,184,65,.08)}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600}
+.badge.ok{background:rgba(52,211,153,.14);color:var(--green)}
+.badge.warn{background:rgba(245,158,11,.14);color:var(--amber)}
+.badge.bad{background:rgba(248,113,113,.14);color:var(--red)}
+.badge.idle{background:rgba(138,118,84,.14);color:var(--ink3)}
+.badge.gd{background:rgba(245,184,65,.14);color:var(--gold)}
+.badge.vi{background:rgba(167,139,250,.14);color:var(--violet)}
+.badge.cy{background:rgba(56,189,248,.14);color:var(--cyan)}
+.badge.bl{background:rgba(96,165,250,.14);color:var(--blue)}
+
+/* ---------- progress ---------- */
+.pbar{height:7px;background:var(--panel3);border-radius:5px;overflow:hidden;min-width:70px}
+.pbar i{display:block;height:100%;border-radius:5px;background:var(--gold);transition:.4s}
+.pbar i.g{background:var(--green)} .pbar i.a{background:var(--amber)} .pbar i.r{background:var(--red)} .pbar i.v{background:var(--violet)}
+
+/* ---------- KPI trend svg ---------- */
+svg.trend{width:100%;height:230px;display:block}
+svg .axis{stroke:#3D2F1C;stroke-width:1}
+svg .gridline{stroke:#20180D;stroke-width:1;stroke-dasharray:3 4}
+svg .lbl{fill:#8A7654;font-size:10.5px}
+svg .pt{fill:#100D08;stroke-width:2}
+
+/* ---------- gantt ---------- */
+.gantt{position:relative;overflow-x:auto}
+.gantt-inner{position:relative;min-width:900px}
+.gantt-row{display:flex;height:34px;border-bottom:1px solid var(--line);align-items:center}
+.gantt-row .mach{width:100px;flex:0 0 100px;padding-left:10px;font-size:12px;color:var(--ink2);white-space:nowrap}
+.gantt-lane{position:relative;flex:1;height:100%}
+.gbar{position:absolute;top:5px;height:24px;border-radius:6px;font-size:11px;color:#1B1408;
+  display:flex;align-items:center;padding:0 8px;overflow:hidden;white-space:nowrap;cursor:pointer;
+  font-weight:600;transition:.15s}
+.gbar:hover{filter:brightness(1.12);z-index:3}
+.gbar.cy{background:linear-gradient(180deg,#7DD3FC,#0284C7)}
+.gbar.vi{background:linear-gradient(180deg,#C4B5FD,#7C3AED)}
+.gbar.gd{background:linear-gradient(180deg,#FDE68A,#B45309)}
+.gbar.gr{background:linear-gradient(180deg,#6EE7B7,#047857)}
+.gbar.am{background:linear-gradient(180deg,#FBBF24,#D97706);color:#2B1E00}
+.gbar.gap{background:repeating-linear-gradient(45deg,#332818,#332818 6px,#261E12 6px,#261E12 12px);color:var(--ink3)}
+.gantt-axis{position:relative;height:22px;border-bottom:1px solid var(--line)}
+.gantt-axis .tick{position:absolute;top:0;font-size:10px;color:var(--ink3);transform:translateX(-50%)}
+.gantt-axis .tick:before{content:'';position:absolute;top:13px;left:50%;width:1px;height:6px;background:var(--line2)}
+.gantt-now{position:absolute;top:0;bottom:0;width:1px;background:var(--red);z-index:4}
+.gantt-now:before{content:'当前';position:absolute;top:2px;left:2px;font-size:9px;color:var(--red);white-space:nowrap}
+
+/* ---------- console ---------- */
+.console{background:#0A0703;border:1px solid var(--line);border-radius:10px;padding:11px 13px;
+  font-family:ui-monospace,Consolas,monospace;font-size:11.5px;line-height:1.9;max-height:300px;overflow-y:auto}
+.console .lg{color:var(--ink2);white-space:pre-wrap}
+.console .lg.c{color:var(--gold)} .console .lg.g{color:var(--green)}
+.console .lg.y{color:var(--amber)} .console .lg.r{color:var(--red)} .console .lg.v{color:var(--violet)}
+.console .lg .t{color:var(--ink3)}
+
+/* ---------- engine card ---------- */
+.agent-card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:var(--r);padding:13px 14px;position:relative;overflow:hidden}
+.agent-card:after{content:'';position:absolute;right:-26px;top:-26px;width:80px;height:80px;border-radius:50%;
+  background:radial-gradient(circle,var(--c,rgba(245,184,65,.16)),transparent 70%)}
+.agent-card .hd{display:flex;align-items:center;gap:8px}
+.agent-card .dot{width:8px;height:8px;border-radius:50%;background:var(--c,#34D399);box-shadow:0 0 8px var(--c,#34D399)}
+.agent-card .nm{font-weight:700;font-size:13.5px}
+.agent-card .st{margin-left:auto;font-size:11px;color:var(--green)}
+.agent-card .sub{font-size:11px;color:var(--ink3);margin-top:2px}
+.agent-card .metric{display:flex;gap:18px;margin-top:11px;font-size:11.5px;color:var(--ink2)}
+.agent-card .metric b{display:block;font-size:17px;color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+
+/* ---------- toast ---------- */
+#toasts{position:fixed;right:22px;top:70px;z-index:200;display:flex;flex-direction:column;gap:9px}
+.toast{background:linear-gradient(160deg,#261E12,#1C170E);border:1px solid var(--line2);
+  border-radius:11px;padding:11px 14px;font-size:12.5px;color:var(--ink);box-shadow:0 14px 40px rgba(0,0,0,.5);
+  display:flex;gap:9px;align-items:flex-start;animation:tIn .24s ease;max-width:340px}
+.toast.ok{border-color:rgba(52,211,153,.5)}
+.toast.warn{border-color:rgba(245,158,11,.5)}
+.toast.err{border-color:rgba(248,113,113,.5)}
+.toast .i{font-size:14px;line-height:1.3}
+@keyframes tIn{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+
+/* ---------- MCP ---------- */
+.mcp-btn{position:fixed;right:22px;bottom:22px;width:62px;height:62px;border-radius:50%;
+  background:linear-gradient(145deg,#F5B841,#B45309);color:#2B1E00;border:none;cursor:pointer;
+  font-weight:800;font-size:14px;letter-spacing:.5px;z-index:95;box-shadow:0 10px 30px rgba(245,184,65,.4);
+  transition:.18s;display:grid;place-items:center}
+.mcp-btn:hover{transform:translateY(-2px) scale(1.03)}
+.mcp-btn .ring{position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(245,184,65,.4);
+  animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.3);opacity:0}}
+.mcp-drawer{position:fixed;right:22px;bottom:96px;width:460px;max-height:80vh;background:var(--bg2);
+  border:1px solid var(--line2);border-radius:15px;box-shadow:0 26px 70px rgba(0,0,0,.7);z-index:96;
+  display:flex;flex-direction:column;overflow:hidden;transform:translateY(14px) scale(.97);opacity:0;
+  pointer-events:none;transition:.24s cubic-bezier(.2,.9,.25,1)}
+.mcp-drawer.on{transform:none;opacity:1;pointer-events:auto}
+.mcp-h{padding:11px 13px;background:linear-gradient(90deg,#5C3D0A,#120E07);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:9px}
+.mcp-h .t{font-weight:700;font-size:13px;color:var(--gold)}
+.mcp-h .s{font-size:11px;color:var(--ink3)}
+.mcp-h .x{color:var(--ink2);cursor:pointer;margin-left:auto;font-size:18px;line-height:1}
+.mcp-body{padding:10px;overflow-y:auto;background:var(--bg)}
+.mcp-tool{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:9px;overflow:hidden}
+.mcp-tool .th{display:flex;align-items:center;gap:8px;padding:9px 11px;cursor:pointer}
+.mcp-tool .th:hover{background:var(--panel2)}
+.mcp-tool .nm{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;font-weight:700;color:var(--gold)}
+.mcp-tool .ar{margin-left:auto;color:var(--ink3);font-size:11px;transition:.2s}
+.mcp-tool.open .ar{transform:rotate(90deg)}
+.mcp-tool .tb{display:none;padding:0 11px 11px;border-top:1px solid var(--line)}
+.mcp-tool.open .tb{display:block}
+.mcp-sec{font-size:11px;color:var(--ink3);letter-spacing:.6px;margin:10px 0 5px}
+pre.json{background:#0A0703;color:#8FE3B4;border:1px solid var(--line);border-radius:9px;padding:10px;
+  font-size:11.5px;overflow:auto;max-height:240px;margin:0;
+  font-family:ui-monospace,Consolas,monospace;line-height:1.6}
+pre.json .k{color:#FDE68A}
+pre.json .n{color:#F5B841}
+pre.json .b{color:#C99BF5}
+.mcp-p{font-size:11.5px;color:var(--ink2);background:var(--panel2);border:1px solid var(--line);
+  border-radius:8px;padding:8px 10px;line-height:1.8}
+.mcp-p code{background:#120E07;border:1px solid var(--line2);border-radius:4px;padding:0 4px;
+  font-family:ui-monospace,Consolas,monospace;color:var(--gold)}
+
+/* ---------- drawer ---------- */
+.mask{position:fixed;inset:0;background:rgba(5,3,1,.6);z-index:120;display:none}
+.mask.on{display:block}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:540px;max-width:92vw;background:var(--bg2);
+  border-left:1px solid var(--line2);z-index:130;transform:translateX(100%);transition:.28s cubic-bezier(.2,.9,.25,1);
+  display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer-h{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;
+  background:linear-gradient(90deg,#1E160B,#120E07)}
+.drawer-h .t{font-weight:700;font-size:14px}
+.drawer-h .x{margin-left:auto;cursor:pointer;color:var(--ink2);font-size:18px;line-height:1}
+.drawer-b{flex:1;overflow-y:auto;padding:15px 16px}
+
+/* ---------- toggle switch ---------- */
+.sw{position:relative;width:36px;height:20px;border-radius:999px;background:var(--panel3);
+  border:1px solid var(--line2);cursor:pointer;transition:.2s;flex:0 0 36px}
+.sw:after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+  background:var(--ink3);transition:.2s}
+.sw.on{background:rgba(245,184,65,.25);border-color:var(--gold)}
+.sw.on:after{left:18px;background:var(--gold)}
+
+/* ---------- workshop card ---------- */
+.ws-card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:var(--r);padding:13px 14px;position:relative;overflow:hidden}
+.ws-card .hd{display:flex;align-items:center;gap:8px}
+.ws-card .ico{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:17px;
+  background:rgba(245,184,65,.12);border:1px solid rgba(245,184,65,.3)}
+.ws-card .nm{font-weight:700;font-size:13.5px}
+.ws-card .st{margin-left:auto;font-size:11px}
+.ws-card .lines{font-size:11px;color:var(--ink3);margin-top:4px}
+.ws-card .metric{display:flex;gap:16px;margin-top:10px;font-size:11.5px;color:var(--ink2)}
+.ws-card .metric b{display:block;font-size:16px;color:var(--ink);font-weight:800}
+.ws-card.warn{border-color:rgba(248,113,113,.45)}
+
+.inputx{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:6px 10px;color:var(--ink)}
+.inputx:focus{outline:none;border-color:var(--gold)}
+select.inputx option{background:var(--panel2);color:var(--ink)}
+input[type=date].inputx{color-scheme:dark}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">◧</div>
+    <div>成均AI · 智能排产中枢<small>Motor Scheduling Hub · ERP ⇄ MES</small></div>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tb-crumb">集团核心电机企业 <span style="color:var(--ink3)">/</span> <b>生产计划部</b></div>
+  <div class="tb-right">
+    <span class="chipx"><span class="dot-live"></span>ERP 已连接（销售订单 / 物料）</span>
+    <span class="chipx cyan">MES 已连接（报工实时）</span>
+    <span class="chipx violet">排产中枢 · 两级排产运行中</span>
+    <span class="chipx gold">集团首家试点工厂</span>
+    <span class="clock" id="clockPill">--:--:--</span>
+    <a href="index.html" title="返回数字员工首页" style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink2);border:1px solid var(--line2);border-radius:20px;padding:3px 10px;text-decoration:none" onmouseover="this.style.color='var(--gold)';this.style.borderColor='var(--gold)'" onmouseout="this.style.color='var(--ink2)';this.style.borderColor='var(--line2)'">⌂ 数字员工首页</a>
+    <div class="avatar">陈</div>
+  </div>
+</header>
+
+<div class="app">
+  <aside class="sidenav">
+    <div class="nav-group">生产运营</div>
+    <div class="nav-item on" data-view="overview"><span class="ic">📊</span>生产总览</div>
+    <div class="nav-item" data-view="atp"><span class="ic">📞</span>交期应答中心</div>
+
+    <div class="nav-group">两级排产</div>
+    <div class="nav-item" data-view="master"><span class="ic">🏭</span>主计划层<span class="bdg ok" id="bdgMaster">4</span></div>
+    <div class="nav-item" data-view="jobplan"><span class="ic">🗓️</span>作业计划层</div>
+    <div class="nav-item" data-view="material"><span class="ic">📦</span>四维齐套监控<span class="bdg" id="bdgMaterial">2</span></div>
+    <div class="nav-item" data-view="execution"><span class="ic">🏗️</span>车间执行看板<span class="bdg" id="bdgExec">1</span></div>
+
+    <div class="nav-group">系统与规则</div>
+    <div class="nav-item" data-view="rules"><span class="ic">📐</span>排产规则库</div>
+    <div class="nav-item" data-view="runtime"><span class="ic">🖥️</span>系统运行台</div>
+
+    <div class="nav-foot">
+      主计划层（齐套 · ATP · 优先级）<br>作业计划层（分钟级 · 凑批 · 滚动）<br>在 <b>ERP 与 MES 之间</b>建立排产中枢
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- ======================= 生产总览 ======================= -->
+    <section class="view on" id="view-overview">
+      <div class="page-head">
+        <div>
+          <h1>生产总览</h1>
+          <p>四大车间 · 多品种多产线多约束并行 | 排产复杂度远超中小型工厂 | 集团首家智能排产试点工厂</p>
+        </div>
+        <div class="sp">
+          <button class="btn sm on" data-range="day">今日</button>
+          <button class="btn sm" data-range="week">近7日</button>
+          <button class="btn sm" data-range="month">近30日</button>
+          <button class="btn sm" id="btnRefreshDash">⟳ 刷新</button>
+        </div>
+      </div>
+
+      <div class="grid g6">
+        <div class="big gd"><div class="lb">交期准确率</div><div class="vv">89<small>%</small></div><div class="ft">基线 58% · 算法精准输出</div></div>
+        <div class="big gr"><div class="lb">计划员效率</div><div class="vv">+95<small>%</small></div><div class="ft">从 10 余岗位口头协调中解放</div></div>
+        <div class="big vi"><div class="lb">排产标准化程度</div><div class="vv">99<small>%</small></div><div class="ft">系统化规则 · 减少人工干预</div></div>
+        <div class="big cy"><div class="lb">今日生产工单</div><div class="vv">42</div><div class="ft">主计划 4 · 作业计划 8 · 执行 30</div></div>
+        <div class="big bl"><div class="lb">四维齐套率</div><div class="vv">87<small>%</small></div><div class="ft">在库/在途/在制/采购承诺</div></div>
+        <div class="big rd"><div class="lb">待响应异常</div><div class="vv">2</div><div class="ft">设备故障 1 · 缺料 1</div></div>
+      </div>
+
+      <div class="grid g32">
+        <div class="panel">
+          <div class="panel-h"><h3>主计划 — 作业计划 两级排产体系</h3><span class="sub">在 ERP 与 MES 之间建立智能排产中枢</span></div>
+          <div class="panel-b">
+            <div class="loop">
+              <div class="node plain"><div class="tag">INPUT</div><div class="t">ERP 销售订单</div><div class="d">订单 / 客户等级 / 交付日期导入，特斯拉、ABB 等头部品牌订单</div></div>
+              <div class="arrow">➜</div>
+              <div class="node violet"><div class="tag">主计划层</div><div class="t">交期与工单输出</div><div class="d">校验物料四维齐套 · 计算可承诺交期（ATP）· 确定订单优先级 · 生成生产工单</div></div>
+              <div class="arrow">➜</div>
+              <div class="node gold"><div class="tag">作业计划层</div><div class="t">车间排程下发</div><div class="d">生成设备 / 分钟级作业计划 · 浸漆、喷粉按规则凑批 · 进入车间排程</div></div>
+              <div class="arrow">➜</div>
+              <div class="node green"><div class="tag">车间执行</div><div class="t">MES 报工回传</div><div class="d">MES 报工实时回传 · 根据执行进度滚动优化 · 插单改单故障动态响应</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+              <span class="arrow fb">↺</span>
+              <span class="mini">报工数据实时回传 → 作业计划滚动优化 · 交期偏差反馈 → 主计划重算承诺交期，形成持续滚动闭环</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h"><h3>关键成效</h3><span class="sub">排产由静态编制转为持续滚动闭环</span></div>
+          <div class="panel-b">
+            <div style="display:flex;flex-direction:column;gap:11px" id="effectList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid g32">
+        <div class="panel">
+          <div class="panel-h"><h3>排产中枢运行趋势</h3><span class="sub">近 12 个月 · 上线后持续爬坡</span>
+            <span class="sp" style="gap:14px;font-size:11px">
+              <span style="color:var(--gold)">— 交期准确率</span>
+              <span style="color:var(--green)">— 计划达成率</span>
+              <span style="color:var(--violet)">— 排产标准化程度</span>
+            </span>
+          </div>
+          <div class="panel-b"><svg class="trend" id="trendSvg" viewBox="0 0 640 230" preserveAspectRatio="none"></svg></div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h3>实时运行动态</h3><span class="sub">排产中枢事件流</span><span class="sp"><span class="chipx"><span class="dot-live"></span>实时</span></span></div>
+          <div class="panel-b">
+            <div class="console" id="overviewConsole" style="max-height:250px"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 交期应答中心 ======================= -->
+    <section class="view" id="view-atp">
+      <div class="page-head">
+        <div>
+          <h1>交期应答中心</h1>
+          <p>交期答复从计划员经验判断 → 可承诺交期（ATP）算法精准输出 | 秒级应答 · 支持改单重算</p>
+        </div>
+        <div class="sp">
+          <span class="chipx">交期准确率 <b>89%</b></span>
+          <span class="chipx violet">今日询单 <b>14</b></span>
+          <span class="chipx cyan">平均应答 <b>2.4 秒</b></span>
+        </div>
+      </div>
+
+      <div class="grid g4">
+        <div class="big gd"><div class="lb">今日询单</div><div class="vv">14</div><div class="ft">已承诺 12 · 建议改期 2</div></div>
+        <div class="big gr"><div class="lb">承诺达成率</div><div class="vv">100<small>%</small></div><div class="ft">承诺即达成 · 本月累计</div></div>
+        <div class="big cy"><div class="lb">平均应答耗时</div><div class="vv">2.4<small>秒</small></div><div class="ft">基线 30 分钟人工测算</div></div>
+        <div class="big vi"><div class="lb">改单重算</div><div class="vv">6</div><div class="ft">数量 / 交期变更实时重算</div></div>
+      </div>
+
+      <div class="grid g25">
+        <div class="panel">
+          <div class="panel-h"><h3>新订单询单</h3><span class="sub">录入订单要素，计算可承诺交期</span></div>
+          <div class="panel-b">
+            <div class="grid" style="gap:10px">
+              <label class="mini" style="display:flex;flex-direction:column;gap:4px">客户名称
+                <input id="atpCustomer" class="inputx" value="特斯拉">
+              </label>
+              <div class="grid g2" style="gap:10px">
+                <label class="mini" style="display:flex;flex-direction:column;gap:4px">产品型号
+                  <select id="atpProduct" class="inputx">
+                    <option value="EM-240">EM-240 新能源驱动电机</option>
+                    <option value="EM-180">EM-180 新能源驱动电机</option>
+                    <option value="SM-110">SM-110 伺服电机</option>
+                    <option value="Y2-160">Y2-160 三相异步电机</option>
+                  </select>
+                </label>
+                <label class="mini" style="display:flex;flex-direction:column;gap:4px">客户等级
+                  <select id="atpLevel" class="inputx">
+                    <option>S 级 · 战略客户</option>
+                    <option>A 级 · 核心客户</option>
+                    <option>B 级 · 一般客户</option>
+                  </select>
+                </label>
+              </div>
+              <div class="grid g2" style="gap:10px">
+                <label class="mini" style="display:flex;flex-direction:column;gap:4px">数量（台）
+                  <input id="atpQty" class="inputx" type="number" value="1200" min="1">
+                </label>
+                <label class="mini" style="display:flex;flex-direction:column;gap:4px">期望交期
+                  <input id="atpDue" class="inputx" type="date" value="2026-06-28">
+                </label>
+              </div>
+              <button class="btn primary" id="btnAtpCalc" style="margin-top:4px">⚡ 计算可承诺交期（ATP）</button>
+            </div>
+            <div class="divider"></div>
+            <div id="atpResult" class="mini">录入订单要素后点击计算，排产中枢将联合校验 四维齐套 / 车间产能 / 浸漆喷粉批处理窗口。</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h"><h3>今日询单记录</h3><span class="sub">承诺交期全程留痕</span></div>
+          <div class="panel-b" style="padding:6px">
+            <table class="t">
+              <thead><tr><th>时间</th><th>客户</th><th>产品</th><th>数量</th><th>期望交期</th><th>承诺交期</th><th>状态</th></tr></thead>
+              <tbody id="atpHistory"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 主计划层 ======================= -->
+    <section class="view" id="view-master">
+      <div class="page-head">
+        <div>
+          <h1>主计划层</h1>
+          <p>ERP 销售订单导入 → 四维齐套校验 → ATP 计算 → 订单优先级 → 生成生产工单</p>
+        </div>
+        <div class="sp">
+          <span class="chipx">ERP 订单同步 <b>实时</b></span>
+          <button class="btn sm" id="btnMasterSync">⟳ 同步 ERP 订单</button>
+        </div>
+      </div>
+
+      <div class="grid g23">
+        <div class="panel">
+          <div class="panel-h"><h3>ERP 订单池（待主计划）</h3><span class="sub">点击订单进行齐套校验与优先级确认</span></div>
+          <div class="panel-b" style="padding:6px">
+            <table class="t">
+              <thead><tr><th>订单号</th><th>客户</th><th>等级</th><th>产品</th><th>数量</th><th>交期</th><th>齐套</th></tr></thead>
+              <tbody id="masterOrderList"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h"><h3>主计划决策</h3><span class="sub" id="masterCurLabel">尚未选择订单</span></div>
+          <div class="panel-b">
+            <div id="masterResult">
+              <div class="center" style="height:160px;color:var(--ink3)">从左侧选择一个订单，排产中枢将完成 四维齐套校验 → ATP 计算 → 优先级建议 → 工单生成。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h3>已生成生产工单</h3><span class="sub">主计划层输出 · 流转至作业计划层</span></div>
+        <div class="panel-b" style="padding:6px">
+          <table class="t">
+            <thead><tr><th>工单号</th><th>来源订单</th><th>产品</th><th>数量</th><th>优先级</th><th>承诺交期</th><th>生成时间</th></tr></thead>
+            <tbody id="moTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 作业计划层 ======================= -->
+    <section class="view" id="view-jobplan">
+      <div class="page-head">
+        <div>
+          <h1>作业计划层</h1>
+          <p>承接主计划结果 → 设备 / 分钟级作业计划 → 浸漆喷粉按规则凑批 → 车间排程滚动下发</p>
+        </div>
+        <div class="sp">
+          <button class="btn violet" id="btnJobPublish">⬇ 下发今日作业计划至车间</button>
+          <button class="btn sm" id="btnRolling">⟳ 滚动优化一轮</button>
+        </div>
+      </div>
+
+      <div class="grid g6">
+        <div class="big gd"><div class="lb">今日作业计划</div><div class="vv">38<small>条</small></div><div class="ft">分钟级 · 设备级</div></div>
+        <div class="big vi"><div class="lb">滚动优化周期</div><div class="vv">15<small>分钟</small></div><div class="ft">报工实时触发</div></div>
+        <div class="big cy"><div class="lb">浸漆罐利用率</div><div class="vv">92<small>%</small></div><div class="ft">凑批减少空罐 3 次</div></div>
+        <div class="big gr"><div class="lb">喷粉炉利用率</div><div class="vv">88<small>%</small></div><div class="ft">同色系凑炉</div></div>
+        <div class="big bl"><div class="lb">今日排程工单</div><div class="vv">30</div><div class="ft">已下发 26</div></div>
+        <div class="big am"><div class="lb">待凑批</div><div class="vv">2</div><div class="ft">浸漆 1 · 喷粉 1</div></div>
+      </div>
+
+      <div class="grid g23">
+        <div class="panel">
+          <div class="panel-h"><h3>车间排程甘特图</h3><span class="sub">2026-06-18 · 白班（分钟级）</span>
+            <span class="sp" style="font-size:11px">
+              <span style="color:var(--violet)">■ 冲压</span><span style="color:var(--cyan)">■ 机加</span>
+              <span style="color:var(--gold)">■ 电工嵌线</span><span style="color:var(--green)">■ 总装</span>
+              <span style="color:var(--amber)">■ 浸漆/喷粉</span>
+            </span>
+          </div>
+          <div class="panel-b gantt" id="ganttWrap"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h"><h3>浸漆 / 喷粉 凑批监控</h3><span class="sub">特殊批处理工序按规则凑批</span></div>
+          <div class="panel-b">
+            <div id="batchPanel"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 四维齐套监控 ======================= -->
+    <section class="view" id="view-material">
+      <div class="page-head">
+        <div>
+          <h1>四维齐套监控</h1>
+          <p>在库 / 在途 / 在制 / 采购承诺 四维校验 | 齐套缺口直接联动采购与主计划</p>
+        </div>
+        <div class="sp">
+          <button class="btn sm" id="btnKitRefresh">⟳ 重新校验</button>
+          <button class="btn sm danger" id="btnKitPush">📢 推送缺口至采购</button>
+        </div>
+      </div>
+
+      <div class="grid g4">
+        <div class="big bl"><div class="lb">四维齐套率</div><div class="vv">87<small>%</small></div><div class="ft">8 类关键物料 · 7 类齐套</div></div>
+        <div class="big rd"><div class="lb">缺口物料</div><div class="vv">2</div><div class="ft">铜线 · 磁钢</div></div>
+        <div class="big cy"><div class="lb">采购承诺在途</div><div class="vv">6<small>笔</small></div><div class="ft">预计 6-21 / 6-22 到货</div></div>
+        <div class="big gr"><div class="lb">齐套校验耗时</div><div class="vv">1.2<small>秒</small></div><div class="ft">基线 2 小时人工盘点</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h3>关键物料四维齐套</h3><span class="sub">可用合计 = 在库 + 在途 + 在制 + 采购承诺</span></div>
+        <div class="panel-b" style="padding:6px">
+          <table class="t">
+            <thead><tr><th>物料</th><th>需求</th><th>在库</th><th>在途</th><th>在制</th><th>采购承诺</th><th>可用合计</th><th>齐套</th><th>预计到货</th></tr></thead>
+            <tbody id="materialTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h3>缺料预警</h3><span class="sub">齐套缺口影响的主计划订单</span></div>
+        <div class="panel-b" style="padding:6px">
+          <table class="t">
+            <thead><tr><th>物料</th><th>缺口</th><th>影响订单</th><th>预计到货</th><th>处理建议</th><th>操作</th></tr></thead>
+            <tbody id="gapTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 车间执行看板 ======================= -->
+    <section class="view" id="view-execution">
+      <div class="page-head">
+        <div>
+          <h1>车间执行看板</h1>
+          <p>四大车间 · 工序紧密串联 | MES 报工实时回传 | 插单 / 改单 / 设备故障动态响应</p>
+        </div>
+        <div class="sp">
+          <span class="chipx"><span class="dot-live"></span>MES 报工实时</span>
+          <button class="btn sm" id="btnExecRefresh">⟳ 刷新看板</button>
+        </div>
+      </div>
+
+      <div class="grid g4">
+        <div class="big gd"><div class="lb">在制工单</div><div class="vv">42</div><div class="ft">四大车间并行</div></div>
+        <div class="big cy"><div class="lb">今日 MES 报工</div><div class="vv">1,284<small>次</small></div><div class="ft">实时回传排产中枢</div></div>
+        <div class="big gr"><div class="lb">设备综合效率</div><div class="vv">82<small>%</small></div><div class="ft">OEE · 总装线 2 故障</div></div>
+        <div class="big vi"><div class="lb">报工→计划联动</div><div class="vv">15<small>分钟</small></div><div class="ft">滚动优化周期</div></div>
+      </div>
+
+      <div class="grid g4" id="wsCards"></div>
+
+      <div class="grid g25">
+        <div class="panel">
+          <div class="panel-h"><h3>异常动态响应</h3><span class="sub">插单 / 改单 / 设备故障 · 动态重排</span></div>
+          <div class="panel-b">
+            <div class="grid g2" style="gap:10px;margin-bottom:10px">
+              <label class="mini" style="display:flex;flex-direction:column;gap:4px">事件类型
+                <select id="eventType" class="inputx">
+                  <option value="rush">插单 · 新订单插入</option>
+                  <option value="change">改单 · 数量/交期变更</option>
+                  <option value="fault">设备故障 · 产线停机</option>
+                </select>
+              </label>
+              <label class="mini" style="display:flex;flex-direction:column;gap:4px">事件对象
+                <select id="eventObj" class="inputx"></select>
+              </label>
+            </div>
+            <button class="btn primary" id="btnEventRun" style="width:100%">▶ 动态重排</button>
+            <div id="eventResult" class="mini" style="line-height:2;margin-top:10px">选择事件类型与对象后点击「动态重排」，排产中枢将只重排受影响环节并下发新计划。</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h"><h3>MES 报工流水</h3><span class="sub">实时回传 · 驱动滚动优化</span></div>
+          <div class="panel-b" style="padding:6px">
+            <table class="t">
+              <thead><tr><th>时间</th><th>产线</th><th>工单</th><th>工序</th><th>数量</th><th>状态</th></tr></thead>
+              <tbody id="mesTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 排产规则库 ======================= -->
+    <section class="view" id="view-rules">
+      <div class="page-head">
+        <div>
+          <h1>排产规则库</h1>
+          <p>系统化排产规则，减少人工干预 | 标准化程度 99% · 集团内可复制的排产标准</p>
+        </div>
+        <div class="sp">
+          <button class="btn sm" id="btnRulesReset">恢复默认</button>
+          <button class="btn primary" id="btnRulesSave">✓ 保存规则配置</button>
+        </div>
+      </div>
+
+      <div class="grid g4">
+        <div class="big gd"><div class="lb">规则总数</div><div class="vv">7</div><div class="ft">已启用 <span id="ruleOnCount">7</span></div></div>
+        <div class="big vi"><div class="lb">标准化程度</div><div class="vv">99<small>%</small></div><div class="ft">人工干预降至 1%</div></div>
+        <div class="big cy"><div class="lb">今日规则触发</div><div class="vv">1,842<small>次</small></div><div class="ft">排产 / 凑批 / 重排</div></div>
+        <div class="big gr"><div class="lb">规则版本</div><div class="vv">v3.2</div><div class="ft">集团标准 · 可复制</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h3>排产规则配置</h3><span class="sub">开关立即生效 · 保存后写入规则引擎</span></div>
+        <div class="panel-b">
+          <div id="rulesList" style="display:flex;flex-direction:column;gap:10px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 系统运行台 ======================= -->
+    <section class="view" id="view-runtime">
+      <div class="page-head">
+        <div>
+          <h1>系统运行台</h1>
+          <p>排产中枢引擎 · ERP / MES 连接状态 · 运行日志</p>
+        </div>
+        <div class="sp">
+          <button class="btn sm" id="btnAutoToggle">⏸ 暂停自动运行</button>
+          <button class="btn sm" id="btnClearLog">清空日志</button>
+        </div>
+      </div>
+
+      <div class="grid g3" id="agentCards"></div>
+
+      <div class="grid g2" style="margin-top:14px">
+        <div class="panel">
+          <div class="panel-h"><h3>连接与数据底座</h3><span class="sub">ERP ⇄ 排产中枢 ⇄ MES</span>
+            <span class="sp"><span class="chipx"><span class="dot-live"></span><span id="autoState">自动运行中</span></span></span>
+          </div>
+          <div class="panel-b">
+            <table class="t">
+              <thead><tr><th>连接</th><th>说明</th><th>最近同步</th><th>状态</th></tr></thead>
+              <tbody>
+                <tr><td>ERP 销售订单</td><td>OData 只读 · 订单/客户等级/交付日期</td><td>09:32:14</td><td><span class="badge ok">正常</span></td></tr>
+                <tr><td>ERP 物料/采购</td><td>四维齐套数据源 · 采购承诺</td><td>09:32:14</td><td><span class="badge ok">正常</span></td></tr>
+                <tr><td>MES 报工</td><td>报工实时回传 · 15 分钟滚动</td><td>09:32:14</td><td><span class="badge ok">正常</span></td></tr>
+                <tr><td>主数据</td><td>BOM / 工艺路线 / 工作日历</td><td>09:32:14</td><td><span class="badge ok">正常</span></td></tr>
+                <tr><td>规则引擎</td><td>7 条排产规则 v3.2</td><td>09:32:14</td><td><span class="badge ok">正常</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h3>运行日志</h3><span class="sub">滚动优化每 15 分钟一轮</span>
+            <span class="sp"><button class="btn sm" id="btnAutoRun">▶ 立即执行一轮</button></span>
+          </div>
+          <div class="panel-b"><div class="console" id="console"></div></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- order detail drawer -->
+<div class="mask" id="mask"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-h"><span class="t" id="drawerTitle">详情</span><span class="x" id="drawerClose">×</span></div>
+  <div class="drawer-b" id="drawerBody"></div>
+</aside>
+
+<!-- toasts -->
+<div id="toasts"></div>
+
+<!-- MCP -->
+<button class="mcp-btn" id="mcpBtn"><span class="ring"></span>MCP</button>
+<div class="mcp-drawer" id="mcpDrawer">
+  <div class="mcp-h">
+    <div><div class="t">MCP 工具面板</div><div class="s">motor-scheduling-hub-mcp · 8 tools · stdio</div></div>
+    <span class="x" id="mcpClose">×</span>
+  </div>
+  <div class="mcp-body" id="mcpBody"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+function $(s,c){return (c||document).querySelector(s);}
+function $$(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s));}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+/* ============================ 基础状态 ============================ */
+var autoRunning = true;
+var selectedMasterOrder = null;
+
+/* ============================ 数据 ============================ */
+var MONTHS = ['25-07','25-08','25-09','25-10','25-11','25-12','26-01','26-02','26-03','26-04','26-05','26-06'];
+var TREND = {
+  due:    [58,60,63,66,70,73,77,80,83,85,87,89],
+  plan:   [62,64,66,70,73,76,79,81,84,86,87,88],
+  std:    [0,10,25,42,58,72,83,90,94,97,98,99]
+};
+
+var PRODUCTS = {
+  'EM-240': {name:'新能源驱动电机 EM-240', cap:240, lt:12},
+  'EM-180': {name:'新能源驱动电机 EM-180', cap:300, lt:10},
+  'SM-110': {name:'伺服电机 SM-110', cap:500, lt:8},
+  'Y2-160': {name:'三相异步电机 Y2-160', cap:800, lt:6}
+};
+
+var ORDERS = [
+  {id:'SO-20260618-118', customer:'特斯拉', level:'S', product:'EM-240', qty:2600, due:'2026-07-10', stage:'作业计划', prog:35, st:'ok'},
+  {id:'SO-20260618-117', customer:'ABB', level:'A', product:'SM-110', qty:4800, due:'2026-07-08', stage:'作业计划', prog:42, st:'ok'},
+  {id:'SO-20260617-116', customer:'特斯拉', level:'S', product:'EM-180', qty:1800, due:'2026-07-05', stage:'主计划', prog:15, st:'warn', gap:'铜线'},
+  {id:'SO-20260617-115', customer:'西门子', level:'A', product:'Y2-160', qty:9000, due:'2026-07-15', stage:'主计划', prog:10, st:'ok'},
+  {id:'SO-20260617-114', customer:'通用电气', level:'B', product:'Y2-160', qty:6000, due:'2026-07-20', stage:'主计划', prog:8, st:'ok'},
+  {id:'SO-20260616-113', customer:'特斯拉', level:'S', product:'EM-240', qty:3000, due:'2026-06-30', stage:'执行', prog:72, st:'warn', gap:'磁钢'},
+  {id:'SO-20260616-112', customer:'博世', level:'A', product:'SM-110', qty:3600, due:'2026-06-28', stage:'执行', prog:84, st:'ok'},
+  {id:'SO-20260616-111', customer:'ABB', level:'A', product:'EM-180', qty:1200, due:'2026-07-12', stage:'作业计划', prog:30, st:'ok'},
+  {id:'SO-20260615-110', customer:'特斯拉', level:'S', product:'EM-240', qty:2400, due:'2026-06-26', stage:'执行', prog:91, st:'ok'},
+  {id:'SO-20260615-109', customer:'西门子', level:'A', product:'Y2-160', qty:7500, due:'2026-07-18', stage:'主计划', prog:5, st:'ok'},
+  {id:'SO-20260615-108', customer:'通用电气', level:'B', product:'SM-110', qty:2200, due:'2026-06-29', stage:'执行', prog:66, st:'warn'},
+  {id:'SO-20260614-107', customer:'特斯拉', level:'S', product:'EM-180', qty:1500, due:'2026-06-24', stage:'执行', prog:95, st:'ok'}
+];
+
+var MATERIALS = [
+  {code:'MT-001', name:'硅钢片 50W470', unit:'kg', demand:30000, inv:12000, transit:8000, wip:2000, po:20000, kit:true, eta:''},
+  {code:'MT-002', name:'漆包铜线 QZ-2/155', unit:'kg', demand:5200, inv:2400, transit:1200, wip:600, po:2000, kit:false, eta:'2026-06-21'},
+  {code:'MT-003', name:'轴承 6305ZZ', unit:'件', demand:9000, inv:4200, transit:2000, wip:0, po:6000, kit:true, eta:''},
+  {code:'MT-004', name:'机壳铸件 EM-240', unit:'件', demand:2600, inv:800, transit:600, wip:400, po:1200, kit:true, eta:''},
+  {code:'MT-005', name:'钕铁硼磁钢 N42SH', unit:'件', demand:10000, inv:1800, transit:3600, wip:0, po:6000, kit:false, eta:'2026-06-22'},
+  {code:'MT-006', name:'绝缘浸渍漆 VPI-180', unit:'L', demand:900, inv:600, transit:0, wip:0, po:400, kit:true, eta:''},
+  {code:'MT-007', name:'粉末涂料 RAL-7035', unit:'kg', demand:1200, inv:500, transit:300, wip:0, po:600, kit:true, eta:''},
+  {code:'MT-008', name:'接线端子排', unit:'件', demand:6000, inv:5200, transit:0, wip:0, po:2000, kit:true, eta:''}
+];
+
+var GAPS = [
+  {mat:'漆包铜线 QZ-2/155', gap:'800 kg', orders:'SO-20260617-116（特斯拉 EM-180）', eta:'2026-06-21', advice:'采购承诺 2,000 kg 在途 · 按 S 级客户优先保障', st:'open'},
+  {mat:'钕铁硼磁钢 N42SH', gap:'2,600 件', orders:'SO-20260616-113（特斯拉 EM-240）', eta:'2026-06-22', advice:'采购承诺 6,000 件 · 建议锁定在途批次', st:'open'}
+];
+
+var MO_LIST = [
+  {mo:'MO-20260618-0031', so:'SO-20260618-118', product:'EM-240', qty:2600, prio:'P0', due:'2026-07-10', when:'09:24'},
+  {mo:'MO-20260618-0030', so:'SO-20260618-117', product:'SM-110', qty:4800, prio:'P1', due:'2026-07-08', when:'09:12'},
+  {mo:'MO-20260617-0029', so:'SO-20260617-111', product:'EM-180', qty:1200, prio:'P1', due:'2026-07-12', when:'昨日 16:40'},
+  {mo:'MO-20260617-0028', so:'SO-20260617-115', product:'Y2-160', qty:9000, prio:'P1', due:'2026-07-15', when:'昨日 15:52'}
+];
+
+var SCHEDULE = [
+  {m:'冲压A', wo:'SO-...113', p:'EM-240 冲片', s:'08:00', e:'11:30', c:'vi'},
+  {m:'冲压A', wo:'SO-...111', p:'EM-180 冲片', s:'11:40', e:'14:20', c:'vi'},
+  {m:'冲压B', wo:'SO-...112', p:'SM-110 冲片', s:'08:00', e:'10:00', c:'vi'},
+  {m:'冲压B', wo:'SO-...115', p:'Y2-160 冲片', s:'10:10', e:'13:40', c:'vi'},
+  {m:'CNC-1', wo:'SO-...113', p:'轴加工', s:'08:00', e:'10:20', c:'cy'},
+  {m:'CNC-1', wo:'SO-...110', p:'轴加工', s:'10:30', e:'13:00', c:'cy'},
+  {m:'CNC-2', wo:'SO-...112', p:'端盖加工', s:'08:00', e:'09:40', c:'cy'},
+  {m:'CNC-2', wo:'SO-...108', p:'轴加工', s:'09:50', e:'12:10', c:'cy'},
+  {m:'绕线1', wo:'SO-...113', p:'绕线/嵌线', s:'10:30', e:'14:00', c:'gd'},
+  {m:'绕线2', wo:'SO-...112', p:'绕线/嵌线', s:'09:50', e:'13:20', c:'gd'},
+  {m:'总装线1', wo:'SO-...110', p:'总装', s:'08:00', e:'09:30', c:'gr'},
+  {m:'总装线1', wo:'SO-...113', p:'总装', s:'14:10', e:'17:30', c:'gr'},
+  {m:'总装线2', wo:'SO-...108', p:'总装', s:'08:00', e:'10:00', c:'gr'},
+  {m:'总装线2', wo:'故障停机', p:'设备故障', s:'10:00', e:'12:00', c:'gap'},
+  {m:'总装线2', wo:'SO-...112', p:'总装', s:'13:30', e:'16:00', c:'gr'},
+  {m:'浸漆罐1', wo:'SO-...113', p:'浸漆（凑批）', s:'17:40', e:'20:00', c:'am'},
+  {m:'浸漆罐2', wo:'SO-...107', p:'浸漆（凑批）', s:'08:00', e:'10:00', c:'am'},
+  {m:'喷粉线', wo:'SO-...107', p:'喷粉（凑炉）', s:'10:10', e:'12:00', c:'am'},
+  {m:'喷粉线', wo:'SO-...115', p:'喷粉（凑炉）', s:'13:50', e:'16:00', c:'am'}
+];
+
+var BATCHES = [
+  {tank:'浸漆罐 1#', batch:'EM-240 ×186/200 台', left:'待凑 14 台 · 预计 14:10 开罐', prog:93, note:'固化 8h · 开罐后 22:10 可下线', st:'warn'},
+  {tank:'浸漆罐 2#', batch:'SO-...107 已开罐 · 固化中', left:'固化剩余 5.2h', prog:60, note:'本批次 200 台 · 全浸工艺', st:'ok'},
+  {tank:'喷粉线', batch:'灰色系 Y2-160 ×262/300 台', left:'待凑 38 台 · 预计 11:30 开炉', prog:87, note:'同色系凑炉 · 换色成本 ¥1,200/次', st:'warn'}
+];
+
+var WORKSHOPS = [
+  {nm:'冲压车间', ico:'🔩', lines:'高速冲线 ×2 · 冲片级进模', wip:6, mach:'8/9', st:'ok'},
+  {nm:'机加工车间', ico:'⚙️', lines:'CNC ×14 · 轴/端盖/机壳', wip:9, mach:'12/14', st:'ok'},
+  {nm:'电工车间', ico:'🧵', lines:'绕线 ×4 · 嵌线 ×6 · 接线', wip:8, mach:'9/10', st:'ok'},
+  {nm:'装配车间', ico:'🏗️', lines:'总装线 ×2 · 浸漆罐 ×2 · 喷粉线 ×1', wip:5, mach:'4/5', st:'warn', note:'总装线 2 故障抢修中'}
+];
+
+var MES_REPORTS = [
+  {time:'09:38', line:'总装线1', wo:'SO-...113', op:'总装', qty:120, st:'ok'},
+  {time:'09:31', line:'绕线2', wo:'SO-...112', op:'嵌线', qty:90, st:'ok'},
+  {time:'09:24', line:'冲压A', wo:'SO-...110', op:'冲片', qty:8000, st:'ok'},
+  {time:'09:16', line:'CNC-3', wo:'SO-...108', op:'轴加工', qty:260, st:'ok'},
+  {time:'09:05', line:'浸漆罐2', wo:'SO-...107', op:'浸漆', qty:200, st:'batch', note:'固化中'},
+  {time:'08:52', line:'喷粉线', wo:'SO-...107', op:'喷粉', qty:300, st:'batch', note:'冷却中'},
+  {time:'08:44', line:'总装线2', wo:'SO-...108', op:'总装', qty:80, st:'warn', note:'随后设备故障停机'}
+];
+
+var RULES = [
+  {nm:'订单优先级规则', d:'客户等级 S > A > B · 交期紧度加权（S 级权重 ×2.0）', on:true},
+  {nm:'四维齐套规则', d:'在库 + 在途 + 在制 + 采购承诺 ≥ 需求 方可排产', on:true},
+  {nm:'浸漆凑批规则', d:'同型号凑满 200 台开罐 · 最长等待 2h · 超时强制开罐', on:true},
+  {nm:'喷粉凑批规则', d:'同色系凑满 300 台开炉 · 换色成本纳入目标函数', on:true},
+  {nm:'换型时间规则', d:'同系列换型 30min · 跨系列 90min · 计入排程窗口', on:true},
+  {nm:'设备故障排除规则', d:'故障设备自动剔除 · 受影响工单局部重排', on:true},
+  {nm:'滚动优化周期', d:'每 15 分钟滚动 · MES 报工实时触发重排', on:true}
+];
+
+var ATP_HISTORY = [
+  {time:'09:26', customer:'特斯拉', product:'EM-240', qty:1200, want:'2026-06-28', commit:'2026-06-28', st:'ok'},
+  {time:'09:15', customer:'ABB', product:'SM-110', qty:2600, want:'2026-07-02', commit:'2026-07-03', st:'warn'},
+  {time:'09:02', customer:'西门子', product:'Y2-160', qty:5000, want:'2026-07-10', commit:'2026-07-10', st:'ok'},
+  {time:'08:47', customer:'博世', product:'SM-110', qty:1800, want:'2026-06-30', commit:'2026-06-30', st:'ok'},
+  {time:'08:31', customer:'通用电气', product:'Y2-160', qty:4000, want:'2026-07-14', commit:'2026-07-14', st:'ok'}
+];
+
+var EFFECTS = [
+  {k:'交期答复', from:'经验判断', to:'算法精准输出（89%）', c:'gd'},
+  {k:'计划员效率', from:'10 余岗位口头协调', to:'提升 95%', c:'gr'},
+  {k:'排产机制', from:'静态编制', to:'持续滚动闭环', c:'vi'},
+  {k:'异常响应', from:'插单/改单/故障无法动态响应', to:'实时动态重排', c:'am'},
+  {k:'排产标准化', from:'人工干预为主', to:'标准化程度 99%', c:'vi'},
+  {k:'职责分工', from:'计划员|采购员|车间主任角色错位', to:'职责归位', c:'cy'},
+  {k:'复制能力', from:'单厂经验', to:'集团可复制标准与数据基础', c:'bl'}
+];
+
+/* ============================ 工具函数 ============================ */
+function toast(msg, type){
+  type = type || 'ok';
+  var icons = {ok:'✅', warn:'⚠️', err:'❌'};
+  var el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.innerHTML = '<span class="i">' + (icons[type]||'✅') + '</span><span>' + esc(msg) + '</span>';
+  $('#toasts').appendChild(el);
+  setTimeout(function(){ el.style.opacity = '0'; el.style.transition = '.3s'; }, 3200);
+  setTimeout(function(){ el.remove(); }, 3600);
+}
+function addLog(msg, cls){
+  var el = $('#console');
+  var d = new Date();
+  function p(n){ return n<10?'0'+n:String(n); }
+  var t = p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+  var div = document.createElement('div');
+  div.className = 'lg ' + (cls||'');
+  div.innerHTML = '<span class="t">['+t+']</span> ' + msg;
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+}
+function addOverviewLog(msg, cls){
+  var el = $('#overviewConsole');
+  var d = new Date();
+  function p(n){ return n<10?'0'+n:String(n); }
+  var t = p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+  var div = document.createElement('div');
+  div.className = 'lg ' + (cls||'');
+  div.innerHTML = '<span class="t">['+t+']</span> ' + msg;
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+  while(el.children.length > 9) el.removeChild(el.firstChild);
+}
+function switchView(v){
+  $$('.nav-item').forEach(function(n){ n.classList.toggle('on', n.getAttribute('data-view')===v); });
+  $$('.view').forEach(function(x){ x.classList.remove('on'); });
+  $('#view-' + v).classList.add('on');
+}
+function stBadge(st){
+  var map = {ok:['ok','正常'], warn:['warn','关注'], bad:['bad','异常'], idle:['idle','待处理'], run:['ok','运行'], done:['ok','已完成'], batch:['gd','批处理']};
+  var m = map[st] || ['idle', st];
+  return '<span class="badge ' + m[0] + '">' + m[1] + '</span>';
+}
+function lvBadge(level){
+  var map = {S:['bad','S 级'], A:['gd','A 级'], B:['idle','B 级']};
+  var m = map[level] || ['idle', level];
+  return '<span class="badge ' + m[0] + '">' + m[1] + '</span>';
+}
+function addCalDays(startIso, workdays){
+  var d = new Date(startIso + 'T00:00:00');
+  while(workdays > 0){
+    d.setDate(d.getDate() + 1);
+    var w = d.getDay();
+    if(w !== 0 && w !== 6) workdays--;
+  }
+  var mm = (d.getMonth()+1) < 10 ? '0' + (d.getMonth()+1) : String(d.getMonth()+1);
+  var dd = d.getDate() < 10 ? '0' + d.getDate() : String(d.getDate());
+  return d.getFullYear() + '-' + mm + '-' + dd;
+}
+
+/* ============================ 生产总览 ============================ */
+function renderEffect(){
+  var colorMap = {gd:'var(--gold)', gr:'var(--green)', vi:'var(--violet)', am:'var(--amber)', cy:'var(--cyan)', bl:'var(--blue)', rd:'var(--red)'};
+  $('#effectList').innerHTML = EFFECTS.map(function(e){
+    return '<div style="display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 12px">' +
+      '<span style="width:5px;height:26px;border-radius:3px;background:' + (colorMap[e.c] || 'var(--gold)') + ';flex:0 0 5px"></span>' +
+      '<span style="flex:1;color:var(--ink2)">' + esc(e.k) + '</span>' +
+      '<span class="badge idle">' + esc(e.from) + '</span>' +
+      '<span style="color:var(--ink3)">→</span>' +
+      '<span class="badge ok">' + esc(e.to) + '</span>' +
+    '</div>';
+  }).join('');
+}
+function renderTrend(){
+  var W = 640, H = 230, L = 46, R = 16, T = 16, B = 30;
+  var iw = W - L - R, ih = H - T - B;
+  var max = 100;
+  function y(v){ return T + ih - (v/max)*ih; }
+  function x(i){ return L + (i/(MONTHS.length-1))*iw; }
+  var grid = '';
+  for(var g=0; g<=4; g++){
+    var gv = g*25;
+    var gy = y(gv);
+    grid += '<line class="gridline" x1="'+L+'" y1="'+gy+'" x2="'+(W-R)+'" y2="'+gy+'"/>';
+    grid += '<text class="lbl" x="'+(L-8)+'" y="'+(gy+3)+'" text-anchor="end">'+gv+'%</text>';
+  }
+  var ax = '';
+  MONTHS.forEach(function(m,i){
+    var gx = x(i);
+    grid += '<line class="axis" x1="'+gx+'" y1="'+T+'" x2="'+gx+'" y2="'+(H-B)+'"/>';
+    ax += '<text class="lbl" x="'+gx+'" y="'+(H-10)+'" text-anchor="middle">'+m+'</text>';
+  });
+  function line(data, color){
+    var pts = data.map(function(v,i){ return x(i)+','+y(v); }).join(' ');
+    return '<polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
+  }
+  function dots(data, color){
+    return data.map(function(v,i){ return '<circle class="pt" cx="'+x(i)+'" cy="'+y(v)+'" r="3" fill="#100D08" stroke="'+color+'"/>'; }).join('');
+  }
+  $('#trendSvg').innerHTML = grid + ax +
+    line(TREND.due, '#F5B841') + dots(TREND.due, '#F5B841') +
+    line(TREND.plan, '#34D399') + dots(TREND.plan, '#34D399') +
+    line(TREND.std, '#A78BFA') + dots(TREND.std, '#A78BFA');
+}
+
+/* ============================ 交期应答中心 ============================ */
+function renderAtpHistory(){
+  $('#atpHistory').innerHTML = ATP_HISTORY.map(function(h){
+    return '<tr>' +
+      '<td class="mono muted">' + esc(h.time) + '</td>' +
+      '<td>' + esc(h.customer) + '</td>' +
+      '<td class="mono">' + esc(h.product) + '</td>' +
+      '<td class="mono">' + h.qty + '</td>' +
+      '<td class="mono muted">' + esc(h.want) + '</td>' +
+      '<td class="mono" style="color:var(--gold)">' + esc(h.commit) + '</td>' +
+      '<td>' + (h.st==='ok' ? '<span class="badge ok">已承诺</span>' : '<span class="badge warn">建议改期</span>') + '</td>' +
+    '</tr>';
+  }).join('');
+}
+function runAtp(){
+  var cust = $('#atpCustomer').value.trim() || '未填写客户';
+  var prodKey = $('#atpProduct').value;
+  var prod = PRODUCTS[prodKey];
+  var qty = Math.max(1, parseInt($('#atpQty').value, 10) || 0);
+  var due = $('#atpDue').value || '2026-06-28';
+  var level = $('#atpLevel').value.charAt(0);
+  if(qty <= 0){ toast('请输入有效数量', 'warn'); return; }
+  $('#atpResult').innerHTML = '<div class="row" style="color:var(--gold)">⏳ 排产中枢正在联合校验 齐套 / 产能 / 批处理窗口…</div>';
+  addLog('交期应答中心：' + cust + ' ' + prod.name + ' ×' + qty + ' 询单，开始 ATP 计算', 'c');
+  setTimeout(function(){
+    var capDays = Math.ceil(qty / prod.cap);
+    var backlog = 1 + (qty % 3);
+    var lead = backlog + capDays;
+    var commit = addCalDays('2026-06-18', lead);
+    var feasible = due >= commit;
+    var isEM = prodKey.indexOf('EM') === 0;
+    var gapMat = isEM ? '钕铁硼磁钢 N42SH · 缺口 2,600 件 · 采购承诺 6-22 到货' : '漆包铜线 QZ-2/155 · 缺口 800 kg · 采购承诺 6-21 到货';
+    var kitHtml = '<div style="display:flex;gap:8px;align-items:center;padding:7px 10px;background:var(--panel2);border:1px solid var(--line);border-radius:8px">' +
+      '<span class="badge ' + (isEM ? 'warn' : 'warn') + '">四维齐套 7/8</span>' +
+      '<span class="mini" style="flex:1">' + esc(gapMat) + '</span></div>';
+    var resHtml =
+      '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px">' +
+        '<div class="big gd" style="flex:1;min-width:150px"><div class="lb">' + (feasible ? '可承诺交期' : '建议承诺交期') + '</div><div class="vv" style="font-size:22px">' + commit + '</div><div class="ft">' + (feasible ? '期望交期可满足 ✓' : '期望交期 ' + due + ' 无法满足') + '</div></div>' +
+        '<div class="big gr" style="flex:1;min-width:130px"><div class="lb">产能窗口</div><div class="vv" style="font-size:20px">' + lead + '<small> 工作日</small></div><div class="ft">需求 ' + capDays + ' 天 + 积压 ' + backlog + ' 天</div></div>' +
+        '<div class="big vi" style="flex:1;min-width:130px"><div class="lb">置信度</div><div class="vv" style="font-size:20px">96<small>%</small></div><div class="ft">含批处理窗口校验</div></div>' +
+      '</div>' + kitHtml +
+      '<div class="mini" style="margin-top:8px">瓶颈环节：' + (isEM ? '磁钢齐套（6-22 到货）' : '铜线齐套（6-21 到货）') + ' · 浸漆固化窗口 +8h 已计入 · 客户等级 ' + level + ' 优先级加权 ×' + (level==='S'?'2.0':level==='A'?'1.5':'1.0') + '</div>' +
+      '<div class="row" style="margin-top:12px">' +
+        '<button class="btn green" id="btnAtpCommit">✓ 确认答复客户</button>' +
+        '<button class="btn sm" id="btnAtpAlt">查看备选方案</button>' +
+        '<button class="btn sm" id="btnAtpHold">存为待跟踪</button>' +
+      '</div>';
+    $('#atpResult').innerHTML = resHtml;
+    $('#btnAtpCommit').addEventListener('click', function(){
+      var now = new Date();
+      function p(n){ return n<10?'0'+n:String(n); }
+      var t = p(now.getHours())+':'+p(now.getMinutes());
+      ATP_HISTORY.unshift({time:t, customer:cust, product:prodKey, qty:qty, want:due, commit:commit, st:feasible?'ok':'warn'});
+      renderAtpHistory();
+      toast('已答复客户：承诺交期 ' + commit, 'ok');
+      addLog('交期应答中心：' + cust + ' 询单已答复，承诺交期 ' + commit + '（置信度 96%）', 'g');
+    });
+    $('#btnAtpAlt').addEventListener('click', function(){
+      toast('备选方案：拆批交付（首 ' + Math.ceil(qty/2) + ' 台 ' + addCalDays('2026-06-18', backlog + Math.ceil(capDays/2)) + '）或替代牌号磁钢', 'warn');
+      addLog('交期应答中心：生成备选方案（拆批 / 替代料）', 'y');
+    });
+    $('#btnAtpHold').addEventListener('click', function(){
+      toast('询单已存为待跟踪，物料到货后自动重算', 'ok');
+      addLog('交期应答中心：询单存为待跟踪，触发物料到货事件自动重算', 'c');
+    });
+    addLog('交期应答中心：ATP 计算完成（' + (0.8 + (qty%7)/10).toFixed(1) + 's）· 承诺交期 ' + commit, 'g');
+  }, 800);
+}
+
+/* ============================ 主计划层 ============================ */
+function masterOrders(){
+  return ORDERS.filter(function(o){ return o.stage === '主计划'; });
+}
+function renderMasterOrders(){
+  var rows = masterOrders();
+  $('#masterOrderList').innerHTML = rows.map(function(o){
+    var sel = selectedMasterOrder && selectedMasterOrder.id === o.id ? 'sel' : '';
+    return '<tr class="row-h ' + sel + '" data-so="' + o.id + '">' +
+      '<td class="mono">' + esc(o.id) + '</td>' +
+      '<td>' + esc(o.customer) + '</td>' +
+      '<td>' + lvBadge(o.level) + '</td>' +
+      '<td class="mono">' + esc(o.product) + '</td>' +
+      '<td class="mono">' + o.qty + '</td>' +
+      '<td class="mono">' + esc(o.due) + '</td>' +
+      '<td>' + (o.gap ? '<span class="badge warn">缺口</span>' : '<span class="badge ok">齐套</span>') + '</td>' +
+    '</tr>';
+  }).join('');
+  $$('#masterOrderList tr').forEach(function(tr){
+    tr.addEventListener('click', function(){ selectMasterOrder(tr.getAttribute('data-so')); });
+  });
+  updateBadges();
+}
+function renderMoTable(){
+  $('#moTable').innerHTML = MO_LIST.map(function(m){
+    return '<tr>' +
+      '<td class="mono">' + esc(m.mo) + '</td>' +
+      '<td class="mono">' + esc(m.so) + '</td>' +
+      '<td class="mono">' + esc(m.product) + '</td>' +
+      '<td class="mono">' + m.qty + '</td>' +
+      '<td><span class="badge ' + (m.prio==='P0'?'bad':'gd') + '">' + m.prio + '</span></td>' +
+      '<td class="mono">' + esc(m.due) + '</td>' +
+      '<td class="mono muted">' + esc(m.when) + '</td>' +
+    '</tr>';
+  }).join('');
+}
+function selectMasterOrder(so){
+  selectedMasterOrder = ORDERS.filter(function(o){ return o.id === so; })[0];
+  renderMasterOrders();
+  $('#masterCurLabel').textContent = '当前订单：' + selectedMasterOrder.id + ' · ' + selectedMasterOrder.customer + ' · ' + selectedMasterOrder.product;
+  runMasterDecision();
+}
+function runMasterDecision(){
+  if(!selectedMasterOrder) return;
+  var o = selectedMasterOrder;
+  var isEM = o.product.indexOf('EM') === 0;
+  var lines = [
+    {n:'硅钢片 50W470', avail:42000, need:8000 + o.qty*2, ok:true},
+    {n:isEM ? '钕铁硼磁钢 N42SH' : '漆包铜线 QZ-2/155', avail:isEM ? 11400 : 6200, need:isEM ? 10000 + o.qty : 5200 + Math.ceil(o.qty*0.6), ok:!o.gap},
+    {n:'轴承 6305ZZ', avail:12200, need:o.qty*2 + 4000, ok:true},
+    {n:'机壳铸件', avail:3000, need:o.qty + 800, ok:true},
+    {n:'绝缘浸渍漆 VPI-180', avail:1000, need:900, ok:true}
+  ];
+  var kitHtml = lines.map(function(l){
+    var availSum = l.avail;
+    return '<tr><td>' + esc(l.n) + '</td>' +
+      '<td class="mono">' + l.need + '</td>' +
+      '<td class="mono">' + availSum + '</td>' +
+      '<td>' + (l.ok ? '<span class="badge ok">齐套</span>' : '<span class="badge bad">缺口</span>') + '</td></tr>';
+  }).join('');
+  var prio = o.level === 'S' ? 'P0' : o.level === 'A' ? 'P1' : 'P2';
+  var due = o.due;
+  var feasible = !o.gap;
+  $('#masterResult').innerHTML =
+    '<div class="row" style="margin-bottom:10px;gap:8px">' +
+      '<span class="badge gd">客户等级 ' + o.level + '</span>' +
+      '<span class="badge ' + (prio==='P0'?'bad':prio==='P1'?'gd':'idle') + '">建议优先级 ' + prio + '</span>' +
+      '<span class="sp"></span><span class="mini">交期 ' + esc(due) + '</span>' +
+    '</div>' +
+    '<table class="t" style="margin-bottom:10px"><thead><tr><th>物料（四维合计）</th><th>需求</th><th>可用</th><th>齐套</th></tr></thead><tbody>' + kitHtml + '</tbody></table>' +
+    '<div class="row" style="padding:8px 10px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;margin-bottom:10px">' +
+      '<span class="badge vi">ATP</span>' +
+      '<span style="color:var(--ink2)">可承诺交期 <b style="color:var(--gold)">' + (feasible ? esc(due) : '2026-07-06') + '</b></span>' +
+      '<span class="sp"></span><span class="mini">置信度 96%</span>' +
+    '</div>' +
+    '<div class="row">' +
+      '<button class="btn primary" id="btnGenMo">🏭 生成生产工单</button>' +
+      (o.gap ? '<button class="btn sm" id="btnKitWait">等待物料到货后生成</button>' : '') +
+    '</div>';
+  $('#btnGenMo').addEventListener('click', function(){
+    var mo = 'MO-20260618-00' + (31 + MO_LIST.length);
+    MO_LIST.unshift({mo:mo, so:o.id, product:o.product, qty:o.qty, prio:prio, due:o.due, when:'刚刚'});
+    renderMoTable();
+    o.stage = '作业计划'; o.prog = 25;
+    toast('生产工单 ' + mo + ' 已生成并流转至作业计划层', 'ok');
+    addLog('主计划层：' + o.id + ' 四维齐套校验通过，生成生产工单 ' + mo + '（优先级 ' + prio + '）', 'g');
+    selectedMasterOrder = null;
+    renderMasterOrders();
+    $('#masterCurLabel').textContent = '尚未选择订单';
+    $('#masterResult').innerHTML = '<div class="center" style="height:140px;color:var(--green)">工单 ' + mo + ' 已生成，进入作业计划层排队。</div>';
+  });
+  if(o.gap){
+    $('#btnKitWait').addEventListener('click', function(){
+      toast('已挂起：等待 ' + (isEM ? '磁钢 6-22' : '铜线 6-21') + ' 到货后自动生成工单', 'warn');
+      addLog('主计划层：' + o.id + ' 因物料缺口挂起，触发到货事件后自动生成工单', 'y');
+    });
+  }
+}
+
+/* ============================ 作业计划层 ============================ */
+function timeToMin(t){ var p = t.split(':'); return parseInt(p[0],10)*60 + parseInt(p[1],10); }
+function renderGantt(){
+  var start = 480, end = 1200; // 08:00 - 20:00
+  var span = end - start;
+  var ticks = '';
+  for(var t=start; t<=end; t+=120){
+    var hh = Math.floor(t/60);
+    var lx = ((t-start)/span)*100;
+    ticks += '<span class="tick" style="left:' + lx + '%">' + hh + ':00</span>';
+  }
+  var rows = {};
+  SCHEDULE.forEach(function(j){ (rows[j.m] = rows[j.m] || []).push(j); });
+  var order = ['冲压A','冲压B','CNC-1','CNC-2','绕线1','绕线2','总装线1','总装线2','浸漆罐1','浸漆罐2','喷粉线'];
+  var html = '<div class="gantt-inner">' +
+    '<div class="gantt-row"><div class="mach"></div><div class="gantt-lane gantt-axis" style="position:relative">' + ticks + '</div></div>';
+  order.forEach(function(m){
+    var jobs = rows[m] || [];
+    var bars = jobs.map(function(j){
+      var s = timeToMin(j.s), e = timeToMin(j.e);
+      var lx = ((s-start)/span)*100, w = ((e-s)/span)*100;
+      var label = j.wo + ' · ' + j.p;
+      return '<div class="gbar ' + j.c + '" style="left:' + lx + '%;width:' + w + '%" title="' + esc(label) + ' ' + j.s + '-' + j.e + '">' + esc(label) + '</div>';
+    }).join('');
+    html += '<div class="gantt-row"><div class="mach mono">' + m + '</div><div class="gantt-lane" style="position:relative">' + bars + '</div></div>';
+  });
+  var nowMin = 9*60 + 32;
+  var nx = ((nowMin-start)/span)*100;
+  html += '<div class="gantt-now" style="left:' + nx + '%"></div></div>';
+  $('#ganttWrap').innerHTML = html;
+}
+function renderBatches(){
+  $('#batchPanel').innerHTML = BATCHES.map(function(b){
+    return '<div style="background:var(--panel2);border:1px solid ' + (b.st==='warn' ? 'rgba(245,158,11,.45)' : 'var(--line)') + ';border-radius:10px;padding:11px 12px;margin-bottom:10px">' +
+      '<div class="row"><b>' + esc(b.tank) + '</b><span class="sp"></span><span class="badge ' + (b.st==='warn'?'warn':'ok') + '">' + (b.st==='warn'?'待凑批':'运行中') + '</span></div>' +
+      '<div class="mini" style="margin-top:4px">' + esc(b.batch) + '</div>' +
+      '<div class="row" style="margin-top:8px;align-items:center"><div class="pbar" style="flex:1"><i class="' + (b.st==='warn'?'a':'g') + '" style="width:' + b.prog + '%"></i></div><span class="mini" style="margin-left:8px">' + b.prog + '%</span></div>' +
+      '<div class="mini" style="margin-top:6px">' + esc(b.left) + ' · ' + esc(b.note) + '</div>' +
+    '</div>';
+  }).join('') +
+  '<div class="mini" style="padding:9px 11px;background:rgba(245,184,65,.06);border:1px dashed var(--line2);border-radius:9px;line-height:1.9">' +
+    '<b style="color:var(--gold)">凑批规则</b>：浸漆 同型号凑满 200 台开罐 · 最长等待 2h；喷粉 同色系凑满 300 台开炉 · 换色成本 ¥1,200/次计入排程目标。' +
+  '</div>';
+}
+
+/* ============================ 四维齐套监控 ============================ */
+function renderMaterials(){
+  $('#materialTable').innerHTML = MATERIALS.map(function(m){
+    var avail = m.inv + m.transit + m.wip + m.po;
+    var pct = Math.min(100, Math.round(avail / m.demand * 100));
+    return '<tr class="row-h">' +
+      '<td class="mono">' + esc(m.code) + ' <b>' + esc(m.name) + '</b></td>' +
+      '<td class="mono">' + m.demand.toLocaleString() + ' ' + esc(m.unit) + '</td>' +
+      '<td class="mono">' + m.inv.toLocaleString() + '</td>' +
+      '<td class="mono">' + m.transit.toLocaleString() + '</td>' +
+      '<td class="mono">' + m.wip.toLocaleString() + '</td>' +
+      '<td class="mono">' + m.po.toLocaleString() + '</td>' +
+      '<td class="mono" style="color:var(--gold)"><b>' + avail.toLocaleString() + '</b></td>' +
+      '<td style="min-width:100px"><div class="row" style="gap:6px"><div class="pbar" style="flex:1"><i class="' + (m.kit?'g':'a') + '" style="width:' + pct + '%"></i></div><span class="mini">' + (m.kit?'齐套':'缺口') + '</span></div></td>' +
+      '<td class="mono muted">' + (m.eta ? '采购承诺 ' + esc(m.eta) : '—') + '</td>' +
+    '</tr>';
+  }).join('');
+  $('#gapTable').innerHTML = GAPS.map(function(g){
+    return '<tr>' +
+      '<td class="mono"><b>' + esc(g.mat) + '</b></td>' +
+      '<td class="mono" style="color:var(--red)">' + esc(g.gap) + '</td>' +
+      '<td class="mono">' + esc(g.orders) + '</td>' +
+      '<td class="mono">' + esc(g.eta) + '</td>' +
+      '<td style="max-width:240px">' + esc(g.advice) + '</td>' +
+      '<td><button class="btn sm primary" data-gap="' + g.mat + '">联动采购</button></td>' +
+    '</tr>';
+  }).join('');
+  $$('#gapTable [data-gap]').forEach(function(b){
+    b.addEventListener('click', function(){
+      toast('已推送缺口至采购部：' + b.getAttribute('data-gap') + '（采购承诺在途）', 'ok');
+      addLog('四维齐套：推送缺口「' + b.getAttribute('data-gap') + '」至采购部并锁定在途批次', 'y');
+    });
+  });
+}
+
+/* ============================ 车间执行看板 ============================ */
+function renderWorkshops(){
+  $('#wsCards').innerHTML = WORKSHOPS.map(function(w){
+    return '<div class="ws-card ' + (w.st==='warn'?'warn':'') + '">' +
+      '<div class="hd"><span class="ico">' + w.ico + '</span><span class="nm">' + esc(w.nm) + '</span>' +
+      '<span class="st">' + (w.st==='warn' ? '<span class="badge bad">1 故障</span>' : '<span class="badge ok">运行中</span>') + '</span></div>' +
+      '<div class="lines">' + esc(w.lines) + '</div>' +
+      '<div class="metric">' +
+        '<div>在制批次<b>' + w.wip + '</b></div>' +
+        '<div>设备<b>' + esc(w.mach) + '</b></div>' +
+      '</div>' +
+      (w.note ? '<div class="mini" style="margin-top:6px;color:var(--red)">⚠ ' + esc(w.note) + '</div>' : '') +
+    '</div>';
+  }).join('');
+}
+function renderMes(){
+  $('#mesTable').innerHTML = MES_REPORTS.map(function(r){
+    return '<tr>' +
+      '<td class="mono muted">' + esc(r.time) + '</td>' +
+      '<td>' + esc(r.line) + '</td>' +
+      '<td class="mono">' + esc(r.wo) + '</td>' +
+      '<td>' + esc(r.op) + '</td>' +
+      '<td class="mono">' + r.qty.toLocaleString() + '</td>' +
+      '<td>' + (r.st==='ok' ? stBadge('ok') : r.st==='batch' ? stBadge('batch') : stBadge('warn')) + (r.note ? ' <span class="mini">' + esc(r.note) + '</span>' : '') + '</td>' +
+    '</tr>';
+  }).join('');
+}
+var EVENT_OPTIONS = {
+  rush: ['SO-20260617-116 · 特斯拉 EM-180 ×1800', 'SO-20260618-119 · 特斯拉 EM-240 ×1500'],
+  change: ['SO-20260616-113 · 数量 3000→2600', 'SO-20260618-118 · 交期提前 2 天'],
+  fault: ['总装线 2 · 主轴故障', '冲压A · 模具备件更换', 'CNC-3 · 伺服报警']
+};
+function renderEventSelect(){
+  var type = $('#eventType').value;
+  $('#eventObj').innerHTML = EVENT_OPTIONS[type].map(function(o){
+    return '<option>' + o + '</option>';
+  }).join('');
+}
+function runEvent(){
+  var type = $('#eventType').value;
+  var obj = $('#eventObj').value;
+  $('#eventResult').innerHTML = '<div class="row" style="color:var(--gold)">⏳ 排产中枢正在动态重排受影响环节…</div>';
+  var typeName = {rush:'插单', change:'改单', fault:'设备故障'}[type];
+  addLog('车间执行：' + typeName + '事件触发（' + obj + '），开始动态重排', 'y');
+  setTimeout(function(){
+    var impacted = type === 'fault' ?
+      [['总装线2','SO-...112 总装','顺延 50 分钟'], ['浸漆罐1','SO-...113 浸漆','顺延 40 分钟'], ['绕线2','SO-...112 绕线','顺延 20 分钟']] :
+      type === 'change' ?
+      [['冲压A','SO-...111 冲片','顺延 35 分钟'], ['总装线1','SO-...110 总装','顺延 25 分钟']] :
+      [['冲压B','SO-...115 冲片','顺延 45 分钟'], ['总装线2','SO-...112 总装','顺延 30 分钟'], ['喷粉线','SO-...115 喷粉','顺延 25 分钟']];
+    var impactHtml = impacted.map(function(it){
+      return '<div style="display:flex;gap:8px;align-items:center;padding:7px 10px;background:var(--panel2);border:1px solid var(--line);border-radius:8px">' +
+        '<span class="badge vi">' + esc(it[0]) + '</span>' +
+        '<span class="mono" style="color:var(--ink2)">' + esc(it[1]) + '</span>' +
+        '<span class="sp"></span><span class="badge warn">' + esc(it[2]) + '</span></div>';
+    }).join('');
+    $('#eventResult').innerHTML =
+      '<div style="color:var(--green);margin-bottom:8px">✓ 动态重排完成（耗时 ' + (4 + impacted.length) + ' 分钟）· 新作业计划已下发车间</div>' +
+      '<div class="mini" style="margin-bottom:6px">影响范围：' + impacted.length + ' 个工单顺延 · 其余排程不受影响 · 计划达成率 88% 保持</div>' + impactHtml +
+      '<button class="btn sm" style="margin-top:8px" id="btnEventPush">📲 推送新计划至班组</button>';
+    $('#btnEventPush').addEventListener('click', function(){
+      toast('新作业计划已推送至 4 个车间班组', 'ok');
+      addLog('车间执行：新作业计划已推送班组，顺延信息同步到位', 'g');
+    });
+    toast(typeName + '动态重排完成', 'ok');
+    addLog('排产中枢：' + typeName + '（' + obj + '）动态重排完成，' + impacted.length + ' 个工单顺延', 'g');
+    renderGantt();
+  }, 900);
+}
+
+/* ============================ 排产规则库 ============================ */
+function renderRules(){
+  $('#rulesList').innerHTML = RULES.map(function(r, i){
+    return '<div style="display:flex;align-items:center;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 13px">' +
+      '<div style="flex:1">' +
+        '<div style="font-weight:650">' + esc(r.nm) + '</div>' +
+        '<div class="mini">' + esc(r.d) + '</div>' +
+      '</div>' +
+      '<span class="badge ' + (r.on ? 'ok' : 'idle') + '">' + (r.on ? '已启用' : '已停用') + '</span>' +
+      '<div class="sw ' + (r.on ? 'on' : '') + '" data-rule="' + i + '"></div>' +
+    '</div>';
+  }).join('');
+  $$('#rulesList .sw').forEach(function(s){
+    s.addEventListener('click', function(){
+      var i = parseInt(s.getAttribute('data-rule'), 10);
+      RULES[i].on = !RULES[i].on;
+      renderRules();
+      toast('规则「' + RULES[i].nm + '」已' + (RULES[i].on ? '启用' : '停用'), RULES[i].on ? 'ok' : 'warn');
+      addLog('规则库：' + RULES[i].nm + ' → ' + (RULES[i].on ? '启用' : '停用'), RULES[i].on ? 'c' : 'y');
+    });
+  });
+  var on = RULES.filter(function(r){ return r.on; }).length;
+  $('#ruleOnCount').textContent = on;
+}
+
+/* ============================ 系统运行台 ============================ */
+var ENGINES = [
+  {nm:'主计划引擎', c:'#A78BFA', desc:'回答「能不能交、交期多久」', hb:'186 次/日', tp:'4 单/日', lt:'2.4 秒', sub:'四维齐套校验 + ATP 计算 + 优先级 + 工单生成'},
+  {nm:'作业计划引擎', c:'#F5B841', desc:'回答「怎么排、排到哪台」', hb:'3,842 次/日', tp:'38 条/日', lt:'15 分钟/轮', sub:'分钟级排程 + 浸漆喷粉凑批 + 车间下发'},
+  {nm:'滚动优化引擎', c:'#34D399', desc:'回答「变了怎么办」', hb:'9,862 次/日', tp:'实时流', lt:'15 分钟/轮', sub:'MES 报工回传 + 插单/改单/故障动态重排'}
+];
+function renderEngines(){
+  $('#agentCards').innerHTML = ENGINES.map(function(a){
+    return '<div class="agent-card" style="--c:' + a.c + '">' +
+      '<div class="hd"><span class="dot" style="--c:' + a.c + '"></span><span class="nm">' + esc(a.nm) + '</span><span class="st">● 在线</span></div>' +
+      '<div class="sub">' + esc(a.desc) + ' · ' + esc(a.sub) + '</div>' +
+      '<div class="metric">' +
+        '<div>今日调用<b>' + esc(a.hb) + '</b></div>' +
+        '<div>处理吞吐<b>' + esc(a.tp) + '</b></div>' +
+        '<div>平均耗时<b>' + esc(a.lt) + '</b></div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+/* ============================ 自动运行 ============================ */
+var livePool = [
+  ['MES 报工回传：总装线1 完成 120 台（SO-20260616-113）', 'g'],
+  ['排产中枢：滚动优化窗口执行完成，计划达成率 88%', 'v'],
+  ['主计划引擎：ERP 新订单 SO-20260618-119 同步，进入四维齐套校验', 'c'],
+  ['四维齐套：磁钢缺口收窄，采购承诺 6-22 到货 6,000 件', 'c'],
+  ['浸漆罐1：凑批 186/200，剩余 14 台待凑', 'y'],
+  ['作业计划引擎：总装线2 故障，已局部重排 3 张工单', 'r'],
+  ['交期应答：ABB SM-110 询单，ATP 计算 0.8s，承诺交期 07-08', 'c'],
+  ['规则引擎：7 条排产规则运行正常，标准化程度 99%', 'g']
+];
+var poolIdx = 0;
+function autoLoop(manual){
+  if(!autoRunning && !manual) return;
+  var item = livePool[poolIdx % livePool.length]; poolIdx++;
+  addLog(item[0], item[1]);
+  addOverviewLog(item[0], item[1]);
+}
+function runRound(manual){
+  addLog('手动触发一轮自动调度…', 'c');
+  autoLoop(true); autoLoop(true); autoLoop(true);
+  toast('已执行一轮自动调度', 'ok');
+}
+
+/* ============================ MCP ============================ */
+var MCP_TOOLS = [
+  {
+    name:'master_plan_generate',
+    desc:'主计划生成：四维齐套校验 + ATP + 优先级 → 生产工单',
+    params:{ order_id:'string 必填 · ERP 订单号，如 SO-20260618-119', auto_confirm:'boolean 可选 · 默认 false' },
+    mock:function(){ return {
+      order_id:'SO-20260618-119', generated_at:'2026-06-18T09:32:00+08:00', elapsed_s:2.1,
+      material_kit:{ checked:8, ready:7, gap:['钕铁硼磁钢 N42SH 缺口 2,600 件（采购承诺 2026-06-22 到货）'] },
+      atp:{ committed_date:'2026-07-06', confidence:0.96, capacity_days:15 },
+      priority:{ level:'S', suggested:'P0', weight:2.0 },
+      work_order_created:'MO-20260618-0032', status:'流转至作业计划层' } }
+  },
+  {
+    name:'material_kit_check',
+    desc:'四维齐套校验：在库 / 在途 / 在制 / 采购承诺 四维合计比对需求',
+    params:{ order_id:'string 可选', material_code:'string 可选', date:'string 可选 · 默认今日' },
+    mock:function(){ return {
+      checked_at:'2026-06-18T09:33:00+08:00', overall_kit_rate:0.87,
+      materials:[
+        { code:'MT-002', name:'漆包铜线 QZ-2/155', demand_kg:5200, inv:2400, transit:1200, wip:600, po:2000, ready:false, eta:'2026-06-21' },
+        { code:'MT-005', name:'钕铁硼磁钢 N42SH', demand:10000, inv:1800, transit:3600, wip:0, po:6000, ready:false, eta:'2026-06-22' },
+        { code:'MT-001', name:'硅钢片 50W470', demand_kg:30000, inv:12000, transit:8000, wip:2000, po:20000, ready:true }
+      ],
+      gap_summary:'2 类物料缺口 · 影响 2 张主计划订单' } }
+  },
+  {
+    name:'atp_query',
+    desc:'可承诺交期：联合校验齐套、车间产能与浸漆/喷粉批处理窗口',
+    params:{ product_code:'string 必填 · 如 EM-240', qty:'number 必填', requested_date:'string 可选', customer_level:'string 可选 · S|A|B' },
+    mock:function(){ return {
+      product:'EM-240 新能源驱动电机', qty:1200, requested:'2026-06-28',
+      atp:{ committed:'2026-06-28', feasible:true, confidence:0.96,
+        capacity_days:30, backlog_days:3, total_workdays:33 },
+      bottleneck:'浸漆固化窗口 +8h', kit:'7/8（磁钢 6-22 到货）',
+      alternatives:['拆批：首 600 台 2026-06-25','替代牌号磁钢：6-20 可齐'] } }
+  },
+  {
+    name:'order_priority_set',
+    desc:'订单优先级：按客户等级与交期紧度自动排序',
+    params:{ order_id:'string 可选', customer_level:'string 可选 · S|A|B', weight:'number 可选 · 默认 S=2.0' },
+    mock:function(){ return {
+      order_id:'SO-20260617-116', customer:'特斯拉', level:'S', weight:2.0,
+      suggested_priority:'P0', reason:'S 级客户 + 交期紧度 17 天 + 齐套缺口',
+      queue_position:'主计划队列第 1 位' } }
+  },
+  {
+    name:'job_plan_generate',
+    desc:'作业计划生成：设备 / 分钟级排程，含换型时间与批处理凑批',
+    params:{ date:'string 必填 · YYYY-MM-DD', workshops:'array 可选 · 四大车间', horizon:'string 可选 · day|week' },
+    mock:function(){ return {
+      date:'2026-06-18', generated_at:'2026-06-18T09:34:00+08:00', jobs:38, dispatched:26,
+      granularity:'分钟级', workshops:['冲压','机加工','电工','装配'],
+      gantt:[
+        { line:'冲压A', order:'SO-20260616-113', op:'冲片', start:'08:00', end:'11:30' },
+        { line:'总装线1', order:'SO-20260616-113', op:'总装', start:'14:10', end:'17:30' },
+        { line:'浸漆罐1', order:'SO-20260616-113', op:'浸漆', start:'17:40', end:'20:00', note:'凑批 186/200' }
+      ] } }
+  },
+  {
+    name:'batch_consolidate',
+    desc:'浸漆 / 喷粉凑批：按凑批规则计算开罐 / 开炉时机',
+    params:{ tank_id:'string 可选 · 浸漆罐1|浸漆罐2|喷粉线', model:'string 可选', force_open:'boolean 可选' },
+    mock:function(){ return {
+      tanks:[
+        { tank:'浸漆罐1', model:'EM-240', current:186, target:200, gap:14, est_open:'14:10', status:'waiting' },
+        { tank:'浸漆罐2', model:'SO-20260614-107', current:200, target:200, status:'curing', remain_h:5.2 },
+        { tank:'喷粉线', color:'RAL-7035 灰', current:262, target:300, gap:38, est_open:'11:30', status:'waiting' }
+      ],
+      rules:{ varnish:'同型号凑满 200 台 · 最长等待 2h', powder:'同色系凑满 300 台 · 换色成本 ¥1,200/次' } } }
+  },
+  {
+    name:'rolling_reschedule',
+    desc:'滚动重排：插单 / 改单 / 设备故障 动态响应并局部重排',
+    params:{ event:'string 必填 · rush|change|fault', object:'string 必填 · 订单号或产线', protect_shipped:'boolean 可选' },
+    mock:function(){ return {
+      event:'fault', object:'总装线2 主轴故障', rescheduled_at:'2026-06-18T09:35:00+08:00',
+      impacted_jobs:3,
+      impact:[
+        { line:'总装线2', order:'SO-20260616-112', shift:'+50min' },
+        { line:'浸漆罐1', order:'SO-20260616-113', shift:'+40min' },
+        { line:'绕线2', order:'SO-20260616-112', shift:'+20min' }
+      ],
+      new_plan_pushed:true, plan_rate_kept:0.88 } }
+  },
+  {
+    name:'mes_report_sync',
+    desc:'MES 报工同步：报工实时回传，触发滚动优化',
+    params:{ since:'string 可选 · 时间戳', line:'string 可选', mode:'string 可选 · realtime|batch' },
+    mock:function(){ return {
+      synced_at:'2026-06-18T09:36:00+08:00', today_reports:1284, mode:'realtime',
+      latest:[
+        { line:'总装线1', order:'SO-20260616-113', op:'总装', qty:120, at:'09:38' },
+        { line:'绕线2', order:'SO-20260616-112', op:'嵌线', qty:90, at:'09:31' },
+        { line:'浸漆罐2', order:'SO-20260614-107', op:'浸漆', qty:200, at:'09:05', note:'固化中' }
+      ],
+      trigger:'已触发滚动优化引擎 · 15 分钟内更新作业计划' } }
+  },
+  {
+    name:'rule_engine_config',
+    desc:'规则引擎配置：查询 / 启停排产规则（凑批、换型、优先级等）',
+    params:{ rule_id:'string 可选', enable:'boolean 可选', version:'string 可选' },
+    mock:function(){ return {
+      version:'v3.2', rules_total:7, rules_enabled:7, standardization:0.99,
+      rules:[
+        { id:'R01', name:'订单优先级规则', on:true },
+        { id:'R03', name:'浸漆凑批规则', on:true, params:{ batch:200, max_wait_h:2 } },
+        { id:'R06', name:'设备故障排除规则', on:true }
+      ],
+      note:'集团标准规则集 · 可复制至集团其他工厂' } }
+  }
+];
+function jsonPretty(o){
+  var s = esc(JSON.stringify(o, null, 2));
+  s = s.replace(/&quot;([^&]*?)&quot;(\s*:)/g, '<span class="k">"$1"</span>$2');
+  s = s.replace(/:\s*&quot;([^&]*?)&quot;/g, ': <span class="b">"$1"</span>');
+  s = s.replace(/:\s*(-?\d+\.?\d*)/g, ': <span class="n">$1</span>');
+  s = s.replace(/:\s*(true|false|null)/g, ': <span class="n">$1</span>');
+  return s;
+}
+function renderMCP(){
+  var html = '<div class="mcp-p" style="margin-bottom:10px">' +
+    'MCP Server：<code>motor-scheduling-hub-mcp</code> · 传输：<code>stdio</code> · 8 tools<br>' +
+    '权限：<code>ERP 只读</code>（订单/物料/采购承诺）· <code>MES 报工只读</code> · 排产中枢写操作</div>';
+  html += MCP_TOOLS.map(function(t, i){
+    var paramsHtml = Object.keys(t.params).map(function(k){
+      return '<div><code>' + esc(k) + '</code> — ' + esc(t.params[k]) + '</div>';
+    }).join('');
+    return '<div class="mcp-tool" data-i="' + i + '">' +
+      '<div class="th"><span class="ar">▶</span><span class="nm">' + esc(t.name) + '</span></div>' +
+      '<div style="padding:0 11px 9px;font-size:11.5px;color:var(--ink2)">' + esc(t.desc) + '</div>' +
+      '<div class="tb">' +
+        '<div class="mcp-sec">参数 (parameters)</div><div class="mcp-p">' + paramsHtml + '</div>' +
+        '<div class="mcp-sec">返回数据</div>' +
+        '<pre class="json">' + jsonPretty(t.mock()) + '</pre>' +
+        '<div style="display:flex;gap:8px;margin-top:9px">' +
+          '<button class="btn primary sm" data-call="' + i + '">调用</button>' +
+          '<button class="btn sm" data-copy="' + i + '">复制返回</button>' +
+        '</div>' +
+        '<div data-res="' + i + '"></div>' +
+      '</div></div>';
+  }).join('');
+  $('#mcpBody').innerHTML = html;
+  $$('.mcp-tool .th').forEach(function(h){
+    h.addEventListener('click', function(){ h.parentNode.classList.toggle('open'); });
+  });
+  $$('[data-call]').forEach(function(b){
+    b.addEventListener('click', function(e){
+      e.stopPropagation();
+      var i = parseInt(b.getAttribute('data-call'), 10);
+      var t = MCP_TOOLS[i];
+      var box = $('[data-res="' + i + '"]', $('#mcpBody'));
+      box.innerHTML = '<div class="mcp-p" style="margin-top:8px;color:var(--gold)">正在调用 <b>' + esc(t.name) + '</b> …</div>';
+      b.disabled = true;
+      setTimeout(function(){
+        var res = t.mock();
+        var keys = Object.keys(res);
+        box.innerHTML = '<div class="mcp-p" style="margin-top:8px;border-color:rgba(52,211,153,.4)">' +
+          '<span style="color:var(--green)"><b>调用成功</b></span> · 耗时 ' + (40 + Math.floor(Math.random() * 460)) + ' ms · 返回 ' + keys.length + ' 个顶层字段</div>' +
+          '<pre class="json" style="margin-top:8px">' + jsonPretty(res) + '</pre>';
+        b.disabled = false;
+        addLog('MCP 工具调用：' + t.name + '（成功）', 'g');
+        toast('MCP 工具 ' + t.name + ' 调用成功', 'ok');
+      }, 520);
+    });
+  });
+  $$('[data-copy]').forEach(function(b){
+    b.addEventListener('click', function(e){
+      e.stopPropagation();
+      var i = parseInt(b.getAttribute('data-copy'), 10);
+      var txt = JSON.stringify(MCP_TOOLS[i].mock(), null, 2);
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){ toast('已复制返回数据', 'ok'); },
+          function(){ toast('复制失败，请手动选择', 'warn'); });
+      } else { toast('当前环境不支持剪贴板，请手动复制', 'warn'); }
+    });
+  });
+}
+
+/* ============================ 事件绑定 ============================ */
+function updateBadges(){
+  var master = masterOrders().length;
+  $('#bdgMaster').textContent = master;
+  $('#bdgMaster').style.display = master ? '' : 'none';
+  var gaps = GAPS.filter(function(g){ return g.st === 'open'; }).length;
+  $('#bdgMaterial').textContent = gaps;
+  $('#bdgMaterial').style.display = gaps ? '' : 'none';
+  $('#bdgExec').textContent = '1';
+}
+function bind(){
+  $$('.nav-item').forEach(function(nb){
+    nb.addEventListener('click', function(){ switchView(nb.getAttribute('data-view')); });
+  });
+
+  $$('[data-range]').forEach(function(b){
+    b.addEventListener('click', function(){
+      $$('[data-range]').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      toast('统计周期切换为：' + b.textContent, 'ok');
+      renderTrend();
+    });
+  });
+  $('#btnRefreshDash').addEventListener('click', function(){
+    renderTrend(); addOverviewLog('生产总览已刷新（实时同步 ERP / MES）', 'c');
+    toast('生产总览已刷新', 'ok');
+  });
+
+  $('#btnAtpCalc').addEventListener('click', runAtp);
+
+  $('#btnMasterSync').addEventListener('click', function(){
+    toast('ERP 订单已同步，暂无新订单', 'ok');
+    addLog('主计划层：ERP 订单池同步完成（OData · 增量）', 'c');
+  });
+
+  $('#btnJobPublish').addEventListener('click', function(){
+    toast('今日作业计划已下发至四大车间（26 张工单）', 'ok');
+    addLog('作业计划层：今日排程锁定下发至 4 个车间，车间从系统接收任务', 'g');
+  });
+  $('#btnRolling').addEventListener('click', function(){
+    addLog('作业计划层：滚动优化一轮完成（吸收 MES 报工与凑批状态）', 'v');
+    toast('滚动优化完成', 'ok');
+    renderGantt(); renderBatches();
+  });
+
+  $('#btnKitRefresh').addEventListener('click', function(){
+    addLog('四维齐套：重新校验 8 类关键物料（在库/在途/在制/采购承诺）', 'c');
+    toast('四维齐套已重新校验：齐套率 87% · 缺口 2 类', 'ok');
+    renderMaterials();
+  });
+  $('#btnKitPush').addEventListener('click', function(){
+    GAPS.forEach(function(g){ addLog('四维齐套：推送缺口「' + g.mat + '」至采购部', 'y'); });
+    toast('已推送 2 条缺口至采购部', 'ok');
+  });
+
+  $('#eventType').addEventListener('change', renderEventSelect);
+  $('#btnEventRun').addEventListener('click', runEvent);
+  $('#btnExecRefresh').addEventListener('click', function(){
+    renderWorkshops(); renderMes();
+    addLog('车间执行：看板已刷新（四大车间 · MES 报工 1,284 次）', 'g');
+    toast('车间执行看板已刷新', 'ok');
+  });
+
+  $('#btnRulesSave').addEventListener('click', function(){
+    var on = RULES.filter(function(r){ return r.on; }).length;
+    addLog('规则库：配置已保存（启用 ' + on + '/7 条）并写入规则引擎', 'c');
+    toast('规则配置已保存，标准化程度 99%', 'ok');
+  });
+  $('#btnRulesReset').addEventListener('click', function(){
+    RULES.forEach(function(r){ r.on = true; });
+    renderRules();
+    toast('已恢复默认规则配置', 'warn');
+    addLog('规则库：恢复默认配置（7 条全部启用）', 'y');
+  });
+
+  $('#btnAutoToggle').addEventListener('click', function(){
+    autoRunning = !autoRunning;
+    $('#btnAutoToggle').textContent = autoRunning ? '⏸ 暂停自动运行' : '▶ 恢复自动运行';
+    $('#autoState').textContent = autoRunning ? '自动运行中' : '已暂停';
+    addLog(autoRunning ? '自动运行已恢复（滚动优化每 15 分钟）' : '自动运行已暂停（切换为手动模式）', autoRunning ? 'g' : 'y');
+    toast(autoRunning ? '自动运行已恢复' : '自动运行已暂停', autoRunning ? 'ok' : 'warn');
+    if(autoRunning) setTimeout(autoLoop, 1200);
+  });
+  $('#btnAutoRun').addEventListener('click', function(){ runRound(true); });
+  $('#btnClearLog').addEventListener('click', function(){
+    $('#console').innerHTML = '';
+    addLog('日志已清空（服务端历史日志保留）', 'c');
+  });
+
+  $('#drawerClose').addEventListener('click', closeDrawer);
+  $('#mask').addEventListener('click', function(e){ if(e.target === $('#mask')) closeDrawer(); });
+
+  $('#mcpBtn').addEventListener('click', function(){ $('#mcpDrawer').classList.toggle('on'); });
+  $('#mcpClose').addEventListener('click', function(){ $('#mcpDrawer').classList.remove('on'); });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){ closeDrawer(); $('#mcpDrawer').classList.remove('on'); }
+  });
+
+  function tick(){
+    var d = new Date();
+    function p(n){ return n<10?'0'+n:String(n); }
+    $('#clockPill').textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+  tick(); setInterval(tick, 1000);
+}
+function closeDrawer(){
+  $('#mask').classList.remove('on');
+  $('#drawer').classList.remove('on');
+}
+
+/* ============================ 启动 ============================ */
+function boot(){
+  bind();
+  renderEffect();
+  renderTrend();
+  renderAtpHistory();
+  renderMasterOrders();
+  renderMoTable();
+  renderGantt();
+  renderBatches();
+  renderMaterials();
+  renderWorkshops();
+  renderMes();
+  renderEventSelect();
+  renderRules();
+  renderEngines();
+  renderMCP();
+
+  addLog('系统启动：加载 12 张 ERP 订单、8 类关键物料四维齐套、四大车间排程', 'c');
+  addLog('ERP 已连接（OData 只读 · 订单/物料/采购承诺）· MES 已连接（报工实时回传）', 'g');
+  addLog('主计划引擎在线：四维齐套 + ATP + 优先级，今日已生成 4 张工单', 'v');
+  addLog('作业计划引擎在线：分钟级排程 38 条，浸漆/喷粉凑批运行中', 'c');
+  addLog('滚动优化引擎在线：MES 报工实时触发，周期 15 分钟', 'g');
+  addOverviewLog('系统启动：主计划 — 作业计划两级排产体系就绪，ERP ⇄ MES 贯通', 'c');
+  addOverviewLog('交期应答中心：特斯拉 EM-240 询单，ATP 承诺交期 06-28（置信度 96%）', 'g');
+  addOverviewLog('作业计划引擎：总装线2 故障，已局部重排 3 张工单', 'r');
+  addOverviewLog('四维齐套：磁钢缺口 2,600 件，采购承诺 6-22 到货', 'y');
+  addOverviewLog('浸漆罐1：凑批 186/200，预计 14:10 开罐', 'y');
+
+  setTimeout(function(){ toast('智能排产中枢已就绪：两级排产运行中 · ERP ⇄ MES 数据贯通', 'ok'); }, 500);
+  setTimeout(autoLoop, 6000);
+  setInterval(autoLoop, 20000);
+}
+boot();
+
+})();
+</script>
+</body>
+</html>

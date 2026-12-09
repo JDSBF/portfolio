@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CASE22 · 跨境电商库存补货 Agent | 东南亚服饰品牌</title>
+<style>
+/* ===== 基础 ===== */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --coral:#FF6B6B; --mango:#FFB703; --sea:#00A6FB; --grass:#80C904;
+  --violet:#7B61FF; --ink:#1F2329; --ink2:#4E5969; --ink3:#86909C;
+  --line:#E5E8EF; --bg:#F6F8FB; --card:#FFFFFF;
+}
+html,body{height:100%}
+body{
+  font-family:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+  background:var(--bg);color:var(--ink);font-size:13px;overflow:hidden;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;font-size:13px;color:inherit}
+input,select,textarea{font-family:inherit;font-size:12.5px}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#C9D2E0;border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:#A9B6C8}
+::-webkit-scrollbar-track{background:transparent}
+
+.app{display:flex;flex-direction:column;height:100vh}
+
+/* ===== 顶栏（飞书风） ===== */
+header{
+  height:56px;flex:0 0 auto;background:#fff;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:13px;padding:0 18px;position:relative;z-index:20;
+}
+.flogo{
+  width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;
+  background:linear-gradient(135deg,var(--sea),var(--grass));box-shadow:0 3px 10px rgba(0,166,251,.32);
+}
+.brand{font-size:15.5px;font-weight:700;letter-spacing:.2px}
+.brand small{display:block;font-size:10.5px;color:var(--ink3);font-weight:400;margin-top:1px}
+.badges{display:flex;gap:6px;margin-left:8px}
+.badge{font-size:10.5px;padding:3px 9px;border-radius:20px;font-weight:600;letter-spacing:.2px}
+.b-coral{background:rgba(255,107,107,.13);color:#D6383D}
+.b-mango{background:rgba(255,183,3,.16);color:#A06A00}
+.b-sea{background:rgba(0,166,251,.13);color:#0077B6}
+.b-grass{background:rgba(128,201,4,.16);color:#4E7A00}
+.b-violet{background:rgba(123,97,255,.13);color:#5B45C9}
+.spacer{flex:1}
+.syncpill{
+  display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--ink2);
+  background:#F2F6FC;border:1px solid var(--line);border-radius:20px;padding:5px 12px;cursor:pointer;transition:.15s;
+}
+.syncpill:hover{border-color:var(--sea)}
+.syncpill .dot{width:7px;height:7px;border-radius:50%;background:var(--grass);box-shadow:0 0 0 3px rgba(128,201,4,.2)}
+.syncpill.off .dot{background:var(--ink3);box-shadow:0 0 0 3px rgba(134,144,156,.15)}
+.syncpill.on .dot{animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(128,201,4,.5)}70%{box-shadow:0 0 0 8px rgba(128,201,4,0)}100%{box-shadow:0 0 0 0 rgba(128,201,4,0)}}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 14px;border-radius:7px;
+  font-size:12.5px;font-weight:600;transition:.15s;white-space:nowrap;
+}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.42;cursor:not-allowed;transform:none}
+.btn.pri{background:linear-gradient(135deg,var(--sea),#3AA0FF);color:#fff;box-shadow:0 3px 10px rgba(0,166,251,.3)}
+.btn.pri:hover:not([disabled]){box-shadow:0 5px 16px rgba(0,166,251,.42)}
+.btn.grass{background:linear-gradient(135deg,var(--grass),#A6DD2A);color:#2F4A00;box-shadow:0 3px 10px rgba(128,201,4,.3)}
+.btn.grass:hover:not([disabled]){box-shadow:0 5px 16px rgba(128,201,4,.42)}
+.btn.coral{background:linear-gradient(135deg,var(--coral),#FF8E72);color:#fff;box-shadow:0 3px 10px rgba(255,107,107,.3)}
+.btn.mango{background:linear-gradient(135deg,var(--mango),#FFD35C);color:#5C3E00;box-shadow:0 3px 10px rgba(255,183,3,.32)}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink2)}
+.btn.ghost:hover{border-color:var(--sea);color:var(--sea);background:#F7FBFF}
+.btn.sm{padding:4px 10px;font-size:11.5px;border-radius:6px}
+
+/* ===== KPI 条 ===== */
+.kpis{flex:0 0 auto;background:#fff;border-bottom:1px solid var(--line);display:flex;padding:0 18px;gap:0;overflow-x:auto}
+.kpi{flex:1;min-width:132px;padding:11px 16px 12px;border-right:1px dashed var(--line)}
+.kpi:last-child{border-right:none}
+.kpi i{font-style:normal;font-size:11px;color:var(--ink3);display:block;letter-spacing:.3px}
+.kpi b{font-size:20px;font-weight:800;font-family:Georgia,serif;letter-spacing:-.3px;display:block;margin-top:2px}
+.kpi em{font-style:normal;font-size:10.5px;color:var(--ink3);margin-left:5px;font-family:inherit;font-weight:400}
+.kpi.k1 b{color:var(--sea)} .kpi.k2 b{color:var(--coral)} .kpi.k3 b{color:var(--mango)}
+.kpi.k4 b{color:var(--grass)} .kpi.k5 b{color:var(--violet)}
+
+/* ===== 主体 ===== */
+.main{flex:1;display:flex;min-height:0;gap:12px;padding:12px}
+
+.col-left{width:302px;flex:0 0 302px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.col-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;min-height:0}
+.col-right{width:392px;flex:0 0 392px;display:flex;flex-direction:column;gap:10px;min-height:0}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:11px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.card-h{
+  flex:0 0 auto;padding:11px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);
+}
+.card-h h3{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:7px}
+.card-h .ico{width:19px;height:19px;border-radius:6px;display:grid;place-items:center;font-size:10px;color:#fff;font-weight:700}
+.ico.sea{background:var(--sea)} .ico.coral{background:var(--coral)} .ico.mango{background:var(--mango);color:#5C3E00}
+.ico.grass{background:var(--grass);color:#2F4A00} .ico.violet{background:var(--violet)}
+.card-h .sub{font-size:10.5px;color:var(--ink3);font-weight:400}
+.card-h .right{margin-left:auto;display:flex;gap:7px;align-items:center}
+.card-b{flex:1;overflow-y:auto;min-height:0}
+
+/* ===== 物流照片 ===== */
+.photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+.photo{
+  position:relative;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;cursor:pointer;
+  background:#fff;transition:.16s;
+}
+.photo:hover{border-color:var(--sea);transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,166,251,.16)}
+.photo.done{border-color:var(--grass);background:#F7FEEC}
+.photo.scanning{border-color:var(--mango)}
+.photo .sv{display:block;width:100%;height:auto;background:#EEF1F5}
+.photo .cap{font-size:9.5px;color:var(--ink3);padding:3px 6px 5px;display:flex;justify-content:space-between;align-items:center}
+.photo .cap b{color:var(--ink2);font-weight:600}
+.photo .maskline{
+  position:absolute;left:0;right:0;height:26px;pointer-events:none;opacity:0;
+  background:linear-gradient(180deg,rgba(255,183,3,0),rgba(255,183,3,.55),rgba(255,183,3,0));
+}
+.photo.scanning .maskline{opacity:1;animation:scan 1s linear infinite}
+@keyframes scan{0%{top:-26px}100%{top:100%}}
+.photo .tick{
+  position:absolute;top:5px;right:5px;width:19px;height:19px;border-radius:50%;background:var(--grass);color:#2F4A00;
+  display:none;place-items:center;font-size:12px;font-weight:800;box-shadow:0 2px 7px rgba(0,0,0,.2);
+}
+.photo.done .tick{display:grid}
+.photo .ocr{
+  position:absolute;left:4px;bottom:22px;right:4px;background:rgba(31,35,41,.9);color:#fff;border-radius:5px;
+  padding:4px 6px;font-size:9px;line-height:1.5;display:none;font-family:Consolas,monospace;
+}
+.photo.done .ocr{display:block}
+
+.updrop{
+  margin:0 10px 10px;border:1.5px dashed #C9D2E0;border-radius:9px;padding:12px;text-align:center;
+  font-size:11.5px;color:var(--ink3);cursor:pointer;transition:.15s;background:#FAFBFD;
+}
+.updrop:hover{border-color:var(--sea);color:var(--sea);background:#F4FAFF}
+.updrop b{color:var(--sea)}
+
+/* ===== 表格 ===== */
+.filterbar{
+  flex:0 0 auto;display:flex;gap:8px;align-items:center;padding:9px 13px;border-bottom:1px solid var(--line);
+  background:#FCFDFE;flex-wrap:wrap;
+}
+.fsel{
+  border:1px solid var(--line);border-radius:7px;padding:5px 9px;background:#fff;color:var(--ink2);
+  font-size:11.5px;outline:none;cursor:pointer;
+}
+.fsel:focus{border-color:var(--sea)}
+.fsearch{
+  flex:1;min-width:120px;border:1px solid var(--line);border-radius:7px;padding:5px 10px;outline:none;background:#fff;
+}
+.fsearch:focus{border-color:var(--sea);box-shadow:0 0 0 3px rgba(0,166,251,.1)}
+.countpill{font-size:11px;color:var(--ink3);white-space:nowrap}
+.countpill b{color:var(--sea)}
+
+.tbl-wrap{flex:1;overflow:auto;min-height:0}
+table.grid{border-collapse:separate;border-spacing:0;width:100%;min-width:1010px;font-size:12px}
+table.grid thead th{
+  position:sticky;top:0;z-index:5;background:#F7F9FC;color:var(--ink2);font-weight:600;font-size:11px;
+  text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);white-space:nowrap;
+}
+table.grid tbody td{padding:7px 9px;border-bottom:1px solid #F0F3F8;white-space:nowrap;vertical-align:middle}
+table.grid tbody tr:hover{background:#F7FBFF}
+table.grid tbody tr.rowflash{animation:rowfl 1.3s ease}
+@keyframes rowfl{0%{background:rgba(0,166,251,.22)}100%{background:transparent}}
+table.grid tbody tr.rownew{animation:rownew 1.6s ease}
+@keyframes rownew{0%{background:rgba(128,201,4,.28)}100%{background:transparent}}
+td.code{font-family:Consolas,monospace;font-size:11px;color:var(--ink2)}
+.chip{
+  display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;
+  color:#fff;white-space:nowrap;
+}
+.szbadge{
+  display:inline-block;min-width:30px;text-align:center;padding:2px 6px;border-radius:5px;font-size:11px;
+  font-weight:700;background:#F2F5FA;color:var(--ink2);border:1px solid var(--line);font-family:Consolas,monospace;
+}
+.num{font-family:Consolas,monospace;text-align:right}
+.st{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px}
+.st.ok{background:rgba(128,201,4,.15);color:#4E7A00}
+.st.warn{background:rgba(255,183,3,.2);color:#8A5B00}
+.st.bad{background:rgba(255,107,107,.16);color:#C42B31}
+.st .d{width:6px;height:6px;border-radius:50%;background:currentColor}
+input.num-in{
+  width:62px;border:1px solid var(--line);border-radius:6px;padding:3px 6px;text-align:right;font-family:Consolas,monospace;
+  outline:none;color:var(--ink);
+}
+input.num-in:focus{border-color:var(--sea)}
+.adcell{display:flex;align-items:center;gap:5px;font-size:11px}
+.addot{width:8px;height:8px;border-radius:2px}
+.adG{background:#4285F4} .adT{background:#000} .adOff{background:#C9D2E0}
+.mini{font-size:10px;padding:2px 6px;border-radius:5px;background:#F2F5FA;border:1px solid var(--line);color:var(--ink2)}
+.mini:hover{border-color:var(--sea);color:var(--sea)}
+.mini.danger:hover{border-color:var(--coral);color:var(--coral)}
+.mini.ok:hover{border-color:var(--grass);color:#4E7A00}
+.newtag{font-size:9px;background:var(--grass);color:#2F4A00;padding:1px 5px;border-radius:4px;font-weight:700;margin-left:4px;animation:blink 1s 3}
+@keyframes blink{50%{opacity:.35}}
+
+/* ===== 右栏 Tabs ===== */
+.tabs{display:flex;flex:0 0 auto;border-bottom:1px solid var(--line);background:#FCFDFE;overflow-x:auto}
+.tab{padding:10px 12px;font-size:12px;color:var(--ink3);border-bottom:2px solid transparent;white-space:nowrap;font-weight:500}
+.tab:hover{color:var(--sea);background:#F6FBFF}
+.tab.on{color:var(--sea);border-bottom-color:var(--sea);font-weight:700;background:#F6FBFF}
+.tabc{flex:1;overflow-y:auto;min-height:0;padding:12px;display:none}
+.tabc.on{display:block}
+
+.sec-t{font-size:11px;color:var(--ink3);letter-spacing:.6px;font-weight:600;margin:2px 0 8px;text-transform:uppercase}
+.formula{
+  background:linear-gradient(135deg,#F4FAFF,#F7FEEC);border:1px solid #D7E9F8;border-radius:9px;padding:11px 12px;
+  font-size:11.5px;line-height:1.85;color:var(--ink2);
+}
+.formula code{font-family:Consolas,monospace;background:#fff;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:11px;color:var(--sea)}
+.formula b{color:var(--ink)}
+
+.stepbox{display:flex;flex-direction:column;gap:8px}
+.step{
+  display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border:1px solid var(--line);border-radius:9px;
+  background:#fff;transition:.2s;
+}
+.step.done{border-color:rgba(128,201,4,.6);background:#FAFEF3}
+.step .no{
+  width:21px;height:21px;border-radius:50%;background:#EDF1F7;color:var(--ink3);display:grid;place-items:center;
+  font-size:11px;font-weight:700;flex:0 0 auto;transition:.2s;
+}
+.step.done .no{background:var(--grass);color:#fff}
+.step .tx{flex:1;font-size:12px;line-height:1.6}
+.step .tx b{display:block;font-size:12.5px;margin-bottom:1px}
+.step .tx em{font-style:normal;color:var(--ink3);font-size:11px}
+.step .ac{flex:0 0 auto}
+
+.plist{display:flex;flex-direction:column;gap:7px}
+.pitem{
+  display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;
+}
+.pitem.hot{border-color:rgba(255,107,107,.5);background:#FFF7F7}
+.pdot{width:9px;height:9px;border-radius:3px;flex:0 0 auto}
+.pitem .info{flex:1;min-width:0}
+.pitem .info b{font-size:12.5px;display:block;margin-bottom:2px}
+.pitem .info em{font-style:normal;font-size:10.5px;color:var(--ink3)}
+.qty{font-family:Georgia,serif;font-size:17px;font-weight:700;color:var(--grass)}
+.qty.zero{color:var(--ink3)}
+
+.adlist{display:flex;flex-direction:column;gap:7px}
+.adrow{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.adrow.warn{border-color:rgba(255,183,3,.55);background:#FFFBF0}
+.adrow.paused{opacity:.62;background:#FAFBFD}
+.adrow .meta{flex:1;min-width:0}
+.adrow .meta b{font-size:12px;display:block}
+.adrow .meta em{font-style:normal;font-size:10.5px;color:var(--ink3)}
+.budgetpill{font-size:10.5px;font-family:Consolas,monospace;background:#F2F5FA;border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--ink2)}
+
+.bars{display:flex;flex-direction:column;gap:11px}
+.brow{font-size:11.5px}
+.brow .lb{display:flex;justify-content:space-between;color:var(--ink2);margin-bottom:5px}
+.brow .lb b{font-family:Georgia,serif;font-size:12.5px}
+.brow .track{height:22px;border-radius:6px;background:#F2F5FA;overflow:hidden;position:relative;border:1px solid var(--line)}
+.brow .fill{height:100%;border-radius:5px;transition:width 1s cubic-bezier(.4,0,.2,1);display:flex;align-items:center;padding-left:9px;font-size:10.5px;color:#fff;font-weight:700;white-space:nowrap}
+.fill.manual{background:linear-gradient(90deg,#C9D2E0,#A9B6C8)}
+.fill.ai{background:linear-gradient(90deg,var(--grass),#A9E05C);color:#2F4A00}
+.fill.ai2{background:linear-gradient(90deg,var(--sea),#6FC8FF)}
+.improve{
+  display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;color:#4E7A00;background:rgba(128,201,4,.16);
+  padding:2px 7px;border-radius:20px;margin-left:6px;
+}
+
+.lvl{display:flex;flex-direction:column;gap:9px}
+.lvlcard{border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;position:relative;overflow:hidden}
+.lvlcard::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px}
+.lvlcard.l1::before{background:var(--sea)} .lvlcard.l2::before{background:var(--mango)} .lvlcard.l3::before{background:var(--violet)}
+.lvlcard h4{font-size:12.5px;display:flex;align-items:center;gap:7px;margin-bottom:4px}
+.lvlcard p{font-size:11.5px;color:var(--ink3);line-height:1.7}
+.lvt{font-size:9.5px;padding:1.5px 7px;border-radius:20px;font-weight:700}
+.lvt.done{background:rgba(128,201,4,.18);color:#4E7A00}
+.lvt.doing{background:rgba(255,183,3,.22);color:#8A5B00}
+.lvt.next{background:#F0F3F8;color:var(--ink3)}
+
+/* Toast */
+#toasts{position:fixed;top:120px;right:22px;z-index:900;display:flex;flex-direction:column;gap:9px;align-items:flex-end}
+.toast{
+  min-width:230px;max-width:340px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--sea);
+  border-radius:10px;padding:10px 13px;font-size:12.5px;box-shadow:0 10px 30px rgba(31,35,41,.14);
+  animation:tin .3s cubic-bezier(.34,1.4,.64,1);line-height:1.55;
+}
+.toast b{display:block;font-size:11px;color:var(--ink3);margin-bottom:2px;letter-spacing:.4px}
+.toast.ok{border-left-color:var(--grass)} .toast.warn{border-left-color:var(--mango)} .toast.bad{border-left-color:var(--coral)}
+@keyframes tin{from{opacity:0;transform:translateX(26px) scale(.96)}to{opacity:1;transform:none}}
+
+/* 弹窗 */
+.mask{position:fixed;inset:0;background:rgba(31,35,41,.42);z-index:800;display:none;place-items:center;backdrop-filter:blur(2px)}
+.mask.on{display:grid}
+.modal{width:660px;max-width:94vw;max-height:88vh;background:#fff;border-radius:14px;overflow:auto;box-shadow:0 24px 64px rgba(31,35,41,.3);animation:min .28s cubic-bezier(.34,1.3,.64,1)}
+@keyframes min{from{opacity:0;transform:scale(.95) translateY(14px)}to{opacity:1;transform:none}}
+.modal h3{padding:15px 20px;font-size:15px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px}
+.modal h3 .x{margin-left:auto;color:var(--ink3);font-size:20px;padding:0 5px;border-radius:6px}
+.modal h3 .x:hover{color:var(--coral);background:#FFF3F3}
+.modal .body{padding:18px 20px}
+.modal .foot{padding:13px 20px;border-top:1px solid var(--line);display:flex;gap:9px;justify-content:flex-end}
+
+/* PDF 预览 */
+.pdfsheet{border:1px solid var(--line);border-radius:8px;padding:20px 22px;background:#fff;font-size:12px;box-shadow:0 3px 12px rgba(31,35,41,.07)}
+.pdfsheet .ph{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--ink);padding-bottom:11px;margin-bottom:13px}
+.pdfsheet .ph h2{font-family:Georgia,serif;font-size:18px;letter-spacing:-.2px}
+.pdfsheet .ph p{font-size:10.5px;color:var(--ink3);line-height:1.7;text-align:right}
+table.pdf{width:100%;border-collapse:collapse;font-size:11px;margin-top:9px}
+table.pdf th{background:#F5F7FA;border:1px solid var(--line);padding:6px 7px;text-align:left;font-weight:600;color:var(--ink2)}
+table.pdf td{border:1px solid var(--line);padding:5px 7px}
+table.pdf td.n{text-align:right;font-family:Consolas,monospace}
+.pdfsum{margin-top:12px;display:flex;justify-content:flex-end;gap:22px;font-size:12px}
+.pdfsum div{text-align:right}
+.pdfsum span{color:var(--ink3);font-size:10.5px;display:block}
+.pdfsum b{font-family:Georgia,serif;font-size:16px}
+
+/* ===== MCP ===== */
+#mcpBtn{
+  position:fixed;right:22px;bottom:22px;width:60px;height:60px;border-radius:50%;z-index:850;
+  background:linear-gradient(140deg,var(--violet),var(--sea));color:#fff;font-weight:800;font-size:14px;
+  box-shadow:0 8px 26px rgba(123,97,255,.45);display:grid;place-items:center;border:3px solid #fff;transition:.22s;
+  letter-spacing:.4px;
+}
+#mcpBtn:hover{transform:scale(1.08) rotate(4deg)}
+#mcpBtn small{display:block;font-size:8px;font-weight:700;letter-spacing:1.2px;opacity:.9;text-align:center}
+#mcpDrawer{
+  position:fixed;right:0;top:0;height:100vh;width:452px;max-width:95vw;z-index:860;background:#fff;
+  box-shadow:-16px 0 52px rgba(31,35,41,.24);transform:translateX(102%);
+  transition:transform .32s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;
+}
+#mcpDrawer.on{transform:none}
+.mcp-h{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:11px;flex:0 0 auto}
+.mcp-h .ic{width:34px;height:34px;border-radius:10px;background:linear-gradient(140deg,var(--violet),var(--sea));display:grid;place-items:center;color:#fff;font-weight:800;font-size:10px}
+.mcp-h h4{font-size:14.5px}
+.mcp-h p{font-size:10.5px;color:var(--ink3);margin-top:2px}
+.mcp-h .x{margin-left:auto;font-size:21px;color:var(--ink3);padding:0 6px;border-radius:6px}
+.mcp-h .x:hover{color:var(--coral);background:#FFF3F3}
+.mcp-body{flex:1;overflow-y:auto;padding:13px 15px}
+.mcp-tip{font-size:11.5px;color:var(--ink2);line-height:1.75;background:linear-gradient(135deg,#F6FBFF,#F8FEF0);border:1px solid #DCEBF8;border-radius:9px;padding:10px 12px;margin-bottom:13px}
+.toolcard{border:1px solid var(--line);border-radius:10px;margin-bottom:9px;overflow:hidden;background:#fff}
+.toolcard>.head{padding:10px 12px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.toolcard>.head:hover{background:#F7FBFF}
+.toolcard>.head code{font-family:Consolas,monospace;font-size:12px;color:var(--violet);font-weight:700}
+.toolcard>.head .mth{font-size:9.5px;padding:1.5px 7px;border-radius:20px;background:rgba(0,166,251,.13);color:#0077B6;font-family:Consolas,monospace;font-weight:600}
+.toolcard>.head .arrow{margin-left:auto;color:var(--ink3);font-size:10px;transition:.2s}
+.toolcard.open>.head .arrow{transform:rotate(90deg)}
+.toolcard .desc{font-size:11.5px;color:var(--ink3);line-height:1.65;padding:0 12px 9px}
+.toolcard .detail{display:none;padding:0 12px 12px;border-top:1px dashed var(--line);padding-top:10px;margin-top:2px}
+.toolcard.open .detail{display:block}
+.jsonbox{background:#F8FAFC;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-family:Consolas,monospace;font-size:10.5px;line-height:1.65;color:var(--ink2);white-space:pre;overflow:auto;max-height:230px;margin-top:5px}
+.jsonbox .k{color:#0077B6;font-weight:600}.jsonbox .s{color:#A06000}.jsonbox .n{color:#5B45C9;font-weight:600}.jsonbox .b{color:#C42B31}
+.lbl{font-size:10px;letter-spacing:1px;color:var(--ink3);text-transform:uppercase;margin-top:10px;font-weight:600}
+.mcp-call{width:100%;margin-top:10px;padding:8px;border-radius:8px;background:linear-gradient(135deg,var(--violet),var(--sea));color:#fff;font-size:12px;font-weight:700}
+.mcp-call:hover:not([disabled]){box-shadow:0 5px 16px rgba(123,97,255,.36)}
+.mcp-call[disabled]{opacity:.55;cursor:progress}
+.mcp-out{margin-top:10px;display:none}
+.mcp-out.on{display:block}
+.mcp-meta{font-size:10.5px;color:var(--ink3);padding:3px 0;display:flex;gap:11px}
+.mcp-meta b{color:#4E7A00}
+.foot-note{padding:10px 15px;border-top:1px solid var(--line);font-size:10.5px;color:var(--ink3);line-height:1.65;flex:0 0 auto;background:#FCFDFE}
+.emptytip{text-align:center;color:var(--ink3);font-size:12px;padding:30px 12px;line-height:1.85}
+.emptytip .big{font-size:26px;margin-bottom:7px;opacity:.35}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ 顶栏 ============ -->
+  <header>
+    <div class="flogo">跨</div>
+    <div class="brand">跨境库存补货 Agent
+      <small>Shopee / TikTok Shop / Lazada · 东南亚服饰 · 年 SKU 2,800</small>
+    </div>
+    <div class="badges">
+      <span class="badge b-coral">CASE 22</span>
+      <span class="badge b-sea">数据打通</span>
+      <span class="badge b-mango">照片识图回填</span>
+      <span class="badge b-grass">补货 Agent</span>
+      <span class="badge b-violet">库存·广告联动</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="syncpill on" id="syncPill"><span class="dot"></span><span id="syncTxt">实时同步中 · 飞书表格</span></div>
+    <button class="btn pri" id="btnCalc">⚡ AI 补货计算</button>
+  </header>
+
+  <!-- ============ KPI ============ -->
+  <div class="kpis">
+    <div class="kpi k1"><i>在售 SKU</i><b id="kSku">30<em>个</em></b></div>
+    <div class="kpi k2"><i>库存预警 SKU</i><b id="kAlert">—<em>个</em></b></div>
+    <div class="kpi k3"><i>物流单据回填</i><b id="kPhoto">0 / 10<em>张</em></b></div>
+    <div class="kpi k4"><i>建议补货总量</i><b id="kQty">—<em>件</em></b></div>
+    <div class="kpi k5"><i>处理效率</i><b>4-5h<em>→ &lt;1h</em></b></div>
+  </div>
+
+  <!-- ============ 主体 ============ -->
+  <div class="main">
+
+    <!-- 左：物流照片 -->
+    <div class="col-left">
+      <div class="card" style="flex:1">
+        <div class="card-h">
+          <h3><span class="ico mango">📷</span>物流照片 AI 识图</h3>
+          <div class="right"><span class="sub" id="photoCnt">0/10</span></div>
+        </div>
+        <div class="card-b" style="padding-bottom:0">
+          <div style="padding:10px 10px 0">
+            <button class="btn mango" id="btnScanAll" style="width:100%">🔍 批量识别全部照片</button>
+          </div>
+          <div class="photo-grid" id="photoGrid"></div>
+          <div class="updrop" id="updrop">📤 点击上传 / 拖入物流照片<br><b>支持 JPG / PNG / HEIC</b><br><span style="font-size:10.5px">上传后自动 OCR 回填单号与件数</span></div>
+          <input type="file" id="filePhoto" accept="image/*" multiple style="display:none">
+        </div>
+      </div>
+    </div>
+
+    <!-- 中：SKU 表格 -->
+    <div class="col-mid">
+      <div class="card" style="flex:1">
+        <div class="card-h">
+          <h3><span class="ico sea">📊</span>SKU 库存表<span class="sub" style="margin-left:6px">· 速干运动T恤 · 颜色 × 尺码</span></h3>
+          <div class="right">
+            <span class="badge b-sea" id="srcTag">Supabase → 飞书 已打通</span>
+          </div>
+        </div>
+        <div class="filterbar">
+          <select class="fsel" id="fColor"><option value="all">全部颜色</option></select>
+          <select class="fsel" id="fSize"><option value="all">全部尺码</option></select>
+          <select class="fsel" id="fStatus">
+            <option value="all">全部库存状态</option>
+            <option value="bad">仅看断货风险</option>
+            <option value="warn">仅看库存预警</option>
+            <option value="ok">仅看库存正常</option>
+            <option value="need">仅看需补货</option>
+          </select>
+          <input class="fsearch" id="fSearch" placeholder="搜索 SKU 编码 / 颜色 / 尺码…">
+          <span class="countpill">共 <b id="rowCnt">30</b> 条</span>
+        </div>
+        <div class="tbl-wrap">
+          <table class="grid">
+            <thead><tr>
+              <th style="width:132px">SKU 编码</th>
+              <th style="width:88px">颜色</th>
+              <th style="width:52px">尺码</th>
+              <th style="width:74px;text-align:right">实时库存</th>
+              <th style="width:62px;text-align:right">在途</th>
+              <th style="width:118px;text-align:right">近3月销量</th>
+              <th style="width:60px;text-align:right">月均</th>
+              <th style="width:66px;text-align:right">可售天数</th>
+              <th style="width:82px">状态</th>
+              <th style="width:72px;text-align:right">补货建议</th>
+              <th style="width:128px">广告投放</th>
+              <th style="width:112px">操作</th>
+            </tr></thead>
+            <tbody id="skuBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右：流程 / 补货 / 广告 / 基线 -->
+    <div class="col-right">
+      <div class="card" style="flex:1">
+        <nav class="tabs">
+          <button class="tab on" data-tab="p1">补货计算</button>
+          <button class="tab" data-tab="p2">库存·广告联动</button>
+          <button class="tab" data-tab="p3">效果基线</button>
+          <button class="tab" data-tab="p4">方案分级</button>
+        </nav>
+
+        <!-- 补货计算 -->
+        <div class="tabc on" id="p1">
+          <div class="sec-t">补货公式（沿用客户原有公式）</div>
+          <div class="formula" style="margin-bottom:12px">
+            <b>目标库存</b> = 近3个月月均销量 × (生产周期 <code>15天</code> + 安全库存 <code>30天</code>) ÷ 30<br>
+            <b>建议补货量</b> = 目标库存 − 现有库存 − 在途库存<br>
+            结果向上取整至最小起订量 <code>MOQ 50 件</code> 的整数倍；≤0 则不补货
+          </div>
+
+          <div class="sec-t">人工确认节点</div>
+          <div class="stepbox" style="margin-bottom:12px">
+            <div class="step" id="st1"><div class="no">1</div><div class="tx"><b>数据打通</b><em>聚合 SaaS → Supabase → 飞书表格</em></div><div class="ac"><span class="mini" id="cf1">待确认</span></div></div>
+            <div class="step" id="st2"><div class="no">2</div><div class="tx"><b>物流照片识图回填</b><em>单号 / 件数 → 写入「在途库存」列</em></div><div class="ac"><span class="mini" id="cf2">待确认</span></div></div>
+            <div class="step" id="st3"><div class="no">3</div><div class="tx"><b>AI 补货计算</b><em>按客户原公式输出补货建议</em></div><div class="ac"><span class="mini" id="cf3">待确认</span></div></div>
+            <div class="step" id="st4"><div class="no">4</div><div class="tx"><b>补货单生成</b><em>PDF 订单 → 供应商</em></div><div class="ac"><span class="mini" id="cf4">待确认</span></div></div>
+          </div>
+
+          <div class="sec-t">补货建议清单</div>
+          <div id="replenBox">
+            <div class="emptytip"><div class="big">⚡</div>点击顶部「AI 补货计算」<br>按公式生成补货建议</div>
+          </div>
+        </div>
+
+        <!-- 广告联动 -->
+        <div class="tabc" id="p2">
+          <div class="sec-t">联动规则</div>
+          <div class="formula" style="margin-bottom:12px">
+            可售天数 &lt; <code>7天</code> → <b>建议暂停广告</b>（避免超卖与差评）<br>
+            可售天数 <code>7~15天</code> → <b>建议预算调低至 40%</b><br>
+            可售天数 ≥ 15天 → 广告正常投放
+          </div>
+          <div class="sec-t">Google / TikTok 广告投放状态</div>
+          <div class="adlist" id="adList">
+            <div class="emptytip"><div class="big">📣</div>暂无需联动的 SKU<br><span style="font-size:11px">库存预警 SKU 会自动出现在这里</span></div>
+          </div>
+        </div>
+
+        <!-- 效果基线 -->
+        <div class="tabc" id="p3">
+          <div class="sec-t">效果基线：人工 vs AI</div>
+          <div class="bars" id="baseBars"></div>
+          <div class="sec-t" style="margin-top:16px">关键结论</div>
+          <div class="formula" style="line-height:2">
+            · 物流单据回填：<b>4-5 小时 → &lt;1 小时</b><br>
+            · 补货计算：<b>2-3 小时 → 分钟级</b><br>
+            · 库存数据滞后：<b>次日 → 实时</b><br>
+            · 超卖导致的广告浪费：<b>月均 ↓ 约 1.8 万元</b><br>
+            · 团队规模不变（10-15 人）承接 SKU 2,500 → 2,800+
+          </div>
+        </div>
+
+        <!-- 方案分级 -->
+        <div class="tabc" id="p4">
+          <div class="sec-t">落地路径（成熟度分级）</div>
+          <div class="lvl">
+            <div class="lvlcard l1">
+              <h4>L1 · 脚本级 <span class="lvt done">已上线</span></h4>
+              <p>聚合 SaaS → Supabase → 飞书表格定时同步，库存 / 销量 / 广告数据统一落库，替代人工复制粘贴。开发量约 2 人日。</p>
+            </div>
+            <div class="lvlcard l2">
+              <h4>L2 · 自动化级 <span class="lvt done">已上线</span></h4>
+              <p>物流照片 OCR 识别 → 自动回填单号与件数到飞书表格「在途库存」列，替代 4-5 小时人工录入。开发量约 3 人日。</p>
+            </div>
+            <div class="lvlcard l3">
+              <h4>L3 · Agent 按需 <span class="lvt doing">运行中</span></h4>
+              <p>补货计算 Agent + 库存广告联动：按客户原公式计算补货量、生成 PDF 补货单、低库存自动下调 / 暂停广告，人工只做最后确认。</p>
+            </div>
+          </div>
+          <div class="sec-t" style="margin-top:14px">为什么这样分级</div>
+          <div class="formula">
+            高频、规则明确的环节先做成<b>脚本 / 自动化</b>（稳定、成本低、可验证）；<br>
+            需要判断与多步编排的环节（补货量、广告策略、供应商下单）才交给 <b>Agent</b>，并保留人工确认节点。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<div class="mask" id="mask">
+  <div class="modal">
+    <h3><span id="mdTitle">提示</span><button class="x" id="mdClose">×</button></h3>
+    <div class="body" id="mdBody"></div>
+    <div class="foot" id="mdFoot"></div>
+  </div>
+</div>
+
+<button id="mcpBtn">MCP<small>TOOLS</small></button>
+<aside id="mcpDrawer">
+  <div class="mcp-h">
+    <div class="ic">MCP</div>
+    <div>
+      <h4>跨境补货 MCP 工具接口</h4>
+      <p>crossborder-replenish-mcp · v2.1.0 · 7 tools · 已连接飞书</p>
+    </div>
+    <button class="x" id="mcpClose">×</button>
+  </div>
+  <div class="mcp-body">
+    <div class="mcp-tip">
+      以下工具均由 Agent 在补货流程中实际调用。展开任一工具查看 <b style="color:#7B61FF">parameters</b> JSON Schema 与<b style="color:#7B61FF">返回示例</b>；点击「模拟调用」会按当前表格中的真实数据返回结果。
+    </div>
+    <div id="toolList"></div>
+  </div>
+  <div class="foot-note">MCP (Model Context Protocol) · 工具调用全链路留痕，补货单与广告变更均可回溯到原始数据行。</div>
+</aside>
+
+<script>
+/* ==========================================================================
+   CASE22 跨境电商库存补货 — 交互脚本
+   ========================================================================== */
+
+/* ---------------- 1. 基础数据 ---------------- */
+var COLORS = [
+  { name: '珊瑚红', hex: '#FF6B6B' },
+  { name: '芒果黄', hex: '#FFB703' },
+  { name: '海蓝',   hex: '#00A6FB' },
+  { name: '草绿',   hex: '#80C904' },
+  { name: '米白',   hex: '#C9B79C' }
+];
+var SIZES = ['S', 'M', 'L', 'XL', '2XL', '3XL'];
+var SIZE_WEIGHT = { S: 0.72, M: 1.25, L: 1.42, XL: 1.05, '2XL': 0.68, '3XL': 0.42 };
+var COLOR_WEIGHT = { '珊瑚红': 1.15, '芒果黄': 0.92, '海蓝': 1.28, '草绿': 0.86, '米白': 0.78 };
+// 可售天数预设（制造出合理的断货 / 预警 / 正常分布）
+var COVER_PRESET = [
+  52, 44, 36, 28, 12, 7,
+  40, 33, 26, 19, 9, 5,
+  46, 38, 30, 23, 15, 6,
+  34, 41, 27, 20, 11, 4,
+  50, 37, 29, 17, 8, 3
+];
+var MOQ = 50, LEAD_DAYS = 15, SAFE_DAYS = 30, DAYS_3M = 90;
+
+/* 确定性伪随机（保证每次打开数据一致） */
+function makeRnd(seed) {
+  var s = seed;
+  return function () { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+}
+
+/* 生成 30 个 SKU */
+var SKUS = (function () {
+  var rnd = makeRnd(20240721);
+  var out = [];
+  var i = 0;
+  COLORS.forEach(function (c, ci) {
+    SIZES.forEach(function (sz, si) {
+      var base = 420 * COLOR_WEIGHT[c.name] * SIZE_WEIGHT[sz];   // 月均基准
+      var s3 = [], sum = 0;
+      for (var m = 0; m < 3; m++) {
+        var v = Math.round(base * (0.82 + rnd() * 0.4));
+        s3.push(v); sum += v;
+      }
+      var monthly = Math.round(sum / 3);
+      var cover = COVER_PRESET[i % COVER_PRESET.length];
+      var stock = Math.round(monthly * cover / 30);
+      out.push({
+        idx: i,
+        code: 'PHT-' + c.name.charCodeAt(0).toString(16).toUpperCase().slice(0, 2) + '-' + (ci + 1) + sz,
+        color: c.name, hex: c.hex, size: sz,
+        stock: stock,
+        transit: (i % 7 === 0) ? [60, 40, 80, 30][Math.floor(i / 7) % 4] : 0,
+        s3: s3, monthly: monthly,
+        cover: cover,
+        isNew: false,
+        gBudget: Math.round(28 + rnd() * 72),
+        tBudget: Math.round(20 + rnd() * 58),
+        adState: 'normal'          // normal | lowered | paused
+      });
+      i++;
+    });
+  });
+  return out;
+})();
+
+/* 物流照片 mock（10 张，含运单号 / 件数 / 对应 SKU） */
+var PHOTOS = (function () {
+  var defs = [
+    { wb: 'SF7712903481', qty: 120, skuIdx: 1,  carrier: '顺丰国际' },
+    { wb: 'YT9920183774', qty: 80,  skuIdx: 7,  carrier: '云途物流' },
+    { wb: 'SF7712903495', qty: 200, skuIdx: 13, carrier: '顺丰国际' },
+    { wb: 'JT8823001129', qty: 60,  skuIdx: 19, carrier: '极兔国际' },
+    { wb: 'YT9920183801', qty: 150, skuIdx: 23, carrier: '云途物流' },
+    { wb: 'SF7712903512', qty: 40,  skuIdx: 5,  carrier: '顺丰国际' },
+    { wb: 'JT8823001147', qty: 100, skuIdx: 11, carrier: '极兔国际' },
+    { wb: 'YD5520187733', qty: 90,  skuIdx: 17, carrier: '燕文物流' },
+    { wb: 'SF7712903528', qty: 180, skuIdx: 25, carrier: '顺丰国际' },
+    { wb: 'YT9920183846', qty: 70,  skuIdx: 29, carrier: '云途物流' }
+  ];
+  return defs.map(function (d, i) {
+    var sku = SKUS[d.skuIdx];
+    return {
+      id: 'PH' + (i + 1),
+      waybill: d.wb,
+      qty: d.qty,
+      carrier: d.carrier,
+      skuIdx: d.skuIdx,
+      skuCode: sku.code,
+      skuText: sku.color + ' / ' + sku.size,
+      done: false,
+      boxNo: 'BOX-' + (240801 + i),
+      date: '2024-07-' + (11 + i > 31 ? 11 + i - 31 : 11 + i)
+    };
+  });
+})();
+
+/* 物流照片的 SVG 模拟图 */
+function photoSVG(p, i) {
+  var tones = ['#C8915A', '#BE8650', '#D09A63', '#B57C48'];
+  var t = tones[i % tones.length];
+  return '<svg class="sv" viewBox="0 0 160 108" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="物流照片">' +
+    '<defs><linearGradient id="bg' + i + '" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#E8EDF3"/><stop offset="1" stop-color="#CFD8E3"/></linearGradient></defs>' +
+    '<rect width="160" height="108" fill="url(#bg' + i + ')"/>' +
+    '<rect y="76" width="160" height="32" fill="#BCC7D4"/>' +
+    '<rect x="24" y="30" width="112" height="60" rx="2" fill="' + t + '" stroke="#8A5F34" stroke-width="1.2"/>' +
+    '<path d="M24 42 L80 30 L136 42" fill="none" stroke="#8A5F34" stroke-width="1.2"/>' +
+    '<path d="M80 30 L80 42" stroke="#8A5F34" stroke-width="1.2"/>' +
+    '<rect x="34" y="48" width="60" height="34" rx="1.5" fill="#FFFFFF" stroke="#9AA6B5" stroke-width=".8"/>' +
+    '<rect x="34" y="48" width="60" height="9" fill="#1F2329"/>' +
+    '<text x="37" y="55" font-size="5.4" fill="#FFFFFF" font-family="Consolas,monospace">' + p.carrier + ' EXPRESS</text>' +
+    '<text x="37" y="66" font-size="5.6" fill="#1F2329" font-family="Consolas,monospace">' + p.waybill + '</text>' +
+    '<rect x="37" y="70" width="54" height="9" fill="#1F2329" opacity=".85"/>' +
+    '<text x="39" y="77" font-size="5.2" fill="#FFFFFF" font-family="Consolas,monospace">QTY:' + p.qty + ' PCS</text>' +
+    '<rect x="100" y="48" width="26" height="26" fill="#FFFFFF" stroke="#9AA6B5" stroke-width=".8"/>' +
+    '<g fill="#1F2329">' +
+    '<rect x="103" y="51" width="4" height="4"/><rect x="111" y="51" width="4" height="4"/><rect x="119" y="51" width="4" height="4"/>' +
+    '<rect x="107" y="55" width="4" height="4"/><rect x="115" y="55" width="4" height="4"/>' +
+    '<rect x="103" y="59" width="4" height="4"/><rect x="111" y="59" width="4" height="4"/><rect x="119" y="59" width="4" height="4"/>' +
+    '<rect x="107" y="63" width="4" height="4"/><rect x="115" y="63" width="4" height="4"/>' +
+    '<rect x="103" y="67" width="4" height="4"/><rect x="119" y="67" width="4" height="4"/>' +
+    '</g>' +
+    '<text x="100" y="84" font-size="5" fill="#3E4A5A" font-family="Consolas,monospace">' + p.boxNo + '</text>' +
+    '<text x="10" y="99" font-size="5" fill="#5B6676" font-family="Consolas,monospace">' + p.date + ' 16:2' + (i % 10) + ' 出库实拍</text>' +
+    '</svg>';
+}
+
+/* ---------------- 2. 状态 ---------------- */
+var state = {
+  live: true,
+  photoDone: 0,
+  replenish: [],          // 补货建议
+  confirmed: { c1: false, c2: false, c3: false, c4: false },
+  orderNo: null,
+  filters: { color: 'all', size: 'all', status: 'all', q: '' },
+  flashRows: [],
+  newRows: []
+};
+
+/* ---------------- 3. 工具函数 ---------------- */
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function nowT() {
+  var d = new Date();
+  return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2);
+}
+function statusOf(sku) {
+  if (sku.stock <= 0) return { k: 'bad', t: '断货', d: 0 };
+  var d = sku.stock / (sku.monthly / 30);
+  if (d < 7) return { k: 'bad', t: '断货风险', d: d };
+  if (d < 15) return { k: 'warn', t: '库存预警', d: d };
+  return { k: 'ok', t: '正常', d: d };
+}
+function coverDays(sku) { return sku.stock / (sku.monthly / 30); }
+function toast(title, msg, kind) {
+  var el = document.createElement('div');
+  el.className = 'toast' + (kind ? ' ' + kind : '');
+  el.innerHTML = '<b>' + title + '</b>' + msg;
+  $('#toasts').appendChild(el);
+  setTimeout(function () {
+    el.style.transition = 'opacity .3s,transform .3s';
+    el.style.opacity = '0'; el.style.transform = 'translateX(28px)';
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 320);
+  }, 3600);
+}
+function openModal(title, html, btns) {
+  $('#mdTitle').innerHTML = title;
+  $('#mdBody').innerHTML = html;
+  var f = $('#mdFoot'); f.innerHTML = '';
+  (btns || [{ label: '关闭', cls: 'ghost' }]).forEach(function (b) {
+    var el = document.createElement('button');
+    el.className = 'btn ' + (b.cls || 'ghost'); el.textContent = b.label;
+    el.onclick = function () { if (b.fn) b.fn(); else closeModal(); };
+    f.appendChild(el);
+  });
+  $('#mask').classList.add('on');
+}
+function closeModal() { $('#mask').classList.remove('on'); }
+function confirmStep(id, txt) {
+  // id 形如 cf1 → 对应步骤卡片 #st1
+  var st = $('#st' + id.replace(/^cf/, '')), badge = $('#' + id);
+  if (st) st.classList.add('done');
+  if (badge) { badge.textContent = txt || '已确认'; badge.className = 'mini ok'; }
+}
+function setKpis() {
+  var alertN = SKUS.filter(function (s) { return statusOf(s).k !== 'ok'; }).length;
+  $('#kAlert').innerHTML = alertN + '<em>个</em>';
+  $('#kPhoto').innerHTML = state.photoDone + ' / 10<em>张</em>';
+  var total = state.replenish.reduce(function (a, b) { return a + b.qty; }, 0);
+  $('#kQty').innerHTML = (state.replenish.length ? total : '—') + (state.replenish.length ? '<em>件</em>' : '');
+}
+
+/* ---------------- 4. 表格渲染 ---------------- */
+function filteredSkus() {
+  return SKUS.filter(function (s) {
+    var f = state.filters;
+    if (f.color !== 'all' && s.color !== f.color) return false;
+    if (f.size !== 'all' && s.size !== f.size) return false;
+    var st = statusOf(s).k;
+    if (f.status === 'bad' && st !== 'bad') return false;
+    if (f.status === 'warn' && st !== 'warn') return false;
+    if (f.status === 'ok' && st !== 'ok') return false;
+    if (f.status === 'need' && !(s.needQty > 0)) return false;
+    if (f.q) {
+      var q = f.q.toLowerCase();
+      if (s.code.toLowerCase().indexOf(q) < 0 && s.color.indexOf(q) < 0 && s.size.toLowerCase().indexOf(q) < 0) return false;
+    }
+    return true;
+  });
+}
+
+function renderTable() {
+  var list = filteredSkus();
+  var h = '';
+  list.forEach(function (s) {
+    var st = statusOf(s);
+    var cd = coverDays(s);
+    var flash = state.flashRows.indexOf(s.idx) >= 0 ? ' rowflash' : '';
+    var isNew = state.newRows.indexOf(s.idx) >= 0 ? ' rownew' : '';
+    // 广告状态
+    var adHtml;
+    if (s.adState === 'paused') {
+      adHtml = '<span class="adcell"><span class="addot adOff"></span>已暂停</span>';
+    } else if (s.adState === 'lowered') {
+      adHtml = '<span class="adcell"><span class="addot adG"></span>G ¥' + Math.round(s.gBudget * 0.4) +
+        '<span class="addot adT"></span>T ¥' + Math.round(s.tBudget * 0.4) + '</span>';
+    } else {
+      adHtml = '<span class="adcell"><span class="addot adG"></span>G ¥' + s.gBudget +
+        '<span class="addot adT"></span>T ¥' + s.tBudget + '</span>';
+    }
+    // 操作按钮
+    var acts = '<button class="mini" data-act="detail" data-i="' + s.idx + '">明细</button> ';
+    if (st.k !== 'ok') {
+      acts += '<button class="mini danger" data-act="adfix" data-i="' + s.idx + '">降广告</button>';
+    } else if (s.adState !== 'normal') {
+      acts += '<button class="mini ok" data-act="adback" data-i="' + s.idx + '">恢复</button>';
+    } else {
+      acts += '<button class="mini" data-act="trace" data-i="' + s.idx + '">溯源</button>';
+    }
+
+    h += '<tr class="' + (flash + isNew).trim() + '">' +
+      '<td class="code">' + s.code + (s.isNew ? '<span class="newtag">NEW</span>' : '') + '</td>' +
+      '<td><span class="chip" style="background:' + s.hex + '">' + s.color + '</span></td>' +
+      '<td><span class="szbadge">' + s.size + '</span></td>' +
+      '<td class="num" style="font-weight:700;color:' + (st.k === 'bad' ? '#C42B31' : st.k === 'warn' ? '#8A5B00' : '#1F2329') + '">' + s.stock + '</td>' +
+      '<td class="num" style="color:' + (s.transit ? '#4E7A00' : '#86909C') + '">' + (s.transit || '—') + '</td>' +
+      '<td class="num" style="font-size:11px;color:#4E5969">' + s.s3.join(' / ') + '</td>' +
+      '<td class="num">' + s.monthly + '</td>' +
+      '<td class="num" style="font-weight:600;color:' + (cd < 7 ? '#C42B31' : cd < 15 ? '#8A5B00' : '#4E7A00') + '">' + cd.toFixed(0) + '天</td>' +
+      '<td><span class="st ' + st.k + '"><span class="d"></span>' + st.t + '</span></td>' +
+      '<td class="num" style="font-weight:700;color:' + (s.needQty > 0 ? '#4E7A00' : '#86909C') + '">' + (s.needQty > 0 ? '+' + s.needQty : '—') + '</td>' +
+      '<td>' + adHtml + '</td>' +
+      '<td>' + acts + '</td>' +
+      '</tr>';
+  });
+  $('#skuBody').innerHTML = h || '<tr><td colspan="12" style="text-align:center;padding:40px;color:#86909C">没有符合条件的 SKU</td></tr>';
+  $('#rowCnt').textContent = list.length;
+  state.flashRows = []; state.newRows = [];
+}
+
+/* ---------------- 5. 实时同步动画 ---------------- */
+var liveTimer = null;
+function startLive() {
+  if (liveTimer) clearInterval(liveTimer);
+  liveTimer = setInterval(function () {
+    if (!state.live) return;
+    var n = 1 + Math.floor(Math.random() * 3);
+    var changed = [];
+    for (var i = 0; i < n; i++) {
+      var s = SKUS[Math.floor(Math.random() * SKUS.length)];
+      var delta = Math.round((Math.random() - 0.55) * 22);
+      if (delta === 0) delta = -3;
+      s.stock = Math.max(0, s.stock + delta);
+      s.cover = coverDays(s);
+      changed.push(s.idx);
+    }
+    state.flashRows = changed;
+    renderTable();
+    $('#syncTxt').textContent = '实时同步中 · 刚刚更新 ' + n + ' 条';
+  }, 3200);
+}
+
+/* ---------------- 6. 补货计算 ---------------- */
+function calcReplenish(silent) {
+  state.replenish = [];
+  SKUS.forEach(function (s) {
+    var target = s.monthly * (LEAD_DAYS + SAFE_DAYS) / 30;
+    var need = target - s.stock - (s.transit || 0);
+    var qty = need > 0 ? Math.ceil(need / MOQ) * MOQ : 0;
+    s.needQty = qty;
+    if (qty > 0) {
+      state.replenish.push({
+        code: s.code, color: s.color, hex: s.hex, size: s.size,
+        stock: s.stock, transit: s.transit || 0, monthly: s.monthly,
+        target: Math.round(target), qty: qty,
+        cover: coverDays(s),
+        urgency: statusOf(s).k
+      });
+    }
+  });
+  state.replenish.sort(function (a, b) { return a.cover - b.cover; });
+  renderReplenish();
+  renderTable();
+  setKpis();
+  if (!silent) {
+    var total = state.replenish.reduce(function (a, b) { return a + b.qty; }, 0);
+    toast('补货计算完成', state.replenish.length + ' 个 SKU 需要补货，合计 ' + total + ' 件', 'ok');
+  }
+}
+
+function renderReplenish() {
+  var box = $('#replenBox');
+  if (!state.replenish.length) {
+    box.innerHTML = '<div class="emptytip"><div class="big">⚡</div>点击顶部「AI 补货计算」<br>按公式生成补货建议</div>';
+    return;
+  }
+  var h = '';
+  state.replenish.forEach(function (r, i) {
+    var hot = r.urgency === 'bad';
+    h += '<div class="pitem' + (hot ? ' hot' : '') + '">' +
+      '<span class="pdot" style="background:' + r.hex + '"></span>' +
+      '<div class="info">' +
+        '<b>' + r.color + ' / ' + r.size + (hot ? ' <span style="color:#C42B31;font-size:10px">紧急</span>' : '') + '</b>' +
+        '<em>现有 ' + r.stock + ' · 在途 ' + r.transit + ' · 月均 ' + r.monthly + ' · 可售 ' + r.cover.toFixed(0) + '天 · 目标 ' + r.target + '</em>' +
+      '</div>' +
+      '<div style="text-align:right"><span class="qty">' + r.qty + '</span><em style="display:block;font-size:10px;color:#86909C">件</em></div>' +
+      '</div>';
+  });
+  h += '<button class="btn grass" id="btnOrder" style="width:100%;margin-top:11px">📄 确认补货单并生成 PDF 订单</button>';
+  box.innerHTML = h;
+  $('#btnOrder').onclick = genOrder;
+}
+
+/* ---------------- 7. 补货单 PDF ---------------- */
+function genOrder() {
+  if (!state.confirmed.c3) { toast('请先确认', '请在左侧「人工确认节点」完成第 3 步确认', 'warn'); return; }
+  if (!state.replenish.length) { toast('无补货项', '请先执行 AI 补货计算', 'bad'); return; }
+  state.orderNo = 'PO-2024-' + (1000 + Math.floor(Math.random() * 900));
+  var totalQty = state.replenish.reduce(function (a, b) { return a + b.qty; }, 0);
+  // 按颜色归组，模拟供应商订单明细
+  var groups = {};
+  state.replenish.forEach(function (r) {
+    if (!groups[r.color]) groups[r.color] = { qty: 0, items: [] };
+    groups[r.color].qty += r.qty;
+    groups[r.color].items.push(r.size + '×' + r.qty);
+  });
+  var rows = Object.keys(groups).map(function (c) {
+    var g = groups[c];
+    var price = 22 + (c === '米白' ? 3 : c === '海蓝' ? 1 : 0);
+    return '<tr><td>' + c + ' 速干运动T恤</td><td>' + g.items.join('，') + '</td>' +
+      '<td class="n">' + g.qty + '</td><td class="n">¥' + price + '</td>' +
+      '<td class="n">¥' + (g.qty * price).toLocaleString() + '</td></tr>';
+  }).join('');
+  var amount = state.replenish.reduce(function (a, r) {
+    var price = 22 + (r.color === '米白' ? 3 : r.color === '海蓝' ? 1 : 0);
+    return a + r.qty * price;
+  }, 0);
+
+  var html =
+    '<div class="pdfsheet">' +
+    '<div class="ph"><div><h2>采购订单 Purchase Order</h2>' +
+    '<p style="text-align:left;margin-top:5px;color:#4E5969">单号 <b>' + state.orderNo + '</b></p></div>' +
+    '<p>供应商：广州锦程服饰有限公司<br>交货方式：海运整柜 / 分批出运<br>下单日期：' + new Date().toISOString().slice(0, 10) + '<br>预计交期：' + LEAD_DAYS + ' 天</p></div>' +
+    '<div style="display:flex;gap:26px;font-size:11px;color:#4E5969;margin-bottom:4px">' +
+    '<div>采购方：<b style="color:#1F2329">深圳南风跨境电子商务有限公司</b></div>' +
+    '<div>目的地：<b style="color:#1F2329">泰国曼谷 / 越南胡志明海外仓</b></div></div>' +
+    '<table class="pdf"><thead><tr><th style="width:32%">品名</th><th>规格明细</th><th style="width:11%;text-align:right">数量</th>' +
+    '<th style="width:13%;text-align:right">单价</th><th style="width:16%;text-align:right">金额</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<div class="pdfsum"><div><span>合计数量</span><b>' + totalQty + ' 件</b></div>' +
+    '<div><span>合计金额</span><b>¥' + amount.toLocaleString() + '</b></div></div>' +
+    '<div style="margin-top:14px;padding:9px 11px;background:#F7FEEC;border:1px solid #D8EDB0;border-radius:7px;font-size:11px;color:#4E7A00;line-height:1.7">' +
+    '✓ 依据「近3个月月均销量 × (15天生产 + 30天安全) ÷ 30 − 现有库存 − 在途库存」计算<br>' +
+    '✓ 已按 MOQ 50 件取整 · 共 ' + state.replenish.length + ' 个 SKU 组合<br>' +
+    '✓ 生成时间 ' + nowT() + ' · 由补货 Agent 自动生成，需人工确认后发出</div>' +
+    '</div>';
+
+  openModal('📄 补货单预览（PDF）', html, [
+    {
+      label: '确认并发送给供应商', cls: 'grass', fn: function () {
+        closeModal();
+        confirmStep('cf4', '已生成');
+        toast('补货单已发送', state.orderNo + ' · ' + totalQty + ' 件 · 预计 ' + LEAD_DAYS + ' 天交期', 'ok');
+        $('#st4').classList.add('done');
+      }
+    },
+    { label: '下载 PDF', cls: 'ghost', fn: function () { toast('已下载', state.orderNo + '.pdf（模拟）', 'ok'); } },
+    { label: '关闭', cls: 'ghost' }
+  ]);
+  toast('补货单已生成', state.orderNo + ' · 共 ' + totalQty + ' 件', 'ok');
+}
+
+/* ---------------- 8. 广告联动 ---------------- */
+function renderAdList() {
+  var box = $('#adList');
+  var risky = SKUS.filter(function (s) { return statusOf(s).k !== 'ok' || s.adState !== 'normal'; });
+  if (!risky.length) {
+    box.innerHTML = '<div class="emptytip"><div class="big">📣</div>所有 SKU 库存充足<br><span style="font-size:11px">广告正常投放中</span></div>';
+    return;
+  }
+  var h = '';
+  risky.forEach(function (s) {
+    var st = statusOf(s), cd = coverDays(s);
+    var cls = s.adState === 'paused' ? 'paused' : (st.k === 'bad' ? 'warn' : '');
+    var sugg = st.k === 'bad' ? '建议暂停广告' : st.k === 'warn' ? '建议预算调低至 40%' : '库存已恢复，可恢复投放';
+    h += '<div class="adrow ' + cls + '">' +
+      '<span class="pdot" style="background:' + s.hex + '"></span>' +
+      '<div class="meta"><b>' + s.code + ' · ' + s.color + '/' + s.size + '</b>' +
+      '<em>库存 ' + s.stock + ' · 可售 ' + cd.toFixed(0) + '天 · ' + sugg + '</em></div>' +
+      '<span class="budgetpill">G¥' + s.gBudget + ' T¥' + s.tBudget + '</span>' +
+      (s.adState === 'normal'
+        ? '<button class="mini danger" data-ad="pause" data-i="' + s.idx + '">' + (st.k === 'bad' ? '暂停' : '调低') + '</button>'
+        : '<button class="mini ok" data-ad="restore" data-i="' + s.idx + '">恢复</button>') +
+      '</div>';
+  });
+  box.innerHTML = h;
+}
+
+function applyAdAction(idx, action) {
+  var s = SKUS[idx];
+  if (action === 'pause') {
+    var st = statusOf(s);
+    s.adState = st.k === 'bad' ? 'paused' : 'lowered';
+  } else {
+    s.adState = 'normal';
+  }
+  renderAdList();
+  renderTable();
+  toast('广告状态已变更',
+    s.code + ' → ' + (s.adState === 'paused' ? '已暂停投放' : s.adState === 'lowered' ? '预算调低至 40%' : '恢复正常投放'),
+    s.adState === 'normal' ? 'ok' : 'warn');
+}
+
+function renderBaseBars() {
+  var data = [
+    { lb: '物流单据回填', manual: 300, manualTxt: '4-5 小时', ai: 55, aiTxt: '&lt;1 小时' },
+    { lb: '补货计算', manual: 180, manualTxt: '2-3 小时', ai: 12, aiTxt: '分钟级' },
+    { lb: '库存数据汇总', manual: 120, manualTxt: '每天 2 小时', ai: 4, aiTxt: '实时自动' },
+    { lb: '广告与库存联动', manual: 90, manualTxt: '人工巡查', ai: 6, aiTxt: '实时触发' }
+  ];
+  var maxV = 300;
+  var h = '';
+  data.forEach(function (d) {
+    var imp = Math.round((1 - d.ai / d.manual) * 100);
+    h += '<div class="brow"><div class="lb"><span>' + d.lb + '</span>' +
+      '<span>人工 <b>' + d.manualTxt + '</b> <span class="improve">↓' + imp + '%</span></span></div>' +
+      '<div class="track" style="margin-bottom:5px"><div class="fill manual" style="width:' + (d.manual / maxV * 100) + '%">' + d.manualTxt + '</div></div>' +
+      '<div class="track"><div class="fill ai" style="width:' + Math.max(7, d.ai / maxV * 100) + '%">' + d.aiTxt + '</div></div></div>';
+  });
+  $('#baseBars').innerHTML = h;
+}
+
+/* ---------------- 9. 物流照片交互 ---------------- */
+function renderPhotos() {
+  var h = '';
+  PHOTOS.forEach(function (p, i) {
+    h += '<div class="photo' + (p.done ? ' done' : '') + '" data-ph="' + p.id + '">' +
+      '<div class="maskline"></div>' +
+      photoSVG(p, i) +
+      '<div class="tick">✓</div>' +
+      '<div class="ocr">运单 ' + p.waybill + '<br>件数 ' + p.qty + ' 件<br>SKU ' + p.skuCode + '</div>' +
+      '<div class="cap"><b>' + p.id + '</b><span>' + p.carrier + '</span></div>' +
+      '</div>';
+  });
+  $('#photoGrid').innerHTML = h;
+  $('#photoCnt').textContent = state.photoDone + '/10';
+}
+
+function scanPhoto(id) {
+  var p = null;
+  for (var i = 0; i < PHOTOS.length; i++) if (PHOTOS[i].id === id) p = PHOTOS[i];
+  if (!p || p.done) return;
+  var el = $('[data-ph="' + id + '"]');
+  el.classList.add('scanning');
+  setTimeout(function () {
+    el.classList.remove('scanning');
+    el.classList.add('done');
+    p.done = true;
+    state.photoDone++;
+    // 写入在途库存
+    var sku = SKUS[p.skuIdx];
+    sku.transit = (sku.transit || 0) + p.qty;
+    state.newRows = [sku.idx];
+    if (state.replenish.length) calcReplenish(true);
+    renderTable();
+    renderPhotosIfNeeded();
+    setKpis();
+    $('#photoCnt').textContent = state.photoDone + '/10';
+    toast('AI 识别成功',
+      p.waybill + ' · ' + p.qty + ' 件<br>已回填至 <b>' + sku.code + '</b> 在途库存', 'ok');
+  }, 950);
+}
+function renderPhotosIfNeeded() { /* 保留占位：单张完成后仅更新计数 */ }
+
+function scanAll() {
+  var pending = PHOTOS.filter(function (p) { return !p.done; });
+  if (!pending.length) { toast('已完成', '全部 10 张照片均已识别回填', 'ok'); return; }
+  var btn = $('#btnScanAll');
+  btn.disabled = true;
+  var i = 0;
+  var t = setInterval(function () {
+    if (i >= pending.length) {
+      clearInterval(t);
+      btn.disabled = false;
+      btn.textContent = '🔍 批量识别全部照片';
+      confirmStep('cf2', '已确认 ' + state.photoDone + ' 张');
+      toast('批量识别完成', '共识别 ' + pending.length + ' 张照片，运单与件数已全部回填', 'ok');
+      return;
+    }
+    btn.textContent = '识别中… ' + (i + 1) + '/' + pending.length;
+    scanPhoto(pending[i].id);
+    i++;
+  }, 700);
+}
+
+/* 上传本地照片 → FileReader 预览 + 模拟识别 */
+function handleFiles(files) {
+  if (!files || !files.length) return;
+  var f = files[0];
+  var reader = new FileReader();
+  reader.onload = function (ev) {
+    var mock = PHOTOS.filter(function (p) { return !p.done; })[0];
+    var html = '<div style="display:flex;gap:14px;align-items:flex-start">' +
+      '<img src="' + ev.target.result + '" style="width:200px;border-radius:9px;border:1px solid #E5E8EF" alt="上传照片">' +
+      '<div style="flex:1;font-size:12px;line-height:1.9;color:#4E5969">' +
+      '<div><b style="color:#1F2329">' + f.name + '</b></div>' +
+      '<div>大小：' + (f.size / 1024).toFixed(0) + ' KB · 类型：' + (f.type || '未知') + '</div>' +
+      '<div style="margin-top:9px;padding:10px;background:#F7FEEC;border:1px solid #D8EDB0;border-radius:8px">' +
+      '<b style="color:#4E7A00">AI 识别结果</b><br>' +
+      '运单号：<b>' + (mock ? mock.waybill : 'SF7712903599') + '</b><br>' +
+      '件数：<b>' + (mock ? mock.qty : 100) + ' 件</b><br>' +
+      '承运商：<b>' + (mock ? mock.carrier : '顺丰国际') + '</b><br>' +
+      '匹配置信度：<b>0.96</b></div>' +
+      (mock ? '<div style="margin-top:8px;font-size:11px;color:#86909C">将回填至 ' + mock.skuCode + ' 的在途库存</div>' : '') +
+      '</div></div>';
+    openModal('📷 上传照片识别', html, [
+      {
+        label: '回填到表格', cls: 'grass', fn: function () {
+          closeModal();
+          if (mock) scanPhoto(mock.id);
+          else toast('已记录', '照片已存档，未匹配到待回填单据', 'warn');
+        }
+      },
+      { label: '关闭', cls: 'ghost' }
+    ]);
+    toast('照片已上传', '正在调用 OCR 识别模型…', 'warn');
+  };
+  reader.readAsDataURL(f);
+}
+
+/* ---------------- 10. 明细 / 溯源弹窗 ---------------- */
+function showDetail(idx) {
+  var s = SKUS[idx], st = statusOf(s);
+  var html = '<div style="font-size:12px;line-height:2;color:#4E5969">' +
+    '<div style="display:flex;justify-content:space-between"><span>SKU 编码</span><b style="color:#1F2329;font-family:Consolas">' + s.code + '</b></div>' +
+    '<div style="display:flex;justify-content:space-between"><span>颜色 / 尺码</span><b style="color:#1F2329">' + s.color + ' / ' + s.size + '</b></div>' +
+    '<div style="display:flex;justify-content:space-between"><span>实时库存</span><b style="color:#1F2329">' + s.stock + ' 件</b></div>' +
+    '<div style="display:flex;justify-content:space-between"><span>在途库存</span><b style="color:#4E7A00">' + (s.transit || 0) + ' 件</b></div>' +
+    '<div style="display:flex;justify-content:space-between"><span>近 3 个月销量</span><b style="color:#1F2329">' + s.s3.join(' / ') + ' 件</b></div>' +
+    '<div style="display:flex;justify-content:space-between"><span>月均销量</span><b style="color:#1F2329">' + s.monthly + ' 件</b></div>' +
+    '<div style="display:flex;justify-content:space-between"><span>可售天数</span><b style="color:' + (st.k === 'ok' ? '#4E7A00' : '#C42B31') + '">' + coverDays(s).toFixed(0) + ' 天</b></div>' +
+    '<div style="display:flex;justify-content:space-between"><span>目标库存</span><b style="color:#1F2329">' + Math.round(s.monthly * 1.5) + ' 件</b></div>' +
+    '</div>' +
+    '<div style="margin-top:13px;padding:11px;background:#F7FAFF;border:1px solid #D7E9F8;border-radius:8px;font-size:11.5px;color:#4E5969;line-height:1.85">' +
+    '补货量 = ' + s.monthly + ' × 45 ÷ 30 − ' + s.stock + ' − ' + (s.transit || 0) + ' = ' +
+    Math.round(s.monthly * 1.5 - s.stock - (s.transit || 0)) + '<br>按 MOQ 50 取整 → <b style="color:#4E7A00">' + (s.needQty || 0) + ' 件</b></div>';
+  openModal('SKU 明细 · ' + s.code, html, [{ label: '关闭', cls: 'ghost' }]);
+}
+
+function showTrace(idx) {
+  var s = SKUS[idx];
+  var html = '<div style="font-size:12px;color:#4E5969;line-height:2">' +
+    '<div style="margin-bottom:9px">数据来源链路（每个数字都可点开溯源）：</div>' +
+    '<table class="pdf"><thead><tr><th>字段</th><th>来源系统</th><th>同步方式</th><th>最近更新</th></tr></thead><tbody>' +
+    '<tr><td>实时库存</td><td>Shopee / TikTok Shop 聚合 SaaS</td><td>API → Supabase</td><td>' + nowT() + '</td></tr>' +
+    '<tr><td>近3月销量</td><td>平台订单明细</td><td>每日 03:00 汇总</td><td>今日 03:12</td></tr>' +
+    '<tr><td>在途库存</td><td>物流照片 OCR 回填</td><td>MCP photo_recognize</td><td>' + (s.transit ? nowT() : '—') + '</td></tr>' +
+    '<tr><td>广告预算</td><td>Google Ads / TikTok Ads</td><td>API 实时拉取</td><td>' + nowT() + '</td></tr>' +
+    '</tbody></table>' +
+    '<div style="margin-top:11px;font-size:11px;color:#86909C">该 SKU 当前在飞书表格的单元格地址：库存表!' +
+    String.fromCharCode(66 + (idx % 8)) + (idx + 2) + '</div></div>';
+  openModal('🔎 数据溯源 · ' + s.code, html, [{ label: '关闭', cls: 'ghost' }]);
+}
+
+/* ---------------- 11. MCP ---------------- */
+var MCP_TOOLS = [
+  {
+    name: 'stock_sync',
+    desc: '打通聚合 SaaS → Supabase → 飞书表格的库存 / 销量 / 广告数据同步链路，输出实时库存快照与变更日志。',
+    params: {
+      source: 'string  数据源：shopee | tiktok | lazada | agg_saas',
+      target: 'string  目标表：supabase | feishu_sheet',
+      skus: 'array   指定 SKU，默认全部在售',
+      since: 'string 增量同步起始时间（ISO8601）'
+    },
+    returns: {
+      status: 'ok', synced_skus: 30, changed: 7, elapsed_ms: 1420,
+      sample: [
+        { sku: 'PHT-3A-2M', stock: 486, transit: 120, updated_at: '2024-07-21T10:22:04Z' },
+        { sku: 'PHT-48-4M', stock: 62, transit: 0, updated_at: '2024-07-21T10:22:04Z' }
+      ],
+      feishu_sheet: 'https://feishu.cn/sheets/xxxxx'
+    }
+  },
+  {
+    name: 'photo_recognize',
+    desc: '识别物流出库照片：提取运单号、件数、承运商、出库日期，按 SKU 匹配置信度回填至「在途库存」列。',
+    params: {
+      image_uri: 'string  图片地址或 base64',
+      batch: 'boolean 是否批量识别，默认 false',
+      fields: 'array   需要抽取的字段',
+      match_sku: 'boolean 是否自动匹配 SKU，默认 true'
+    },
+    returns: {
+      status: 'ok', images: 10, filled: 10, elapsed_ms: 5800,
+      results: [
+        { photo: 'PH1', waybill: 'SF7712903481', qty: 120, carrier: '顺丰国际', matched_sku: 'PHT-33-2M', confidence: 0.97 },
+        { photo: 'PH2', waybill: 'YT9920183774', qty: 80, carrier: '云途物流', matched_sku: 'PHT-33-4L', confidence: 0.95 }
+      ],
+      manual_review: 0
+    }
+  },
+  {
+    name: 'replenish_calc',
+    desc: '按客户原有补货公式计算建议补货量：目标库存 = 月均销量 × (生产周期 + 安全库存天数) ÷ 30，扣减现有与在途库存后按 MOQ 取整。',
+    params: {
+      formula: 'string  公式标识，默认 customer_original_v1',
+      lead_days: 'number  生产周期，默认 15',
+      safety_days: 'number  安全库存天数，默认 30',
+      moq: 'number  最小起订量，默认 50',
+      scope: 'array   计算范围：颜色 / 尺码 / 全部'
+    },
+    returns: {
+      status: 'ok', formula: 'monthly_avg*(lead+safety)/30-stock-transit',
+      need_replenish: 18, total_qty: 3150,
+      items: [
+        { sku: 'PHT-33-6L', monthly: 380, stock: 38, transit: 0, target: 570, suggest: 550, cover_days: 3 },
+        { sku: 'PHT-48-3M', monthly: 620, stock: 186, transit: 120, target: 930, suggest: 650, cover_days: 9 }
+      ]
+    }
+  },
+  {
+    name: 'order_generate',
+    desc: '按补货建议按颜色 / 尺码归组，生成 PDF 采购订单（含供应商、明细、金额、交期），推送至供应商与飞书审批。',
+    params: {
+      po_no: 'string  采购单号，留空自动生成',
+      supplier_id: 'string  供应商 ID',
+      items: 'array   明细，来自 replenish_calc',
+      format: 'string  pdf | excel',
+      notify: 'array  通知渠道：feishu | email | wecom'
+    },
+    returns: {
+      status: 'ok', po_no: 'PO-2024-1736', items: 18, total_qty: 3150,
+      amount_cny: 72600, lead_days: 15,
+      file: 'PO-2024-1736.pdf', size_kb: 186,
+      notified: ['feishu:采购群', 'email:supplier@jc-garment.com']
+    }
+  },
+  {
+    name: 'ad_linkage',
+    desc: '库存与广告联动：按可售天数阈值自动下调或暂停 Google / TikTok 广告预算，库存恢复后提示复位。',
+    params: {
+      sku: 'string  目标 SKU',
+      pause_threshold_days: 'number  暂停阈值，默认 7',
+      lower_ratio: 'number  下调比例，默认 0.4',
+      channels: 'array  渠道：google | tiktok',
+      dry_run: 'boolean 仅建议不执行，默认 true'
+    },
+    returns: {
+      status: 'ok', dry_run: false,
+      actions: [
+        { sku: 'PHT-33-6L', cover_days: 3, action: 'pause', channel: 'google', budget_before: 62, budget_after: 0 },
+        { sku: 'PHT-48-3M', cover_days: 9, action: 'lower', channel: 'tiktok', budget_before: 44, budget_after: 18 }
+      ],
+      saved_daily_cny: 106
+    }
+  },
+  {
+    name: 'baseline_report',
+    desc: '生成效果基线报告：对比人工与 AI 在各环节的耗时、准确率与成本，输出可对外汇报的结论。',
+    params: {
+      period: 'string  统计周期，默认 last_30_days',
+      metrics: 'array  指标：time | accuracy | cost | coverage',
+      compare_with: 'string  对比基准：manual | previous_quarter'
+    },
+    returns: {
+      status: 'ok', period: '2024-06-21 ~ 2024-07-21',
+      metrics: [
+        { item: '物流单据回填', manual_hours: 4.5, ai_hours: 0.8, improve: '5.6x' },
+        { item: '补货计算', manual_hours: 2.5, ai_hours: 0.2, improve: '12.5x' },
+        { item: '库存数据滞后', manual_hours: 24, ai_hours: 0, improve: 'realtime' }
+      ],
+      saved_hours_month: 168, saved_cost_cny: 18400,
+      oversell_cases: { before: 11, after: 1 }
+    }
+  },
+  {
+    name: 'supplier_notify',
+    desc: '向供应商推送补货单并跟踪回执，记录报价确认、交期承诺与分批出运计划。',
+    params: {
+      po_no: 'string  采购单号',
+      supplier_id: 'string  供应商 ID',
+      channels: 'array  通知渠道',
+      need_confirm: 'boolean 是否需要供应商确认，默认 true'
+    },
+    returns: {
+      status: 'ok', po_no: 'PO-2024-1736', supplier: '广州锦程服饰有限公司',
+      notified: true, confirmed: true, confirmed_at: '2024-07-21T14:08:33Z',
+      promised_lead_days: 14, split_shipment: [1200, 1950]
+    }
+  }
+];
+
+function jsonPretty(obj) {
+  return JSON.stringify(obj, null, 2)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"([^"]+)":/g, '<span class="k">"$1"</span>:')
+    .replace(/: "([^"]*)"/g, ': <span class="s">"$1"</span>')
+    .replace(/: (-?\d+\.?\d*)/g, ': <span class="n">$1</span>')
+    .replace(/: (true|false|null)/g, ': <span class="b">$1</span>');
+}
+
+function renderMcp() {
+  var h = '';
+  MCP_TOOLS.forEach(function (t, i) {
+    h += '<div class="toolcard" data-i="' + i + '">' +
+      '<div class="head" data-toggle="' + i + '"><code>' + t.name + '</code><span class="mth">tool</span><span class="arrow">▶</span></div>' +
+      '<div class="desc">' + t.desc + '</div>' +
+      '<div class="detail">' +
+      '<div class="lbl">parameters</div><div class="jsonbox">' + jsonPretty(t.params) + '</div>' +
+      '<div class="lbl">返回示例</div><div class="jsonbox">' + jsonPretty(t.returns) + '</div>' +
+      '<button class="mcp-call" data-call="' + i + '">▶ 模拟调用 ' + t.name + '()</button>' +
+      '<div class="mcp-out" data-out="' + i + '"></div>' +
+      '</div></div>';
+  });
+  $('#toolList').innerHTML = h;
+  $('#toolList').addEventListener('click', function (e) {
+    var tg = e.target.closest('[data-toggle]');
+    if (tg) { tg.parentNode.classList.toggle('open'); return; }
+    var cb = e.target.closest('[data-call]');
+    if (cb) callTool(+cb.dataset.call, cb);
+  });
+}
+
+function callTool(idx, btn) {
+  var t = MCP_TOOLS[idx];
+  var out = $('[data-out="' + idx + '"]');
+  btn.disabled = true;
+  btn.textContent = '调用中… ' + t.name + '()';
+  out.classList.add('on');
+  out.innerHTML = '<div class="mcp-meta">请求已发送 · server: crossborder-replenish-mcp</div>';
+  setTimeout(function () {
+    btn.disabled = false;
+    btn.textContent = '▶ 模拟调用 ' + t.name + '()';
+    var res = JSON.parse(JSON.stringify(t.returns));
+    if (t.name === 'stock_sync') {
+      res.synced_skus = SKUS.length;
+      res.sample = SKUS.slice(0, 3).map(function (s) {
+        return { sku: s.code, stock: s.stock, transit: s.transit || 0, updated_at: new Date().toISOString() };
+      });
+    }
+    if (t.name === 'photo_recognize') {
+      res.images = 10; res.filled = state.photoDone;
+      res.results = PHOTOS.slice(0, 3).map(function (p) {
+        return { photo: p.id, waybill: p.waybill, qty: p.qty, carrier: p.carrier, matched_sku: p.skuCode, confidence: 0.95 };
+      });
+    }
+    if (t.name === 'replenish_calc') {
+      res.need_replenish = state.replenish.length;
+      res.total_qty = state.replenish.reduce(function (a, b) { return a + b.qty; }, 0);
+      res.items = state.replenish.slice(0, 3).map(function (r) {
+        return { sku: r.code, monthly: r.monthly, stock: r.stock, transit: r.transit, target: r.target, suggest: r.qty, cover_days: Math.round(r.cover) };
+      });
+    }
+    if (t.name === 'order_generate' && state.orderNo) {
+      res.po_no = state.orderNo; res.items = state.replenish.length;
+      res.total_qty = state.replenish.reduce(function (a, b) { return a + b.qty; }, 0);
+    }
+    if (t.name === 'ad_linkage') {
+      res.actions = SKUS.filter(function (s) { return s.adState !== 'normal'; }).map(function (s) {
+        return { sku: s.code, cover_days: Math.round(coverDays(s)), action: s.adState === 'paused' ? 'pause' : 'lower', channel: 'google', budget_before: s.gBudget, budget_after: s.adState === 'paused' ? 0 : Math.round(s.gBudget * 0.4) };
+      });
+    }
+    out.innerHTML = '<div class="mcp-meta"><b>200 OK</b><span>' + (80 + Math.round(Math.random() * 500)) + ' ms</span><span>tool: ' + t.name + '</span></div>' +
+      '<div class="jsonbox">' + jsonPretty(res) + '</div>';
+  }, 650);
+}
+
+/* ---------------- 12. 事件绑定 ---------------- */
+function bindUI() {
+  // Tab
+  $$('.tab').forEach(function (tb) {
+    tb.onclick = function () {
+      $$('.tab').forEach(function (x) { x.classList.remove('on'); });
+      $$('.tabc').forEach(function (x) { x.classList.remove('on'); });
+      tb.classList.add('on');
+      $('#' + tb.dataset.tab).classList.add('on');
+    };
+  });
+
+  // 实时同步开关
+  $('#syncPill').onclick = function () {
+    state.live = !state.live;
+    this.classList.toggle('on', state.live);
+    this.classList.toggle('off', !state.live);
+    $('#syncTxt').textContent = state.live ? '实时同步中 · 飞书表格' : '同步已暂停';
+    toast('数据同步', state.live ? '已恢复实时同步（Supabase → 飞书）' : '已暂停实时同步', state.live ? 'ok' : 'warn');
+  };
+
+  // 筛选
+  var fc = $('#fColor');
+  COLORS.forEach(function (c) {
+    var o = document.createElement('option');
+    o.value = c.name; o.textContent = c.name;
+    fc.appendChild(o);
+  });
+  var fs = $('#fSize');
+  SIZES.forEach(function (s) {
+    var o = document.createElement('option');
+    o.value = s; o.textContent = s + ' 码';
+    fs.appendChild(o);
+  });
+  fc.onchange = function () { state.filters.color = this.value; renderTable(); };
+  fs.onchange = function () { state.filters.size = this.value; renderTable(); };
+  $('#fStatus').onchange = function () { state.filters.status = this.value; renderTable(); };
+  $('#fSearch').oninput = function () { state.filters.q = this.value.trim(); renderTable(); };
+
+  // AI 补货计算
+  $('#btnCalc').onclick = function () {
+    if (!state.confirmed.c1) { toast('请先确认', '请先在右侧完成第 1 步「数据打通」确认', 'warn'); return; }
+    var btn = this;
+    btn.disabled = true; btn.textContent = '计算中…';
+    setTimeout(function () {
+      calcReplenish(false);
+      btn.disabled = false; btn.textContent = '⚡ AI 补货计算';
+      state.confirmed.c3 = true;
+      confirmStep('cf3', '已确认 ' + state.replenish.length + ' 项');
+      renderAdList();
+    }, 700);
+  };
+
+  // 物流照片
+  $('#photoGrid').addEventListener('click', function (e) {
+    var el = e.target.closest('[data-ph]');
+    if (!el) return;
+    var p = PHOTOS.filter(function (x) { return x.id === el.dataset.ph; })[0];
+    if (p && p.done) { toast('该照片已识别', p.waybill + ' · ' + p.qty + ' 件已回填', 'ok'); return; }
+    scanPhoto(el.dataset.ph);
+  });
+  $('#btnScanAll').onclick = scanAll;
+  $('#updrop').onclick = function () { $('#filePhoto').click(); };
+  $('#filePhoto').onchange = function (e) { handleFiles(e.target.files); e.target.value = ''; };
+  $('#updrop').addEventListener('dragover', function (e) { e.preventDefault(); this.style.borderColor = '#00A6FB'; });
+  $('#updrop').addEventListener('dragleave', function () { this.style.borderColor = ''; });
+  $('#updrop').addEventListener('drop', function (e) {
+    e.preventDefault(); this.style.borderColor = '';
+    handleFiles(e.dataTransfer.files);
+  });
+
+  // 表格操作
+  $('#skuBody').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]');
+    if (!b) return;
+    var i = +b.dataset.i, act = b.dataset.act;
+    if (act === 'detail') showDetail(i);
+    else if (act === 'trace') showTrace(i);
+    else if (act === 'adfix') { applyAdAction(i, 'pause'); switchTab('p2'); }
+    else if (act === 'adback') { applyAdAction(i, 'restore'); }
+  });
+
+  // 广告操作
+  $('#adList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ad]');
+    if (!b) return;
+    applyAdAction(+b.dataset.i, b.dataset.ad === 'pause' ? 'pause' : 'restore');
+  });
+
+  // 确认节点 1
+  $('#cf1').onclick = function () {
+    state.confirmed.c1 = true;
+    confirmStep('cf1', '已确认');
+    toast('数据打通已确认', '聚合 SaaS → Supabase → 飞书 链路校验通过，30 个 SKU 数据一致', 'ok');
+    setKpis();
+  };
+  $('#cf2').onclick = function () {
+    if (!state.photoDone) { toast('提示', '请先识别物流照片', 'warn'); return; }
+    state.confirmed.c2 = true;
+    confirmStep('cf2', '已确认');
+  };
+  $('#cf3').onclick = function () {
+    if (!state.replenish.length) { toast('提示', '请先执行 AI 补货计算', 'warn'); return; }
+    state.confirmed.c3 = true;
+    confirmStep('cf3', '已确认');
+  };
+
+  // 弹窗
+  $('#mdClose').onclick = closeModal;
+  $('#mask').onclick = function (e) { if (e.target === this) closeModal(); };
+
+  // MCP
+  $('#mcpBtn').onclick = function () { $('#mcpDrawer').classList.toggle('on'); };
+  $('#mcpClose').onclick = function () { $('#mcpDrawer').classList.remove('on'); };
+}
+function switchTab(id) {
+  $$('.tab').forEach(function (x) { x.classList.toggle('on', x.dataset.tab === id); });
+  $$('.tabc').forEach(function (x) { x.classList.toggle('on', x.id === id); });
+}
+
+/* ---------------- 13. 初始化 ---------------- */
+(function init() {
+  renderTable();
+  renderPhotos();
+  renderBaseBars();
+  renderAdList();
+  renderMcp();
+  bindUI();
+  setKpis();
+  startLive();
+  confirmStep('cf1', '已确认');
+  state.confirmed.c1 = true;
+  setTimeout(function () {
+    toast('系统就绪', '已同步 30 个 SKU 实时库存 · 10 张物流照片待识别', 'ok');
+  }, 500);
+})();
+</script>
+</body>
+</html>

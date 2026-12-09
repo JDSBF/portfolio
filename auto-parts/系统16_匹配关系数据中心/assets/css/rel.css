@@ -1,0 +1,131 @@
+/* ============================================================
+   成均AI · 匹配关系数据中心 — 专属样式（深紫数据资产图谱）
+   ============================================================ */
+/* 主色变量覆盖 */
+:root{
+  --accent:#a78bfa;
+  --accent-deep:#8b5cf6;
+  --cyan:#a78bfa;
+  --rel-violet:#a78bfa;
+  --rel-violet-deep:#7c3aed;
+}
+
+/* 页背景底纹（深紫黑 radial） */
+body{
+  background:
+    radial-gradient(1200px 520px at 85% -10%, rgba(167,139,250,.14), transparent 62%),
+    radial-gradient(900px 460px at -10% 112%, rgba(124,58,237,.12), transparent 60%),
+    radial-gradient(760px 400px at 50% 108%, rgba(167,139,250,.06), transparent 60%),
+    #0a0a12;
+}
+#content-wrap{background:
+  radial-gradient(700px 320px at 50% -6%, rgba(167,139,250,.05), transparent 70%);
+}
+
+/* brand mark 渐变 */
+.brand .mark{
+  background:linear-gradient(135deg,#8b5cf6,#c4b5fd);
+  box-shadow:0 0 20px rgba(167,139,250,.5);
+}
+.brand .t b{color:#f3eeff}
+.avatar{background:linear-gradient(135deg,#c4b5fd,#a78bfa);color:#140a2a}
+
+/* 导航 active */
+.nav-item.active{
+  background:linear-gradient(90deg,rgba(139,92,246,.18),rgba(139,92,246,.04));
+  color:#f0eaff;border-color:rgba(167,139,250,.3);
+}
+.nav-item.active::before{
+  background:linear-gradient(180deg,#c4b5fd,#7c3aed);
+  box-shadow:0 0 10px rgba(167,139,250,.7);
+}
+
+/* btn.primary */
+.btn.primary{
+  background:linear-gradient(135deg,#6d28d9,#8b5cf6);border-color:rgba(167,139,250,.45);color:#f6f0ff;
+  box-shadow:0 2px 12px rgba(139,92,246,.3);
+}
+.btn.primary:hover{background:linear-gradient(135deg,#5b21b6,#7c3aed);box-shadow:0 2px 16px rgba(139,92,246,.45)}
+
+/* filter-chip.on */
+.filter-chip.on{background:rgba(139,92,246,.16);border-color:rgba(167,139,250,.5);color:#f0eaff}
+.filter-chip:hover{border-color:rgba(167,139,250,.5);color:#e9e2ff}
+.pager .pg.on{background:rgba(139,92,246,.16);border-color:rgba(167,139,250,.45);color:#f0eaff}
+.tab.on{color:#f0eaff;border-bottom-color:var(--accent)}
+
+/* KPI 高亮 */
+.kpi{border-color:rgba(167,139,250,.16);background:linear-gradient(180deg,rgba(139,92,246,.05),transparent 60%),var(--panel)}
+.kpi::after{background:radial-gradient(circle,rgba(167,139,250,.14),transparent 70%)}
+.kpi .v{color:#f3eeff;text-shadow:0 0 18px rgba(167,139,250,.28)}
+.kpi .k{color:#b7a6e8}
+
+/* 大数字 */
+.hero-num{
+  font-family:var(--mono);font-size:34px;font-weight:700;letter-spacing:1px;
+  color:#fff;font-variant-numeric:tabular-nums;
+  text-shadow:0 0 22px rgba(167,139,250,.6);
+  transition:all .3s;
+}
+.hero-num.pulse{animation:heropulse 1s ease}
+@keyframes heropulse{0%{text-shadow:0 0 34px rgba(167,139,250,.95)}100%{text-shadow:0 0 22px rgba(167,139,250,.6)}}
+
+/* 关系网发光边 */
+.rel-edge{stroke-linecap:round;transition:all .2s;filter:drop-shadow(0 0 3px currentColor)}
+.rel-edge.dim{opacity:.06}
+.g-node text{fill:#cbbcf0}
+.g-node circle{filter:drop-shadow(0 0 4px rgba(167,139,250,.35))}
+.g-node .hub-ring{stroke:rgba(167,139,250,.5)}
+
+/* 数据流粒子感 */
+.flow-dots{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.flow-dots i{
+  position:absolute;bottom:-4px;width:3px;height:3px;border-radius:50%;
+  background:var(--rel-violet);box-shadow:0 0 8px rgba(167,139,250,.9);
+  animation:flowrise linear infinite;opacity:0;
+}
+@keyframes flowrise{0%{transform:translateY(0);opacity:0}12%{opacity:.9}100%{transform:translateY(-420px);opacity:0}}
+
+/* 专属组件：关系类型色标 */
+.type-chip{font-family:var(--mono);font-size:10.5px;padding:1px 8px;border-radius:6px;white-space:nowrap}
+.type-chip.alt{background:rgba(245,176,60,.12);border:1px solid rgba(245,176,60,.3);color:#f5b03c}
+.type-chip.inter{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);color:#34d399}
+.type-chip.sub{background:rgba(96,165,250,.12);border:1px solid rgba(96,165,250,.3);color:#60a5fa}
+.type-chip.kit{background:rgba(167,139,250,.14);border:1px solid rgba(167,139,250,.35);color:#a78bfa}
+.type-chip.fit{background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);color:#22d3ee}
+
+/* 关系网布局 */
+#rel-graph-wrap{position:relative;background:
+  radial-gradient(600px 320px at 50% 0%,rgba(139,92,246,.1),transparent 70%),var(--panel);
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;height:calc(100vh - 240px);min-height:480px}
+#rel-graph-svg{width:100%;height:100%;display:block;cursor:grab}
+#rel-graph-svg:active{cursor:grabbing}
+.rel-legend{position:absolute;left:12px;top:12px;z-index:5;background:rgba(16,15,30,.94);border:1px solid var(--line2);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:6px;backdrop-filter:blur(6px)}
+.rel-legend .lg{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text2);cursor:pointer;user-select:none}
+.rel-legend .lg.off{opacity:.35}
+.rel-legend .sw{width:16px;height:4px;border-radius:2px}
+.rel-zoom{position:absolute;right:12px;top:12px;z-index:5;display:flex;flex-direction:column;gap:6px}
+.rel-focus{position:absolute;left:12px;bottom:12px;z-index:5;display:flex;gap:6px;flex-wrap:wrap;max-width:60%}
+
+/* 详情卡片（图谱内） */
+.g-detail-pop{position:absolute;z-index:6;width:300px;background:rgba(16,15,30,.98);border:1px solid rgba(167,139,250,.4);border-radius:11px;padding:13px;box-shadow:0 16px 44px rgba(0,0,0,.6);backdrop-filter:blur(8px)}
+
+/* 调用日志滚动 */
+.call-stream{max-height:320px;overflow-y:auto}
+.call-row{display:flex;align-items:center;gap:10px;padding:8px 9px;border-bottom:1px solid var(--line);border-radius:7px;font-size:12px}
+.call-row:hover{background:var(--panel2)}
+.call-row .lat{font-family:var(--mono);font-size:10px;color:var(--text3);flex:none;width:44px;text-align:right}
+.call-row.fail{background:rgba(248,113,113,.05)}
+
+/* 角标联动闪烁 */
+.nav-item .badge.flash{animation:pwarn 1.6s infinite}
+@keyframes pwarn{0%,100%{opacity:1}50%{opacity:.55}}
+
+/* 矩阵单元格 */
+.matrix-cell{font-family:var(--mono);font-size:11px;text-align:center;padding:5px 2px;border-radius:6px;color:var(--text2)}
+.matrix-cell.hot{background:rgba(167,139,250,.14);color:#c4b5fd;font-weight:700}
+
+/* 订阅开关 */
+.switch{position:relative;width:36px;height:20px;border-radius:11px;background:var(--panel3);cursor:pointer;transition:background .18s;flex:none}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#8fa0b0;transition:all .18s}
+.switch.on{background:rgba(139,92,246,.55)}
+.switch.on::after{left:18px;background:#f0eaff}

@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>选矿厂AI智能体管控平台</title>
+<link rel="stylesheet" href="css/common.css">
+<style>
+/* ---------- 首页专属样式 ---------- */
+.nav-agents { width: 342px; flex: none; display: flex; flex-direction: column; background: linear-gradient(180deg, rgba(8,22,44,.92), rgba(6,17,34,.92)); border-right: 1px solid var(--line); padding: 14px 14px 12px; gap: 9px; overflow-y: auto; }
+.nav-hd { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 700; letter-spacing: 1px; color: var(--cyan); padding: 2px 4px 4px; }
+.nav-agent { position: relative; display: flex; align-items: center; gap: 12px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 7px; background: rgba(11, 27, 51, .65); cursor: pointer; transition: all .2s; text-decoration: none; }
+.nav-agent:hover { border-color: rgba(41,197,255,.55); background: rgba(16, 40, 74, .9); transform: translateX(3px); box-shadow: 0 4px 18px rgba(0,0,0,.4); }
+.nav-agent .na-ic { flex: none; width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; color: var(--cyan); background: radial-gradient(circle at 32% 28%, rgba(41,197,255,.22), rgba(10,30,58,.9)); border: 1px solid rgba(41,197,255,.4); }
+.nav-agent .na-main { flex: 1; min-width: 0; }
+.nav-agent .na-name { display: flex; align-items: center; gap: 7px; font-size: 14.5px; font-weight: 600; }
+.nav-agent .na-sub { font-size: 11.5px; color: var(--txt3); margin-top: 3px; }
+.nav-agent .na-sub b { color: var(--txt2); font-weight: 500; }
+.nav-agent .na-right { text-align: right; }
+.nav-agent .na-status { font-size: 11px; color: var(--green); display: flex; align-items: center; gap: 5px; justify-content: flex-end; }
+.nav-agent .na-status.warn { color: var(--yellow); }
+.nav-agent .na-badge { display: inline-block; margin-top: 4px; font-size: 11px; color: var(--yellow); }
+.nav-agent.warn-state { border-color: rgba(255,197,61,.5); }
+.nav-agent .na-arrow { color: var(--txt3); font-size: 18px; flex: none; }
+
+.flow-panel { flex: 1; }
+.pkt { position: absolute; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); animation: pktMove 2.4s linear infinite; }
+.pkt:nth-child(2) { animation-delay: 1.2s; }
+@keyframes pktMove { 0% { left: 0; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { left: calc(100% - 8px); opacity: 0; } }
+.index-kpi .kpi-value { font-size: 30px; }
+.drill-steps { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--txt2); }
+.drill-steps .ds { display: flex; align-items: center; gap: 8px; opacity: .35; transition: all .3s; }
+.drill-steps .ds.on { opacity: 1; color: var(--txt); }
+.drill-steps .ds.done { opacity: .8; }
+.drill-steps .ds .ds-ic { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--txt3); display: flex; align-items: center; justify-content: center; font-size: 10px; flex: none; }
+.drill-steps .ds.on .ds-ic { border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+.drill-steps .ds.done .ds-ic { border-color: var(--green); color: var(--green); }
+</style>
+</head>
+<body>
+<div class="screen">
+
+  <!-- 顶部标题栏 -->
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="tb-logo" data-ic="mine"></div>
+      <div>
+        <div class="tb-title">选矿厂AI智能体<em>管控平台</em></div>
+        <div class="tb-sub">华晟矿业集团 · 铜山选矿厂 · 全流程智能协同</div>
+      </div>
+    </div>
+    <div class="tb-center"><span class="page-tag">全厂总览 · 在线管控</span></div>
+    <div class="tb-right">
+      <span class="tb-status ok" id="tbStatus"><span class="dot ok pulse-cyan"></span>运行正常</span>
+      <div class="tb-item"><span data-ic="clock" style="font-size:16px;color:var(--cyan)"></span><span class="tb-time" data-clock>--:--:--</span><span class="tb-date" data-date></span></div>
+      <button class="btn btn-primary" id="btnDrill"><span data-ic="play"></span>一键联动演练</button>
+    </div>
+  </div>
+
+  <div class="body">
+    <!-- 左侧：智能体导航 -->
+    <div class="nav-agents">
+      <div class="nav-hd"><span>智能体集群</span><span class="tag info" style="font-size:11px">7 个在线</span></div>
+      <a class="nav-agent" id="nav-ore" href="agent-ore.html">
+        <div class="na-ic" data-ic="rock"></div>
+        <div class="na-main">
+          <div class="na-name">原矿来料研判智能体</div>
+          <div class="na-sub">给矿量 <b>452 t/h</b> · 含泥量 <b>13.8%</b></div>
+        </div>
+        <div class="na-right"><div class="na-status"><span class="dot ok"></span>运行中</div></div>
+        <div class="na-arrow">›</div>
+      </a>
+      <a class="nav-agent" id="nav-grinding" href="agent-grinding.html">
+        <div class="na-ic" data-ic="mill"></div>
+        <div class="na-main">
+          <div class="na-name">磨矿工况优化智能体</div>
+          <div class="na-sub">-200目细度 <b>65.8%</b> · 吨矿电耗 <b>23.2 kWh/t</b></div>
+        </div>
+        <div class="na-right"><div class="na-status"><span class="dot ok"></span>运行中</div></div>
+        <div class="na-arrow">›</div>
+      </a>
+      <a class="nav-agent" id="nav-flotation" href="agent-flotation.html">
+        <div class="na-ic" data-ic="bubble"></div>
+        <div class="na-main">
+          <div class="na-name">浮选工艺调优智能体</div>
+          <div class="na-sub">精矿品位 <b>22.4%</b> · 回收率 <b>90.6%</b></div>
+        </div>
+        <div class="na-right"><div class="na-status"><span class="dot ok"></span>运行中</div></div>
+        <div class="na-arrow">›</div>
+      </a>
+      <a class="nav-agent" id="nav-tailings" href="agent-tailings.html">
+        <div class="na-ic" data-ic="dam"></div>
+        <div class="na-main">
+          <div class="na-name">尾矿安全管控智能体</div>
+          <div class="na-sub">坝体位移 <b>1.2 mm/日</b> · 库水位 <b>1254.6 m</b></div>
+        </div>
+        <div class="na-right"><div class="na-status"><span class="dot ok"></span>运行中</div></div>
+        <div class="na-arrow">›</div>
+      </a>
+      <a class="nav-agent" id="nav-equipment" href="agent-equipment.html">
+        <div class="na-ic" data-ic="gear"></div>
+        <div class="na-main">
+          <div class="na-name">设备故障诊断智能体</div>
+          <div class="na-sub">开机率 <b>96.8%</b> · 待确认预警 <b>1 条</b></div>
+        </div>
+        <div class="na-right"><div class="na-status warn"><span class="dot warn"></span>预警研判中</div></div>
+        <div class="na-arrow">›</div>
+      </a>
+      <a class="nav-agent" id="nav-quality" href="agent-quality.html">
+        <div class="na-ic" data-ic="scale"></div>
+        <div class="na-main">
+          <div class="na-name">质量化验溯源智能体</div>
+          <div class="na-sub">精矿合格率 <b>94.5%</b> · 异常 <b>0 起</b></div>
+        </div>
+        <div class="na-right"><div class="na-status"><span class="dot ok"></span>运行中</div></div>
+        <div class="na-arrow">›</div>
+      </a>
+      <a class="nav-agent" id="nav-dispatch" href="agent-dispatch.html">
+        <div class="na-ic" data-ic="net"></div>
+        <div class="na-main">
+          <div class="na-name">全厂生产调度总智能体</div>
+          <div class="na-sub">当日增效 <b>3.2 万元</b> · 计划完成 <b>105.8%</b></div>
+        </div>
+        <div class="na-right"><div class="na-status"><span class="dot ok"></span>运行中</div><span class="na-badge">待处理 2 项</span></div>
+        <div class="na-arrow">›</div>
+      </a>
+      <div class="fn-card" style="margin-top:auto">
+        <div style="font-weight:700;color:var(--cyan);margin-bottom:5px"><span data-ic="chip" style="margin-right:6px"></span>平台运行信息</div>
+        <div class="fc-row"><span>数据链路</span><b class="hl-green">正常</b></div>
+        <div class="fc-row"><span>边缘计算节点</span><b>42 个在线</b></div>
+        <div class="fc-row"><span>AI模型版本</span><b>V3.2.1</b></div>
+        <div class="fc-row"><span>数据更新</span><b>5 秒/次</b></div>
+      </div>
+    </div>
+
+    <!-- 中部主区 -->
+    <div class="main">
+      <!-- 核心生产指标 -->
+      <div class="kpi-row index-kpi">
+        <div class="kpi-card">
+          <div class="kpi-label">精矿铜品位 <span class="kpi-unit">目标 ≥22.0%</span></div>
+          <div class="kpi-value"><span class="kpi-num" id="kpi-grade">22.6</span><span class="unit">%</span></div>
+          <div class="kpi-foot"><span class="delta up">▲ +0.3%</span><span class="kpi-sub">较上日 · 化验值校准</span></div>
+        </div>
+        <div class="kpi-card c-green">
+          <div class="kpi-label">综合回收率 <span class="kpi-unit">基准 89.5%</span></div>
+          <div class="kpi-value"><span class="kpi-num" id="kpi-recovery">90.6</span><span class="unit">%</span></div>
+          <div class="kpi-foot"><span class="delta up">▲ +1.1pp</span><span class="kpi-sub">AI优化累计提升</span></div>
+        </div>
+        <div class="kpi-card c-purple">
+          <div class="kpi-label">药剂单耗 <span class="kpi-unit">基准 502 g/t</span></div>
+          <div class="kpi-value"><span class="kpi-num" id="kpi-reagent">468</span><span class="unit">g/t</span></div>
+          <div class="kpi-foot"><span class="delta up">▼ -8.7%</span><span class="kpi-sub">捕收剂+起泡剂+抑制剂</span></div>
+        </div>
+        <div class="kpi-card c-warn">
+          <div class="kpi-label">吨矿电耗 <span class="kpi-unit">基准 24.8 kWh/t</span></div>
+          <div class="kpi-value"><span class="kpi-num" id="kpi-power">23.8</span><span class="unit">kWh/t</span></div>
+          <div class="kpi-foot"><span class="delta up">▼ -6.3%</span><span class="kpi-sub">磨矿AI控制节电</span></div>
+        </div>
+      </div>
+
+      <!-- 全厂工艺流程图 -->
+      <div class="panel flow-panel">
+        <div class="panel-hd">
+          <div class="ph-t">全厂工艺流程实时总览</div>
+          <div class="ph-r">
+            <span><span class="dot ok"></span> 运行节点</span>
+            <span><span class="dot err"></span> 异常节点</span>
+            <span style="color:var(--cyan)">— — 物料数据流</span>
+            <span class="mut" data-hd-update>更新于 刚刚</span>
+          </div>
+        </div>
+        <div class="panel-bd">
+          <div class="flow">
+            <a class="flow-node" data-node="crush" href="agent-ore.html">
+              <div class="fn-status"><span class="dot ok"></span></div>
+              <div class="fn-icon" data-ic="bolt"></div>
+              <div class="fn-name">破 碎</div>
+              <div class="fn-metric">处理量 <b>452</b> t/h</div>
+              <div class="fn-metric">负荷率 <b>82</b>%</div>
+            </a>
+            <div class="flow-link"><span class="pkt"></span><span class="pkt"></span></div>
+            <a class="flow-node" data-node="grind" href="agent-grinding.html">
+              <div class="fn-status"><span class="dot ok"></span></div>
+              <div class="fn-icon" data-ic="mill"></div>
+              <div class="fn-name">磨 矿</div>
+              <div class="fn-metric">-200目细度 <b>65.8</b>%</div>
+              <div class="fn-metric">台时处理 <b>456</b> t/h</div>
+            </a>
+            <div class="flow-link"><span class="pkt"></span><span class="pkt"></span></div>
+            <a class="flow-node" data-node="float" href="agent-flotation.html">
+              <div class="fn-status"><span class="dot ok"></span></div>
+              <div class="fn-icon" data-ic="bubble"></div>
+              <div class="fn-name">浮 选</div>
+              <div class="fn-metric">精矿品位 <b>22.4</b>%</div>
+              <div class="fn-metric">回收率 <b>90.6</b>%</div>
+            </a>
+            <div class="flow-link"><span class="pkt"></span><span class="pkt"></span></div>
+            <a class="flow-node" data-node="dewater" href="agent-quality.html">
+              <div class="fn-status"><span class="dot ok"></span></div>
+              <div class="fn-icon" data-ic="drop"></div>
+              <div class="fn-name">脱 水</div>
+              <div class="fn-metric">精矿含水 <b>8.9</b>%</div>
+              <div class="fn-metric">回水率 <b>92</b>%</div>
+            </a>
+            <div class="flow-link"><span class="pkt"></span><span class="pkt"></span></div>
+            <a class="flow-node" data-node="tail" href="agent-tailings.html">
+              <div class="fn-status"><span class="dot ok"></span></div>
+              <div class="fn-icon" data-ic="dam"></div>
+              <div class="fn-name">尾 矿</div>
+              <div class="fn-metric">库水位 <b>1254.6</b> m</div>
+              <div class="fn-metric">浸润线埋深 <b>8.5</b> m</div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧信息面板 -->
+    <div class="side">
+      <div class="sec" style="flex:1.2">
+        <div class="sec-hd"><div class="sh-t">实时事件流</div><span class="mut" style="font-size:11px">全智能体联动</span></div>
+        <div class="sec-bd" id="eventStream"></div>
+      </div>
+      <div class="sec">
+        <div class="sec-hd"><div class="sh-t">当日AI效益汇总</div><button class="btn btn-sm btn-ghost" id="btnBenefit">明细</button></div>
+        <div class="sec-bd">
+          <div class="sum-row"><span class="sr-k">药剂成本降低</span><span class="sr-v down" id="ben-reagent">-1.24 万元</span></div>
+          <div class="sum-row"><span class="sr-k">电耗成本降低</span><span class="sr-v down" id="ben-power">-0.68 万元</span></div>
+          <div class="sum-row"><span class="sr-k">钢球消耗降低</span><span class="sr-v down" id="ben-ball">-0.31 万元</span></div>
+          <div class="sum-row"><span class="sr-k">回收率提升增收</span><span class="sr-v up" id="ben-rec">+1.05 万元</span></div>
+          <div class="sum-row"><span class="sr-k">精矿增量</span><span class="sr-v cyan" id="ben-extra">+12.5 吨/日</span></div>
+          <div class="sum-total"><span class="st-k">单日AI综合增效</span><span class="st-v" id="ben-total">3.28 万元</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 流程图悬浮数据 -->
+  <div class="flow-tip" id="flowTip"></div>
+
+  <!-- 联动演练进度 -->
+  <div class="drill-bar" id="drillBar">
+    <div class="db-h"><span>全链路联动演练</span><span class="db-state" id="drillState">进行中…</span></div>
+    <div class="pbar pbar-xxs"><div class="pbar-fill" id="drillFill" style="width:0%"></div></div>
+    <div class="drill-steps mt6" id="drillSteps"></div>
+  </div>
+</div>
+
+<script src="js/echarts.min.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  /* ================= 工艺节点数据 ================= */
+  var NODES = {
+    crush:   { t: '破碎工段', st: '运行正常', rows: [['处理量', '452 t/h'], ['负荷率', '82%'], ['排矿粒度 P80', '42 mm'], ['设备状态', 'HP500圆锥破 ×2 运行']] },
+    grind:   { t: '磨矿工段', st: '运行正常', rows: [['台时处理量', '456 t/h'], ['-200目细度', '65.8%'], ['吨矿电耗', '23.2 kWh/t'], ['设备状态', 'Φ5.03×6.4m 球磨机运行']] },
+    float:   { t: '浮选工段', st: '运行正常', rows: [['精矿品位', '22.4%'], ['回收率', '90.6%'], ['药剂单耗', '468 g/t'], ['设备状态', 'XCF/KYF 浮选机 42 台运行']] },
+    dewater: { t: '脱水工段', st: '运行正常', rows: [['精矿含水', '8.9%'], ['回水利用率', '92%'], ['浓缩机浓度', '38.2%'], ['设备状态', '压滤机 4 台运行']] },
+    tail:    { t: '尾矿库', st: '运行正常', rows: [['库水位', '1254.6 m'], ['浸润线埋深', '8.5 m'], ['坝体位移', '1.2 mm/日'], ['设备状态', '在线监测 18 点位正常']] }
+  };
+
+  /* ================= 工艺节点悬浮提示 ================= */
+  var tip = document.getElementById('flowTip');
+  document.querySelectorAll('.flow-node').forEach(function (node) {
+    node.addEventListener('mousemove', function (e) {
+      var d = NODES[node.getAttribute('data-node')];
+      if (!d) return;
+      var rect = document.querySelector('.screen').getBoundingClientRect();
+      var x = (e.clientX - rect.left) / XK.scale, y = (e.clientY - rect.top) / XK.scale;
+      tip.innerHTML = '<div class="ft-t">' + d.t + '</div><div class="ft-row"><span>运行状态</span><b class="hl-green">' + d.st + '</b></div>' +
+        d.rows.map(function (r) { return '<div class="ft-row"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>'; }).join('');
+      tip.style.display = 'block';
+      tip.style.left = Math.min(x + 18, 1680) + 'px';
+      tip.style.top = Math.min(y + 16, 880) + 'px';
+    });
+    node.addEventListener('mouseleave', function () { tip.style.display = 'none'; });
+  });
+
+  /* ================= 实时事件流 ================= */
+  var EV_POOL = [
+    { ic: 'ai', icon: 'chip', txt: '<b>浮选调优智能体</b> 上调捕收剂 +10 g/t，精矿品位趋于稳定' },
+    { ic: 'warn', icon: 'warn', txt: '<b>设备诊断智能体</b> 3#渣浆泵振动上升，已推送运维预检' },
+    { ic: 'ok', icon: 'check', txt: '<b>质量溯源智能体</b> 完成 16:00 精矿化验，合格率 94.5%' },
+    { ic: 'ai', icon: 'chart', txt: '<b>磨矿优化智能体</b> 自动补加水 +6 m³/h，细度回归目标区间' },
+    { ic: 'ok', icon: 'doc', txt: '<b>尾矿安全智能体</b> 生成安全监测记录，12 项指标全部达标' },
+    { ic: 'warn', icon: 'bell', txt: '<b>原矿研判智能体</b> 含泥量升至 15.2%，已联动预调下游参数' },
+    { ic: 'ai', icon: 'net', txt: '<b>调度总智能体</b> 下发夜班负荷调整指令，磨浮联动执行完毕' },
+    { ic: 'ok', icon: 'bolt', txt: '<b>调度总智能体</b> 移峰填谷调度完成，预计节电 0.32 万元' },
+    { ic: 'ai', icon: 'gauge', txt: '<b>磨矿优化智能体</b> 依据钢球损耗模型计算补加量 4.2 t' },
+    { ic: 'warn', icon: 'temp', txt: '<b>设备诊断智能体</b> 球磨机主轴承温度 52.6℃，趋势平稳' }
+  ];
+  var streamEl = document.getElementById('eventStream');
+  EV_POOL.forEach(function (ev) { XK.pushEvent(streamEl, ev); });
+  XK.startStream(streamEl, EV_POOL, 6500);
+
+  /* ================= KPI 微波动 ================= */
+  document.querySelectorAll('.kpi-num').forEach(function (el) { el.setAttribute('data-num', parseFloat(el.textContent) || 0); });
+  function setKpi(el, v, dec) { if (el) XK.animateNumber(el, v, { dec: dec }); }
+  XK.startJitter(5000, function () {
+    setKpi(document.getElementById('kpi-grade'), XK.rnd(22.3, 22.7, 1), 1);
+    setKpi(document.getElementById('kpi-recovery'), XK.rnd(90.4, 90.9, 1), 1);
+    setKpi(document.getElementById('kpi-reagent'), XK.rnd(465, 472, 0), 0);
+    setKpi(document.getElementById('kpi-power'), XK.rnd(23.6, 24.0, 1), 1);
+    document.querySelector('[data-hd-update]').textContent = '更新于 ' + XK.now();
+  });
+
+  /* ================= 效益明细弹窗 ================= */
+  document.getElementById('btnBenefit').addEventListener('click', function () {
+    XK.modal(
+      '<div class="m-block"><div class="mb-t"><span data-ic="bolt"></span>当日AI效益分项核算</div>' +
+      '<table class="tbl"><tr><th>效益来源</th><th>智能体</th><th>计量依据</th><th>金额（万元）</th></tr>' +
+      '<tr><td>药剂降本</td><td class="c-cyan">浮选工艺调优</td><td>单耗 502→458 g/t × 日处理 1.1 万吨</td><td class="c-green num">1.24</td></tr>' +
+      '<tr><td>电耗降本</td><td class="c-cyan">磨矿工况优化</td><td>单耗 24.8→23.2 kWh/t，削峰 0.9 万度</td><td class="c-green num">0.68</td></tr>' +
+      '<tr><td>钢球降本</td><td class="c-cyan">磨矿工况优化</td><td>单耗 0.65→0.62 kg/t</td><td class="c-green num">0.31</td></tr>' +
+      '<tr><td>回收率增收</td><td class="c-cyan">浮选+调度协同</td><td>回收率 +1.1pp → 精矿增量 12.5 t/日</td><td class="c-green num">1.05</td></tr>' +
+      '<tr><td style="font-weight:700">合计</td><td colspan="2" style="text-align:right">单日AI综合增效</td><td class="c-green num" style="font-weight:700">3.28</td></tr></table></div>' +
+      '<div class="m-block"><div class="mb-t"><span data-ic="chart"></span>月度展望</div><div class="mb-txt">按当前模型持续优化测算，月度综合增效约 <b>98 万元</b>，年化效益约 <b>1180 万元</b>；吨矿总成本由 186 元降至 178 元。</div></div>',
+      { title: 'AI效益汇总明细', icon: 'chart', buttons: [{ key: 'c', label: '关闭', cls: 'btn-primary', onclick: XK.closeModal }] }
+    );
+  });
+
+  /* ================= 一键联动演练 ================= */
+  var drillBtn = document.getElementById('btnDrill');
+  var drillBar = document.getElementById('drillBar');
+  var drillFill = document.getElementById('drillFill');
+  var drillState = document.getElementById('drillState');
+  var drillSteps = document.getElementById('drillSteps');
+  var drillRunning = false;
+  var stepDefs = [
+    { name: '原矿研判智能体：识别给矿粒度波动（P80 42→47 mm）', node: 'crush', agent: 'nav-ore' },
+    { name: '原矿研判智能体：生成预调指令并下发磨矿智能体', node: 'crush', agent: 'nav-ore' },
+    { name: '磨矿优化智能体：给矿量 456→448 t/h，补加水 +6 m³/h', node: 'grind', agent: 'nav-grinding' },
+    { name: '浮选调优智能体：联动上调捕收剂 +10 g/t', node: 'float', agent: 'nav-flotation' },
+    { name: '浮选调优智能体：品位预测收敛，回收率 +0.2pp', node: 'float', agent: 'nav-flotation' },
+    { name: '调度总智能体：生成处置复盘，全链路恢复稳态', node: 'tail', agent: 'nav-dispatch' }
+  ];
+  var drillLogs = [
+    { time: 'T+0s', txt: '破碎给矿粒度 P80 由 42mm 升至 47mm，粒度分布右移' },
+    { time: 'T+4s', txt: '下发预调指令：磨矿给矿量 -8 t/h、补加水 +6 m³/h' },
+    { time: 'T+8s', txt: '磨矿智能体执行调整，细度 65.8%→66.1%，电耗 23.2→22.9 kWh/t' },
+    { time: 'T+12s', txt: '浮选智能体联动：捕收剂 458→468 g/t，稳定品位波动' },
+    { time: 'T+16s', txt: '精矿品位恢复 22.4%，综合回收率 90.6%→90.8%' },
+    { time: 'T+20s', txt: '调度总智能体复盘：本次联动预计当日增效 +0.4 万元' }
+  ];
+  drillBtn.addEventListener('click', function () {
+    if (drillRunning) return;
+    drillRunning = true;
+    drillBtn.classList.add('disabled');
+    drillBtn.innerHTML = '<span data-ic="refresh"></span>演练进行中…';
+    XK.injectIcons(drillBtn);
+    drillBar.style.display = 'block';
+    drillSteps.innerHTML = stepDefs.map(function (s) {
+      return '<div class="ds" id="ds' + s.node + s.agent + '"><span class="ds-ic">' + '●' + '</span>' + s.name + '</div>';
+    }).join('');
+    XK.setStatus(document.getElementById('tbStatus'), 'warn');
+    var i = 0;
+    var run = function () {
+      if (i >= stepDefs.length) { finish(); return; }
+      var sd = stepDefs[i];
+      document.querySelectorAll('.flow-node').forEach(function (n) { n.classList.remove('active-step', 'abnormal'); });
+      var node = document.querySelector('[data-node="' + sd.node + '"]');
+      if (node) node.classList.add(i === 0 ? 'abnormal' : 'active-step');
+      document.querySelectorAll('.nav-agent').forEach(function (n) { n.classList.remove('warn-state'); });
+      var ag = document.getElementById(sd.agent);
+      if (ag) { ag.classList.add('warn-state'); var st = ag.querySelector('.na-status'); if (st) { st.className = 'na-status warn'; st.innerHTML = '<span class="dot warn pulse"></span>联动中'; } }
+      drillSteps.querySelectorAll('.ds').forEach(function (ds, k) {
+        ds.classList.remove('on');
+        if (k === i) ds.classList.add('on');
+        if (k < i) ds.classList.add('done');
+      });
+      drillState.textContent = '步骤 ' + (i + 1) + ' / ' + stepDefs.length;
+      drillFill.style.width = Math.round((i / stepDefs.length) * 100) + '%';
+      XK.toast(sd.name, i === 0 ? 'warn' : 'info', 3000);
+      i++;
+      setTimeout(run, 3600);
+    };
+    var finish = function () {
+      drillFill.style.width = '100%';
+      drillState.textContent = '已完成';
+      document.querySelectorAll('.flow-node').forEach(function (n) { n.classList.remove('active-step', 'abnormal'); });
+      document.querySelectorAll('.nav-agent').forEach(function (n) { n.classList.remove('warn-state'); });
+      document.querySelectorAll('.nav-agent .na-status').forEach(function (st) {
+        st.className = 'na-status'; st.innerHTML = '<span class="dot ok"></span>运行中';
+      });
+      document.getElementById('nav-equipment').querySelector('.na-status').className = 'na-status warn';
+      document.getElementById('nav-equipment').querySelector('.na-status').innerHTML = '<span class="dot warn"></span>预警研判中';
+      XK.setStatus(document.getElementById('tbStatus'), 'ok');
+      var rec = document.getElementById('kpi-recovery');
+      XK.animateNumber(rec, 90.8, { dec: 1 });
+      rec.setAttribute('data-v', 90.8);
+      setTimeout(function () {
+        XK.modal(
+          '<div class="m-block"><div class="mb-t"><span data-ic="check"></span>全链路联动演练完成</div>' +
+          '<div class="mb-txt">本轮演练覆盖 <b>6 个智能体节点</b>，全链路响应耗时 <b>22 秒</b>，各工段参数均回归目标区间，未发生生产波动外溢。</div></div>' +
+          '<div class="m-block"><div class="mb-t"><span data-ic="list"></span>联动处置时间线</div>' +
+          '<table class="tbl"><tr><th>时刻</th><th>处置动作</th></tr>' +
+          drillLogs.map(function (l) { return '<tr><td class="c-cyan num">' + l.time + '</td><td>' + l.txt + '</td></tr>'; }).join('') +
+          '</table></div>' +
+          '<div class="m-block"><div class="mb-t"><span data-ic="bolt"></span>演练结论</div>' +
+          '<div class="mb-txt">综合回收率 <b>90.6%→90.8%</b>；本次联动调整预计当日增效 <b>+0.4 万元</b>。建议将粒度波动预调策略纳入夜班常态化执行。</div></div>',
+          { title: '全链路联动演练报告', icon: 'check', buttons: [{ key: 'c', label: '确认归档', cls: 'btn-primary', onclick: XK.closeModal }] }
+        );
+        drillBar.style.display = 'none';
+        drillBtn.classList.remove('disabled');
+        drillBtn.innerHTML = '<span data-ic="play"></span>一键联动演练';
+        XK.injectIcons(drillBtn);
+        drillRunning = false;
+      }, 600);
+    };
+    run();
+  });
+})();
+</script>
+</body>
+</html>

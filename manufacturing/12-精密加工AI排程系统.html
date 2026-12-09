@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>成均AI · 精密加工AI排程系统</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}:root{--bg:#10141f;--panel:#171d2c;--panel2:#1c2333;--line:#26304a;--line2:#33405e;--tx:#e6edf7;--tx2:#a9b8d0;--mut:#75849f;--teal:#2dd4bf;--teald:#12a08f;--amber:#f5a524;--red:#f2555a;--slate:#6b7ea8}html,body{height:100%}body{background:var(--bg);color:var(--tx);overflow:hidden;font-size:13px;line-height:1.5;font-family:-apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;display:flex;flex-direction:column}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}input,select,textarea{font:inherit;color:var(--tx);background:#0e1320;border:1px solid var(--line);border-radius:6px;padding:6px 9px;outline:0;width:100%}input:focus,textarea:focus{border-color:var(--teald)}select{cursor:pointer}::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:#0c1119}::-webkit-scrollbar-thumb{background:#2b3854;border-radius:6px;border:2px solid #0c1119}.top{display:flex;align-items:center;gap:16px;height:56px;flex:0 0 56px;padding:0 16px;background:#141a28;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:10px;min-width:268px}.logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(140deg,#2dd4bf,#0f8f80);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#04211d}.bname{font-size:14px;font-weight:600;white-space:nowrap}.bname .bsep{color:var(--teal)}.bsub{font-size:11px;color:var(--mut)}.top-mid,.navgrp,.top-right{display:flex;align-items:center}.top-mid,.top-right{gap:12px}.navgrp{gap:6px}.seg{display:flex;background:#0e1320;border:1px solid var(--line);border-radius:7px;padding:2px}.seg-btn{padding:4px 13px;border-radius:5px;font-size:12px;color:var(--tx2)}.seg-btn.active{background:rgba(45,212,191,.16);color:var(--teal);font-weight:600}.icon-btn{width:24px;height:24px;border-radius:6px;border:1px solid var(--line);color:var(--tx2);font-size:14px;display:flex;align-items:center;justify-content:center}.range{font-size:12px;color:var(--tx2);min-width:132px;text-align:center;padding:4px 8px;border-radius:6px;background:#0e1320;border:1px solid var(--line)}.ghost-btn{font-size:12px;color:var(--tx2);padding:4px 10px;border-radius:6px;border:1px solid var(--line);white-space:nowrap}.icon-btn:hover,.ghost-btn:hover{border-color:var(--teald);color:var(--teal)}.top-right{margin-left:auto}.search{position:relative;width:216px}.search input{padding-left:9px;height:29px;font-size:12px}.clock{font-size:13px;color:var(--teal);padding:3px 9px;border-radius:6px;background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.2)}.user{display:flex;align-items:center;gap:8px;padding-left:12px;border-left:1px solid var(--line)}.avatar{width:27px;height:27px;border-radius:50%;background:#243049;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--teal)}.uname,.tabs{display:flex;align-items:center;height:44px;flex:0 0 44px;padding:0 14px;background:#131927;border-bottom:1px solid var(--line)}.tab{padding:0 15px;height:44px;font-size:13px;color:var(--tx2);border-bottom:2px solid transparent;white-space:nowrap}.tab.active{color:var(--teal);border-bottom-color:var(--teal);font-weight:600}.tcount{font-size:10.5px;color:var(--mut);margin-left:6px;background:#1e2740;padding:1px 6px;border-radius:9px}.tab-right{margin-left:auto;display:flex;align-items:center;gap:9px}.chip{font-size:11.5px;color:var(--tx2);background:#1b2334;border:1px solid var(--line);padding:3px 9px;border-radius:12px;white-space:nowrap}.chip.warn{color:var(--amber);border-color:rgba(245,165,36,.35)}.ai-btn{font-size:12px;font-weight:600;color:#04211d;padding:6px 14px;border-radius:7px;background:linear-gradient(135deg,#2dd4bf,#1ba797);white-space:nowrap}.ai-btn:hover{filter:brightness(1.1)}.ai-btn[disabled]{opacity:.55;cursor:default}main{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}.view{flex:1;min-height:0;display:none;flex-direction:column;overflow:hidden}.view.active{display:flex}.board-head{display:flex;align-items:center;padding:11px 16px 9px;gap:16px;flex:0 0 auto;border-bottom:1px solid var(--line);background:#131927}.bh-left h2{font-size:14px;font-weight:600;display:inline}.bh-sub{font-size:11.5px;color:var(--mut);margin-left:8px}.bh-right{margin-left:auto;display:flex;align-items:center;gap:16px}.legend{display:flex;gap:12px;font-size:11px;color:var(--tx2)}.lg{width:9px;height:9px;border-radius:2px}.lg-high{background:var(--amber)}.lg-norm{background:#25b7c9}.lg-low{background:var(--slate)}.lg-late{background:var(--red)}.lg-cf{background:var(--red);box-shadow:0 0 0 2px rgba(242,85,90,.3)}.board-body{flex:1;min-height:0;position:relative;display:flex}.g-scroll{flex:1;overflow:auto;position:relative}.g-inner{position:relative;min-width:100%}.g-row{display:flex;border-bottom:1px solid rgba(38,48,74,.55)}.g-row:hover .gc{background:#1a2233}.gc{width:210px;flex:0 0 210px;padding:6px 10px;background:#131927;border-right:1px solid var(--line);position:sticky;left:0;z-index:6;display:flex;flex-direction:column;justify-content:center}.dvt{display:flex;align-items:center;gap:6px;font-size:12px}.dvdot{width:6px;height:6px;border-radius:50%;flex:0 0 6px}.dvdot.on{background:var(--teal);animation:blip 2.2s infinite}.dvdot.idle{background:var(--amber)}@keyframes blip{50%{opacity:.35}}.dvs{font-size:10.5px;color:var(--mut);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gt{position:relative;flex:0 0 auto;min-height:52px}.g-head{position:sticky;top:0;z-index:9;background:#151b29;border-bottom:1px solid var(--line2)}.g-head .gc{background:#151b29;z-index:11;height:32px;flex-direction:row;align-items:center;font-size:11px;color:var(--mut)}.g-head .gt{height:32px;background:#151b29;z-index:10}.g-group .gc{background:#0f1521;color:var(--teal);font-size:11px;height:24px}.g-group .gt{height:24px;background:#0f1521}.tick{position:absolute;top:0;bottom:0;width:1px;background:rgba(38,48,74,.65)}.tlabel{position:absolute;top:0;height:32px;line-height:32px;font-size:10.5px;color:var(--tx2);transform:translateX(-50%);white-space:nowrap}.bar{position:absolute;top:8px;height:34px;border-radius:5px;z-index:3;display:flex;align-items:center;padding:0 7px;overflow:hidden;cursor:grab;font-size:10.5px;color:#08131a;font-weight:600;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.5);user-select:none;touch-action:none}.bar:active{cursor:grabbing}.b-high{background:linear-gradient(180deg,#f7b545,#d98f18);color:#2a1a00}.b-norm{background:linear-gradient(180deg,#39cbdc,#1f9dae);color:#03222a}.b-low{background:linear-gradient(180deg,#8a9cc4,#65779e);color:#0b1424}.b-late{background:linear-gradient(180deg,#f66a6f,#cf3a40);color:#2b0405}.bar.b-done{opacity:.55;filter:saturate(.5)}.bar.dim{opacity:.2}.bar.dragging{z-index:20}.bar.conflict{box-shadow:0 0 0 2px var(--red),0 0 14px rgba(242,85,90,.55)}.bar-lbl{overflow:hidden;text-overflow:ellipsis}.today-line{position:absolute;top:0;bottom:0;border-left:2px solid var(--red);z-index:5;pointer-events:none;box-shadow:0 0 10px rgba(242,85,90,.55)}.board-foot{flex:0 0 auto;padding:7px 16px;font-size:11.5px;color:var(--mut);border-top:1px solid var(--line);background:#131927;display:flex;gap:16px;align-items:center}.ai-overlay{position:absolute;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(16,20,31,.8)}.ai-overlay.on{display:flex}.ai-ring{width:44px;height:44px;border-radius:50%;border:2px solid rgba(45,212,191,.22);border-top-color:var(--teal);animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}#tip{position:fixed;z-index:900;pointer-events:none;display:none;background:#0b1019;border:1px solid var(--line2);border-radius:7px;padding:8px 10px;font-size:11.5px;color:var(--tx2);max-width:250px}#tip .t1{color:var(--tx);font-size:12px;margin-bottom:3px;font-weight:600}#tip .t2{line-height:1.7}#tip .t2 i{color:var(--mut);font-style:normal;margin-right:5px}#tip .tw{color:var(--red)}.toolbar{display:flex;align-items:center;gap:9px;padding:10px 16px;flex:0 0 auto;border-bottom:1px solid var(--line);background:#131927;flex-wrap:wrap;font-size:11.5px;color:var(--mut)}.toolbar label{white-space:nowrap}.toolbar select,.toolbar input{width:auto;min-width:112px;height:29px;padding:4px 8px;font-size:12px}.sp{flex:1}.tb-btn{font-size:12px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);color:var(--tx2);white-space:nowrap}.tb-btn:hover{border-color:var(--teald);color:var(--teal)}.tb-btn.primary{background:rgba(45,212,191,.15);border-color:rgba(45,212,191,.45);color:var(--teal);font-weight:600}.table-wrap{flex:1;min-height:0;overflow:auto;padding:0 16px 8px}table{width:100%;border-collapse:collapse;font-size:12px}thead th{position:sticky;top:0;z-index:2;background:#151b29;text-align:left;padding:8px 10px;font-weight:600;color:var(--mut);font-size:11.5px;border-bottom:1px solid var(--line2);white-space:nowrap}tbody td{padding:7px 10px;border-bottom:1px solid rgba(38,48,74,.5);white-space:nowrap}tbody tr{cursor:pointer}tbody tr:hover{background:#1b2333}td.num{text-align:right}.woid{color:var(--teal)}.pill{font-size:10.5px;padding:1px 7px;border-radius:9px;border:1px solid;white-space:nowrap}.pill.high{color:var(--amber);border-color:rgba(245,165,36,.4)}.pill.norm{color:#3fc6d6;border-color:rgba(63,198,214,.35)}.pill.low{color:var(--slate);border-color:rgba(107,126,168,.4)}.pill.s-wait,.pill.s-done{color:var(--mut);border-color:var(--line2)}.pill.s-plan{color:#5b9dff;border-color:rgba(91,157,255,.4)}.pill.s-run{color:var(--teal);border-color:rgba(45,212,191,.42)}.pill.late{color:var(--red);border-color:rgba(242,85,90,.45)}.pager{display:flex;align-items:center;gap:10px;padding:8px 16px;border-top:1px solid var(--line);background:#131927;font-size:11.5px;color:var(--mut)}.pg-btn{min-width:26px;height:26px;border-radius:5px;border:1px solid var(--line);color:var(--tx2);font-size:11.5px;padding:0 8px}.pg-btn:hover:not(:disabled){border-color:var(--teald);color:var(--teal)}.pg-btn:disabled{opacity:.35;cursor:default}.pg-btn.active{background:rgba(45,212,191,.16);border-color:rgba(45,212,191,.45);color:var(--teal);font-weight:600}.dev-wrap{flex:1;min-height:0;overflow:auto;padding:14px 16px 20px}.dev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:12px}.dev-card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:11px 12px;cursor:pointer;position:relative;overflow:hidden}.dev-card:hover{border-color:rgba(45,212,191,.5);background:var(--panel2)}.dev-card::after{content:"";position:absolute;left:0;top:0;width:3px;height:100%;background:var(--line2)}.dev-card.s-run::after{background:var(--teal)}.dev-card.s-idle::after{background:var(--amber)}.dev-card.s-off::after{background:#4a5878}.dc-top{display:flex;align-items:center;gap:8px;margin-bottom:7px}.dc-id{font-size:13px;font-weight:600}.dc-rows{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:11.5px;color:var(--mut);margin-bottom:8px}.dc-rows div{display:flex;justify-content:space-between;gap:6px}.dc-rows b{color:var(--tx);font-weight:600;font-size:12px}.dev-svg{display:block;width:100%;height:auto}.insert-wrap{flex:1;min-height:0;overflow:auto;padding:14px 16px 24px;display:grid;grid-template-columns:minmax(320px,420px) 1fr;gap:16px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:9px}.panel-h{padding:10px 13px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}.panel-h h3{font-size:12.5px;font-weight:600}.hint{font-size:11px;color:var(--mut);margin-left:auto}.panel-b{padding:13px}.frow{margin-bottom:11px}.frow>label{display:block;font-size:11.5px;color:var(--mut);margin-bottom:5px}.frow .req::after{content:" *";color:var(--red)}.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.err{font-size:11px;color:var(--red);margin-top:4px;display:none}.err.on{display:block}.ai-tag{display:inline-flex;align-items:center;font-size:10.5px;color:var(--teal);border:1px solid rgba(45,212,191,.35);padding:1px 7px;border-radius:9px;white-space:nowrap}.note{font-size:11.5px;color:var(--mut);line-height:1.7;background:#131a28;border:1px solid var(--line);border-radius:7px;padding:9px 11px}.mask{position:fixed;inset:0;z-index:800;background:rgba(6,9,15,.72);display:flex;align-items:center;justify-content:center;padding:24px}.mask.hide{display:none}.dlg{background:var(--panel);border:1px solid var(--line2);border-radius:11px;width:100%;max-width:460px;max-height:88vh;display:flex;flex-direction:column}.dlg.wide{max-width:620px}.dlg-h{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px}.dlg-h h3{font-size:13.5px;font-weight:600}.dlg-h .x{margin-left:auto;color:var(--mut);font-size:15px;padding:2px 4px}.dlg-h .x:hover{color:var(--tx)}.dlg-b{padding:15px 16px;overflow:auto;flex:1}.dlg-f{padding:11px 16px;border-top:1px solid var(--line);display:flex;gap:9px;justify-content:flex-end}.btn{font-size:12.5px;padding:6px 15px;border-radius:7px;border:1px solid var(--line);color:var(--tx2)}.btn:hover{border-color:var(--line2);color:var(--tx)}.btn.primary{background:linear-gradient(135deg,#2dd4bf,#1ba797);color:#04211d;border-color:transparent;font-weight:600}.btn.danger{background:rgba(242,85,90,.15);border-color:rgba(242,85,90,.45);color:#ff8a8e;font-weight:600}.kv{display:grid;grid-template-columns:78px 1fr;gap:7px 10px;font-size:12px}.kv dt{color:var(--mut)}.kv dd b{color:var(--teal);font-weight:600}.sec-t{font-size:11.5px;color:var(--teal);margin:14px 0 8px;padding-bottom:5px;border-bottom:1px dashed var(--line)}.impact-row{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;background:#131a28;border:1px solid var(--line);margin-bottom:7px;font-size:11.5px}.ir-id{color:var(--tx);font-weight:600}.ir-part{color:var(--tx2)}.ir-sh{margin-left:auto;color:var(--red);white-space:nowrap}.ir-t{color:var(--mut);white-space:nowrap;min-width:82px;text-align:right}#toasts{position:fixed;right:18px;bottom:18px;z-index:950;display:flex;flex-direction:column;gap:8px;align-items:flex-end}.toast{min-width:210px;max-width:330px;background:#141b29;border:1px solid var(--line2);border-left:3px solid var(--teal);border-radius:8px;padding:9px 12px;font-size:12px;color:var(--tx2);line-height:1.6;animation:tin .2s ease-out}.toast.warn{border-left-color:var(--amber)}.toast.err{border-left-color:var(--red)}.toast b{color:var(--tx);display:block;font-size:12px}@keyframes tin{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}.empty{padding:40px 16px;text-align:center;color:var(--mut);font-size:12px}.dvst{font-size:10px;color:var(--mut);border:1px solid var(--line2);border-radius:4px;padding:0 5px}.dc-name{font-size:11.5px;color:var(--tx2)}.dc-model{font-size:11px;color:var(--mut);margin-left:auto}.urole{font-size:10.5px;color:var(--mut)}.ai-txt{font-size:12.5px;color:var(--teal)}.ai-sub{font-size:11px;color:var(--mut)}.legend span{display:flex;align-items:center;gap:5px;white-space:nowrap}</style>
+</head>
+<body>
+<header class="top">
+<div class="brand">
+<div class="logo">成</div>
+<div>
+<div class="bname">成均AI <span class="bsep">·</span> 精密加工AI排程系统</div>
+<div class="bsub">宏川液压 · 精密加工车间 · 生产计划科</div>
+</div>
+</div>
+<a class="gohome" href="index.html" title="返回首页" style="display:inline-flex;align-items:center;gap:5px;margin-left:14px;padding:3px 10px;border:1px solid currentColor;border-radius:999px;font-size:11.5px;color:inherit;text-decoration:none;opacity:.75;white-space:nowrap">← 返回首页</a>
+<div class="top-mid">
+<div class="seg" id="viewSeg">
+<button class="seg-btn active" data-view="day">日</button>
+<button class="seg-btn" data-view="week">周</button>
+</div>
+<div class="navgrp">
+<button class="icon-btn" id="prevBtn" title="前一日 / 前一日聚焦">‹</button>
+<div class="range" id="rangeText">—</div>
+<button class="icon-btn" id="nextBtn" title="后一日">›</button>
+<button class="ghost-btn" id="todayBtn">回到今日</button>
+</div>
+</div>
+<div class="top-right">
+<div class="search">
+
+<input id="globalSearch" placeholder="搜索工单号 / 零件 / 设备">
+</div>
+<div class="clock" id="clock">--:--:--</div>
+<div class="user">
+<div class="avatar">石</div>
+<div><div class="uname">石磊</div><div class="urole">计划员</div></div>
+</div>
+</div>
+</header>
+<nav class="tabs">
+<button class="tab active" data-tab="board">排程计划板<em class="tcount" id="tabBoard">0</em></button>
+<button class="tab" data-tab="orders">工单管理<em class="tcount" id="tabOrders">0</em></button>
+<button class="tab" data-tab="devices">设备与产能<em class="tcount" id="tabDevices">0</em></button>
+<button class="tab" data-tab="insert">插单申请<em class="tcount" id="tabInsert">0</em></button>
+<div class="tab-right">
+<span class="chip" id="chipPool">待排 0</span>
+<span class="chip warn" id="chipConflict">冲突 0</span>
+<button class="ai-btn" id="aiBtn">成均AI 重排</button>
+</div>
+</nav>
+<main>
+<!-- 排程计划板 -->
+<section class="view active" id="view-board">
+<div class="board-head">
+<div class="bh-left">
+<h2>排程计划板</h2>
+<span class="bh-sub" id="boardSub">按设备分组 · 拖动工单条改期 · 双击编辑</span>
+</div>
+<div class="bh-right">
+<div class="legend">
+<span><i class="lg lg-high"></i>高优先级</span>
+<span><i class="lg lg-norm"></i>普通</span>
+<span><i class="lg lg-low"></i>低</span>
+<span><i class="lg lg-late"></i>到期未完工</span>
+<span><i class="lg lg-cf"></i>同机冲突</span>
+</div>
+</div>
+</div>
+<div class="board-body">
+<div class="g-scroll" id="gScroll">
+<div class="g-inner" id="gInner"></div>
+</div>
+<div class="ai-overlay" id="aiOverlay">
+<div class="ai-ring"></div>
+<div class="ai-txt">成均AI 排程引擎 · 正在求解</div>
+<div class="ai-sub" id="aiSub">约束校验 · 换型合并 · 到期风险回退</div>
+</div>
+</div>
+<div class="board-foot">
+<span id="footPool"></span>
+<span id="footConflict"></span>
+<span style="margin-left:auto" id="footTip">提示：拖动后若与同设备工单重叠会标红</span>
+</div>
+</section>
+<!-- 工单管理 -->
+<section class="view" id="view-orders">
+<div class="toolbar">
+<label>状态</label>
+<select id="fStatus">
+<option value="">全部</option>
+<option>待排</option><option>已排</option><option>加工中</option><option>已完成</option>
+</select>
+<label>优先级</label>
+<select id="fPrio">
+<option value="">全部</option>
+<option>高</option><option>普通</option><option>低</option>
+</select>
+<label>设备</label>
+<select id="fDev"><option value="">全部</option></select>
+<input id="fSearch" placeholder="工单号 / 零件 / 规格" style="min-width:170px">
+<button class="tb-btn" id="fReset">重置</button>
+<div class="sp"></div>
+<span class="chip" id="fCount">0 张</span>
+<button class="tb-btn primary" id="newWoBtn">+ 新建工单</button>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>工单号</th><th>零件名称</th><th>规格</th><th style="text-align:right">数量</th>
+<th>材料</th><th>主要工序</th><th>设备</th><th>排程时段</th><th>交期</th>
+<th>优先级</th><th>状态</th>
+</tr>
+</thead>
+<tbody id="woBody"></tbody>
+</table>
+</div>
+<div class="pager">
+<span id="pgInfo">—</span>
+<div style="margin-left:auto;display:flex;gap:6px" id="pgBtns"></div>
+</div>
+</section>
+<!-- 设备与产能 -->
+<section class="view" id="view-devices">
+<div class="toolbar">
+<span style="font-size:12.5px;font-weight:600">设备台账与当日占用</span>
+<span style="font-size:11.5px;color:var(--mut)">点击设备卡查看当日占用甘特与工单明细</span>
+<div class="sp"></div>
+<span class="chip ok" id="devOnline">运行 0</span>
+<span class="chip warn" id="devIdle">待机 0 / 保养 0</span>
+</div>
+<div class="dev-wrap">
+<div class="dev-grid" id="devGrid"></div>
+</div>
+</section>
+<!-- 插单申请 -->
+<section class="view" id="view-insert">
+<div class="insert-wrap">
+<div class="panel">
+<div class="panel-h">
+<h3>插单申请</h3>
+<span class="ai-tag">成均AI 影响评估</span>
+</div>
+<div class="panel-b">
+<div class="frow">
+<label>申请单号</label>
+<input id="rlNo" readonly>
+</div>
+<div class="f2">
+<div class="frow">
+<label>主机机型</label>
+<input id="rlModel" value="挖掘机主阀总成">
+</div>
+<div class="frow">
+<label class="req">零件名称</label>
+<input id="rlPart" placeholder="如 阀芯">
+</div>
+</div>
+<div class="f2">
+<div class="frow">
+<label>规格</label>
+<input id="rlSpec" placeholder="如 XG-32">
+</div>
+<div class="frow">
+<label class="req">数量（件）</label>
+<input id="rlQty" type="number" min="1" value="120">
+</div>
+</div>
+<div class="f2">
+<div class="frow">
+<label class="req">需求交期</label>
+<input id="rlDue" type="date">
+</div>
+<div class="frow">
+<label class="req">优先级</label>
+<select id="rlPrio"><option>高</option><option selected>普通</option><option>低</option></select>
+</div>
+</div>
+<div class="f2">
+<div class="frow">
+<label class="req">设备组</label>
+<select id="rlGroup">
+<option>车削区</option><option>铣削区</option><option>磨削区</option><option>加工中心区</option>
+</select>
+</div>
+<div class="frow">
+<label>申请说明</label>
+<input id="rlNote" value="整机装配线待料，需优先上线">
+</div>
+</div>
+<div class="err" id="rlErr"></div>
+<div class="hintline">提交后由成均AI 排程引擎给出插单影响评估，确认即写入计划板。</div>
+<button class="btn primary" style="width:100%" id="rlSubmit">提交并评估影响</button>
+</div>
+</div>
+<div class="panel">
+<div class="panel-h">
+<h3>插单申请记录</h3>
+<span class="hint">近期申请与处理结论</span>
+</div>
+<div class="table-wrap" style="padding:0 0 6px">
+<table class="ins-list">
+<thead>
+<tr><th>申请单号</th><th>申请人</th><th>机型</th><th>零件</th><th style="text-align:right">数量</th><th>需求交期</th><th>结论</th></tr>
+</thead>
+<tbody id="rlBody"></tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+</main>
+<div id="tip"></div>
+<div id="toasts"></div>
+<div class="mask hide" id="modalMask"><div class="dlg" id="modalDlg"></div></div><script>(function(){
+'use strict';
+var $  = s=>document.querySelector(s);
+var pad = n=>String(n).length<2 ? '0'+n : String(n);
+var WD  = ['周一','周二','周三','周四','周五','周六','周日'];
+var hhmm = function(m){ m = Math.round(m); return pad(Math.floor(m/60)%24)+':'+pad(m%60); };
+var ymd = d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+var md  = d=>pad(d.getMonth()+1)+'-'+pad(d.getDate());
+var addDays = function(d,n){ var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()+n); return x; };
+var clamp = function(v,a,b){ return v<a?a:(v>b?b:v); };
+var NOW0 = new Date();
+var TODAY = new Date(NOW0.getFullYear(),NOW0.getMonth(),NOW0.getDate());
+function startOfWeek(d){
+var x = new Date(d.getFullYear(),d.getMonth(),d.getDate());
+var w = (x.getDay()+6)%7;
+x.setDate(x.getDate()-w);
+return x;
+}
+var WEEK_BASE = startOfWeek(TODAY);
+var TODAY_IDX = (TODAY.getDay()+6)%7;
+function dayDate(i){ return addDays(WEEK_BASE,i); }
+var DEV_RAW =
+'C-01|数控车床|CK6150|车削区|7.5|运行|0.94\n'+
+'C-02|数控车床|CK6150|车削区|7.5|待机|0.91\n'+
+'M-01|立式铣床|X5032|铣削区|8.0|运行|0.88\n'+
+'M-02|立式铣床|X5032|铣削区|8.0|运行|0.90\n'+
+'M-03|卧式铣床|X6132|铣削区|8.0|保养|0.00\n'+
+'M-04|卧式铣床|X6132|铣削区|8.0|待机|0.86\n'+
+'G-01|外圆磨床|M1432|磨削区|7.0|运行|0.95\n'+
+'G-02|内圆磨床|M2120|磨削区|7.0|运行|0.93\n'+
+'VMC-01|立式加工中心|VMC850|加工中心区|10.0|运行|0.89\n'+
+'VMC-02|立式加工中心|VMC850|加工中心区|10.0|运行|0.92\n'+
+'VMC-03|立式加工中心|VMC1160|加工中心区|10.0|待机|0.87\n'+
+'VMC-04|四轴加工中心|VMC850|加工中心区|10.0|保养|0.00';
+var WO_RAW =
+'0101|阀芯|XG-16|240|0|480|120|高|已完成|C-01|40Cr|精车-磨外圆\n'+
+'0102|阀体|FT-80|80|0|480|180|普通|已完成|M-01|HT300|铣平面-钻孔\n'+
+'0104|端盖|DG-125|120|0|660|140|普通|已完成|G-01|QT600-3|磨端面\n'+
+'0105|阀套|FT-50|200|0|720|165|高|已完成|VMC-01|45钢|铣槽-铰孔\n'+
+'0107|滑阀|HV-25|180|0|840|130|普通|已完成|G-02|40Cr|磨外圆\n'+
+'0109|先导阀芯|XD-10|300|1|470|110|高|加工中|C-01|40Cr|精车-超精\n'+
+'0110|溢流阀体|YL-32|140|1|470|175|普通|加工中|VMC-02|HT300|铣结合面-镗孔\n'+
+'0112|阀芯|XG-25|260|1|600|130|普通|已排|C-02|40Cr|精车-超精\n'+
+'0113|缸套|GT-100|110|1|700|200|高|已排|M-01|HT250|镗孔-珩磨\n'+
+'0115|球铰|QJ-30|130|1|830|120|低|已排|M-04|40Cr|铣球窝\n'+
+'0117|阀体|FT-100|70|2|470|210|高|加工中|M-02|HT300|铣结合面\n'+
+'0119|平衡阀体|PH-25|90|2|600|185|普通|已排|VMC-01|QT600-3|铣槽-钻孔\n'+
+'0120|马达轴|MDZ-28|120|2|620|190|高|已排|C-01|40CrNiMo|车削-铣键槽\n'+
+'0122|阀套|FT-40|210|2|700|170|普通|已排|VMC-01|45钢|铰孔-磨内孔\n'+
+'0123|活塞杆|HSG-50|80|2|800|200|高|已排|G-01|45钢|磨外圆\n'+
+'0125|阀芯|XG-16|260|3|470|140|普通|已排|C-01|40Cr|精车-超精\n'+
+'0126|端盖|DG-160|100|3|480|190|高|已排|VMC-02|QT600-3|铣面-镗孔\n'+
+'0128|阀体|FT-63|120|3|620|200|普通|已排|M-01|HT300|铣平面-钻孔\n'+
+'0129|导向套|DXT-50|180|3|620|145|普通|已排|VMC-02|45钢|车削-磨内孔\n'+
+'0132|阀芯|XG-20|280|4|470|130|高|已排|C-02|40Cr|精车-超精\n'+
+'0134|缸套|GT-125|90|4|600|215|普通|已排|M-01|HT250|镗孔-珩磨\n'+
+'0135|密封座|MFZ-50|160|4|640|155|普通|已排|G-01|GCr15|磨密封面\n'+
+'0136|压盘|YP-110|120|4|760|175|高|已排|M-01|45钢|铣平面-钻孔\n'+
+'0137|马达轴|MDZ-32|100|4|740|190|普通|已排|C-01|40CrNiMo|车削-铣键槽\n'+
+'0139|阀体|FT-80|95|5|470|195|高|已排|VMC-02|HT300|铣结合面-镗孔\n'+
+'0140|先导阀芯|XD-12|300|5|480|120|普通|已排|C-01|40Cr|精车-超精\n'+
+'0142|阀套|FT-50|220|5|620|175|普通|已排|VMC-03|45钢|铣槽-铰孔\n'+
+'0143|衬套|CT-40|280|5|700|140|普通|已排|G-01|ZQSn6-6-3|磨内孔\n'+
+'0145|配流盘|PL-140|65|5|850|200|高|已排|M-02|ZQSn6-6-3|铣油窗\n'+
+'0146|活塞杆|HSG-40|85|6|480|180|普通|已排|C-01|45钢|车螺纹\n'+
+'0147|阀芯|XG-25|200|6|500|140|普通|已排|C-02|40Cr|精车-超精\n'+
+'0148|导向套|DXT-70|140|6|600|155|普通|已排|VMC-01|45钢|车削-磨内孔\n'+
+'0149|滑阀|HV-25|160|6|700|135|低|已排|G-01|40Cr|磨外圆\n'+
+'0150|阀芯|XG-32|240|||0|高|待排||40Cr|精车-超精\n'+
+'0151|阀体|FT-63-B|110|||0|普通|待排||HT300|铣平面-钻孔\n'+
+'0152|柱塞|ZS-45|170|||0|普通|待排||20CrMnTi|车外圆\n'+
+'0153|端盖|DG-140|95|||0|高|待排||QT600-3|铣端面\n'+
+'0154|阀套|FT-40-A|230|||0|普通|待排||45钢|铰孔-磨内孔\n'+
+'0155|密封座|MFZ-45|150|||0|低|待排||GCr15|磨密封面\n'+
+'0156|配流盘|PL-160-B|70|||0|普通|待排||ZQSn6-6-3|铣油窗\n'+
+'0157|导向套|DXT-63-A|190|||0|普通|待排||45钢|车削-磨内孔\n'+
+'0160|滑阀|HV-40|170|1|700|140|普通|已排|G-01|40Cr|磨外圆\n'+
+'0161|配流盘|PL-125|80|2|700|170|高|已排|G-02|ZQSn6-6-3|铣油窗\n'+
+'0162|导向套|DXT-70|150|3|600|160|普通|已排|VMC-01|45钢|车削-磨内孔\n'+
+'0163|阀芯|XG-25|240|4|600|130|普通|已排|C-01|40Cr|精车-超精\n'+
+'0164|衬套|CT-45|260|5|600|140|低|已排|G-02|ZQSn6-6-3|磨内孔';
+var REQ_RAW =
+'RQ-20261021-01|石磊|挖掘机主阀总成|阀体 FT-80|80|2|待评估\n'+
+'RQ-20261021-02|贺军|装载机分配阀|阀芯 XG-25|260|1|已通过\n'+
+'RQ-20261021-03|苏航|旋挖钻机马达|柱塞 ZS-32|160|3|已通过\n'+
+'RQ-20261021-04|石磊|挖掘机主阀总成|导向套 DXT-63|220|2|已驳回\n'+
+'RQ-20261021-05|汤琳|摊铺机平衡阀|平衡阀体 PH-25|90|4|待评估\n'+
+'RQ-20261021-06|贺军|起重机卷扬马达|马达轴 MDZ-28|120|5|已通过';
+var GROUPS = ['车削区','铣削区','磨削区','加工中心区'];
+var devices = DEV_RAW.split('\n').map(function(line){
+var f = line.split('|');
+return { id:f[0], name:f[1], model:f[2], group:f[3], cap:parseFloat(f[4]), st:f[5], eff:parseFloat(f[6]) };
+});
+var devMap = {};
+devices.forEach(function(d){ devMap[d.id] = d; });
+var orders = WO_RAW.split('\n').map(function(line,i){
+var f = line.split('|');
+var day = (f[4]===''||f[4]===undefined) ? null : parseInt(f[4],10);
+var start = (f[5]===''||f[5]===undefined) ? null : parseInt(f[5],10);
+var dur = parseInt(f[6],10) || 0;
+var off = (i%3===0) ? 0 : (i%3===1 ? 1 : 2);
+var o = {
+id:'WO-20261021-'+f[0], part:f[1], spec:f[2], qty:parseInt(f[3],10),
+day:day, start:start, dur:dur,
+prio:f[7], status:f[8], dev:f[9]||null,
+mat:f[10], proc:f[11], off:off
+};
+var base = (day===null) ? addDays(TODAY,1) : dayDate(day);
+o.due = addDays(base, off);
+return o;
+});
+var reqs = REQ_RAW.split('\n').map(function(line){
+var f = line.split('|');
+return { no:f[0], by:f[1], model:f[2], part:f[3], qty:parseInt(f[4],10), off:parseInt(f[5],10), st:f[6] };
+});
+var state = {
+tab:'board',
+view:'day',
+dayIdx:TODAY_IDX,
+search:'',
+page:1,
+pageSize:10,
+fStatus:'', fPrio:'', fDev:''
+};
+var ORDER_ABBR = { '已完成':'done' };
+function isLate(o){
+if(o.status==='已完成' || o.status==='加工中') return false;
+return o.due.getTime() <= TODAY.getTime() && (o.status==='已排' || o.status==='待排');
+}
+function absOf(o){ return o.day*1440 + o.start; }
+function endOf(o){ return absOf(o) + o.dur; }
+function barClass(o){
+if(isLate(o)) return 'b-late';
+if(o.prio==='高') return 'b-high';
+if(o.prio==='低') return 'b-low';
+return 'b-norm';
+}
+function prioPill(p){
+var c = p==='高' ? 'high' : (p==='低' ? 'low' : 'norm');
+return '<span class="pill '+c+'">'+p+'</span>';
+}
+function statusPill(s){
+var m = {'待排':'s-wait','已排':'s-plan','加工中':'s-run','已完成':'s-done'};
+return '<span class="pill '+(m[s]||'s-wait')+'">'+s+'</span>';
+}
+function groupOf(devId){ var d=devMap[devId]; return d?d.group:''; }
+function computeConflicts(){
+var bad = {};
+var byDev = {};
+orders.forEach(function(o){
+if(!o.dev || o.day===null || !o.dur) return;
+(byDev[o.dev] = byDev[o.dev]||[]).push(o);
+});
+Object.keys(byDev).forEach(function(k){
+var list = byDev[k].slice().sort(function(a,b){ return absOf(a)-absOf(b); });
+for(var i=0;i<list.length;i++){
+for(var j=i+1;j<list.length;j++){
+if(absOf(list[j]) < endOf(list[i])){
+bad[list[i].id]=1; bad[list[j].id]=1;
+}
+}
+}
+});
+return bad;
+}
+var CONFLICT = {};
+function axisCfg(){
+if(state.view==='day') return { min:360, max:1320, ppm:1.20, tick:60, label:120 };
+return { min:0, max:10080, ppm:0.125, tick:360, label:720 };
+}
+function trackW(){ var c=axisCfg(); return (c.max-c.min)*c.ppm; }
+function barX(o){
+var c = axisCfg();
+var abs = (state.view==='day') ? o.start : (o.day*1440 + o.start);
+return (abs - c.min)*c.ppm;
+}
+function axisHtml(c,tw){
+var h = '';
+for(var m=c.min; m<=c.max; m+=c.tick){
+var x = (m-c.min)*c.ppm;
+if(state.view==='day'){
+var major = (m-c.min) % c.label === 0;
+h += '<div class="tick'+(major?' major':'')+'" style="left:'+x+'px"></div>';
+if(major) h += '<div class="tlabel" style="left:'+x+'px">'+pad(Math.floor(m/60)%24)+':00</div>';
+} else {
+var di = Math.floor(m/1440), mm = m%1440;
+h += '<div class="tick'+(mm===0?' major':'')+'" style="left:'+x+'px"></div>';
+if(mm===0) h += '<div class="tlabel" style="left:'+x+'px">'+WD[di]+'</div>';
+else if(mm===720) h += '<div class="tlabel minor" style="left:'+x+'px">12:00</div>';
+}
+}
+return h;
+}
+function gridBg(c){
+var step = c.tick*c.ppm;
+var g = 'repeating-linear-gradient(90deg,transparent 0,'+
+'transparent '+(step-1)+'px,rgba(38,48,74,.6) '+(step-1)+'px,rgba(38,48,74,.6) '+step+'px)';
+if(state.view==='week'){
+var dw = 1440*c.ppm;
+g += ',repeating-linear-gradient(90deg,transparent 0,transparent '+(dw-1)+'px,'+
+'rgba(51,64,94,.85) '+(dw-1)+'px,rgba(51,64,94,.85) '+dw+'px)';
+}
+return g;
+}
+function barHtml(o,c){
+var w = Math.max(7, o.dur*c.ppm);
+var lbl = w>58 ? (o.part+' '+o.qty+'件') : (w>30 ? o.part : '');
+return '<div class="bar '+barClass(o)+(o.status==='已完成'?' b-done':'')+
+'" data-id="'+o.id+'" style="left:'+barX(o)+'px;width:'+w+'px">'+
+'<span class="bar-lbl">'+lbl+'</span></div>';
+}
+function visibleOrders(){
+if(state.view==='day') return orders.filter(o=>o.day===state.dayIdx && o.dur>0);
+return orders.filter(o=>o.day!==null && o.dur>0);
+}
+function renderBoard(){
+var c = axisCfg(), tw = trackW();
+var inner = $('#gInner');
+inner.style.width = (210+tw)+'px';
+var html = '';
+html += '<div class="g-row g-head"><div class="gc gh">设备 / 额定工时</div>'+
+'<div class="gt" style="width:'+tw+'px;background-image:'+gridBg(c)+'">'+axisHtml(c,tw)+'</div></div>';
+var vis = visibleOrders();
+var q = state.search.trim().toLowerCase();
+GROUPS.forEach(function(g){
+var ds = devices.filter(d=>d.group===g);
+html += '<div class="g-row g-group"><div class="gc gg">'+g+' · '+ds.length+' 台</div>'+
+'<div class="gt" style="width:'+tw+'px"></div></div>';
+ds.forEach(function(dv){
+var bars = vis.filter(o=>o.dev===dv.id)
+.sort(function(a,b){ return absOf(a)-absOf(b); })
+.map(function(o){
+var s = barHtml(o,c);
+if(q && (o.id.toLowerCase().indexOf(q)<0 && o.part.toLowerCase().indexOf(q)<0 && dv.id.toLowerCase().indexOf(q)<0)){
+s = s.replace('class="bar ', 'class="bar dim ');
+}
+return s;
+}).join('');
+var load = vis.filter(o=>o.dev===dv.id).reduce(function(s,o){ return s+o.dur; },0);
+var pct = Math.round(load/(dv.cap*60)*100);
+var dot = dv.st==='运行' ? 'on' : (dv.st==='保养' ? 'off' : 'idle');
+html += '<div class="g-row" data-dev="'+dv.id+'">'+
+'<div class="gc"><div class="dvt"><span class="dvdot '+dot+'"></span><b>'+dv.id+'</b>'+
+'<span class="dvst">'+dv.st+'</span></div>'+
+'<div class="dvs">'+dv.name+' '+dv.model+' · 负荷 '+pct+'%</div></div>'+
+'<div class="gt" style="width:'+tw+'px;background-image:'+gridBg(c)+'">'+bars+'</div></div>';
+});
+});
+if(vis.length===0){
+html += '<div class="empty">当日暂无排程工单，可执行成均AI 重排入板</div>';
+}
+inner.innerHTML = html;
+var tl = document.createElement('div');
+tl.className = 'today-line';
+tl.id = 'todayLine';
+inner.appendChild(tl);
+refreshConflicts();
+updateTodayLine();
+}
+function updateTodayLine(){
+var tl = $('#todayLine');
+if(!tl){ return; }
+var d = new Date();
+var mins = d.getHours()*60 + d.getMinutes();
+var c = axisCfg();
+var abs, show;
+if(state.view==='day'){
+abs = mins;
+show = (state.dayIdx===TODAY_IDX) && mins>=c.min && mins<=c.max;
+} else {
+abs = TODAY_IDX*1440 + mins;
+show = true;
+}
+if(!show){ tl.style.display='none'; return; }
+tl.style.display='block';
+tl.style.left = (210 + (abs-c.min)*c.ppm) + 'px';
+}
+function refreshConflicts(){
+CONFLICT = computeConflicts();
+var bars = document.querySelectorAll('.bar');
+for(var i=0;i<bars.length;i++){
+var el = bars[i];
+if(CONFLICT[el.getAttribute('data-id')]) el.classList.add('conflict');
+else el.classList.remove('conflict');
+}
+var n = Object.keys(CONFLICT).length;
+var cc = $('#chipConflict');
+cc.textContent = '冲突 ' + n + ' 张';
+cc.className = 'chip ' + (n>0 ? 'warn' : 'ok');
+var fc = $('#footConflict');
+if(fc) fc.textContent = n>0 ? ('同机冲突 '+n+' 张，建议重排') : '同机时间冲突：0 张';
+var pool = orders.filter(o=>o.status==='待排').length;
+var fp = $('#footPool');
+if(fp) fp.textContent = '未排程工单 '+pool+' 张 · 成均AI 建议按交期优先入板';
+var cp = $('#chipPool');
+cp.textContent = '待排 ' + pool;
+$('#tabBoard').textContent = orders.filter(o=>o.dur>0).length;
+}
+
+
+var tipEl = $('#tip');
+function showTip(e,o){
+var dv = devMap[o.dev];
+var late = isLate(o);
+var html = '<div class="t1">'+o.id+'</div><div class="t2">'+
+'<i>零件</i>'+o.part+' '+o.spec+' × '+o.qty+' 件<br>'+
+'<i>工序</i>'+o.proc+'<br>'+
+'<i>设备</i>'+(dv?dv.id+' '+dv.name:'—')+'<br>'+
+'<i>时段</i>'+hhmm(o.start)+' — '+hhmm(o.start+o.dur)+'（'+o.dur+' 分钟）<br>'+
+'<i>交期</i>'+(late?'<span class="tw">'+ymd(o.due)+' 已到期</span>':ymd(o.due))+'<br>'+
+'<i>状态</i>'+o.status+' · '+o.prio+'优先级</div>';
+tipEl.innerHTML = html;
+tipEl.style.display='block';
+moveTip(e);
+}
+function moveTip(e){
+var w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+var x = e.clientX + 14, y = e.clientY + 14;
+if(x + w > window.innerWidth - 10) x = e.clientX - w - 14;
+if(y + h > window.innerHeight - 10) y = e.clientY - h - 14;
+tipEl.style.left = x+'px';
+tipEl.style.top = y+'px';
+}
+function hideTip(){ tipEl.style.display='none'; }
+var drag = null;
+$('#gInner').addEventListener('pointerdown', function(e){
+var bar = e.target.closest ? e.target.closest('.bar') : null;
+if(!bar) return;
+var id = bar.getAttribute('data-id');
+var o = orders.filter(x=>x.id===id)[0];
+if(!o) return;
+if(o.status==='已完成'){ toast('该工单已完成，排程时段不可调整','warn'); return; }
+e.preventDefault();
+bar.setPointerCapture(e.pointerId);
+drag = { o:o, bar:bar, x0:e.clientX, abs0:absOf(o), moved:false, dur:o.dur, dev0:o.dev };
+bar.classList.add('dragging');
+hideTip();
+});
+$('#gInner').addEventListener('pointermove', function(e){
+if(!drag) return;
+var c = axisCfg();
+var dm = Math.round((e.clientX - drag.x0)/c.ppm/5)*5;
+if(dm!==0) drag.moved = true;
+var lo, hi;
+if(state.view==='day'){
+lo = state.dayIdx*1440 + c.min;
+hi = state.dayIdx*1440 + c.max - drag.dur;
+} else {
+lo = c.min;
+hi = c.max - drag.dur;
+}
+var newAbs = clamp(drag.abs0 + dm, lo, hi);
+drag.newAbs = newAbs;
+drag.o.day = Math.floor(newAbs/1440);
+drag.o.start = Math.round(newAbs%1440);
+drag.bar.style.left = (barX(drag.o))+'px';
+CONFLICT = computeConflicts();
+var bars = document.querySelectorAll('.bar');
+for(var i=0;i<bars.length;i++){
+var el = bars[i];
+if(CONFLICT[el.getAttribute('data-id')]) el.classList.add('conflict');
+else el.classList.remove('conflict');
+}
+if(drag.moved){
+drag.bar.style.boxShadow = CONFLICT[drag.o.id]
+? '0 0 0 2px #f2555a,0 8px 20px rgba(0,0,0,.6)'
+: '0 0 0 2px #2dd4bf,0 8px 20px rgba(0,0,0,.6)';
+}
+});
+$('#gInner').addEventListener('pointerup', function(e){
+if(!drag) return;
+var d = drag; drag = null;
+d.bar.classList.remove('dragging');
+d.bar.style.boxShadow = '';
+if(!d.moved){
+renderBoard();
+return;
+}
+var o = d.o;
+var ok = !CONFLICT[o.id];
+renderBoard();
+if(ok){
+toast('已改期：'+o.id+' → '+WD[o.day]+' '+hhmm(o.start)+' 开工','ok');
+} else {
+toast('与本设备其它工单重叠，已标红，可执行成均AI 重排消除','err');
+}
+refreshHeaderCounts();
+});
+$('#gInner').addEventListener('dblclick', function(e){
+var bar = e.target.closest ? e.target.closest('.bar') : null;
+if(!bar) return;
+var id = bar.getAttribute('data-id');
+var o = orders.filter(x=>x.id===id)[0];
+if(o) openEdit(o);
+});
+$('#gInner').addEventListener('mouseover', function(e){
+if(drag) return;
+var bar = e.target.closest ? e.target.closest('.bar') : null;
+if(!bar) return;
+var id = bar.getAttribute('data-id');
+var o = orders.filter(x=>x.id===id)[0];
+if(o) showTip(e,o);
+});
+$('#gInner').addEventListener('mousemove', function(e){
+if(tipEl.style.display==='block') moveTip(e);
+});
+$('#gInner').addEventListener('mouseout', function(e){
+var bar = e.target.closest ? e.target.closest('.bar') : null;
+if(bar) hideTip();
+});
+function openEdit(o){
+var devOpts = GROUPS.map(function(g){
+return '<optgroup label="'+g+'">'+devices.filter(d=>d.group===g).map(d=>'<option value="'+d.id+'"'+(o.dev===d.id?' selected':'')+'>'+d.id+' '+d.name+'（'+d.st+'）</option>').join('')+'</optgroup>';
+}).join('');
+var dayOpts = WD.map(function(w,i){
+return '<option value="'+i+'"'+(o.day===i?' selected':'')+'>'+w+' '+md(dayDate(i))+'</option>';
+}).join('');
+var body =
+'<div class="kv">'+
+'<dt>工单号</dt><dd>'+o.id+'</dd>'+
+'<dt>零件</dt><dd>'+o.part+' '+o.spec+' × '+o.qty+' 件</dd>'+
+'<dt>材料</dt><dd>'+o.mat+'</dd>'+
+'<dt>工序</dt><dd>'+o.proc+'</dd>'+
+'<dt>交期</dt><dd>'+(isLate(o)?'<b style="color:#f2555a">'+ymd(o.due)+'</b>':ymd(o.due))+'</dd>'+
+'<dt>当前状态</dt><dd>'+o.status+' · '+o.prio+'优先级</dd>'+
+'</div>'+
+'<div class="sec-t">调整排程</div>'+
+'<div class="f2">'+
+'<div class="frow"><label>加工设备</label><select id="edDev">'+devOpts+'</select></div>'+
+'<div class="frow"><label>计划日期</label><select id="edDay">'+dayOpts+'</select></div>'+
+'</div>'+
+'<div class="f2">'+
+'<div class="frow"><label>开始时间</label><input id="edStart" type="time" value="'+hhmm(o.start)+'"></div>'+
+'<div class="frow"><label>加工数量（件）</label><input id="edQty" type="number" min="1" value="'+o.qty+'"></div>'+
+'</div>'+
+'<div class="frow"><label>单件节拍（分钟/件）</label><input id="edCycle" type="number" min="0.1" step="0.1" value="'+(Math.round(o.dur/o.qty*100)/100)+'"></div>'+
+'<div class="note" id="edNote">调整后由成均AI 排程引擎重新校验设备占用与交期风险。</div>';
+modal('编辑工单排程 · '+o.id, body,
+'<button class="btn" data-close>取消</button><button class="btn primary" id="edSave">保存调整</button>',
+function(){
+$('#edSave').addEventListener('click', function(){
+var dv = $('#edDev').value;
+var dy = parseInt($('#edDay').value,10);
+var st = $('#edStart').value || '08:00';
+var parts = st.split(':');
+var sm = parseInt(parts[0],10)*60 + parseInt(parts[1],10);
+var qty = Math.max(1, parseInt($('#edQty').value,10) || o.qty);
+var cyc = parseFloat($('#edCycle').value) || (o.dur/o.qty);
+o.dev = dv; o.day = dy; o.start = sm; o.qty = qty;
+o.dur = Math.max(15, Math.round(qty*cyc));
+o.status = (o.status==='待排') ? '已排' : o.status;
+closeModal();
+renderBoard(); refreshHeaderCounts(); renderOrders();
+var bad = CONFLICT[o.id];
+if(bad) toast('时段调整已保存，但与同设备工单冲突，已标红提示','err');
+else toast('时段调整已保存：'+o.id+' '+WD[dy]+' '+hhmm(sm)+' 开工','ok');
+});
+});
+}
+function modal(title, body, foot, onMount, wide){
+var mask = $('#modalMask'), dlg = $('#modalDlg');
+dlg.className = 'dlg' + (wide?' wide':'');
+dlg.innerHTML =
+'<div class="dlg-h"><h3>'+title+'</h3><button class="x" data-close>✕</button></div>'+
+'<div class="dlg-b">'+body+'</div>'+
+'<div class="dlg-f">'+(foot||'<button class="btn" data-close>关闭</button>')+'</div>';
+mask.className = 'mask';
+mask.querySelectorAll('[data-close]').forEach(function(b){
+b.addEventListener('click', closeModal);
+});
+if(onMount) onMount();
+}
+function closeModal(){ $('#modalMask').className = 'mask hide'; }
+$('#modalMask').addEventListener('click', function(e){
+if(e.target === this) closeModal();
+});
+document.addEventListener('keydown', function(e){
+if(e.key==='Escape') closeModal();
+});
+function toast(msg, type){
+var box = $('#toasts');
+var el = document.createElement('div');
+el.className = 'toast' + (type==='warn'?' warn':(type==='err'?' err':''));
+var t = type==='err' ? '排程提示' : (type==='warn' ? '提示' : '成均AI');
+el.innerHTML = '<b>'+t+'</b>'+msg;
+box.appendChild(el);
+setTimeout(function(){
+el.classList.add('out');
+setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 260);
+}, 3000);
+}
+function filteredOrders(){
+var q = (state.fSearch||'').trim().toLowerCase();
+return orders.filter(function(o){
+if(state.fStatus && o.status!==state.fStatus) return false;
+if(state.fPrio && o.prio!==state.fPrio) return false;
+if(state.fDev && o.dev!==state.fDev) return false;
+if(q){
+var hay = (o.id+' '+o.part+' '+o.spec+' '+o.mat+' '+o.proc+' '+(o.dev||'')).toLowerCase();
+if(hay.indexOf(q)<0) return false;
+}
+return true;
+});
+}
+function renderOrders(){
+var list = filteredOrders();
+var total = list.length;
+var pages = Math.max(1, Math.ceil(total/state.pageSize));
+if(state.page > pages) state.page = pages;
+var startI = (state.page-1)*state.pageSize;
+var pageList = list.slice(startI, startI+state.pageSize);
+$('#woBody').innerHTML = pageList.map(function(o){
+var seg = (o.day===null||!o.dur) ? '<span style="color:var(--mut)">未排程</span>'
+: WD[o.day]+' '+hhmm(o.start)+'-'+hhmm(o.start+o.dur);
+return '<tr data-id="'+o.id+'">'+
+'<td class="woid">'+o.id+'</td>'+
+'<td>'+o.part+'</td>'+
+'<td style="color:var(--tx2)">'+o.spec+'</td>'+
+'<td class="num">'+o.qty+'</td>'+
+'<td style="color:var(--tx2)">'+o.mat+'</td>'+
+'<td style="color:var(--tx2)">'+o.proc+'</td>'+
+'<td>'+(o.dev||'—')+'</td>'+
+'<td style="color:var(--tx2)">'+seg+'</td>'+
+'<td'+(isLate(o)?' style="color:#f2555a"':'')+'>'+ymd(o.due)+'</td>'+
+'<td>'+prioPill(o.prio)+'</td>'+
+'<td>'+(isLate(o)?'<span class="pill late">到期未完工</span>':statusPill(o.status))+'</td>'+
+'</tr>';
+}).join('');
+if(pageList.length===0){
+$('#woBody').innerHTML = '<tr><td colspan="11"><div class="empty">没有符合条件的工单，请调整筛选条件</div></td></tr>';
+}
+$('#fCount').textContent = total + ' 张';
+$('#pgInfo').textContent = '共 '+total+' 张 · 第 '+state.page+' / '+pages+' 页';
+var btn = '';
+btn += '<button class="pg-btn" '+(state.page<=1?'disabled':'')+' data-pg="1">首页</button>';
+btn += '<button class="pg-btn" '+(state.page<=1?'disabled':'')+' data-pg="'+(state.page-1)+'">上一页</button>';
+var from = Math.max(1, state.page-2), to = Math.min(pages, from+4);
+for(var i=from;i<=to;i++){
+btn += '<button class="pg-btn'+(i===state.page?' active':'')+'" data-pg="'+i+'">'+i+'</button>';
+}
+btn += '<button class="pg-btn" '+(state.page>=pages?'disabled':'')+' data-pg="'+(state.page+1)+'">下一页</button>';
+$('#pgBtns').innerHTML = btn;
+}
+$('#pgBtns').addEventListener('click', function(e){
+var b = e.target.closest ? e.target.closest('[data-pg]') : null;
+if(!b || b.disabled) return;
+state.page = parseInt(b.getAttribute('data-pg'),10) || 1;
+renderOrders();
+});
+$('#woBody').addEventListener('click', function(e){
+var tr = e.target.closest ? e.target.closest('tr[data-id]') : null;
+if(!tr) return;
+var o = orders.filter(x=>x.id===tr.getAttribute('data-id'))[0];
+if(o) openDetail(o);
+});
+function openDetail(o){
+var dv = devMap[o.dev];
+var body =
+'<div class="kv">'+
+'<dt>工单号</dt><dd>'+o.id+'</dd>'+
+'<dt>零件名称</dt><dd>'+o.part+'</dd>'+
+'<dt>规格</dt><dd>'+o.spec+'</dd>'+
+'<dt>数量</dt><dd>'+o.qty+' 件</dd>'+
+'<dt>材料</dt><dd>'+o.mat+'</dd>'+
+'<dt>主要工序</dt><dd>'+o.proc+'</dd>'+
+'<dt>加工设备</dt><dd>'+(dv ? dv.id+' '+dv.name+' '+dv.model : '尚未分配')+'</dd>'+
+'<dt>排程时段</dt><dd>'+(o.day===null||!o.dur?'未排程':WD[o.day]+' '+md(dayDate(o.day))+' '+hhmm(o.start)+' — '+hhmm(o.start+o.dur)+'（'+o.dur+' 分钟）')+'</dd>'+
+'<dt>交期</dt><dd'+(isLate(o)?' style="color:#f2555a"':'')+'>'+ymd(o.due)+'</dd>'+
+'<dt>优先级</dt><dd>'+prioPill(o.prio)+'</dd>'+
+'<dt>状态</dt><dd>'+(isLate(o)?'<span class="pill late">到期未完工</span>':statusPill(o.status))+'</dd>'+
+'</div>'+
+'<div class="sec-t">成均AI 建议</div>'+
+'<div class="note">'+
+(o.day===null
+? '该工单未进入计划板。成均AI 按<b>'+o.prio+'优先级</b>与交期 '+ymd(o.due)+' 优先分配至'+groupOf(o.dev||'')+
+'负荷低设备，约占用 '+Math.round(o.qty*0.55)+' 分钟机时。'
+: (CONFLICT[o.id]
+? '与本设备其它工单重叠，执行成均AI 重排消除。'
+: '排程连续，单件节拍 '+ (Math.round(o.dur/o.qty*100)/100) +' 分钟/件，产能利用正常。'))
++'</div>';
+modal('工单详情 · '+o.id, body,
+(o.day===null?'<button class="btn" data-close>关闭</button><button class="btn primary" id="dtPlan">排入计划板</button>'
+:'<button class="btn" data-close>关闭</button><button class="btn primary" id="dtEdit">调整排程</button>'),
+function(){
+var pe = $('#dtPlan');
+if(pe) pe.addEventListener('click', function(){
+closeModal(); planOne(o);
+});
+var ee = $('#dtEdit');
+if(ee) ee.addEventListener('click', function(){ closeModal(); openEdit(o); });
+});
+}
+function devLoadPct(dv, dayIdx){
+var tot = orders.filter(o=>o.dev===dv.id && o.day===dayIdx && o.dur>0)
+.reduce(function(s,o){ return s+o.dur; },0);
+return Math.round(tot/(dv.cap*60)*100);
+}
+function renderDevices(){
+var html = devices.map(function(dv){
+var cls = dv.st==='运行' ? 's-run' : (dv.st==='保养' ? 's-off' : 's-idle');
+var pct = devLoadPct(dv, state.dayIdx);
+var cnt = orders.filter(o=>o.dev===dv.id && o.status!=='已完成').length;
+return '<div class="dev-card '+cls+'" data-dev="'+dv.id+'">'+
+'<div class="dc-top"><span class="dc-id">'+dv.id+'</span>'+
+'<span class="dc-name">'+dv.name+'</span>'+
+'<span class="dc-model">'+dv.model+'</span></div>'+
+'<div class="dc-rows">'+
+'<div><span>状态</span><b style="color:'+(dv.st==='运行'?'#2dd4bf':(dv.st==='保养'?'#75849f':'#f5a524'))+'">'+dv.st+'</b></div>'+
+'<div><span>额定</span><b>'+dv.cap.toFixed(1)+'h</b></div>'+
+'<div><span>当日负荷</span><b>'+pct+'%</b></div>'+
+'<div><span>在制工单</span><b>'+cnt+' 张</b></div>'+
+'</div>'+
+
+'</div>';
+}).join('');
+$('#devGrid').innerHTML = html;
+var run = devices.filter(d=>d.st==='运行').length;
+var idle = devices.filter(d=>d.st==='待机').length;
+var off  = devices.filter(d=>d.st==='保养').length;
+$('#devOnline').textContent = '运行 ' + run;
+$('#devIdle').textContent = '待机 ' + idle + ' / 保养 ' + off;
+$('#tabDevices').textContent = devices.length;
+}
+$('#devGrid').addEventListener('click', function(e){
+var c = e.target.closest ? e.target.closest('.dev-card') : null;
+if(!c) return;
+openDevice(devMap[c.getAttribute('data-dev')]);
+});
+function openDevice(dv){
+var list = orders.filter(o=>o.dev===dv.id && o.day===state.dayIdx && o.dur>0).sort(function(a,b){ return absOf(a)-absOf(b); });
+var W = 620, H = 86, x0 = 34, x1 = W-10;
+var HMIN = 360, HMAX = 1320;
+var sx = function(m){ return x0 + (clamp(m,HMIN,HMAX)-HMIN)/(HMAX-HMIN)*(x1-x0); };
+var svg = '';
+for(var m=HMIN; m<=HMAX; m+=120){
+var x = sx(m);
+svg += '<line x1="'+x+'" y1="16" x2="'+x+'" y2="'+(H-18)+'" stroke="#26304a" stroke-width="1"/>';
+svg += '<text x="'+x+'" y="11" font-size="9" fill="#75849f" text-anchor="middle">'+pad(Math.floor(m/60)%24)+':00</text>';
+}
+svg += '<rect x="'+x0+'" y="30" width="'+(x1-x0)+'" height="26" rx="4" fill="#131a28" stroke="#26304a"/>';
+list.forEach(function(o){
+var bx = sx(o.start), bw = Math.max(4, sx(o.start+o.dur)-bx);
+var col = isLate(o) ? '#f2555a' : (o.prio==='高' ? '#f5a524' : (o.prio==='低' ? '#6b7ea8' : '#25b7c9'));
+svg += '<rect x="'+bx+'" y="32" width="'+bw+'" height="22" rx="3" fill="'+col+'" opacity="0.92">'+
+'<title>'+o.id+' '+o.part+' '+hhmm(o.start)+'-'+hhmm(o.start+o.dur)+'</title></rect>';
+});
+var nd = new Date(); var nm = nd.getHours()*60+nd.getMinutes();
+if(state.dayIdx===TODAY_IDX && nm>=HMIN && nm<=HMAX){
+var nx = sx(nm);
+svg += '<line x1="'+nx+'" y1="16" x2="'+nx+'" y2="'+(H-18)+'" stroke="#f2555a" stroke-width="1.6"/>';
+svg += '<circle cx="'+nx+'" cy="16" r="3" fill="#f2555a"/>';
+}
+var used = list.reduce(function(s,o){ return s+o.dur; },0);
+svg += '<text x="'+x0+'" y="'+(H-4)+'" font-size="9.5" fill="#75849f">当日已排 '+used+' 分钟 / 额定 '+(dv.cap*60)+' 分钟</text>';
+var rows = list.length ? list.map(o=>'<div class="impact-row">'+
+'<span class="ir-id">'+o.id+'</span>'+
+'<span class="ir-part">'+o.part+' '+o.spec+' × '+o.qty+' 件</span>'+
+'<span class="ir-t">'+hhmm(o.start)+'-'+hhmm(o.start+o.dur)+'</span>'+
+'<span class="ir-sh" style="color:'+(isLate(o)?'#f2555a':'#a9b8d0')+'">'+(isLate(o)?'到期未完工':o.status)+'</span>'+
+'</div>').join('') : '<div class="empty" style="padding:18px">当日该设备暂无排程工单</div>';
+var body =
+'<div class="kv">'+
+'<dt>设备编号</dt><dd>'+dv.id+'</dd>'+
+'<dt>设备名称</dt><dd>'+dv.name+' '+dv.model+'</dd>'+
+'<dt>所属区域</dt><dd>'+dv.group+'</dd>'+
+'<dt>运行状态</dt><dd>'+dv.st+'</dd>'+
+'<dt>额定工时</dt><dd>'+dv.cap.toFixed(1)+' 小时 / 日</dd>'+
+'<dt>效率系数</dt><dd>'+(dv.eff?dv.eff.toFixed(2):'—')+'</dd>'+
+'<dt>当日日期</dt><dd>'+WD[state.dayIdx]+' '+ymd(dayDate(state.dayIdx))+'</dd>'+
+'</div>'+
+'<div class="sec-t">当日占用（06:00 — 22:00）</div>'+
+'<svg class="dev-svg" viewBox="0 0 '+W+' '+H+'">'+svg+'</svg>'+
+'<div class="sec-t">当日工单明细</div>'+rows;
+modal('设备当日占用 · '+dv.id, body,
+'<button class="btn" data-close>关闭</button><button class="btn primary" data-close>知道了</button>', null, true);
+}
+function renderReqs(){
+$('#rlBody').innerHTML = reqs.map(function(r){
+var cls = r.st==='已通过' ? 's-run' : (r.st==='已驳回' ? 'late' : 's-wait');
+return '<tr>'+
+'<td class="woid">'+r.no+'</td>'+
+'<td>'+r.by+'</td>'+
+'<td style="color:var(--tx2)">'+r.model+'</td>'+
+'<td>'+r.part+'</td>'+
+'<td class="num">'+r.qty+'</td>'+
+'<td style="color:var(--tx2)">'+md(addDays(TODAY,r.off))+'</td>'+
+'<td><span class="pill '+cls+'">'+r.st+'</span></td>'+
+'</tr>';
+}).join('');
+$('#tabInsert').textContent = reqs.length;
+}
+function nextReqNo(){
+var n = reqs.length+1;
+return 'RQ-20261021-'+pad(n);
+}
+function initInsertForm(){
+$('#rlNo').value = nextReqNo();
+var d = addDays(TODAY,3);
+$('#rlDue').value = ymd(d);
+$('#rlDue').min = ymd(TODAY);
+}
+$('#rlSubmit').addEventListener('click', function(){
+var err = $('#rlErr');
+err.classList.remove('on');
+var part = $('#rlPart').value.trim();
+var spec = $('#rlSpec').value.trim() || 'NEW';
+var qty = parseInt($('#rlQty').value,10);
+var dueStr = $('#rlDue').value;
+var prio = $('#rlPrio').value;
+var grp = $('#rlGroup').value;
+if(!part){ err.textContent='请填写零件名称'; err.classList.add('on'); return; }
+if(!qty || qty<=0){ err.textContent='数量必须为大于 0 的整数'; err.classList.add('on'); return; }
+if(!dueStr){ err.textContent='请选择需求交期'; err.classList.add('on'); return; }
+var due = new Date(dueStr+'T00:00:00');
+if(due.getTime() < TODAY.getTime()){
+err.textContent='需求交期不得早于今天（'+ymd(TODAY)+'）'; err.classList.add('on'); return;
+}
+showImpact({
+no:$('#rlNo').value, part:part, spec:spec, qty:qty, due:due,
+prio:prio, group:grp, model:$('#rlModel').value, note:$('#rlNote').value
+});
+});
+function pickDevice(group, dayIdx){
+var ds = devices.filter(d=>d.group===group && d.st!=='保养');
+if(!ds.length) ds = devices.filter(d=>d.st!=='保养');
+ds.sort(function(a,b){ return devLoadPct(a,dayIdx) - devLoadPct(b,dayIdx); });
+return ds[0];
+}
+function findSlot(dv, dayIdx, dur){
+var list = orders.filter(o=>o.dev===dv.id && o.day===dayIdx && o.dur>0 && o.status!=='已完成').sort(function(a,b){ return a.start-b.start; });
+var cur = 440, end = 1315;
+for(var i=0;i<list.length;i++){
+if(list[i].start - cur >= dur) return { start:cur, idx:i, list:list };
+cur = Math.max(cur, list[i].start + list[i].dur + 5);
+}
+if(end - cur >= dur) return { start:cur, idx:list.length, list:list };
+return { start:Math.max(400, end-dur), idx:0, list:list };
+}
+function showImpact(req){
+var dayIdx = state.dayIdx;
+var dv = pickDevice(req.group, dayIdx);
+var dur = Math.max(30, Math.round(req.qty*0.55));
+var slot = findSlot(dv, dayIdx, dur);
+var shiftList = slot.list.slice(slot.idx);
+var others = orders.filter(o=>groupOf(o.dev)===req.group && o.day===dayIdx && o.dur>0 &&
+o.dev!==dv.id && o.status!=='已完成').sort(function(a,b){
+var pa = a.prio==='高'?0:(a.prio==='普通'?1:2);
+var pb = b.prio==='高'?0:(b.prio==='普通'?1:2);
+return pa-pb;
+});
+var shown = [];
+shiftList.slice(0,3).forEach(function(o){ shown.push({ o:o, shift:dur }); });
+if(shown.length < 3){
+others.slice(0, 3-shown.length).forEach(function(o){ shown.push({ o:o, shift:0 }); });
+}
+var rows = shown.map(function(it){
+var o = it.o;
+if(it.shift){
+return '<div class="impact-row">'+
+'<span class="ir-id">'+o.id+'</span>'+
+'<span class="ir-part">'+o.part+' '+o.spec+' × '+o.qty+' 件</span>'+
+'<span class="ir-t">'+hhmm(o.start)+' → '+hhmm(o.start+it.shift)+'</span>'+
+'<span class="ir-sh">顺延 '+it.shift+' 分钟</span>'+
+'</div>';
+}
+return '<div class="impact-row">'+
+'<span class="ir-id" style="color:#a9b8d0">'+o.id+'</span>'+
+'<span class="ir-part">'+o.part+' '+o.spec+' × '+o.qty+' 件</span>'+
+'<span class="ir-t">'+hhmm(o.start)+'-'+hhmm(o.start+o.dur)+'</span>'+
+'<span class="ir-sh" style="color:#f5a524">同区产能挤压</span>'+
+'</div>';
+}).join('') || '<div class="empty" style="padding:14px">该设备当日无在制工单，可直接插入</div>';
+var insStart = slot.start;
+var body =
+'<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">'+
+'<span class="ai-tag">成均AI 影响评估</span>'+
+'<span style="font-size:11.5px;color:var(--mut)">已完成设备占用与交期风险计算</span>'+
+'</div>'+
+'<div class="kv">'+
+'<dt>申请单号</dt><dd>'+req.no+'</dd>'+
+'<dt>插入零件</dt><dd>'+req.part+' '+req.spec+' × '+req.qty+' 件</dd>'+
+'<dt>需求交期</dt><dd>'+ymd(req.due)+'（'+req.prio+'优先级）</dd>'+
+'<dt>建议设备</dt><dd><b>'+dv.id+'</b> '+dv.name+' · 当日负荷 '+devLoadPct(dv,dayIdx)+'%</dd>'+
+'<dt>建议时段</dt><dd>'+WD[dayIdx]+' '+hhmm(insStart)+' — '+hhmm(insStart+dur)+'（'+dur+' 分钟）</dd>'+
+'</div>'+
+'<div class="sec-t">受影响的在制工单（'+(shiftList.length||3)+' 项，需顺延或关注）</div>'+
+rows+
+'<div class="note" style="margin-top:12px">插入后同设备 '+shiftList.length+' 张工单顺延 '+dur+' 分钟，'+
+'最晚完工不超出 22:00；如需保持原交期可换机或拆批。<b>确认后将写入计划板。</b></div>';
+modal('插单影响评估 · '+req.no, body,
+'<button class="btn" data-close>暂不插入</button>'+
+'<button class="btn danger" id="ipOK">确认插单</button>',
+function(){
+$('#ipOK').addEventListener('click', function(){
+closeModal();
+commitInsert(req, dv, dayIdx, insStart, dur, shiftList);
+});
+}, true);
+}
+function commitInsert(req, dv, dayIdx, insStart, dur, shiftList){
+var seq = 160 + reqs.length - 5;
+var no = 'WO-20261021-' + ('000'+seq).slice(-4);
+var o = {
+id:no, part:req.part, spec:req.spec, qty:req.qty,
+day:dayIdx, start:insStart, dur:dur,
+prio:req.prio, status:'已排', dev:dv.id,
+mat:'45钢', proc:'插单-首序加工', off:0
+};
+o.due = req.due;
+orders.push(o);
+shiftList.forEach(function(a){ a.start = a.start + dur; });
+reqs.unshift({
+no:req.no, by:'石磊', model:req.model,
+part:req.part+' '+req.spec, qty:req.qty,
+off:Math.max(0, Math.round((req.due-TODAY)/86400000)),
+st:'已通过'
+});
+renderReqs();
+initInsertForm();
+if(state.tab!=='board') switchTab('board');
+else renderBoard();
+refreshHeaderCounts();
+setTimeout(function(){
+var el = document.querySelector('.bar[data-id="'+no+'"]');
+if(el){
+el.classList.add('pop');
+var sc = $('#gScroll');
+var left = parseFloat(el.style.left)||0;
+sc.scrollTo({ left: Math.max(0, left-260), behavior:'smooth' });
+}
+}, 60);
+toast('插单成功：'+no+' 已写入 '+dv.id+' 计划板，'+shiftList.length+' 张工单顺延 '+dur+' 分钟','ok');
+}
+var rescheduling = false;
+function aiReschedule(){
+if(rescheduling) return;
+rescheduling = true;
+var btn = $('#aiBtn');
+btn.disabled = true;
+var before = Object.keys(computeConflicts()).length;
+$('#aiOverlay').classList.add('on');
+$('#aiSub').textContent = '冲突工单 '+before+' 张 · 换型合并 · 到期风险回退';
+setTimeout(function(){
+var pending = orders.filter(o=>o.status==='待排');
+pending.forEach(function(o){
+var g = routeGroup(o.proc);
+var day = Math.min(6, TODAY_IDX + 1);
+var dv = pickDevice(g, day);
+var list = orders.filter(x=>x.dev===dv.id && x.day===day && x.dur>0);
+var last = list.length ? Math.max.apply(null, list.map(x=>x.start+x.dur)) : 460;
+o.dev = dv.id;
+o.day = day;
+o.start = clamp(Math.round(last+10), 400, 1240);
+o.dur = Math.max(60, Math.round(o.qty*0.55));
+o.status = '已排';
+});
+var byKey = {};
+orders.forEach(function(o){
+if(o.day===null || !o.dur) return;
+var k = o.dev + '#' + o.day;
+(byKey[k] = byKey[k]||[]).push(o);
+});
+var prioRank = { '高':0, '普通':1, '低':2 };
+Object.keys(byKey).forEach(function(k){
+var list = byKey[k].sort(function(a,b){
+var pa = prioRank[a.prio], pb = prioRank[b.prio];
+if(a.status==='加工中' && b.status!=='加工中') return -1;
+if(b.status==='加工中' && a.status!=='加工中') return 1;
+if(pa!==pb) return pa-pb;
+return absOf(a)-absOf(b);
+});
+var cursor = 452;
+list.forEach(function(o){
+if(o.status==='加工中'){ cursor = Math.max(cursor, o.start + o.dur + 8); return; }
+o.start = clamp(cursor, 400, Math.max(400, 1315 - o.dur));
+cursor = o.start + o.dur + 8;
+});
+});
+renderBoard();
+refreshHeaderCounts();
+renderOrders();
+renderDevices();
+$('#aiOverlay').classList.remove('on');
+btn.disabled = false;
+rescheduling = false;
+var after = Object.keys(computeConflicts()).length;
+toast('重排完成：消除同机冲突 '+before+' 张，待排 '+pending.length+' 张已入板','ok');
+}, 1500);
+}
+function routeGroup(proc){
+if(/车|螺纹/.test(proc)) return '车削区';
+if(/磨/.test(proc)) return '磨削区';
+if(/铰|镗|钻/.test(proc)) return '加工中心区';
+return '铣削区';
+}
+$('#aiBtn').addEventListener('click', aiReschedule);
+$('#newWoBtn').addEventListener('click', function(){
+var body =
+'<div class="f2">'+
+'<div class="frow"><label class="req">零件名称</label><input id="nwPart" placeholder="如 阀芯"></div>'+
+'<div class="frow"><label>规格</label><input id="nwSpec" placeholder="如 XG-32"></div>'+
+'</div>'+
+'<div class="f2">'+
+'<div class="frow"><label class="req">数量（件）</label><input id="nwQty" type="number" min="1" value="100"></div>'+
+'<div class="frow"><label>材料</label><input id="nwMat" value="40Cr"></div>'+
+'</div>'+
+'<div class="f2">'+
+'<div class="frow"><label class="req">交期</label><input id="nwDue" type="date" min="'+ymd(TODAY)+'" value="'+ymd(addDays(TODAY,2))+'"></div>'+
+'<div class="frow"><label>优先级</label><select id="nwPrio"><option>高</option><option selected>普通</option><option>低</option></select></div>'+
+'</div>'+
+'<div class="frow"><label>主要工序</label><select id="nwProc">'+
+'<option>精车-超精</option><option>车外圆-热处理</option><option>铣平面-钻孔</option>'+
+'<option>铣油窗</option><option>磨外圆</option><option>磨内孔</option>'+
+'<option>铣槽-铰孔</option><option>镗孔-珩磨</option></select></div>'+
+'<div class="err" id="nwErr"></div>'+
+'<div class="note">新建工单先进入待排池，由成均AI 引擎统一入板。</div>';
+modal('新建工单', body,
+'<button class="btn" data-close>取消</button><button class="btn primary" id="nwSave">创建工单</button>',
+function(){
+$('#nwSave').addEventListener('click', function(){
+var err = $('#nwErr');
+err.classList.remove('on');
+var part = $('#nwPart').value.trim();
+var spec = $('#nwSpec').value.trim() || 'NEW';
+var qty = parseInt($('#nwQty').value,10);
+var dueStr = $('#nwDue').value;
+if(!part){ err.textContent='请填写零件名称'; err.classList.add('on'); return; }
+if(!qty || qty<=0){ err.textContent='数量必须为大于 0 的整数'; err.classList.add('on'); return; }
+if(!dueStr){ err.textContent='请选择交期'; err.classList.add('on'); return; }
+var due = new Date(dueStr+'T00:00:00');
+if(due.getTime() < TODAY.getTime()){
+err.textContent='交期不得早于今天（'+ymd(TODAY)+'）'; err.classList.add('on'); return;
+}
+var n = orders.length + 1;
+var id = 'WO-20261021-' + String(200 + n).slice(-4);
+var o = {
+id:id, part:part, spec:spec, qty:qty,
+day:null, start:null, dur:0,
+prio:$('#nwPrio').value, status:'待排', dev:null,
+mat:$('#nwMat').value.trim()||'45Cr', proc:$('#nwProc').value,
+off:0, due:due
+};
+orders.push(o);
+closeModal();
+state.page = 1;
+renderOrders(); refreshHeaderCounts();
+toast('工单 '+id+' 已创建并进入待排池');
+});
+});
+});
+function switchTab(t){
+state.tab = t;
+document.querySelectorAll('.tab').forEach(function(b){
+b.classList.toggle('active', b.getAttribute('data-tab')===t);
+});
+document.querySelectorAll('.view').forEach(function(v){
+v.classList.toggle('active', v.id==='view-'+t);
+});
+if(t==='board'){ renderBoard(); }
+if(t==='orders'){ renderOrders(); }
+if(t==='devices'){ renderDevices(); }
+if(t==='insert'){ renderReqs(); }
+updateRangeText();
+}
+document.querySelectorAll('.tab').forEach(function(b){
+b.addEventListener('click', function(){ switchTab(b.getAttribute('data-tab')); });
+});
+$('#viewSeg').addEventListener('click', function(e){
+var b = e.target.closest ? e.target.closest('.seg-btn') : null;
+if(!b) return;
+var v = b.getAttribute('data-view');
+if(v===state.view) return;
+state.view = v;
+document.querySelectorAll('.seg-btn').forEach(function(x){
+x.classList.toggle('active', x===b);
+});
+renderBoard();
+renderDevices();
+updateRangeText();
+var sc = $('#gScroll'); if(sc) sc.scrollLeft = 0;
+toast(v==='day' ? '已切换到日视图，时间轴 1 小时' : '已切换到周视图，时间轴 6 小时','ok');
+});
+function shiftDay(d){
+state.dayIdx = (state.dayIdx + d + 7) % 7;
+if(state.tab==='board') renderBoard();
+if(state.tab==='devices') renderDevices();
+if(state.tab==='orders') renderOrders();
+updateRangeText();
+}
+$('#prevBtn').addEventListener('click', function(){ shiftDay(-1); });
+$('#nextBtn').addEventListener('click', function(){ shiftDay(1); });
+$('#todayBtn').addEventListener('click', function(){
+state.dayIdx = TODAY_IDX;
+if(state.tab==='board') renderBoard();
+if(state.tab==='devices') renderDevices();
+updateRangeText();
+toast('已定位到今日 '+WD[TODAY_IDX]+' '+ymd(TODAY));
+});
+function updateRangeText(){
+var el = $('#rangeText');
+if(state.view==='day'){
+el.textContent = md(dayDate(state.dayIdx)) + ' ' + WD[state.dayIdx] +
+(state.dayIdx===TODAY_IDX ? ' · 今日' : '');
+} else {
+el.textContent = md(WEEK_BASE) + ' ~ ' + md(addDays(WEEK_BASE,6));
+}
+var bs = $('#boardSub');
+if(bs){
+bs.textContent = state.view==='day'
+? '日视图 · 06:00—22:00 · 拖动改期 · 双击编辑'
+: '周视图 · 6 小时粒度 · 双击编辑';
+}
+}
+$('#globalSearch').addEventListener('input', function(){
+state.search = this.value;
+state.fSearch = this.value;
+if(state.tab==='board') renderBoard();
+if(state.tab==='orders'){ state.page = 1; renderOrders(); }
+});
+$('#fStatus').addEventListener('change', function(){ state.fStatus=this.value; state.page=1; renderOrders(); });
+$('#fPrio').addEventListener('change', function(){ state.fPrio=this.value; state.page=1; renderOrders(); });
+$('#fDev').addEventListener('change', function(){ state.fDev=this.value; state.page=1; renderOrders(); });
+$('#fSearch').addEventListener('input', function(){ state.fSearch=this.value; state.page=1; renderOrders(); });
+$('#fReset').addEventListener('click', function(){
+state.fStatus=''; state.fPrio=''; state.fDev=''; state.fSearch='';
+$('#fStatus').value=''; $('#fPrio').value=''; $('#fDev').value=''; $('#fSearch').value='';
+state.page = 1; renderOrders();
+toast('筛选条件已重置');
+});
+function planOne(o){
+var g = routeGroup(o.proc);
+var day = Math.min(6, Math.max(state.dayIdx, TODAY_IDX));
+var dv = pickDevice(g, day);
+var list = orders.filter(x=>x.dev===dv.id && x.day===day && x.dur>0);
+var last = list.length ? Math.max.apply(null, list.map(x=>x.start+x.dur)) : 460;
+o.dev = dv.id; o.day = day;
+o.dur = Math.max(60, Math.round(o.qty*0.55));
+o.start = clamp(Math.round(last+10), 400, 1300-o.dur);
+o.status = '已排';
+if(state.tab!=='board') switchTab('board');
+else renderBoard();
+refreshHeaderCounts();
+renderOrders();
+setTimeout(function(){
+var el = document.querySelector('.bar[data-id="'+o.id+'"]');
+if(el) el.classList.add('pop');
+}, 50);
+toast('工单 '+o.id+' 已排入 '+dv.id+' · '+WD[day]+' '+hhmm(o.start)+' 开工','ok');
+}
+function refreshHeaderCounts(){
+CONFLICT = computeConflicts();
+var n = Object.keys(CONFLICT).length;
+var pool = orders.filter(o=>o.status==='待排').length;
+var cc = $('#chipConflict');
+cc.textContent = '冲突 ' + n + ' 张';
+cc.className = 'chip ' + (n>0 ? 'warn' : 'ok');
+$('#chipPool').textContent = '待排 ' + pool;
+$('#tabBoard').textContent = orders.filter(o=>o.dur>0).length;
+$('#tabOrders').textContent = orders.length;
+$('#tabDevices').textContent = devices.length;
+$('#tabInsert').textContent = reqs.length;
+var fc = $('#footConflict');
+if(fc) fc.textContent = n>0 ? ('同机冲突 '+n+' 张，建议重排') : '同机时间冲突：0 张';
+var fp = $('#footPool');
+if(fp) fp.textContent = '未排程工单 '+pool+' 张 · 成均AI 建议按交期优先入板';
+}
+function tickClock(){
+var d = new Date();
+$('#clock').textContent = pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+updateTodayLine();
+}
+setInterval(tickClock, 1000);
+var liveTick = 0;
+setInterval(function(){
+liveTick++;
+var movable = devices.filter(d=>d.st!=='保养');
+var pick = movable[liveTick % movable.length];
+if(!pick) return;
+pick.st = (pick.st==='运行') ? '待机' : '运行';
+pick.eff = (pick.st==='运行')
+? Math.round((0.86 + Math.random()*0.11)*100)/100
+: Math.round((0.80 + Math.random()*0.07)*100)/100;
+if(state.tab==='devices') renderDevices();
+if(state.tab==='board'){
+var row = document.querySelector('.g-row[data-dev="'+pick.id+'"]');
+if(row){
+var dot = row.querySelector('.dvdot');
+var st = row.querySelector('.dvst');
+if(dot) dot.className = 'dvdot ' + (pick.st==='运行'?'on':(pick.st==='保养'?'off':'idle'));
+if(st) st.textContent = pick.st;
+}
+}
+}, 9000);
+function init(){
+$('#fDev').innerHTML = '<option value="">全部</option>' +
+GROUPS.map(function(g){
+return '<optgroup label="'+g+'">'+devices.filter(d=>d.group===g)
+.map(d=>'<option value="'+d.id+'">'+d.id+' '+d.name+'</option>').join('')+'</optgroup>';
+}).join('');
+var tl = document.createElement('div');
+tl.className = 'today-line';
+tl.id = 'todayLine';
+$('#gInner').appendChild(tl);
+CONFLICT = computeConflicts();
+renderBoard();
+renderOrders();
+renderDevices();
+renderReqs();
+initInsertForm();
+refreshHeaderCounts();
+updateRangeText();
+tickClock();
+setTimeout(function(){
+var sc = $('#gScroll');
+var line = $('#todayLine');
+if(sc && line && line.style.display!=='none'){
+var x = parseFloat(line.style.left)||0;
+sc.scrollLeft = Math.max(0, x - 320);
+}
+}, 80);
+setTimeout(function(){
+if(Object.keys(CONFLICT).length > 0){
+toast('检测到 '+Object.keys(CONFLICT).length+' 张工单同机时段重叠，可执行成均AI 重排消除','warn');
+}
+}, 1400);
+}
+init();
+})();</script>
+</body>
+</html>

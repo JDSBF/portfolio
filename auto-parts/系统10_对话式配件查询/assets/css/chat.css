@@ -1,0 +1,99 @@
+/* ============================================================
+   成均AI · 对话式配件查询 — 专属样式（蓝绿 #2dd4bf）
+   ============================================================ */
+:root{
+  --accent:#2dd4bf; --accent-deep:#14b8a6; --cyan:#2dd4bf;
+}
+body{
+  background-image:
+    radial-gradient(1200px 520px at 85% -10%, rgba(45,212,191,.08), transparent 60%),
+    radial-gradient(900px 420px at -10% 110%, rgba(20,184,166,.06), transparent 60%);
+}
+.brand .mark{background:linear-gradient(135deg,#14b8a6,#2dd4bf);box-shadow:0 0 18px rgba(45,212,191,.4)}
+.nav-item.active{background:linear-gradient(90deg,rgba(20,184,166,.16),rgba(20,184,166,.05));border-color:rgba(45,212,191,.25)}
+.nav-item.active::before{background:linear-gradient(180deg,#2dd4bf,#14b8a6);box-shadow:0 0 8px rgba(45,212,191,.6)}
+.btn.primary{background:linear-gradient(135deg,#0d9488,#14b8a6);border-color:rgba(45,212,191,.4);color:#eafffb;box-shadow:0 2px 10px rgba(20,184,166,.25)}
+.btn.primary:hover{background:linear-gradient(135deg,#0f766e,#0d9488)}
+.filter-chip.on{background:rgba(20,184,166,.14);border-color:rgba(45,212,191,.4);color:#e9fdfa}
+.kpi::after{background:radial-gradient(circle,rgba(45,212,191,.1),transparent 70%)}
+.kpi .v{color:#d1faf1}
+.avatar,.user-chip .avatar{background:linear-gradient(135deg,#2dd4bf,#14b8a6)}
+.page-title .tag{color:#2dd4bf;border-color:rgba(45,212,191,.35);background:rgba(45,212,191,.08)}
+.prompt-chip:hover{border-color:rgba(45,212,191,.5);background:rgba(20,184,166,.1)}
+.rich-card:hover{border-color:rgba(45,212,191,.4)}
+.tab.on{color:#e9fdfa;border-bottom-color:var(--accent)}
+.msg.bot .m-avatar{background:linear-gradient(135deg,#14b8a6,#2dd4bf);color:#061817}
+.msg.user .m-avatar{background:linear-gradient(135deg,#2dd4bf,#5eead4);color:#061817}
+.msg.user .bubble{background:rgba(45,212,191,.1);border-color:rgba(45,212,191,.3)}
+.nav-item .badge.flash{animation:teal-pulse 1.6s infinite}
+
+/* ---------- 手机壳（专属视觉组件） ---------- */
+#chat-layout{display:grid;grid-template-columns:280px 1fr;gap:12px;height:calc(100vh - 240px);min-height:540px}
+.session-list{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;overflow:hidden}
+.session-item{padding:11px 13px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s}
+.session-item:hover{background:var(--panel2)}
+.session-item.on{background:rgba(20,184,166,.08);border-left:2px solid var(--accent)}
+.session-item .t{font-size:12.5px;font-weight:500}
+.session-item .s{font-size:11px;color:var(--text3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.phone-shell{
+  width:420px;max-width:100%;height:600px;margin:0 auto;border-radius:38px;padding:14px;
+  background:linear-gradient(160deg,#0f1c1b,#0a1312);border:1px solid #1c2f2d;
+  box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 0 0 3px #0d1514;position:relative;
+}
+.phone-screen{height:100%;border-radius:26px;background:#0c1614;overflow:hidden;display:flex;flex-direction:column;border:1px solid #1c2f2d}
+.phone-notch{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:120px;height:18px;border-radius:0 0 12px 12px;background:#0a1312;z-index:2}
+.phone-status{display:flex;justify-content:space-between;padding:12px 20px 6px;font-size:10px;color:var(--text2);border-bottom:1px solid #13221f}
+.phone-body{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;background:radial-gradient(400px 200px at 50% 0%,rgba(45,212,191,.05),transparent 70%)}
+.chat-bubble{max-width:82%;padding:10px 13px;border-radius:14px;font-size:12.5px;line-height:1.6}
+.chat-bubble.bot{background:#132622;border:1px solid #1e3a34;border-top-left-radius:4px;align-self:flex-start}
+.chat-bubble.user{background:rgba(45,212,191,.16);border:1px solid rgba(45,212,191,.35);border-top-right-radius:4px;align-self:flex-end}
+.chat-bubble .streaming{color:#2dd4bf}
+.part-mini{background:#0f1d1a;border:1px solid #1e3a34;border-radius:12px;padding:11px 12px;margin-top:8px;cursor:pointer;transition:all .15s}
+.part-mini:hover{border-color:rgba(45,212,191,.5)}
+.part-mini .pt{font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:6px}
+.part-mini .pd{font-size:10.5px;color:var(--text3);margin-top:2px}
+.part-mini .pr{display:flex;gap:8px;margin-top:7px;font-size:11px;color:var(--text2);flex-wrap:wrap;align-items:center}
+.part-mini .pr b{color:#2dd4bf;font-variant-numeric:tabular-nums}
+.phone-quick{display:flex;gap:6px;flex-wrap:wrap;padding:9px 12px;border-top:1px solid #13221f}
+.phone-input-row{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #13221f}
+.phone-input-row .input{flex:1;background:#0f1d1a;border-color:#1e3a34}
+
+/* ---------- 漏斗 ---------- */
+.funnel{display:flex;flex-direction:column;gap:8px}
+.funnel-row{display:flex;align-items:center;gap:12px}
+.funnel-row .fl{width:90px;color:var(--text2);font-size:12px;flex:none}
+.funnel-row .fb{flex:1;height:30px;border-radius:6px;position:relative;display:flex;align-items:center}
+.funnel-row .fb i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#0d9488,#2dd4bf);transition:width .4s}
+.funnel-row .fb span{position:relative;z-index:2;padding:0 10px;font-size:11.5px;color:#eafffb;font-variant-numeric:tabular-nums}
+.funnel-row .fv{width:120px;font-size:11px;color:var(--text3);flex:none;text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---------- 配件卡 ---------- */
+.part-card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:13px;cursor:pointer;transition:all .15s;position:relative}
+.part-card:hover{border-color:rgba(45,212,191,.4)}
+.part-card .pc-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.part-card .pc-fit{display:flex;align-items:center;gap:6px;margin-top:7px}
+.part-card .pc-fit .bar{width:60px;height:5px;border-radius:3px;background:var(--panel3);overflow:hidden}
+.part-card .pc-fit .bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#0d9488,#2dd4bf)}
+.part-card.off{opacity:.55}
+
+/* ---------- 意图卡 ---------- */
+.intent-card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:13px;cursor:pointer;transition:all .15s}
+.intent-card:hover{border-color:rgba(45,212,191,.4)}
+.intent-card .ic-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+
+/* ---------- 词云 / 反馈 ---------- */
+.word-chip{display:inline-block;font-size:12px;padding:6px 13px;border-radius:16px;margin:4px;cursor:pointer;border:1px solid var(--line2);background:var(--panel2);color:var(--text2)}
+.word-chip:hover{border-color:rgba(45,212,191,.5);color:#e9fdfa}
+
+/* ---------- 矩阵热力 ---------- */
+.fit-cell{width:100%;aspect-ratio:1.6;border-radius:4px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:9.5px}
+.fit-cell.c1{background:rgba(45,212,191,.16);color:#d1faf1}
+.fit-cell.c0{background:var(--panel3);color:var(--text3)}
+
+.audit-row{display:flex;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line);font-size:12px;align-items:baseline}
+.audit-row .at{color:var(--text3);font-size:11px;flex:none;width:66px;font-variant-numeric:tabular-nums}
+.audit-row .am{color:var(--text3);flex:none;width:78px;font-size:11px}
+.audit-row .aa{flex:1}
+
+@keyframes teal-pulse{0%,100%{opacity:1}50%{opacity:.5}}

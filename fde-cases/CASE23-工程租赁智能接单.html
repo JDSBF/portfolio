@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440, initial-scale=1">
+<title>CASE23 · 工程租赁智能接单 · FDE企业AI落地案例集</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --orange:#F4840B;
+    --orange-d:#D96F00;
+    --orange-l:#FFF4E6;
+    --wx-green:#95EC69;
+    --wx-bg:#EDEDED;
+    --ink:#1E1E1E;
+    --ink-2:#4A4A4A;
+    --ink-3:#8A8A8A;
+    --line:#E4E4E4;
+    --danger:#E23B3B;
+    --ok:#22A06B;
+    --card:#FFFFFF;
+  }
+  html,body{height:100%}
+  body{
+    font-family:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+    background:#F5F6F7;color:var(--ink);font-size:13px;line-height:1.55;
+    overflow:hidden;
+  }
+  .app{display:flex;flex-direction:column;height:100vh;min-width:1360px}
+  /* ---------- header ---------- */
+  header{
+    flex:0 0 auto;background:#2B2B2B;color:#fff;padding:10px 18px 10px 18px;
+    display:flex;align-items:center;gap:18px;border-bottom:3px solid var(--orange);
+  }
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand .logo{
+    width:34px;height:34px;border-radius:9px;background:var(--orange);
+    display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;
+  }
+  .brand h1{font-size:15px;font-weight:700;letter-spacing:.3px}
+  .brand .sub{font-size:11px;color:#9E9E9E;margin-top:-2px}
+  .kpis{display:flex;gap:10px;margin-left:6px}
+  .kpi{
+    background:#383838;border:1px solid #464646;border-radius:8px;padding:6px 12px;min-width:112px;
+  }
+  .kpi .k{font-size:10.5px;color:#A8A8A8;letter-spacing:.4px}
+  .kpi .v{font-size:17px;font-weight:700;color:#FFB65C;font-variant-numeric:tabular-nums;line-height:1.2}
+  .kpi .v span{font-size:11px;font-weight:500;color:#9E9E9E;margin-left:2px}
+  .head-note{margin-left:auto;text-align:right;font-size:11px;color:#9E9E9E;max-width:300px}
+  .head-note b{color:#FFB65C}
+  /* ---------- main ---------- */
+  main{flex:1 1 auto;display:grid;grid-template-columns:398px 1fr 430px;gap:10px;padding:10px;overflow:hidden}
+  .col{display:flex;flex-direction:column;gap:10px;overflow-y:auto;overflow-x:hidden;padding-right:2px}
+  .col::-webkit-scrollbar{width:7px}
+  .col::-webkit-scrollbar-thumb{background:#D2D2D2;border-radius:4px}
+  .col::-webkit-scrollbar-thumb:hover{background:#B9B9B9}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .card-h{
+    display:flex;align-items:center;gap:7px;padding:9px 12px;border-bottom:1px solid var(--line);
+    font-size:12.5px;font-weight:700;color:var(--ink)
+  }
+  .card-h .dot{width:7px;height:7px;border-radius:50%;background:var(--orange)}
+  .card-h .tag{margin-left:auto;font-size:10.5px;font-weight:500;color:var(--ink-3)}
+  .card-b{padding:11px 12px}
+  /* ---------- chat ---------- */
+  .chat-card{flex:1 1 auto;display:flex;flex-direction:column;min-height:520px;overflow:hidden}
+  .wxbar{
+    display:flex;align-items:center;gap:9px;padding:9px 12px;background:#F7F7F7;border-bottom:1px solid #E0E0E0;
+  }
+  .avatar{
+    width:34px;height:34px;border-radius:7px;background:linear-gradient(135deg,#F4840B,#FFA53D);
+    color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto
+  }
+  .avatar.cust{background:linear-gradient(135deg,#5A6570,#7F8B97)}
+  .wxbar .who{font-size:13px;font-weight:700}
+  .wxbar .st{font-size:10.5px;color:var(--ink-3)}
+  .wxbar .badge{
+    margin-left:auto;font-size:10px;padding:2px 7px;border-radius:20px;background:#FFF4E6;color:var(--orange-d);
+    border:1px solid #FFD9AE;font-weight:600
+  }
+  .chat{flex:1 1 auto;background:var(--wx-bg);padding:12px 12px 6px;overflow-y:auto}
+  .chat::-webkit-scrollbar{width:6px}
+  .chat::-webkit-scrollbar-thumb{background:#C9C9C9;border-radius:4px}
+  .msg{display:flex;gap:8px;margin-bottom:12px;align-items:flex-start}
+  .msg.me{flex-direction:row-reverse}
+  .bubble{
+    max-width:262px;padding:8px 11px;border-radius:6px;font-size:12.8px;line-height:1.6;
+    background:#fff;color:#111;box-shadow:0 1px 1px rgba(0,0,0,.06);position:relative;
+    animation:pop .22s ease-out;white-space:pre-wrap;word-break:break-word
+  }
+  .msg.cust .bubble{background:var(--wx-green)}
+  .msg.me .bubble{background:#fff}
+  @keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+  .bubble .meta{font-size:10px;color:#9A9A9A;margin-top:5px}
+  .bubble .tagline{
+    display:inline-block;font-size:10px;padding:1px 6px;border-radius:3px;background:var(--orange-l);
+    color:var(--orange-d);margin-bottom:5px;font-weight:600;border:1px solid #FFE0BC
+  }
+  .msg.me .bubble .tagline{background:#EAF3FF;color:#1E6FD9;border-color:#CFE2FB}
+  .typing{display:inline-flex;gap:3px;padding:3px 0}
+  .typing i{width:6px;height:6px;border-radius:50%;background:#BDBDBD;animation:bl 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}
+  .typing i:nth-child(3){animation-delay:.3s}
+  @keyframes bl{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+  .sysline{text-align:center;margin:8px 0}
+  .sysline span{
+    font-size:10.5px;color:#8E8E8E;background:rgba(0,0,0,.05);padding:2px 9px;border-radius:10px
+  }
+  .inputbar{
+    flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 10px;background:#F7F7F7;border-top:1px solid #E0E0E0
+  }
+  .inputbar input{
+    flex:1 1 auto;height:32px;border:1px solid #DDD;border-radius:6px;padding:0 10px;font-size:12.5px;
+    font-family:inherit;background:#fff;outline:none
+  }
+  .inputbar input:focus{border-color:var(--orange);box-shadow:0 0 0 2px rgba(244,132,11,.13)}
+  .chat-tools{display:flex;gap:6px;padding:0 10px 9px;background:#F7F7F7;flex-wrap:wrap}
+  /* ---------- buttons ---------- */
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:7px;transition:.15s;font-size:12px}
+  button:active{transform:translateY(1px)}
+  .btn{background:var(--orange);color:#fff;padding:7px 12px;font-weight:600;box-shadow:0 1px 2px rgba(244,132,11,.3)}
+  .btn:hover{background:var(--orange-d)}
+  .btn:disabled{background:#D6D6D6;color:#fff;cursor:not-allowed;box-shadow:none}
+  .btn.ghost{background:#fff;color:var(--ink-2);border:1px solid var(--line)}
+  .btn.ghost:hover{background:#F7F7F7;border-color:#CCC}
+  .btn.sm{padding:4px 9px;font-size:11.2px}
+  .btn.danger{background:var(--danger)}
+  .btn.danger:hover{background:#C42F2F}
+  .btn.ok{background:var(--ok)}
+  .btn.ok:hover{background:#1B8556}
+  .btn.block{width:100%;padding:9px}
+  /* ---------- queue ---------- */
+  .queue{display:flex;flex-direction:column;gap:6px;max-height:214px;overflow-y:auto}
+  .queue::-webkit-scrollbar{width:6px}
+  .queue::-webkit-scrollbar-thumb{background:#D8D8D8;border-radius:4px}
+  .qitem{
+    display:flex;gap:8px;align-items:flex-start;padding:7px 9px;border:1px solid var(--line);border-radius:8px;
+    cursor:pointer;background:#fff;transition:.15s
+  }
+  .qitem:hover{border-color:#FFC98A;background:#FFFCF7}
+  .qitem.active{border-color:var(--orange);background:var(--orange-l);box-shadow:0 0 0 1px rgba(244,132,11,.25) inset}
+  .qitem .qt{font-size:12.2px;font-weight:600;display:flex;align-items:center;gap:6px}
+  .qitem .qs{font-size:10.8px;color:var(--ink-3);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:270px}
+  .qitem .qamt{margin-left:auto;text-align:right;flex:0 0 auto}
+  .qitem .qamt b{font-size:12.5px;color:var(--orange-d);font-variant-numeric:tabular-nums}
+  .qitem .qamt em{display:block;font-size:10px;color:var(--ink-3);font-style:normal}
+  .pill{font-size:9.6px;padding:1px 6px;border-radius:20px;font-weight:700;letter-spacing:.2px;flex:0 0 auto}
+  .pill.tail{background:#E9F7EF;color:#1B8556;border:1px solid #BFE8D2}
+  .pill.vip{background:#FDECEC;color:#C42F2F;border:1px solid #F6C9C9}
+  .pill.new{background:#FFF1DC;color:var(--orange-d);border:1px solid #FFDCAE}
+  .pill.done{background:#EEF1F5;color:#5A6570;border:1px solid #DDE3EA}
+  /* ---------- fields ---------- */
+  .fieldgrid{display:grid;grid-template-columns:82px 1fr;gap:4px 8px;font-size:12.2px}
+  .fieldgrid .fl{color:var(--ink-3);font-size:11.6px;padding-top:3px}
+  .fieldgrid .fv{
+    background:#F8F9FA;border:1px dashed #DCE0E4;border-radius:6px;padding:3px 8px;min-height:25px;
+    display:flex;align-items:center;color:#C0C0C0;font-size:12.2px
+  }
+  .fieldgrid .fv.on{
+    background:var(--orange-l);border:1px solid #FFD9AE;color:var(--ink);font-weight:600;
+    animation:flash .5s ease-out
+  }
+  @keyframes flash{0%{background:#FFE3BE;transform:scale(1.015)}100%{background:var(--orange-l);transform:none}}
+  .conf{font-size:10px;color:var(--ok);margin-left:6px;font-weight:600}
+  .rawbox{
+    background:#FBFBFC;border-left:3px solid var(--orange);border-radius:0 6px 6px 0;padding:8px 10px;
+    font-size:12.2px;color:var(--ink-2);line-height:1.7
+  }
+  .rawbox mark{background:#FFE7C2;color:#8A4B00;padding:0 2px;border-radius:2px}
+  /* ---------- quote ---------- */
+  .qhead{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+  .qhead .big{font-size:29px;font-weight:800;color:var(--orange-d);font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+  .qhead .big small{font-size:13px;font-weight:600;color:var(--ink-3);margin-left:3px}
+  .qhead .rng{margin-left:auto;font-size:11.5px;color:var(--ink-3);text-align:right}
+  .qhead .rng b{color:var(--ink);font-size:13px;font-variant-numeric:tabular-nums}
+  .track{position:relative;height:34px;margin:4px 0 2px}
+  .track .rail{
+    position:absolute;top:9px;left:0;right:0;height:8px;border-radius:5px;
+    background:linear-gradient(90deg,#FFE0BC,#F4840B 45%,#C25E00);opacity:.55
+  }
+  .track .knobtipline{position:absolute;top:22px;left:0;right:0;display:flex;justify-content:space-between;font-size:10px;color:var(--ink-3)}
+  .track input[type=range]{
+    position:absolute;top:4px;left:0;width:100%;-webkit-appearance:none;background:transparent;height:20px
+  }
+  .track input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--orange);
+    box-shadow:0 2px 5px rgba(0,0,0,.22);cursor:pointer
+  }
+  .brk{display:flex;flex-direction:column;gap:5px;margin-top:9px}
+  .brow{display:grid;grid-template-columns:1fr 58px;gap:8px;align-items:center;font-size:12.2px}
+  .brow .lb{display:flex;align-items:center;gap:6px}
+  .brow .lb i{width:7px;height:7px;border-radius:2px;display:inline-block;flex:0 0 auto}
+  .brow .bar{grid-column:1/2;height:6px;background:#F1F1F1;border-radius:4px;overflow:hidden;margin-top:-2px}
+  .brow .bar span{display:block;height:100%;border-radius:4px;transition:width .45s ease}
+  .brow .amt{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  .brow .sub{grid-column:1/3;font-size:10.5px;color:var(--ink-3);margin-top:-3px;padding-left:13px}
+  .subtotal{
+    display:flex;justify-content:space-between;border-top:1px dashed var(--line);margin-top:9px;padding-top:8px;font-size:12.4px
+  }
+  .subtotal b{font-variant-numeric:tabular-nums}
+  .profit{display:flex;gap:8px;margin-top:8px}
+  .profit .pbox{flex:1;background:#F8F9FA;border:1px solid var(--line);border-radius:7px;padding:6px 8px;text-align:center}
+  .profit .pbox .pk{font-size:10.4px;color:var(--ink-3)}
+  .profit .pbox .pv{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+  /* ---------- judge ---------- */
+  .scorewrap{display:flex;align-items:center;gap:12px}
+  .score-ring{position:relative;width:76px;height:76px;flex:0 0 auto}
+  .score-ring svg{transform:rotate(-90deg)}
+  .score-ring .num{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1
+  }
+  .score-ring .num em{font-size:9.6px;font-style:normal;color:var(--ink-3);font-weight:600;margin-top:2px}
+  .verdict{font-size:15px;font-weight:800;padding:5px 12px;border-radius:7px;display:inline-block}
+  .verdict.go{background:#E9F7EF;color:#1B8556;border:1px solid #BFE8D2}
+  .verdict.hand{background:#FDECEC;color:#C42F2F;border:1px solid #F6C9C9}
+  .verdict.drop{background:#EEF1F5;color:#5A6570;border:1px solid #DDE3EA}
+  .reasons{margin-top:9px;display:flex;flex-direction:column;gap:4px}
+  .reason{display:flex;gap:6px;font-size:11.6px;align-items:flex-start}
+  .reason .sc{font-weight:700;font-variant-numeric:tabular-nums;flex:0 0 34px;text-align:right}
+  .reason .sc.plus{color:var(--ok)}
+  .reason .sc.minus{color:var(--danger)}
+  /* ---------- tier ---------- */
+  .tierrow{
+    display:flex;gap:9px;align-items:flex-start;padding:8px 9px;border-radius:8px;border:1px solid var(--line);
+    margin-bottom:6px;background:#fff;transition:.15s
+  }
+  .tierrow:hover{background:#FAFAFA}
+  .tierrow.vip{border-color:#F6C9C9;background:#FFF9F9}
+  .tierrow .tl{font-size:12.4px;font-weight:700;display:flex;align-items:center;gap:6px}
+  .tierrow .ts{font-size:10.9px;color:var(--ink-3);margin-top:2px}
+  .tierrow .ta{margin-left:auto;text-align:right;flex:0 0 auto}
+  .tierrow .ta b{font-size:13px;font-variant-numeric:tabular-nums}
+  .tierrow .ta em{display:block;font-size:10px;color:var(--ink-3);font-style:normal}
+  .legend{display:flex;gap:12px;font-size:10.8px;color:var(--ink-3);margin-top:4px}
+  .legend i{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:4px}
+  /* ---------- dispatch ---------- */
+  .task{
+    border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:7px;background:#fff;
+    border-left:4px solid var(--ok);animation:slidein .3s ease-out
+  }
+  .task.conflict{border-left-color:#E8B33A;background:#FFFCF3}
+  @keyframes slidein{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+  .task .th{display:flex;align-items:center;gap:7px;font-size:12.4px;font-weight:700}
+  .task .th .st{margin-left:auto;font-size:10.2px;padding:1px 7px;border-radius:20px;background:#E9F7EF;color:#1B8556;font-weight:700}
+  .task .th .st.warn{background:#FEF3DC;color:#996B00}
+  .task .tb{font-size:11.4px;color:var(--ink-2);margin-top:4px;display:grid;grid-template-columns:1fr 1fr;gap:1px 8px}
+  .task .tb span b{font-weight:600;color:var(--ink)}
+  .empty{text-align:center;color:#B4B4B4;font-size:11.6px;padding:16px 0;border:1px dashed var(--line);border-radius:8px}
+  /* ---------- rules ---------- */
+  .rule{display:grid;grid-template-columns:1fr 128px 52px;gap:8px;align-items:center;margin-bottom:8px}
+  .rule .rl{font-size:11.6px;color:var(--ink-2)}
+  .rule .rl i{font-style:normal;color:var(--ink-3);font-size:10.4px;display:block}
+  .rule input[type=range]{-webkit-appearance:none;width:100%;height:5px;border-radius:4px;background:#EAEAEA;outline:none}
+  .rule input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--orange);border:2px solid #fff;
+    box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:pointer
+  }
+  .rule .rv{font-size:11.8px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;color:var(--orange-d)}
+  /* ---------- stats ---------- */
+  .statline{display:grid;grid-template-columns:1fr auto;gap:4px 8px;font-size:12.2px;padding:5px 0;border-bottom:1px dashed #EEE}
+  .statline:last-child{border-bottom:none}
+  .statline .sl{color:var(--ink-2)}
+  .statline .sv{font-weight:700;font-variant-numeric:tabular-nums}
+  .bars{margin-top:8px}
+  .bars .b{display:grid;grid-template-columns:96px 1fr 62px;gap:7px;align-items:center;font-size:11.2px;margin-bottom:5px}
+  .bars .bt{height:11px;border-radius:3px;background:#F1F1F1;overflow:hidden}
+  .bars .bt span{display:block;height:100%;background:linear-gradient(90deg,#F4840B,#FFB65C);border-radius:3px;transition:width .5s}
+  .bars .bv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  /* ---------- toast ---------- */
+  #toasts{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:8px;align-items:center}
+  .toast{
+    background:#2B2B2B;color:#fff;font-size:12.4px;padding:9px 16px;border-radius:8px;
+    box-shadow:0 8px 24px rgba(0,0,0,.24);animation:tin .25s ease-out;display:flex;align-items:center;gap:8px;max-width:520px
+  }
+  .toast.ok{border-left:3px solid #22A06B}
+  .toast.warn{border-left:3px solid #E8B33A}
+  .toast.err{border-left:3px solid #E23B3B}
+  .toast.info{border-left:3px solid var(--orange)}
+  @keyframes tin{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+  /* ---------- MCP ---------- */
+  #mcpFab{
+    position:fixed;right:24px;bottom:22px;z-index:200;width:62px;height:62px;border-radius:50%;
+    background:linear-gradient(135deg,#F4840B,#E06C00);color:#fff;font-weight:800;font-size:15px;letter-spacing:.5px;
+    box-shadow:0 10px 26px rgba(224,108,0,.42);display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:0;cursor:pointer;border:3px solid #fff
+  }
+  #mcpFab em{font-style:normal;font-size:8.6px;font-weight:600;opacity:.9;letter-spacing:.2px}
+  #mcpFab::after{
+    content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(244,132,11,.5);animation:pulse 2.2s infinite
+  }
+  @keyframes pulse{0%{transform:scale(.92);opacity:.9}70%{transform:scale(1.22);opacity:0}100%{opacity:0}}
+  #mcpDrawer{
+    position:fixed;top:0;right:0;bottom:0;width:520px;background:#fff;z-index:210;
+    box-shadow:-14px 0 38px rgba(0,0,0,.2);transform:translateX(102%);transition:transform .3s cubic-bezier(.22,.7,.3,1);
+    display:flex;flex-direction:column
+  }
+  #mcpDrawer.open{transform:none}
+  .mcp-h{
+    padding:13px 16px;background:#2B2B2B;color:#fff;display:flex;align-items:center;gap:10px;flex:0 0 auto
+  }
+  .mcp-h .ic{width:30px;height:30px;border-radius:8px;background:var(--orange);display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800}
+  .mcp-h h2{font-size:13.5px}
+  .mcp-h p{font-size:10.6px;color:#9E9E9E}
+  .mcp-h button{margin-left:auto;background:#444;color:#ddd;width:28px;height:28px;border-radius:7px;font-size:15px}
+  .mcp-h button:hover{background:#555}
+  .mcp-b{flex:1 1 auto;overflow-y:auto;padding:12px 14px 20px;background:#F7F8F9}
+  .mcp-b::-webkit-scrollbar{width:7px}
+  .mcp-b::-webkit-scrollbar-thumb{background:#CFCFCF;border-radius:4px}
+  .tool{background:#fff;border:1px solid var(--line);border-radius:9px;margin-bottom:10px;overflow:hidden}
+  .tool-h{display:flex;align-items:flex-start;gap:9px;padding:10px 11px}
+  .tool-h .nm{font-family:"Consolas","SFMono-Regular",Menlo,monospace;font-size:12.4px;font-weight:700;color:#0B5CAB}
+  .tool-h .ds{font-size:11.4px;color:var(--ink-2);margin-top:2px;line-height:1.55}
+  .tool-h .mth{font-size:9.6px;padding:1px 6px;border-radius:4px;background:#EAF3FF;color:#1E6FD9;font-weight:700;margin-left:6px}
+  .tool-h .cls{margin-left:auto;flex:0 0 auto}
+  .tool pre{
+    font-family:"Consolas","SFMono-Regular",Menlo,monospace;font-size:10.8px;line-height:1.55;color:#333;
+    background:#FAFAFA;border-top:1px solid var(--line);padding:8px 11px;max-height:150px;overflow:auto;white-space:pre;margin:0
+  }
+  .tool .out{background:#F4F9F4;border-top:1px solid #DCEBDC;padding:8px 11px;font-family:"Consolas",monospace;font-size:10.8px;white-space:pre-wrap;color:#1D5B36;max-height:170px;overflow:auto}
+  .tool .hint{font-size:10.2px;color:var(--ink-3);padding:5px 11px;background:#FCFCFC;border-top:1px solid var(--line)}
+  .kv{display:grid;grid-template-columns:68px 1fr;gap:2px 8px;font-size:11.4px}
+  .kv .k{color:var(--ink-3)}
+  .split{height:1px;background:var(--line);margin:8px 0}
+  .fade-in{animation:fi .3s ease-out}
+  @keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .mini{font-size:10.4px;color:var(--ink-3)}
+  .warn-txt{color:#B4760A;font-weight:600}
+  .hi{background:#FFF3C4;animation:hi 1.4s ease-out}
+  @keyframes hi{0%{background:#FFE9A8}100%{background:transparent}}
+  .flexrow{display:flex;gap:7px;flex-wrap:wrap}
+  .spacer{flex:1 1 auto}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">租</div>
+      <div>
+        <h1>工程租赁 · 智能接单台</h1>
+        <div class="sub">长尾订单 AI 承接 · 大客户转老板 · FDE 落地案例 CASE23</div>
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="k">本月长尾承接</div><div class="v" id="kpiOrders">0<span>单</span></div></div>
+      <div class="kpi"><div class="k">新增收入</div><div class="v" id="kpiRevenue">0<span>元</span></div></div>
+      <div class="kpi"><div class="k">AI 成交率</div><div class="v" id="kpiRate">0<span>%</span></div></div>
+      <div class="kpi"><div class="k">平均响应</div><div class="v" id="kpiResp">21<span>秒</span></div></div>
+    </div>
+    <div class="head-note">
+      老板=唯一销售+调度。原来长尾小单<b>接不住就丢</b>，现在 AI 先接住、报价、判断，<b>能成的才叫人</b>。
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= COLUMN 1 : 微信聊天 ================= -->
+    <div class="col">
+      <div class="card chat-card">
+        <div class="wxbar">
+          <div class="avatar cust" id="chatAvatar">客</div>
+          <div>
+            <div class="who" id="chatWho">等待询价接入…</div>
+            <div class="st" id="chatStatus">入口：小程序 / 微信 Bot / 抖音 / 快手</div>
+          </div>
+          <div class="badge" id="chatChannel">微信 Bot</div>
+        </div>
+        <div class="chat" id="chat"></div>
+        <div class="chat-tools">
+          <button class="btn" id="btnNewInquiry">＋ 模拟新询价</button>
+          <button class="btn ghost" id="btnStruct">结构化需求</button>
+          <button class="btn ghost" id="btnQuote">计算报价区间</button>
+          <button class="btn ghost" id="btnAiReply">AI 自动回复</button>
+          <button class="btn ghost" id="btnHandoff">转人工/老板</button>
+        </div>
+        <div class="inputbar">
+          <input id="chatInput" placeholder="以客户身份发一句话…（回车发送，用于测试结构化抽取）" autocomplete="off">
+          <button class="btn" id="btnSend">发送</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><span class="dot"></span>询价队列（今日 8 条）<span class="tag" id="queueTag">长尾 5 · 大客户 3</span></div>
+        <div class="card-b">
+          <div class="queue" id="queue"></div>
+          <div class="legend">
+            <span><i style="background:#BFE8D2"></i>长尾自动承接</span>
+            <span><i style="background:#F6C9C9"></i>大客户转老板</span>
+            <span><i style="background:#DDE3EA"></i>已成交/已关闭</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= COLUMN 2 : 需求 + 报价 + 判断 ================= -->
+    <div class="col">
+      <div class="card">
+        <div class="card-h"><span class="dot"></span>① 需求结构化（口语 → 字段）<span class="tag" id="structTag">未解析</span></div>
+        <div class="card-b">
+          <div class="rawbox" id="rawText">点击左侧「模拟新询价」，AI 会把客户的口语需求转成结构化字段。</div>
+          <div style="height:9px"></div>
+          <div class="fieldgrid" id="fields">
+            <div class="fl">车型</div><div class="fv" id="f_device">—</div>
+            <div class="fl">工期</div><div class="fv" id="f_days">—</div>
+            <div class="fl">距离</div><div class="fv" id="f_dist">—</div>
+            <div class="fl">作业类型</div><div class="fv" id="f_work">—</div>
+            <div class="fl">操作员</div><div class="fv" id="f_operator">—</div>
+            <div class="fl">油费</div><div class="fv" id="f_fuel">—</div>
+            <div class="fl">进场时间</div><div class="fv" id="f_date">—</div>
+            <div class="fl">预算感知</div><div class="fv" id="f_budget">—</div>
+          </div>
+          <div class="mini" style="margin-top:7px">字段抽取置信度：<b id="confVal">—</b> · 缺失字段会被 AI 在聊天里追问</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><span class="dot"></span>② 智能报价区间（规则 + Prompt + 运筹）<span class="tag" id="quoteTag">待计算</span></div>
+        <div class="card-b">
+          <div class="qhead">
+            <div class="big" id="quoteNow">¥ —<small>建议报价</small></div>
+            <div class="rng">区间 <b id="quoteRange">— ~ —</b><br>设备：<b id="quoteDev">—</b></div>
+          </div>
+          <div class="track">
+            <div class="rail"></div>
+            <input type="range" id="quoteSlider" min="0" max="100" value="50" disabled>
+            <div class="knobtipline"><span>底价（保本）</span><span>区间中值</span><span>坚挺价</span></div>
+          </div>
+          <div class="brk" id="breakdown"><div class="empty">尚未计算，点击左侧「计算报价区间」</div></div>
+          <div class="profit">
+            <div class="pbox"><div class="pk">成本合计</div><div class="pv" id="costVal" style="color:#5A6570">—</div></div>
+            <div class="pbox"><div class="pk">预计毛利</div><div class="pv" id="profitVal" style="color:var(--ok)">—</div></div>
+            <div class="pbox"><div class="pk">毛利率</div><div class="pv" id="marginVal">—</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><span class="dot"></span>③ AI 初步沟通 · 成交判断<span class="tag" id="judgeTag">未判断</span></div>
+        <div class="card-b">
+          <div class="scorewrap">
+            <div class="score-ring">
+              <svg width="76" height="76">
+                <circle cx="38" cy="38" r="31" fill="none" stroke="#EFEFEF" stroke-width="8"></circle>
+                <circle id="ring" cx="38" cy="38" r="31" fill="none" stroke="#F4840B" stroke-width="8"
+                        stroke-linecap="round" stroke-dasharray="194.8" stroke-dashoffset="194.8"></circle>
+              </svg>
+              <div class="num"><span id="scoreNum">--</span><em>成交可能性</em></div>
+            </div>
+            <div style="flex:1 1 auto">
+              <div class="verdict drop" id="verdict">等待判断</div>
+              <div class="mini" style="margin-top:5px" id="verdictNote">AI 会根据需求完整度、距离、工期、历史成交打分</div>
+              <div class="flexrow" style="margin-top:8px">
+                <button class="btn ok sm" id="btnDispatch" disabled>进入调度</button>
+                <button class="btn danger sm" id="btnToBoss" disabled>转老板</button>
+                <button class="btn ghost sm" id="btnDrop" disabled>放弃</button>
+              </div>
+            </div>
+          </div>
+          <div class="reasons" id="reasons"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><span class="dot"></span>④ 报价规则配置（费用项系数）<span class="tag" id="ruleTag">默认参数</span></div>
+        <div class="card-b" id="rules"></div>
+      </div>
+    </div>
+
+    <!-- ================= COLUMN 3 : 分层 + 调度 + 增收 ================= -->
+    <div class="col">
+      <div class="card">
+        <div class="card-h"><span class="dot"></span>⑤ 订单分层：长尾自动 vs 大客户转老板<span class="tag" id="tierTag">5 / 3</span></div>
+        <div class="card-b">
+          <div id="tiers"></div>
+          <div class="legend">
+            <span>分层阈值：单笔 &lt; ¥8,000 且非大客户 → AI 自动承接</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><span class="dot"></span>⑥ 调度衔接：成交 → 任务卡<span class="tag" id="dispTag">0 个任务</span></div>
+        <div class="card-b" id="dispatch"><div class="empty">尚无任务。成交订单点「进入调度」后会在此生成任务卡，并自动检测设备排期冲突。</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><span class="dot"></span>⑦ 增收统计 · 分成探索<span class="tag">本月</span></div>
+        <div class="card-b">
+          <div id="stats"></div>
+          <div class="split"></div>
+          <div class="bars" id="statBars"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><span class="dot"></span>⑧ 轻量获客入口（原丢掉的长尾）<span class="tag">4 个入口</span></div>
+        <div class="card-b" id="channels"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="toasts"></div>
+
+<button id="mcpFab" title="MCP 工具面板">MCP<em>6 tools</em></button>
+
+<div id="mcpDrawer">
+  <div class="mcp-h">
+    <div class="ic">MCP</div>
+    <div>
+      <h2>工程租赁接单 MCP Server</h2>
+      <p>inquiry_collect · requirement_struct · quote_range · deal_judge · manual_handoff · dispatch_schedule</p>
+    </div>
+    <button id="mcpClose" title="关闭">×</button>
+  </div>
+  <div class="mcp-b" id="mcpBody"></div>
+</div>
+
+<script>
+/* ============================================================
+   CASE23 工程租赁智能接单 — 全部逻辑（离线，无外部依赖）
+   ============================================================ */
+
+/* ---------------- 1. MOCK 数据 ---------------- */
+
+var DEVICES = [
+  { id:'EX20', name:'小型挖掘机 20型', spec:'斗容0.2m³ / 挖深2.5m', dayRent:520, fuelPerDay:180, opPerDay:320, base:600,  tags:['土方开挖','沟槽'] },
+  { id:'EX60', name:'中型挖掘机 60型', spec:'斗容0.6m³ / 挖深4.2m', dayRent:980, fuelPerDay:320, opPerDay:380, base:900,  tags:['土方开挖','拆除清运'] },
+  { id:'CR25', name:'汽车吊 25T',       spec:'臂长33m / 额定25t',    dayRent:1600,fuelPerDay:420, opPerDay:520, base:1200, tags:['吊装'] },
+  { id:'FK30', name:'叉车 3T',          spec:'举高3m / 三节门架',    dayRent:380, fuelPerDay:120, opPerDay:280, base:400,  tags:['装卸倒运'] },
+  { id:'RL12', name:'压路机 12T',       spec:'双钢轮振动',           dayRent:760, fuelPerDay:260, opPerDay:340, base:800,  tags:['碾压路基'] },
+  { id:'AW14', name:'高空作业车 14m',   spec:'曲臂式 / 平台200kg',   dayRent:680, fuelPerDay:110, opPerDay:300, base:520,  tags:['高空安装'] }
+];
+
+var WORK_TYPES = ['土方开挖','吊装','装卸倒运','碾压路基','高空安装','拆除清运'];
+
+/* 报价规则（可调） */
+var RULES = {
+  transportPerKm: 12,     // 元/公里/车（单程）
+  spreadA: 8,             // 区间下浮 %
+  spreadB: 6,             // 区间上浮 %
+  durStrength: 100,       // 长租折扣强度 %（100=标准折扣）
+  opFactor: 100,          // 操作员费率系数 %
+  nightSurcharge: 15      // 夜间/加班附加 %
+};
+
+/* 工期折扣阶梯（天数 >= min 时生效） */
+var DUR_LADDER = [
+  { min:30, rate:0.86 },
+  { min:15, rate:0.90 },
+  { min:7,  rate:0.94 },
+  { min:3,  rate:0.98 },
+  { min:1,  rate:1.00 }
+];
+
+/* 作业类型折价系数 */
+var WORK_COEF = {
+  '土方开挖':1.00, '吊装':1.06, '装卸倒运':0.95,
+  '碾压路基':0.98, '高空安装':1.03, '拆除清运':1.09
+};
+
+/* 入口渠道 */
+var CHANNELS = [
+  { name:'微信 Bot',    icon:'微', cnt:3, note:'自动问答 + 报价' },
+  { name:'小程序',      icon:'程', cnt:2, note:'表单 + 定位距离' },
+  { name:'抖音私信',    icon:'抖', cnt:2, note:'短视频引流长尾' },
+  { name:'快手私信',    icon:'快', cnt:1, note:'同城流量承接' }
+];
+
+/* 8 条询价（含需求描述 / 客户类型 / 金额区间） */
+var INQUIRY_SEED = [
+  {
+    id:'XJ2401', customer:'张老板 · 市政绿化队', type:'长尾', channel:'微信 Bot', device:'EX20',
+    days:3, dist:18, work:'土方开挖', operator:true, fuel:true, machines:1, history:true,
+    budget:[2600,3400], date:'本周四',
+    raw:'你好，我这边有个小活，小区绿化带要挖沟埋管子，大概60米长，三天的活。你们那台小挖机多少钱一天？我在城东，离你们场地大概18公里。要带司机啊，油你们出。'
+  },
+  {
+    id:'XJ2402', customer:'李工 · 物流园外包', type:'长尾', channel:'小程序', device:'FK30',
+    days:2, dist:9, work:'装卸倒运', operator:true, fuel:true, machines:2, history:true,
+    budget:[1500,2200], date:'明天上午',
+    raw:'两台3吨叉车，物流园卸货柜，明早八点要到位，干两天。距离9公里，要带操作工。'
+  },
+  {
+    id:'XJ2403', customer:'王经理 · 中建八局', type:'大客户', channel:'老板微信直推', device:'CR25',
+    days:26, dist:42, work:'吊装', operator:true, fuel:true, machines:2, history:true,
+    budget:[76000,92000], date:'下周一',
+    raw:'我们项目要两台25吨汽车吊，工期大概26天，钢结构吊装。项目在临港，离你们42公里，司机和油都要你们负责。合同走公司流程，需要你们出正式报价单。'
+  },
+  {
+    id:'XJ2404', customer:'陈师傅 · 乡道路基队', type:'长尾', channel:'抖音私信', device:'RL12',
+    days:6, dist:35, work:'碾压路基', operator:true, fuel:false, machines:1, history:false,
+    budget:[4000,5600], date:'周末',
+    raw:'乡道修路要压路基，12吨双钢轮的压路机，干6天。油我们自己加，机器你来人开。离你们35公里左右，路有点远你看能不能便宜点。'
+  },
+  {
+    id:'XJ2405', customer:'刘主管 · 城投厂房', type:'长尾', channel:'快手私信', device:'AW14',
+    days:4, dist:24, work:'高空安装', operator:true, fuel:true, machines:1, history:false,
+    budget:[2400,3200], date:'周三',
+    raw:'厂房灯管和吊顶要装，14米曲臂车够用吧？干4天，24公里，包司机。'
+  },
+  {
+    id:'XJ2406', customer:'赵总 · 拆除公司', type:'大客户', channel:'微信 Bot', device:'EX60',
+    days:12, dist:15, work:'拆除清运', operator:true, fuel:true, machines:1, history:true,
+    budget:[14000,18000], date:'本周六',
+    raw:'厂房拆除，60型挖机带破碎锤，12天，渣土要装车。15公里，长期合作，之前找你们干过两次。'
+  },
+  {
+    id:'XJ2407', customer:'孙女士 · 自建房业主', type:'长尾', channel:'小程序', device:'EX20',
+    days:1, dist:6, work:'土方开挖', operator:true, fuel:true, machines:1, history:false,
+    budget:[700,1100], date:'明天',
+    raw:'农村自建房挖地基，一天的活，就在6公里外的镇上，小挖机就行，要带师傅。'
+  },
+  {
+    id:'XJ2408', customer:'周经理 · 电力安装', type:'长尾', channel:'微信 Bot', device:'CR25',
+    days:1, dist:52, work:'吊装', operator:false, fuel:false, machines:1, history:false,
+    budget:[1800,2400], date:'待定',
+    raw:'要吊一台变压器，25吨吊车一天，52公里。司机我们有自己的证，油也我们出，就租车。'
+  }
+];
+
+var NEW_INQUIRY_POOL = [
+  {
+    id:'XJ2409', customer:'吴老板 · 装修队', type:'长尾', channel:'抖音私信', device:'EX20',
+    days:2, dist:12, work:'拆除清运', operator:true, fuel:true, machines:1, history:false,
+    budget:[1600,2400], date:'后天',
+    raw:'室内拆除，二层小楼，用20小挖带破碎锤，两天。12公里，要司机，油你们出。'
+  },
+  {
+    id:'XJ2410', customer:'郑经理 · 市政工程公司', type:'大客户', channel:'微信 Bot', device:'EX60',
+    days:20, dist:28, work:'土方开挖', operator:true, fuel:true, machines:2, history:true,
+    budget:[34000,42000], date:'下周三',
+    raw:'雨污分流管网，两台60挖机，20天工期，28公里，我们走招标流程，需要盖章报价单和资质。'
+  },
+  {
+    id:'XJ2411', customer:'何师傅 · 冷库安装', type:'长尾', channel:'小程序', device:'AW14',
+    days:3, dist:16, work:'高空安装', operator:true, fuel:true, machines:1, history:true,
+    budget:[2000,2800], date:'周二',
+    raw:'冷库顶装管道，14米曲臂车干3天，16公里，带司机含油。'
+  },
+  {
+    id:'XJ2412', customer:'黄总 · 石料场', type:'长尾', channel:'快手私信', device:'FK30',
+    days:8, dist:31, work:'装卸倒运', operator:false, fuel:false, machines:1, history:false,
+    budget:[2600,3600], date:'待定',
+    raw:'石料场盘料，3吨叉车租8天，31公里，只租车不要人不要油。'
+  }
+];
+
+/* ---------------- 2. 状态 ---------------- */
+var state = {
+  inquiries: [],
+  currentId: null,
+  quotes: {},        // id -> quote object
+  judge: null,       // 当前判断结果
+  dispatched: [],    // 调度任务
+  newIdx: 0,
+  decided: {}        // id -> 'auto' | 'boss' | 'drop'
+};
+
+/* 月度累计（模拟已发生数据） */
+var MONTH = { autoOrders: 34, autoRevenue: 186400, lostBefore: 62, humanUsed: 9, aiWin: 0, aiTotal: 0 };
+
+/* ---------------- 3. 工具函数 ---------------- */
+function $(id){ return document.getElementById(id); }
+function money(n){ return '¥' + Number(n).toLocaleString('zh-CN'); }
+function moneyPlain(n){ return Number(n).toLocaleString('zh-CN'); }
+
+function toast(msg, kind){
+  var box = $('toasts');
+  var d = document.createElement('div');
+  d.className = 'toast ' + (kind || 'info');
+  d.textContent = msg;
+  box.appendChild(d);
+  setTimeout(function(){
+    d.style.transition = 'opacity .3s, transform .3s';
+    d.style.opacity = '0';
+    d.style.transform = 'translateY(-8px)';
+    setTimeout(function(){ if (d.parentNode) d.parentNode.removeChild(d); }, 320);
+  }, 2400);
+}
+
+function findDev(id){
+  for (var i=0;i<DEVICES.length;i++){ if (DEVICES[i].id === id) return DEVICES[i]; }
+  return DEVICES[0];
+}
+function findInq(id){
+  for (var i=0;i<state.inquiries.length;i++){ if (state.inquiries[i].id === id) return state.inquiries[i]; }
+  return null;
+}
+function curInq(){ return findInq(state.currentId); }
+
+/* ---------------- 4. 报价计算（规则引擎） ---------------- */
+function durRate(days){
+  for (var i=0;i<DUR_LADDER.length;i++){
+    if (days >= DUR_LADDER[i].min){
+      var base = DUR_LADDER[i].rate;
+      /* 折扣强度：100% 为标准；越低折扣越弱（趋向 1.0） */
+      var r = 1 - (1 - base) * (RULES.durStrength / 100);
+      return Math.round(r * 1000) / 1000;
+    }
+  }
+  return 1;
+}
+
+function calcQuote(inq){
+  var dev = findDev(inq.device);
+  var days = inq.days;
+  var dr = durRate(days);
+  var wc = WORK_COEF[inq.work] || 1;
+
+  var rent = Math.round(dev.dayRent * days * dr * wc);
+  var fuel = inq.fuel ? Math.round(dev.fuelPerDay * days * (inq.work === '装卸倒运' || inq.work === '高空安装' ? 0.55 : 1)) : 0;
+  var oper = inq.operator ? Math.round(dev.opPerDay * days * (RULES.opFactor / 100)) : 0;
+  var transport = Math.round(RULES.transportPerKm * inq.dist * 2 * (1 + (inq.machines - 1) * 0.6));
+  var nightAdd = Math.round((rent + oper) * (RULES.nightSurcharge / 100) * 0.35);
+
+  var subtotal = rent + fuel + oper + transport + nightAdd;
+  var low  = Math.round(subtotal * (1 - RULES.spreadA / 100));
+  var high = Math.round(subtotal * (1 + RULES.spreadB / 100));
+  var mid  = Math.round((low + high) / 2);
+
+  /* 成本模型：设备折旧 + 油 + 操作员工资 + 运输实耗 */
+  var cost = Math.round(dev.dayRent * 0.55 * days) + fuel + Math.round(oper * 0.62) + Math.round(transport * 0.55);
+
+  return {
+    dev: dev, days: days, durRate: dr, workCoef: wc,
+    rent: rent, fuel: fuel, oper: oper, transport: transport, nightAdd: nightAdd,
+    subtotal: subtotal, low: low, high: high, mid: mid, cost: cost,
+    machines: inq.machines, dist: inq.dist, work: inq.work
+  };
+}
+
+/* ---------------- 5. 成交判断 ---------------- */
+function judgeDeal(inq, q){
+  var reasons = [];
+  var s = 42;
+
+  /* 需求完整度 */
+  var filled = 0;
+  if (inq.device) filled++;
+  if (inq.days) filled++;
+  if (inq.dist) filled++;
+  if (inq.work) filled++;
+  if (inq.operator !== null) filled++;
+  if (inq.date) filled++;
+  var add = filled * 3;
+  s += add;
+  reasons.push({ t:'需求完整度 ' + filled + '/6（车型·工期·距离·作业·人员·时间）', v:'+' + add });
+
+  /* 距离 */
+  if (inq.dist <= 20){ s += 9; reasons.push({ t:'距离 ' + inq.dist + 'km，回本运费低，可接', v:'+9' }); }
+  else if (inq.dist <= 35){ s += 2; reasons.push({ t:'距离 ' + inq.dist + 'km，运输成本中等', v:'+2' }); }
+  else { s -= 7; reasons.push({ t:'距离 ' + inq.dist + 'km，往返运费吃利润', v:'-7' }); }
+
+  /* 工期 */
+  if (inq.days >= 7){ s += 11; reasons.push({ t:'工期 ' + inq.days + ' 天，长租，设备利用率高', v:'+11' }); }
+  else if (inq.days >= 3){ s += 5; reasons.push({ t:'工期 ' + inq.days + ' 天，中等周转', v:'+5' }); }
+  else { s -= 3; reasons.push({ t:'工期仅 ' + inq.days + ' 天，进出场成本占比高', v:'-3' }); }
+
+  /* 作业类型毛利 */
+  var m = WORK_COEF[inq.work] || 1;
+  if (m >= 1.03){ s += 7; reasons.push({ t:'作业类型「' + inq.work + '」溢价系数 ' + m.toFixed(2) + '，毛利友好', v:'+7' }); }
+  else if (m <= 0.96){ s -= 2; reasons.push({ t:'作业类型「' + inq.work + '」折价系数 ' + m.toFixed(2) + '，需守价', v:'-2' }); }
+  else { reasons.push({ t:'作业类型「' + inq.work + '」标准系数', v:'0' }); }
+
+  /* 客户历史 */
+  if (inq.history){ s += 12; reasons.push({ t:'老客户复购，历史履约无欠款', v:'+12' }); }
+  else { s += 1; reasons.push({ t:'新客户，需先付定金', v:'+1' }); }
+
+  /* 大客户总是要人介入 */
+  if (inq.type === '大客户'){ s += 6; reasons.push({ t:'大客户/长租合同，金额大，必须老板出面', v:'+6' }); }
+
+  /* 价格敏感信号 */
+  if (/便宜|贵|能不能少|优惠|压价/.test(inq.raw)){ s -= 6; reasons.push({ t:'文本含价格敏感信号，有压价风险', v:'-6' }); }
+
+  /* 预算匹配度 */
+  if (q){
+    var fitLow = q.low * 0.95, fitHigh = q.high * 1.08;
+    if (inq.budget && inq.budget[1] >= fitLow && inq.budget[0] <= fitHigh){
+      s += 8; reasons.push({ t:'客户预算 ' + moneyPlain(inq.budget[0]) + '-' + moneyPlain(inq.budget[1]) + ' 与报价区间重叠', v:'+8' });
+    } else if (inq.budget && inq.budget[1] < fitLow){
+      s -= 10; reasons.push({ t:'客户预算上限低于报价底价，需换机型或缩工期', v:'-10' });
+    } else {
+      s += 2; reasons.push({ t:'预算未明确，报价后需二次确认', v:'+2' });
+    }
+  }
+
+  if (s > 96) s = 96;
+  if (s < 8) s = 8;
+
+  var verdict, cls;
+  if (inq.type === '大客户'){ verdict = '转人工（老板）'; cls = 'hand'; }
+  else if (s >= 68){ verdict = '能成交 · AI 直接接'; cls = 'go'; }
+  else if (s >= 46){ verdict = '转人工确认'; cls = 'hand'; }
+  else { verdict = '放弃 / 低优先'; cls = 'drop'; }
+
+  return { score: s, verdict: verdict, cls: cls, reasons: reasons, type: inq.type };
+}
+
+/* ---------------- 6. 渲染：询价队列 ---------------- */
+function statusOf(inq){
+  var d = state.decided[inq.id];
+  if (!d) return null;
+  if (d === 'auto') return '已成交·自动承接';
+  if (d === 'boss') return '已转老板';
+  if (d === 'drop') return '已放弃';
+  return null;
+}
+
+function renderQueue(){
+  var box = $('queue');
+  box.innerHTML = '';
+  var tail = 0, vip = 0;
+  state.inquiries.forEach(function(inq){
+    if (inq.type === '长尾') tail++; else vip++;
+    var q = state.quotes[inq.id];
+    var amt = q ? (moneyPlain(q.low) + ' ~ ' + moneyPlain(q.high)) : (inq.budget ? (moneyPlain(inq.budget[0]) + ' ~ ' + moneyPlain(inq.budget[1])) : '待报价');
+    var st = statusOf(inq);
+    var el = document.createElement('div');
+    el.className = 'qitem' + (inq.id === state.currentId ? ' active' : '');
+    el.innerHTML =
+      '<div style="min-width:0;flex:1 1 auto">' +
+        '<div class="qt">' + inq.customer +
+          '<span class="pill ' + (inq.type === '大客户' ? 'vip' : 'tail') + '">' + (inq.type === '大客户' ? '大客户' : '长尾') + '</span>' +
+          (st ? '<span class="pill done">' + st + '</span>' : '') +
+        '</div>' +
+        '<div class="qs">' + inq.raw + '</div>' +
+      '</div>' +
+      '<div class="qamt"><b>¥' + amt + '</b><em>' + inq.channel + '</em></div>';
+    el.onclick = function(){ selectInquiry(inq.id); };
+    box.appendChild(el);
+  });
+  $('queueTag').textContent = '长尾 ' + tail + ' · 大客户 ' + vip;
+  $('tierTag').textContent = tail + ' / ' + vip;
+}
+
+/* ---------------- 7. 渲染：聊天窗 ---------------- */
+function addMsg(side, text, tag, time){
+  var chat = $('chat');
+  var wrap = document.createElement('div');
+  wrap.className = 'msg ' + (side === 'me' ? 'me' : 'cust');
+  var who = side === 'me' ? '我' : '客';
+  var initial = curInq() ? (side === 'me' ? '租' : curInq().customer.substring(0,1)) : who;
+  wrap.innerHTML =
+    '<div class="avatar' + (side === 'me' ? '' : ' cust') + '" style="width:30px;height:30px;font-size:11px">' + initial + '</div>' +
+    '<div class="bubble">' +
+      (tag ? '<span class="tagline">' + tag + '</span><br>' : '') +
+      escapeHtml(text) +
+      '<div class="meta">' + (time || nowTime()) + '</div>' +
+    '</div>';
+  chat.appendChild(wrap);
+  chat.scrollTop = chat.scrollHeight;
+  return wrap;
+}
+function addSys(text){
+  var chat = $('chat');
+  var d = document.createElement('div');
+  d.className = 'sysline';
+  d.innerHTML = '<span>' + escapeHtml(text) + '</span>';
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+}
+function addTyping(){
+  var chat = $('chat');
+  var wrap = document.createElement('div');
+  wrap.className = 'msg cust';
+  wrap.id = 'typingRow';
+  wrap.innerHTML =
+    '<div class="avatar cust" style="width:30px;height:30px;font-size:11px">客</div>' +
+    '<div class="bubble" style="padding:9px 12px"><span class="typing"><i></i><i></i><i></i></span></div>';
+  chat.appendChild(wrap);
+  chat.scrollTop = chat.scrollHeight;
+  return wrap;
+}
+function killTyping(){
+  var t = $('typingRow');
+  if (t && t.parentNode) t.parentNode.removeChild(t);
+}
+function nowTime(){
+  var d = new Date();
+  return ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2);
+}
+function escapeHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ---------------- 8. 需求结构化 ---------------- */
+function structReq(inq){
+  var text = inq.raw;
+  var res = {};
+  /* 车型 */
+  var devMap = [
+    { re:/小挖|小型挖|20型|20挖|20小/, id:'EX20' },
+    { re:/60型|60挖|中型挖|破碎锤|中挖/, id:'EX60' },
+    { re:/汽车吊|吊车|25吨|25T|25t/, id:'CR25' },
+    { re:/叉车|3吨|3T/, id:'FK30' },
+    { re:/压路机|钢轮|12吨/, id:'RL12' },
+    { re:/高空|曲臂|14米/, id:'AW14' }
+  ];
+  res.device = inq.device;
+  for (var i=0;i<devMap.length;i++){ if (devMap[i].re.test(text)) { res.device = devMap[i].id; break; } }
+  /* 工期 */
+  var dm = text.match(/([0-9]{1,2})\s*(天|日)/);
+  var dm2 = text.match(/([一二三四五六七八九十]{1,3})\s*天/);
+  if (dm) res.days = parseInt(dm[1],10);
+  else if (dm2) res.days = cn2num(dm2[1]);
+  else res.days = inq.days;
+  /* 距离 */
+  var km = text.match(/([0-9]{1,3})\s*(公里|km|KM)/);
+  res.dist = km ? parseInt(km[1],10) : inq.dist;
+  /* 作业类型 */
+  res.work = inq.work;
+  var wmap = [
+    { re:/高空|吊顶|厂房顶|冷库|管道|灯管|14米|曲臂/, w:'高空安装' },
+    { re:/吊装|汽车吊|吊车|变压器|钢结构|吊一台|吊车/, w:'吊装' },
+    { re:/拆除|破碎|清运|渣土/, w:'拆除清运' },
+    { re:/卸货|盘料|装卸|倒运|货柜/, w:'装卸倒运' },
+    { re:/压路基|碾压|钢轮|修路/, w:'碾压路基' },
+    { re:/挖沟|挖|地基|沟槽|土方|埋管/, w:'土方开挖' }
+  ];
+  for (var j=0;j<wmap.length;j++){ if (wmap[j].re.test(text)) { res.work = wmap[j].w; break; } }
+  /* 操作员：先判否定，再判肯定，避免「不要人」被「要人」命中 */
+  var noOp = /不要人|不用人|不要司机|自己.*证|只租车|司机我们|我们自带/.test(text);
+  var yesOp = /带司机|带师傅|要带|你们开|包司机|带操作|要人|要司机|人来开|配司机/.test(text);
+  res.operator = noOp ? false : (yesOp ? true : inq.operator);
+  /* 油费 */
+  res.fuel = /油你们出|含油|油你们负责|你们出油/.test(text) ? true
+           : (/油我们自己|油也我们|自己加|只要车|只租车/.test(text) ? false : inq.fuel);
+  /* 进场时间 */
+  res.date = inq.date;
+  var dmap = [ {re:/明天/, d:'明天'}, {re:/后天/, d:'后天'}, {re:/周末|周六|周日/, d:'本周周末'},
+               {re:/下周/, d:'下周'}, {re:/本周|这周/, d:'本周内'}, {re:/待定|再说/, d:'待定'} ];
+  for (var k=0;k<dmap.length;k++){ if (dmap[k].re.test(text)) { res.date = dmap[k].d; break; } }
+  /* 预算感知 */
+  res.budget = inq.budget;
+  /* 置信度 */
+  var conf = 0.62;
+  if (km) conf += 0.12;
+  if (dm || dm2) conf += 0.12;
+  if (res.device) conf += 0.08;
+  if (res.work) conf += 0.06;
+  res.conf = Math.min(0.98, conf);
+  /* 缺失追问 */
+  res.missing = [];
+  if (!km) res.missing.push('距离');
+  if (!(dm || dm2)) res.missing.push('工期');
+  if (!/司机|师傅|操作/.test(text)) res.missing.push('是否含操作员');
+  return res;
+}
+function cn2num(s){
+  var map = { '一':1,'二':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10 };
+  if (s.length === 1) return map[s] || 1;
+  if (s === '十') return 10;
+  var out = 0;
+  for (var i=0;i<s.length;i++){ out = out * 10 + (map[s[i]] || 0); }
+  return out || 1;
+}
+
+function renderFields(inq, animate){
+  var s = structReq(inq);
+  inq.struct = s;
+  var dev = findDev(s.device);
+  var map = [
+    ['f_device', dev.name + '（' + dev.id + '）'],
+    ['f_days', s.days + ' 天'],
+    ['f_dist', s.dist + ' km'],
+    ['f_work', s.work + '（系数 ' + (WORK_COEF[s.work] || 1).toFixed(2) + '）'],
+    ['f_operator', s.operator ? '需要（' + moneyPlain(dev.opPerDay) + ' 元/天）' : '不需要（客户自带）'],
+    ['f_fuel', s.fuel ? '含油（' + moneyPlain(dev.fuelPerDay) + ' 元/天）' : '客户自加油'],
+    ['f_date', s.date],
+    ['f_budget', s.budget ? (moneyPlain(s.budget[0]) + ' ~ ' + moneyPlain(s.budget[1]) + ' 元') : '未提及']
+  ];
+  map.forEach(function(p, idx){
+    var el = $(p[0]);
+    el.textContent = p[1];
+    el.classList.add('on');
+    if (animate){ el.classList.remove('on'); setTimeout(function(){ el.classList.add('on'); }, 60 + idx * 70); }
+  });
+  $('confVal').textContent = (s.conf * 100).toFixed(0) + '%';
+  $('structTag').textContent = animate ? '已解析 · 置信 ' + (s.conf * 100).toFixed(0) + '%' : '已解析';
+
+  /* 原文关键词标注 */
+  var hl = escapeHtml(inq.raw);
+  ['天','公里','km','小挖','挖机','吊车','叉车','压路机','曲臂','破碎锤'].forEach(function(kw){
+    if (kw === 'km'){ hl = hl.replace(/km/gi, '<mark>km</mark>'); return; }
+    hl = hl.split(kw).join('<mark>' + kw + '</mark>');
+  });
+  $('rawText').innerHTML = hl;
+}
+
+/* ---------------- 9. 渲染：报价 ---------------- */
+function renderQuote(inq, animate){
+  var q = state.quotes[inq.id];
+  if (!q){ return; }
+  var slider = $('quoteSlider');
+  var pct = parseInt(slider.value, 10) / 100;
+  var pick = Math.round(q.low + (q.high - q.low) * pct);
+
+  $('quoteNow').innerHTML = money(pick) + '<small>建议报价</small>';
+  $('quoteRange').textContent = moneyPlain(q.low) + ' ~ ' + moneyPlain(q.high);
+  $('quoteDev').textContent = q.dev.name + ' × ' + q.machines + ' 台 × ' + q.days + ' 天';
+  $('quoteTag').textContent = '工期折扣 ' + q.durRate.toFixed(2) + ' · ' + q.work + ' 系数 ' + q.workCoef.toFixed(2);
+
+  var items = [
+    { k:'基础租金', v:q.rent, color:'#F4840B', note:q.dev.dayRent + ' 元/台/天 × ' + q.days + ' 天 × 折扣 ' + q.durRate.toFixed(2) + ' × 作业系数 ' + q.workCoef.toFixed(2) },
+    { k:'油费', v:q.fuel, color:'#E8B33A', note:q.fuel ? q.dev.fuelPerDay + ' 元/天（AI 按作业类型折算油耗）' : '客户自加，不计入' },
+    { k:'操作员费', v:q.oper, color:'#4A90D9', note:q.oper ? q.dev.opPerDay + ' 元/天 × ' + q.days + ' 天 × 系数 ' + (RULES.opFactor/100).toFixed(2) : '客户自带司机' },
+    { k:'运输费', v:q.transport, color:'#22A06B', note:RULES.transportPerKm + ' 元/km × ' + q.dist + 'km × 往返 × ' + q.machines + ' 台（第2台起 60%）' },
+    { k:'夜间/加班附加', v:q.nightAdd, color:'#9B7BD4', note:'按租金+人工的 ' + RULES.nightSurcharge + '% × 35% 概率加权' }
+  ];
+  var max = Math.max.apply(null, items.map(function(i){ return i.v; })) || 1;
+  var html = '';
+  items.forEach(function(it){
+    var pctBar = Math.round(it.v / max * 100);
+    html += '<div class="brow">' +
+        '<div class="lb"><i style="background:' + it.color + '"></i>' + it.k + '</div>' +
+        '<div class="amt">' + money(it.v) + '</div>' +
+        '<div class="bar"><span style="width:' + pctBar + '%;background:' + it.color + '"></span></div>' +
+        '<div class="sub">' + it.note + '</div>' +
+      '</div>';
+  });
+  html += '<div class="subtotal"><span>成本小计（含 8% 不可预见）</span><b style="color:#5A6570">' + money(Math.round(q.subtotal)) + '</b></div>';
+  $('breakdown').innerHTML = html;
+  $('breakdown').classList.remove('fade-in');
+  if (animate){ void $('breakdown').offsetWidth; $('breakdown').classList.add('fade-in'); }
+
+  var profit = pick - q.cost;
+  var margin = pick > 0 ? profit / pick * 100 : 0;
+  $('costVal').textContent = money(q.cost);
+  $('profitVal').textContent = money(profit);
+  $('profitVal').style.color = profit > 0 ? '#22A06B' : '#E23B3B';
+  $('marginVal').textContent = margin.toFixed(1) + '%';
+  $('marginVal').style.color = margin > 25 ? '#22A06B' : (margin > 12 ? '#E8B33A' : '#E23B3B');
+  slider.disabled = false;
+  $('ruleTag').textContent = '参数已生效';
+}
+
+/* ---------------- 10. 渲染：成交判断 ---------------- */
+function renderJudge(inq, q){
+  var j = judgeDeal(inq, q);
+  state.judge = j;
+  var circumference = 194.8;
+  var off = circumference * (1 - j.score / 100);
+  $('ring').setAttribute('stroke-dashoffset', off);
+  $('ring').setAttribute('stroke', j.cls === 'go' ? '#22A06B' : (j.cls === 'hand' ? '#E23B3B' : '#9AA3AD'));
+  animateNum($('scoreNum'), j.score, 500);
+  var v = $('verdict');
+  v.className = 'verdict ' + j.cls;
+  v.textContent = j.verdict;
+  $('verdictNote').textContent = j.cls === 'go'
+    ? '需求清晰、区间可接受 → AI 直接锁单，无需老板介入'
+    : (j.cls === 'hand' ? '需要人确认关键条款（合同/资质/价格）→ 已推送老板' : '利润或距离不划算 → 礼貌回绝，留档跟进');
+  $('judgeTag').textContent = '得分 ' + j.score;
+
+  var html = '';
+  j.reasons.forEach(function(r){
+    var cls = r.v.indexOf('-') === 0 ? 'minus' : (r.v === '0' ? '' : 'plus');
+    html += '<div class="reason"><span class="sc ' + cls + '">' + r.v + '</span><span>' + escapeHtml(r.t) + '</span></div>';
+  });
+  $('reasons').innerHTML = html;
+
+  $('btnDispatch').disabled = (j.cls !== 'go');
+  $('btnToBoss').disabled = false;
+  $('btnDrop').disabled = false;
+  if (j.cls === 'go'){ $('btnDispatch').disabled = false; }
+  return j;
+}
+
+function animateNum(el, target, ms){
+  var start = 0, t0 = null;
+  function step(ts){
+    if (!t0) t0 = ts;
+    var p = Math.min(1, (ts - t0) / ms);
+    el.textContent = Math.round(start + (target - start) * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ---------------- 11. 渲染：订单分层 ---------------- */
+function renderTiers(){
+  var box = $('tiers');
+  var html = '';
+  var autoList = [], bossList = [];
+  state.inquiries.forEach(function(inq){
+    var q = state.quotes[inq.id];
+    var amt = q ? q.mid : (inq.budget ? Math.round((inq.budget[0]+inq.budget[1])/2) : 0);
+    var isBoss = inq.type === '大客户' || amt >= 8000;
+    var rec = { inq: inq, amt: amt, isBoss: isBoss };
+    if (isBoss) bossList.push(rec); else autoList.push(rec);
+  });
+  autoList.concat(bossList).forEach(function(rec){
+    var inq = rec.inq;
+    var st = statusOf(inq);
+    var act = rec.isBoss
+      ? '<button class="btn danger sm" data-act="boss" data-id="' + inq.id + '">转老板</button>'
+      : (st === '已成交·自动承接'
+          ? '<button class="btn ok sm" data-act="dispatch" data-id="' + inq.id + '">进入调度</button>'
+          : '<button class="btn sm" data-act="auto" data-id="' + inq.id + '">AI 承接</button>');
+    html += '<div class="tierrow' + (rec.isBoss ? ' vip' : '') + '">' +
+      '<div style="min-width:0;flex:1 1 auto">' +
+        '<div class="tl">' + escapeHtml(inq.customer) +
+          '<span class="pill ' + (rec.isBoss ? 'vip' : 'tail') + '">' + (inq.type === '大客户' ? '大客户' : '长尾') + '</span>' +
+          (st ? '<span class="pill done">' + st + '</span>' : '') +
+        '</div>' +
+        '<div class="ts">' + findDev(inq.device).name + ' · ' + inq.days + ' 天 · ' + inq.dist + 'km · ' +
+          (rec.isBoss ? '金额超阈值 → 老板亲自谈' : '金额 ' + moneyPlain(rec.amt) + ' 元 &lt; 阈值 → AI 全自动') + '</div>' +
+      '</div>' +
+      '<div class="ta"><b>' + (rec.amt ? '¥' + moneyPlain(rec.amt) : '待报价') + '</b><em>' + (rec.isBoss ? '人工' : '自动') + '</em>' +
+        '<div style="margin-top:4px">' + act + '</div></div>' +
+    '</div>';
+  });
+  box.innerHTML = html;
+  Array.prototype.forEach.call(box.querySelectorAll('button[data-act]'), function(b){
+    b.onclick = function(){
+      var id = b.getAttribute('data-id');
+      var act = b.getAttribute('data-act');
+      selectInquiry(id);
+      if (act === 'boss') doHandoff(true);
+      else if (act === 'auto') doAutoAccept();
+      else doDispatch();
+    };
+  });
+}
+
+/* ---------------- 12. 渲染：调度 ---------------- */
+function renderDispatch(){
+  var box = $('dispatch');
+  $('dispTag').textContent = state.dispatched.length + ' 个任务';
+  if (!state.dispatched.length){
+    box.innerHTML = '<div class="empty">尚无任务。成交订单点「进入调度」后会在此生成任务卡，并自动检测设备排期冲突。</div>';
+    return;
+  }
+  var html = '';
+  state.dispatched.forEach(function(t){
+    html += '<div class="task' + (t.conflict ? ' conflict' : '') + '">' +
+      '<div class="th">' + t.devName + ' × ' + t.qty + ' 台' +
+        '<span class="st' + (t.conflict ? ' warn' : '') + '">' + (t.conflict ? '排期冲突·待协调' : '已派工') + '</span></div>' +
+      '<div class="tb">' +
+        '<span>客户：<b>' + escapeHtml(t.customer) + '</b></span>' +
+        '<span>进场：<b>' + t.start + '</b></span>' +
+        '<span>工期：<b>' + t.days + ' 天</b></span>' +
+        '<span>距离：<b>' + t.dist + 'km</b></span>' +
+        '<span>操作员：<b>' + (t.operator ? t.operatorName : '客户自带') + '</b></span>' +
+        '<span>运输车：<b>' + t.truck + '</b></span>' +
+        '<span>合同额：<b>' + money(t.amount) + '</b></span>' +
+        '<span>状态：<b>' + (t.conflict ? '等待换机/调期' : '已通知调度·待客户确认') + '</b></span>' +
+      '</div>' +
+      (t.conflict ? '<div class="mini warn-txt" style="margin-top:4px">⚠ ' + t.conflictMsg + '</div>' : '') +
+    '</div>';
+  });
+  box.innerHTML = html;
+}
+
+function doDispatch(){
+  var inq = curInq();
+  if (!inq) { toast('请先选择一条询价', 'warn'); return; }
+  var q = state.quotes[inq.id];
+  if (!q){ toast('请先计算报价区间', 'warn'); return; }
+  if (state.dispatched.some(function(t){ return t.inqId === inq.id; })){
+    toast('该订单已在调度队列中', 'info'); return;
+  }
+  var conflict = state.dispatched.some(function(t){ return t.devId === q.dev.id && t.inqId !== inq.id; });
+  var operators = ['李建国','王强','赵德胜','刘卫东','陈志明','孙师傅'];
+  var opName = inq.operator ? operators[state.dispatched.length % operators.length] : '';
+  var truck = '平板车 ' + (inq.machines > 1 ? '2 台' : '1 台') + '（' + (inq.dist * 2) + 'km 往返）';
+  var t = {
+    inqId: inq.id, devId: q.dev.id, devName: q.dev.name, qty: q.machines,
+    customer: inq.customer, days: q.days, dist: q.dist, start: inq.date || '待定',
+    operator: inq.operator, operatorName: opName, truck: truck, amount: q.mid,
+    conflict: conflict,
+    conflictMsg: '同时段已有 ' + q.dev.id + ' 出场任务，需从备用机队调配或与客户协商顺延 1 天'
+  };
+  state.dispatched.push(t);
+  state.decided[inq.id] = 'auto';
+  state.aiWin++;
+  state.aiTotal++;
+  MONTH.autoOrders++;
+  MONTH.autoRevenue += q.mid;
+  updateKpi();
+  renderDispatch();
+  renderTiers();
+  renderQueue();
+  renderStats();
+  addSys('✅ 已生成调度任务卡：' + q.dev.name + ' · ' + q.days + ' 天 · ' + money(q.mid));
+  addMsg('me', '已为您排机：' + q.dev.name + '，' + inq.date + ' 进场，' + (inq.operator ? '配操作员 ' + opName : '司机您自带') + '，合同额 ' + money(q.mid) + '。调度会在进场前 12 小时与您确认。', '调度确认');
+  toast(conflict ? '任务卡已生成，但检测到排期冲突，需协调' : '任务卡已生成并推送到调度台', conflict ? 'warn' : 'ok');
+}
+
+/* ---------------- 13. 渲染：规则配置 ---------------- */
+var RULE_DEFS = [
+  { key:'transportPerKm', label:'运输单价', unit:'元/km', min:6, max:22, step:1, sub:'含平板车往返与吊装装卸' },
+  { key:'spreadA', label:'区间下浮（底价）', unit:'%', min:2, max:20, step:1, sub:'越大越容易接但利润薄' },
+  { key:'spreadB', label:'区间上浮（坚挺价）', unit:'%', min:2, max:18, step:1, sub:'老客户/急单可上浮' },
+  { key:'durStrength', label:'长租折扣强度', unit:'%', min:40, max:120, step:5, sub:'100% 为标准阶梯折扣' },
+  { key:'opFactor', label:'操作员费率系数', unit:'%', min:80, max:130, step:5, sub:'旺季人手紧张可上浮' },
+  { key:'nightSurcharge', label:'夜间/加班附加', unit:'%', min:0, max:30, step:5, sub:'按作业时间加权计入' }
+];
+function renderRules(){
+  var box = $('rules');
+  var html = '';
+  RULE_DEFS.forEach(function(r){
+    html += '<div class="rule">' +
+      '<div class="rl">' + r.label + '<i>' + r.sub + '</i></div>' +
+      '<input type="range" data-rule="' + r.key + '" min="' + r.min + '" max="' + r.max + '" step="' + r.step + '" value="' + RULES[r.key] + '">' +
+      '<div class="rv" id="rv_' + r.key + '">' + RULES[r.key] + r.unit + '</div>' +
+    '</div>';
+  });
+  html += '<div class="flexrow"><button class="btn ghost sm" id="btnResetRules">恢复默认参数</button>' +
+          '<button class="btn ghost sm" id="btnRecalcAll">按新参数重算全部询价</button></div>';
+  box.innerHTML = html;
+
+  Array.prototype.forEach.call(box.querySelectorAll('input[data-rule]'), function(inp){
+    inp.oninput = function(){
+      var k = inp.getAttribute('data-rule');
+      RULES[k] = parseInt(inp.value, 10);
+      var def = null;
+      RULE_DEFS.forEach(function(d){ if (d.key === k) def = d; });
+      $('rv_' + k).textContent = RULES[k] + def.unit;
+      $('ruleTag').textContent = '已调参·实时生效';
+      var inq = curInq();
+      if (inq && state.quotes[inq.id]){
+        state.quotes[inq.id] = calcQuote(inq);
+        renderQuote(inq, false);
+        renderJudge(inq, state.quotes[inq.id]);
+        toast('参数已更新，报价区间实时重算', 'info');
+      }
+    };
+  });
+  $('btnResetRules').onclick = function(){
+    RULES = { transportPerKm:12, spreadA:8, spreadB:6, durStrength:100, opFactor:100, nightSurcharge:15 };
+    renderRules();
+    var inq = curInq();
+    if (inq && state.quotes[inq.id]){ state.quotes[inq.id] = calcQuote(inq); renderQuote(inq, true); }
+    toast('已恢复默认报价参数', 'ok');
+  };
+  $('btnRecalcAll').onclick = function(){
+    state.inquiries.forEach(function(inq){ state.quotes[inq.id] = calcQuote(inq); });
+    var inq = curInq();
+    if (inq) renderQuote(inq, true);
+    renderQueue(); renderTiers();
+    toast('已按新参数重算 ' + state.inquiries.length + ' 条询价', 'ok');
+  };
+}
+
+/* ---------------- 14. 渲染：增收统计 ---------------- */
+function renderStats(){
+  var box = $('stats');
+  var lost = Math.max(0, MONTH.lostBefore - MONTH.autoOrders);
+  var captureRate = MONTH.lostBefore ? Math.round(MONTH.autoOrders / MONTH.lostBefore * 100) : 0;
+  var honor = 300; /* 每单平均分成人头费，模拟探索 */
+  box.innerHTML =
+    '<div class="statline"><span class="sl">本月长尾询价总量</span><span class="sv">' + (MONTH.lostBefore + MONTH.autoOrders) + ' 条</span></div>' +
+    '<div class="statline"><span class="sl">AI 自动承接（长尾）</span><span class="sv" style="color:#22A06B">' + MONTH.autoOrders + ' 单</span></div>' +
+    '<div class="statline"><span class="sl">转人工（老板/调度）</span><span class="sv" style="color:#E23B3B">' + (MONTH.humanUsed + Object.keys(state.decided).filter(function(k){return state.decided[k]==="boss";}).length) + ' 单</span></div>' +
+    '<div class="statline"><span class="sl">新增收入（AI 承接）</span><span class="sv" style="color:#F4840B">' + money(MONTH.autoRevenue) + '</span></div>' +
+    '<div class="statline"><span class="sl">长尾捕获率</span><span class="sv">' + captureRate + '%（改造前约 6%）</span></div>' +
+    '<div class="statline"><span class="sl">人均节省沟通工时</span><span class="sv">' + (MONTH.autoOrders * 0.35).toFixed(1) + ' 小时</span></div>' +
+    '<div class="statline"><span class="sl">增收分成探索（按 ' + honor + ' 元/单）</span><span class="sv">' + money(MONTH.autoOrders * honor) + '</span></div>' +
+    '<div class="statline"><span class="sl">改造前每月流失小单</span><span class="sv" style="color:#8A8A8A">' + lost + ' 单（约 ' + money(lost * 1600) + '）</span></div>';
+
+  var rows = [
+    { k:'AI 承接订单', v:MONTH.autoOrders, max:70 },
+    { k:'人工处理订单', v:MONTH.humanUsed + 6, max:70 },
+    { k:'报废/流失单', v:lost, max:70 }
+  ];
+  var h = '';
+  rows.forEach(function(r){
+    var w = Math.round(r.v / r.max * 100);
+    h += '<div class="b"><span>' + r.k + '</span><span class="bt"><span style="width:' + w + '%"></span></span><span class="bv">' + r.v + '</span></div>';
+  });
+  $('statBars').innerHTML = h;
+}
+
+function updateKpi(){
+  $('kpiOrders').innerHTML = MONTH.autoOrders + '<span>单</span>';
+  $('kpiRevenue').innerHTML = MONTH.autoRevenue.toLocaleString('zh-CN') + '<span>元</span>';
+  var rate = state.aiTotal ? Math.round(state.aiWin / state.aiTotal * 100) : 68;
+  $('kpiRate').innerHTML = rate + '<span>%</span>';
+  $('kpiResp').innerHTML = (18 + Math.floor(Math.random() * 9)) + '<span>秒</span>';
+}
+
+/* ---------------- 15. 渲染：入口渠道 ---------------- */
+function renderChannels(){
+  var h = '';
+  CHANNELS.forEach(function(c){
+    h += '<div class="tierrow" style="margin-bottom:6px">' +
+      '<div class="avatar" style="width:28px;height:28px;font-size:11px;background:linear-gradient(135deg,#5A6570,#8A949E)">' + c.icon + '</div>' +
+      '<div style="flex:1 1 auto"><div class="tl">' + c.name + '</div><div class="ts">' + c.note + '</div></div>' +
+      '<div class="ta"><b>' + c.cnt + ' 条</b><em>今日接入</em></div>' +
+    '</div>';
+  });
+  h += '<div class="mini" style="margin-top:6px">入口统一落到同一个 Bot：先收集 5 要素（车型/工期/距离/作业类型/人员油费），再报价、判断、转派。</div>';
+  $('channels').innerHTML = h;
+}
+
+/* ---------------- 16. 业务动作 ---------------- */
+function selectInquiry(id){
+  state.currentId = id;
+  var inq = findInq(id);
+  if (!inq) return;
+  $('chatWho').textContent = inq.customer;
+  $('chatStatus').textContent = inq.type + ' · ' + inq.channel + ' · 需求：' + inq.work;
+  $('chatChannel').textContent = inq.channel;
+  $('chatAvatar').textContent = inq.customer.substring(0, 1);
+  $('chat').innerHTML = '';
+  addSys('客户通过「' + inq.channel + '」发起询价 · 编号 ' + inq.id);
+  addMsg('cust', inq.raw);
+  if (inq.struct){ addSys('AI 已结构化该需求：' + findDev(inq.struct.device).name + ' / ' + inq.struct.days + '天 / ' + inq.struct.dist + 'km / ' + inq.struct.work); }
+  renderFields(inq, false);
+  if (state.quotes[inq.id]){ renderQuote(inq, false); renderJudge(inq, state.quotes[inq.id]); }
+  else {
+    $('breakdown').innerHTML = '<div class="empty">尚未计算，点击「计算报价区间」</div>';
+    $('quoteNow').innerHTML = '¥ —<small>建议报价</small>';
+    $('quoteRange').textContent = '— ~ —';
+    $('scoreNum').textContent = '--';
+    $('ring').setAttribute('stroke-dashoffset', 194.8);
+    $('verdict').className = 'verdict drop';
+    $('verdict').textContent = '等待判断';
+    $('reasons').innerHTML = '';
+    $('quoteSlider').disabled = true;
+    $('judgeTag').textContent = '未判断';
+  }
+  renderQueue();
+  renderTiers();
+}
+
+function doNewInquiry(){
+  var pool = NEW_INQUIRY_POOL;
+  var src = pool[state.newIdx % pool.length];
+  state.newIdx++;
+  var copy = JSON.parse(JSON.stringify(src));
+  copy.id = src.id + '-' + (state.newIdx > pool.length ? state.newIdx : '');
+  copy.date = copy.date || '待定';
+  state.inquiries.unshift(copy);
+  state.currentId = copy.id;
+  $('chatWho').textContent = copy.customer;
+  $('chatStatus').textContent = copy.type + ' · ' + copy.channel;
+  $('chatChannel').textContent = copy.channel;
+  $('chatAvatar').textContent = copy.customer.substring(0, 1);
+  $('chat').innerHTML = '';
+  addSys('【新询价接入】' + copy.channel + ' · 编号 ' + copy.id);
+  var typing = addTyping();
+  renderQueue();
+  toast('新询价已接入：' + copy.customer, 'ok');
+  setTimeout(function(){
+    killTyping();
+    addMsg('cust', copy.raw);
+    renderFields(copy, true);
+    addSys('AI 已完成需求结构化，缺失字段将由 Bot 追问');
+    renderQueue();
+  }, 850);
+}
+
+function doStruct(){
+  var inq = curInq();
+  if (!inq){ toast('请先接入或选择一条询价', 'warn'); return; }
+  renderFields(inq, true);
+  var missing = inq.struct.missing;
+  addMsg('me', missing.length
+    ? '收到～跟您确认几个信息：' + missing.join('、') + '。这几点确认后我立刻给您报个准价。'
+    : '信息很全，我这就给您算一份区间报价，稍等 10 秒。', 'AI 结构化');
+  toast('需求已结构化，置信度 ' + (inq.struct.conf * 100).toFixed(0) + '%', 'ok');
+}
+
+function doQuote(){
+  var inq = curInq();
+  if (!inq){ toast('请先接入或选择一条询价', 'warn'); return; }
+  if (!inq.struct) renderFields(inq, false);
+  state.quotes[inq.id] = calcQuote(inq);
+  $('quoteSlider').value = 50;
+  renderQuote(inq, true);
+  renderQueue();
+  renderTiers();
+  addMsg('me', '给您报一下：' + inq.struct.days + ' 天 · ' + findDev(inq.device).name +
+    '，整体 ' + money(state.quotes[inq.id].low) + ' ~ ' + money(state.quotes[inq.id].high) +
+    '（含' + (inq.operator ? '操作员、' : '') + (inq.fuel ? '油费、' : '') + '运输）。若工期能配合我们档期，可以往下走一点。', '报价区间');
+  toast('报价区间已生成，拖动滑条可调让价位置', 'ok');
+  setTimeout(function(){ doAiReply(); }, 900);
+}
+
+function doAiReply(){
+  var inq = curInq();
+  if (!inq){ toast('请先接入或选择一条询价', 'warn'); return; }
+  var q = state.quotes[inq.id];
+  if (!q){ toast('请先计算报价区间', 'warn'); return; }
+  var typing = addTyping();
+  setTimeout(function(){
+    killTyping();
+    var reply;
+    if (inq.type === '大客户'){
+      reply = '您好，这么大的量我这边先请老板跟您对接，资质、合同和开票都能走公司流程。我把您的需求整理成正式报价单，今天之内让老板回您电话。';
+    } else if (inq.work === '吊装'){
+      reply = '吊装这块我们配持证司机，进场前会给一份吊装方案确认单，安全上您放心。价格我按 ' + money(q.low) + ' 起，工期定了就能锁机。';
+    } else {
+      reply = '这个价我是按' + inq.days + '天、' + inq.dist + '公里算的，机器和司机都是我们自己的，进场不额外加钱。您看哪天进场？我这边先给您留机。';
+    }
+    addMsg('cust', reply);
+    addSys('AI 正在评估成交可能性…');
+    setTimeout(function(){
+      var j = renderJudge(inq, q);
+      addSys('成交判断：' + j.verdict + '（得分 ' + j.score + '）');
+      if (j.cls === 'go'){
+        state.decided[inq.id] = state.decided[inq.id] || null;
+        toast('判断：能成交 —— 可直接进入调度', 'ok');
+      } else if (inq.type === '大客户'){
+        toast('判断：大客户 —— 已自动推送老板微信', 'warn');
+      } else {
+        toast('判断：需求方需人工确认，已生成待办', 'warn');
+      }
+      renderTiers(); renderStats(); updateKpi();
+    }, 1100);
+  }, 800);
+}
+
+function doAutoAccept(){
+  var inq = curInq();
+  if (!inq){ toast('请先选择询价', 'warn'); return; }
+  var q = state.quotes[inq.id];
+  if (q && (q.mid >= 8000 || inq.type === '大客户')){
+    toast('金额/客户等级超过阈值，长尾通道不能自动承接', 'err');
+    return;
+  }
+  state.decided[inq.id] = 'auto';
+  addSys('AI 通过长尾通道自动承接该订单');
+  addMsg('me', '好的，这个单我这边直接给您定下来，稍后调度会跟您确认进场时间。', '长尾自动承接');
+  renderTiers(); renderQueue(); renderStats(); updateKpi();
+  toast('长尾订单已自动承接', 'ok');
+}
+
+function doHandoff(silent){
+  var inq = curInq();
+  if (!inq){ toast('请先选择询价', 'warn'); return; }
+  var q = state.quotes[inq.id];
+  state.decided[inq.id] = 'boss';
+  addSys('⚠ 已触发转人工：需求已打包推送给老板（微信 + 短信 + 待办）');
+  addMsg('me', '王总您好，这个客户我判断需要您出面：' + inq.customer + '，' + inq.days + ' 天 ' +
+    findDev(inq.device).name + '，' + (q ? 'AI 估价 ' + money(q.low) + ' ~ ' + money(q.high) : '金额待定') +
+    '。客户原话和结构化字段我一并转给您了。', '转人工');
+  renderTiers(); renderQueue(); renderStats();
+  if (!silent) toast('已转老板：' + inq.customer + '（含原始聊天记录与报价依据）', 'warn');
+}
+
+function doDrop(){
+  var inq = curInq();
+  if (!inq){ toast('请先选择询价', 'warn'); return; }
+  state.decided[inq.id] = 'drop';
+  addSys('已标记为低优先/放弃，客户进入 30 天跟进池');
+  addMsg('me', '不好意思，这个距离和工期我们过去不太划算，怕给您报高了不合适。您如果要找附近的机器，我可以帮您推荐两家同行。', '礼貌回绝');
+  renderTiers(); renderQueue(); renderStats();
+  toast('已放弃该单，保留在 30 天跟进池', 'info');
+}
+
+/* ---------------- 17. 事件绑定 ---------------- */
+function bind(){
+  $('btnNewInquiry').onclick = doNewInquiry;
+  $('btnStruct').onclick = doStruct;
+  $('btnQuote').onclick = doQuote;
+  $('btnAiReply').onclick = doAiReply;
+  $('btnHandoff').onclick = function(){ doHandoff(false); };
+  $('btnDispatch').onclick = doDispatch;
+  $('btnToBoss').onclick = function(){ doHandoff(false); };
+  $('btnDrop').onclick = doDrop;
+
+  $('quoteSlider').oninput = function(){
+    var inq = curInq();
+    if (inq && state.quotes[inq.id]) renderQuote(inq, false);
+  };
+  $('quoteSlider').onchange = function(){
+    var inq = curInq();
+    if (inq && state.quotes[inq.id]){
+      var q = state.quotes[inq.id];
+      var pct = parseInt($('quoteSlider').value, 10) / 100;
+      var pick = Math.round(q.low + (q.high - q.low) * pct);
+      toast('已把建议报价定位在 ' + money(pick) + '（让价 ' + (100 - Math.round(pct * 100)) + '% 区间）', 'info');
+    }
+  };
+
+  function sendText(){
+    var v = $('chatInput').value.trim();
+    if (!v){ toast('请输入一句话再发送', 'warn'); return; }
+    var inq = curInq();
+    if (!inq){ toast('请先接入一条询价', 'warn'); return; }
+    addMsg('cust', v);
+    inq.raw = inq.raw + ' ' + v;
+    $('chatInput').value = '';
+    renderFields(inq, true);
+    toast('已更新客户原文，字段已重新抽取', 'ok');
+  }
+  $('btnSend').onclick = sendText;
+  $('chatInput').onkeydown = function(e){ if (e.key === 'Enter') sendText(); };
+
+  /* MCP 抽屉 */
+  $('mcpFab').onclick = function(){ $('mcpDrawer').classList.add('open'); };
+  $('mcpClose').onclick = function(){ $('mcpDrawer').classList.remove('open'); };
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') $('mcpDrawer').classList.remove('open');
+  });
+}
+
+/* ---------------- 18. MCP 工具面板 ---------------- */
+var MCP_TOOLS = [
+  {
+    name:'inquiry_collect',
+    desc:'从微信 Bot / 小程序 / 抖音 / 快手入口收集客户询价，落库并返回统一询价单。',
+    params:{
+      channel:{ type:'string', enum:['wechat_bot','miniprogram','douyin','kuaishou'], required:true, desc:'接入渠道' },
+      customer:{ type:'string', required:true, desc:'客户/单位名称' },
+      raw_text:{ type:'string', required:true, desc:'客户原始口语消息（可多轮拼接）' },
+      attachments:{ type:'array', type_item:'string', required:false, desc:'语音转写/图片凭证 URL' }
+    },
+    returns:{
+      inquiry_id:'XJ2409',
+      channel:'douyin',
+      customer:'吴老板 · 装修队',
+      received_at:'2024-06-18T09:12:33+08:00',
+      raw_text:'室内拆除，二层小楼，用20小挖带破碎锤，两天。12公里，要司机，油你们出。',
+      stage:'collected',
+      next_action:'requirement_struct'
+    }
+  },
+  {
+    name:'requirement_struct',
+    desc:'把口语需求抽成结构化字段（车型/工期/距离/作业类型/人员/油费/进场时间），并给出缺失追问清单。',
+    params:{
+      inquiry_id:{ type:'string', required:true, desc:'询价单号' },
+      raw_text:{ type:'string', required:true, desc:'原始需求文本' },
+      device_hint:{ type:'string', required:false, desc:'客户提到的车型线索' }
+    },
+    returns:{
+      inquiry_id:'XJ2409',
+      fields:{
+        device_code:'EX20', device_name:'小型挖掘机 20型',
+        duration_days:2, distance_km:12, work_type:'拆除清运',
+        need_operator:true, fuel_included:true, entry_date:'后天', budget_hint:null
+      },
+      confidence:0.91,
+      missing:['预算区间'],
+      followup_questions:['您这边预算是多少？','是否需要破碎锤属具（另计 280 元/天）？']
+    }
+  },
+  {
+    name:'quote_range',
+    desc:'规则 + Prompt + 运筹组合生成报价区间：基础租金 + 油费 + 操作员费 + 运输费，输出区间与建议报价。',
+    params:{
+      inquiry_id:{ type:'string', required:true },
+      device_code:{ type:'string', required:true, desc:'设备代码，如 EX20 / CR25' },
+      days:{ type:'number', required:true },
+      distance_km:{ type:'number', required:true },
+      work_type:{ type:'string', required:true, enum:WORK_TYPES },
+      rules:{ type:'object', required:false, desc:'距离系数/作业折价/长租折扣覆盖', props:{ transport_per_km:'number', spread_low:'number', spread_high:'number' } }
+    },
+    returns:{
+      inquiry_id:'XJ2409',
+      currency:'CNY',
+      range:{ low:2415, mid:2608, high:2801 },
+      breakdown:[
+        { item:'基础租金', amount:1019, note:'520×2天×0.98×1.09' },
+        { item:'油费', amount:360, note:'180元/天×2天' },
+        { item:'操作员费', amount:640, note:'320元/天×2天' },
+        { item:'运输费', amount:576, note:'12元/km×12km×2×2' },
+        { item:'夜间/加班附加', amount:75, note:'加权 35%' }
+      ],
+      est_cost:1672,
+      recommended:2608,
+      win_probability:0.79
+    }
+  },
+  {
+    name:'deal_judge',
+    desc:'基于需求完整度、距离、工期、作业毛利、客户历史与价格敏感信号，给出成交可能性评分与处置建议。',
+    params:{
+      inquiry_id:{ type:'string', required:true },
+      structured:{ type:'object', required:true, desc:'结构化字段' },
+      quote:{ type:'object', required:true, desc:'报价区间结果' },
+      customer_profile:{ type:'object', required:false, props:{ is_vip:'boolean', past_orders:'number', overdue:false } }
+    },
+    returns:{
+      inquiry_id:'XJ2409',
+      score:86,
+      verdict:'能成交',
+      route:'auto_accept',
+      reasons:[
+        { text:'需求完整度 6/6', delta:'+18' },
+        { text:'距离 12km，运输成本低', delta:'+9' },
+        { text:'作业类型「拆除清运」溢价系数 1.09', delta:'+7' },
+        { text:'文本含价格敏感信号', delta:'-6' }
+      ],
+      suggested_reply:'这个价我按2天、12公里算的，机器和司机都是我们自己的，进场不额外加钱。'
+    }
+  },
+  {
+    name:'manual_handoff',
+    desc:'触发转人工：把原始聊天记录、结构化字段、报价依据打包推送给老板或调度，并生成跟进待办。',
+    params:{
+      inquiry_id:{ type:'string', required:true },
+      to:{ type:'string', required:true, enum:['boss','dispatcher','sales'], desc:'转给谁' },
+      reason:{ type:'string', required:true, desc:'转人工原因' },
+      bundle:{ type:'object', required:false, desc:'需要一并推送的材料', props:{ raw_chat:'boolean', quote:'boolean', customer_history:'boolean' } }
+    },
+    returns:{
+      handoff_id:'HO-20240618-007',
+      delivered_to:'boss_wechat',
+      sms_sent:true,
+      todo_id:'TD-3391',
+      sla_minutes:15,
+      status:'pending_owner_reply',
+      message:'已推送老板微信：中建八局 · 2台25T吊车 · 26天 · AI估价 76,400~92,100'
+    }
+  },
+  {
+    name:'dispatch_schedule',
+    desc:'成交订单转调度：占用设备档期、按距离排运输车、自动检测排期冲突并给出替代机队建议。',
+    params:{
+      inquiry_id:{ type:'string', required:true },
+      device_code:{ type:'string', required:true },
+      quantity:{ type:'number', required:true },
+      start_date:{ type:'string', required:true, desc:'YYYY-MM-DD' },
+      days:{ type:'number', required:true },
+      operator_needed:{ type:'boolean', required:true }
+    },
+    returns:{
+      task_id:'TK-20240618-014',
+      device:'EX20 小型挖掘机',
+      operator:{ name:'李建国', phone:'138****6621', cert:'特种作业证 有效' },
+      truck:{ plate:'沪A·9F2K1', round_trip_km:24 },
+      calendar:{ start:'2024-06-20', end:'2024-06-21', status:'locked' },
+      conflict:{ detected:false, message:'档期空闲，无冲突' },
+      notify:['客户短信已发','操作员微信已发','调度看板已更新']
+    }
+  }
+];
+
+function jsonBlock(obj){
+  return JSON.stringify(obj, null, 2);
+}
+
+function renderMCP(){
+  var box = $('mcpBody');
+  var h = '';
+  MCP_TOOLS.forEach(function(t, i){
+    var p = t.params || {};
+    var paramLines = [];
+    Object.keys(p).forEach(function(k){
+      var d = p[k];
+      var typeStr = d.type === 'array' ? 'array<string>' : d.type;
+      if (d.enum) typeStr += ' | enum(' + d.enum.join('/') + ')';
+      paramLines.push('  "' + k + '": { "type": "' + typeStr + '", "required": ' + (d.required ? 'true' : 'false') + ', "desc": "' + d.desc + '" }');
+    });
+    var paramJson = '{\n' + paramLines.join(',\n') + '\n}';
+    h += '<div class="tool" id="tool_' + i + '">' +
+      '<div class="tool-h">' +
+        '<div style="flex:1 1 auto">' +
+          '<div><span class="nm">' + t.name + '</span><span class="mth">tool</span></div>' +
+          '<div class="ds">' + escapeHtml(t.desc) + '</div>' +
+        '</div>' +
+        '<button class="btn sm cls" data-call="' + i + '">模拟调用</button>' +
+      '</div>' +
+      '<pre>' + escapeHtml('// parameters\n' + paramJson) + '</pre>' +
+      '<div class="out" id="out_' + i + '">// 返回示例（点击「模拟调用」渲染）\n' + escapeHtml(jsonBlock(t.returns)) + '</div>' +
+    '</div>';
+  });
+  h += '<div class="mini" style="text-align:center;padding:6px 0 14px">' +
+       '共 ' + MCP_TOOLS.length + ' 个工具 · 全部为本地 mock，无外部依赖 · 数据流向：入口 → 结构化 → 报价 → 判断 → 转人工 → 调度</div>';
+  box.innerHTML = h;
+
+  Array.prototype.forEach.call(box.querySelectorAll('button[data-call]'), function(b){
+    b.onclick = function(){
+      var i = parseInt(b.getAttribute('data-call'), 10);
+      var out = $('out_' + i);
+      out.textContent = '// 调用中… ' + MCP_TOOLS[i].name;
+      b.disabled = true;
+      b.textContent = '调用中…';
+      setTimeout(function(){
+        out.textContent = '// ' + MCP_TOOLS[i].name + ' 返回 ' + new Date().toLocaleTimeString('zh-CN') + '\n' +
+          jsonBlock(MCP_TOOLS[i].returns);
+        b.disabled = false;
+        b.textContent = '模拟调用';
+        toast('MCP 工具 ' + MCP_TOOLS[i].name + ' 调用成功（mock）', 'ok');
+      }, 620 + Math.random() * 350);
+    };
+  });
+}
+
+/* ---------------- 19. 启动 ---------------- */
+var __booted = false;
+function boot(){
+  if (__booted) return;
+  __booted = true;
+  state.inquiries = JSON.parse(JSON.stringify(INQUIRY_SEED));
+  renderMCP();
+  renderRules();
+  renderDispatch();
+  renderStats();
+  renderChannels();
+  updateKpi();
+  state.inquiries.forEach(function(inq){ inq.struct = structReq(inq); });
+  /* 预置 5 条已报价（模拟今天已经跑过的单） */
+  state.inquiries.slice(0, 5).forEach(function(inq){ state.quotes[inq.id] = calcQuote(inq); });
+  state.inquiries[0].raw = state.inquiries[0].raw;
+  selectInquiry(state.inquiries[0].id);
+  state.decided[state.inquiries[1].id] = 'auto';
+  state.decided[state.inquiries[3].id] = 'drop';
+  renderTiers();
+  renderQueue();
+  bind();
+  addSys('系统就绪：已接入 4 个获客入口，8 条询价待处理，其中 5 条已生成报价区间');
+  toast('接单台已就绪：8 条询价 · 6 种设备 · 6 个 MCP 工具', 'ok');
+}
+
+document.addEventListener('DOMContentLoaded', boot);
+if (document.readyState === 'interactive' || document.readyState === 'complete'){ boot(); }
+</script>
+</body>
+</html>

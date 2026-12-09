@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>成均AI · 光伏工艺AI优化中枢</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#060d1f;--card:#0d1730;--card2:#101d3d;--ln:rgba(249,115,22,.17);--ln2:rgba(255,255,255,.075);--or:#f97316;--or2:#fb923c;--gd:#fbbf24;--rs:#f43f5e;--vi:#a78bfa;--cy:#22d3ee;--em:#34d399;--bl:#60a5fa;--tx:#e8eefc;--d1:#93a5c6;--d2:#63769c;--d3:#3d4f75;--mono:Consolas,"SF Mono","DejaVu Sans Mono",monospace}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:13px;line-height:1.55;color:var(--tx);color-scheme:dark;overflow:hidden;-webkit-font-smoothing:antialiased;
+background:radial-gradient(900px 420px at 8% -12%,rgba(249,115,22,.14),transparent 60%),radial-gradient(760px 380px at 96% -8%,rgba(251,191,36,.10),transparent 62%),radial-gradient(820px 520px at 46% 108%,rgba(34,211,238,.05),transparent 64%),linear-gradient(180deg,#060d1f,#050b19);background-attachment:fixed}
+.topline{position:fixed;top:0;left:0;right:0;height:2px;z-index:80;background:linear-gradient(90deg,transparent,#f97316 22%,#fbbf24 50%,#f97316 78%,transparent);box-shadow:0 0 16px rgba(249,115,22,.55)}
+/* ---------- 顶栏 ---------- */
+.topbar{height:54px;display:flex;align-items:center;gap:14px;padding:0 15px;background:rgba(8,17,38,.94);border-bottom:1px solid var(--ln);position:relative;z-index:40}
+.brand{display:flex;align-items:center;gap:9px;flex:none}
+.logo{width:28px;height:28px;flex:none}
+.bn{font-size:14px;font-weight:700;line-height:1.2;letter-spacing:.02em}
+.bs{font-size:10.5px;color:var(--d2);line-height:1.3;letter-spacing:.07em}
+.gsearch{flex:1;max-width:430px;display:flex;align-items:center;gap:7px;height:31px;padding:0 10px;border-radius:7px;background:rgba(255,255,255,.045);border:1px solid var(--ln2)}
+.gsearch:focus-within{border-color:rgba(249,115,22,.5);box-shadow:0 0 0 2px rgba(249,115,22,.12)}
+.gsearch svg{width:14px;height:14px;flex:none;color:var(--d2)}
+.gsearch input{flex:1;background:none;border:0;outline:0;color:var(--tx);font-size:12.5px;font-family:inherit}
+.gsearch input::placeholder{color:var(--d3)}
+.tbr{margin-left:auto;display:flex;align-items:center;gap:12px;flex:none}
+.clk{display:flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:6px;border:1px solid var(--ln2);background:rgba(251,191,36,.06);font-family:var(--mono);font-size:11.5px;color:var(--gd)}
+.clk i{width:5px;height:5px;border-radius:50%;background:var(--em);box-shadow:0 0 6px var(--em)}
+.site{font-size:11.5px;color:var(--d2);border-left:1px solid var(--ln2);padding-left:12px}
+.user{display:flex;align-items:center;gap:7px;padding-left:12px;border-left:1px solid var(--ln2)}
+.av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:700;color:#1a1205;background:linear-gradient(135deg,#fbbf24,#f97316);flex:none}
+.un{font-size:12.5px;line-height:1.25}
+.ur{font-size:10.5px;color:var(--d2);line-height:1.25}
+/* ---------- 布局 ---------- */
+.shell{display:flex;height:calc(100vh - 54px)}
+.nav{width:190px;flex:none;border-right:1px solid var(--ln2);background:rgba(9,18,38,.55);display:flex;flex-direction:column;overflow-y:auto;padding:10px 0 12px}
+.nav-t{font-size:10.5px;color:var(--d3);letter-spacing:.16em;padding:8px 16px 7px}
+.nv{display:flex;align-items:center;gap:9px;height:36px;padding:0 14px;margin:1px 8px;border-radius:7px;color:var(--d1);font-size:12.5px;cursor:pointer;user-select:none;position:relative;transition:.15s}
+.nv:hover{background:rgba(255,255,255,.05);color:var(--tx)}
+.nv.on{background:linear-gradient(90deg,rgba(249,115,22,.19),rgba(249,115,22,.02));color:#ffd8b4;box-shadow:inset 0 0 0 1px rgba(249,115,22,.28)}
+.nv.on::before{content:"";position:absolute;left:-8px;top:8px;bottom:8px;width:2px;border-radius:2px;background:var(--or)}
+.nv svg{width:15px;height:15px;flex:none;opacity:.92}
+.nv .bdg{margin-left:auto;min-width:17px;height:16px;padding:0 4px;border-radius:8px;background:rgba(251,191,36,.16);color:var(--gd);font-size:10.5px;font-family:var(--mono);display:grid;place-items:center;border:1px solid rgba(251,191,36,.35)}
+.nv .bdg.hide{display:none}
+.nav-hr{height:1px;background:var(--ln2);margin:10px 16px}
+.nav-f{margin-top:auto;padding:10px 16px 0;color:var(--d3);font-size:10.5px;line-height:1.7}
+.main{flex:1;overflow-y:auto;padding:15px 18px 34px;scrollbar-width:thin}
+.main::-webkit-scrollbar{width:9px;height:9px}
+.main::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:6px}
+.main::-webkit-scrollbar-track{background:transparent}
+.view{display:none}
+.view.on{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:11px}
+.ph h1{font-size:16px;font-weight:600;letter-spacing:.01em}
+.ph p{font-size:11.5px;color:var(--d2);margin-top:3px;line-height:1.5}
+/* ---------- 控件 ---------- */
+.tb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sel,.inp{height:29px;border-radius:6px;background:rgba(255,255,255,.045);border:1px solid var(--ln2);color:var(--tx);font-size:12px;font-family:inherit;padding:0 8px;outline:0;transition:.15s}
+.sel{min-width:108px;cursor:pointer}
+.sel:focus,.inp:focus{border-color:rgba(249,115,22,.5);box-shadow:0 0 0 2px rgba(249,115,22,.12)}
+.inp::placeholder{color:var(--d3)}
+textarea.inp{height:auto;padding:7px 9px;resize:vertical;line-height:1.55;min-height:64px;font-family:inherit}
+.btn{height:29px;padding:0 12px;border-radius:6px;font-size:12px;font-family:inherit;cursor:pointer;border:1px solid var(--ln2);background:rgba(255,255,255,.05);color:var(--d1);transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:rgba(255,255,255,.09);color:var(--tx)}
+.btn.pri{background:linear-gradient(135deg,#f97316,#e2660a);border-color:#f97316;color:#1a1003;font-weight:600}
+.btn.pri:hover{filter:brightness(1.09)}
+.btn.ok{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.45);color:#6ee7b7}
+.btn.ok:hover{background:rgba(52,211,153,.22)}
+.btn.no{background:rgba(244,63,94,.13);border-color:rgba(244,63,94,.42);color:#fda4af}
+.btn.no:hover{background:rgba(244,63,94,.2)}
+.btn.gh{height:26px;padding:0 9px;font-size:11.5px}
+/* ---------- 卡片与表格 ---------- */
+.card{background:linear-gradient(180deg,#0d1730,#0b1428);border:1px solid var(--ln2);border-radius:10px;overflow:hidden;margin-bottom:12px}
+.ch{display:flex;align-items:center;gap:9px;padding:9px 13px;border-bottom:1px solid var(--ln2);background:rgba(255,255,255,.018)}
+.ch h2{font-size:12.5px;font-weight:600;color:#dbe6fb}
+.ch svg{width:14px;height:14px;color:var(--or2);flex:none}
+.pill{margin-left:auto;height:19px;padding:0 8px;border-radius:9px;font-size:10.5px;font-family:var(--mono);display:inline-flex;align-items:center;gap:4px;background:rgba(249,115,22,.12);border:1px solid rgba(249,115,22,.3);color:#ffc48a}
+table.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{text-align:left;font-weight:600;font-size:10.5px;letter-spacing:.05em;color:var(--d2);padding:8px 11px;background:#0c1530;border-bottom:1px solid var(--ln2);white-space:nowrap}
+.tbl td{padding:7px 11px;border-bottom:1px solid rgba(255,255,255,.045);color:#cbd8f0;vertical-align:middle}
+.tbl tbody tr{cursor:pointer;transition:background .12s}
+.tbl tbody tr:hover{background:rgba(249,115,22,.07)}
+.tbl tbody tr:last-child td{border-bottom:0}
+.mono{font-family:var(--mono)}
+.num{font-family:var(--mono);color:#e2ebfb}
+.st{display:inline-flex;align-items:center;gap:4px;height:19px;padding:0 7px;border-radius:5px;font-size:11px;font-family:var(--mono);border:1px solid;white-space:nowrap}
+.st i{width:5px;height:5px;border-radius:50%;background:currentColor;flex:none}
+.st.run{color:#6ee7b7;border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.1)}
+.st.watch{color:#fcd34d;border-color:rgba(251,191,36,.42);background:rgba(251,191,36,.1)}
+.st.off{color:#94a3b8;border-color:rgba(148,163,184,.34);background:rgba(148,163,184,.1)}
+.st.wait{color:#fcd34d;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.11)}
+.st.pass{color:#6ee7b7;border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.1)}
+.st.rej{color:#fda4af;border-color:rgba(244,63,94,.42);background:rgba(244,63,94,.1)}
+.st.info{color:#9fb2d4;border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.06)}
+.sw{width:30px;height:16px;border-radius:9px;border:1px solid var(--ln2);background:rgba(255,255,255,.08);position:relative;cursor:pointer;flex:none;transition:.16s;padding:0}
+.sw::after{content:"";position:absolute;top:1.5px;left:1.5px;width:11px;height:11px;border-radius:50%;background:#8ea2c4;transition:.16s}
+.sw.on{background:rgba(52,211,153,.32);border-color:rgba(52,211,153,.55)}
+.sw.on::after{left:15px;background:#6ee7b7}
+.cf{display:flex;align-items:center;gap:6px;padding:8px 12px;border-top:1px solid var(--ln2);background:rgba(255,255,255,.014);flex-wrap:wrap}
+.cf .sum{font-size:11.5px;color:var(--d2);font-family:var(--mono)}
+.pg{margin-left:auto;display:flex;gap:4px}
+.pg button{min-width:24px;height:24px;border-radius:5px;border:1px solid var(--ln2);background:rgba(255,255,255,.04);color:var(--d1);font-size:11.5px;font-family:var(--mono);cursor:pointer;padding:0 5px;transition:.14s}
+.pg button:hover:not(:disabled){background:rgba(255,255,255,.1);color:#fff}
+.pg button.on{background:rgba(249,115,22,.22);border-color:rgba(249,115,22,.6);color:#ffd2a8}
+.pg button:disabled{opacity:.34;cursor:not-allowed}
+/* ---------- 抽屉 ---------- */
+.ov{position:fixed;inset:0;background:rgba(3,7,18,.64);opacity:0;pointer-events:none;transition:.2s;z-index:70}
+.ov.on{opacity:1;pointer-events:auto}
+.dw{position:fixed;top:0;right:0;bottom:0;width:474px;max-width:93vw;background:linear-gradient(180deg,#0c1630,#08101f);border-left:1px solid var(--ln);transform:translateX(102%);transition:transform .26s cubic-bezier(.4,0,.2,1);z-index:75;display:flex;flex-direction:column;box-shadow:-30px 0 60px -22px rgba(0,0,0,.9)}
+.dw.on{transform:none}
+.dwh{display:flex;align-items:flex-start;gap:10px;padding:13px 15px;border-bottom:1px solid var(--ln2)}
+.dwh h3{font-size:14px;font-weight:600;line-height:1.35}
+.dwh .sub{font-size:11px;color:var(--d2);margin-top:3px;font-family:var(--mono)}
+.x{margin-left:auto;width:25px;height:25px;flex:none;border-radius:6px;border:1px solid var(--ln2);background:rgba(255,255,255,.05);color:var(--d1);cursor:pointer;display:grid;place-items:center;font-size:12px;font-family:var(--mono)}
+.x:hover{background:rgba(255,255,255,.12);color:#fff}
+.dwb{flex:1;overflow-y:auto;padding:14px 15px 26px}
+.sec{margin-bottom:16px}
+.sec h4{font-size:11px;letter-spacing:.09em;color:var(--d2);margin-bottom:7px;display:flex;align-items:center;gap:6px}
+.sec h4::before{content:"";width:3px;height:10px;border-radius:2px;background:linear-gradient(180deg,#fbbf24,#f97316)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--ln2);border:1px solid var(--ln2);border-radius:7px;overflow:hidden}
+.kv div{background:#0b1430;padding:6px 9px;font-size:12px}
+.kv span{display:block;font-size:10.5px;color:var(--d2);margin-bottom:1px}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:11px;padding:2px 7px;border-radius:5px;background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.26);color:#bfdbfe;font-family:var(--mono)}
+.mt{width:100%;border-collapse:collapse;font-size:11.5px;border:1px solid var(--ln2);border-radius:7px;overflow:hidden}
+.mt th,.mt td{padding:5px 9px;border-bottom:1px solid rgba(255,255,255,.05);text-align:left}
+.mt th{background:#0c1530;color:var(--d2);font-size:10.5px;font-weight:600}
+.mt tr:last-child td{border-bottom:0}
+.spark{display:block;width:100%;height:96px;border:1px solid var(--ln2);border-radius:7px;background:#0a1226}
+.hint{font-size:11px;color:var(--d2);margin-top:5px;line-height:1.6}
+/* ---------- 表单 ---------- */
+.fg{display:grid;grid-template-columns:98px 1fr 98px 1fr;gap:9px 12px;align-items:start;padding:12px 13px}
+.fg label{padding-top:6px;font-size:12px;color:var(--d1)}
+.fg .ctl{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fg .sel,.fg .inp,.fg textarea.inp{width:100%}
+.ro{height:29px;display:flex;align-items:center;padding:0 9px;border-radius:6px;background:rgba(255,255,255,.028);border:1px dashed rgba(255,255,255,.13);font-family:var(--mono);font-size:11.5px;color:var(--d1);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.err{font-size:10.5px;color:#fda4af;min-height:13px;line-height:1.3}
+.fa{display:flex;align-items:center;gap:9px;padding:10px 13px;border-top:1px solid var(--ln2);background:rgba(255,255,255,.014);flex-wrap:wrap}
+.fa .tip{font-size:11px;color:var(--d2)}
+/* ---------- 产线卡 ---------- */
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:10px}
+.line{background:linear-gradient(180deg,#0d1730,#0b1428);border:1px solid var(--ln2);border-radius:10px;padding:11px 12px;cursor:pointer;transition:.16s;position:relative;overflow:hidden}
+.line:hover{border-color:rgba(249,115,22,.45);transform:translateY(-1px);box-shadow:0 14px 26px -18px rgba(249,115,22,.55)}
+.line::after{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:linear-gradient(180deg,#fbbf24,#f97316);opacity:.7}
+.line h3{font-size:13px;font-weight:600;padding-left:6px}
+.line .seg{font-size:11px;color:var(--d2);padding-left:6px;margin-top:2px}
+.line .row{display:flex;align-items:center;gap:7px;margin-top:9px;padding-left:6px;flex-wrap:wrap}
+.line .go{margin-left:auto;font-size:11px;color:var(--or2);display:flex;align-items:center;gap:3px;padding-left:6px}
+.line .go svg{width:12px;height:12px}
+/* ---------- 审批 ---------- */
+.pend{padding:10px 13px;border-bottom:1px solid var(--ln2);display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:start}
+.pend:last-child{border-bottom:0}
+.pend .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
+.pend .rid{font-family:var(--mono);color:#ffc48a;font-size:11.5px}
+.pend .why{font-size:11.5px;color:var(--d1);margin-top:4px;line-height:1.55}
+.pend .meta{font-size:10.5px;color:var(--d3);margin-top:5px;display:flex;gap:10px;flex-wrap:wrap;font-family:var(--mono)}
+.pend .acts{display:flex;gap:6px;align-items:flex-start}
+.rejbar{margin-top:8px;display:flex;gap:6px;align-items:flex-start}
+[hidden],.rejbar[hidden]{display:none!important}
+.rejbar textarea{flex:1;min-height:30px;height:30px;padding:5px 8px}
+.empty{padding:24px;text-align:center;color:var(--d2);font-size:12px}
+/* ---------- 说明 ---------- */
+.prose p{font-size:12.5px;color:#c2d0ea;line-height:1.8;margin-bottom:9px}
+.prose p:last-child{margin-bottom:0}
+.prose b{color:#ffd2a8;font-weight:600}
+/* ---------- 提示 ---------- */
+.tws{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:95;display:flex;flex-direction:column;gap:7px;align-items:center;pointer-events:none}
+.tw{padding:8px 14px;border-radius:8px;font-size:12px;background:rgba(13,23,48,.97);border:1px solid rgba(249,115,22,.4);color:#ffe2c4;box-shadow:0 12px 30px -12px #000;animation:tin .2s ease;max-width:70vw}
+.tw.ok{border-color:rgba(52,211,153,.45);color:#b9f7dc}
+.tw.no{border-color:rgba(244,63,94,.45);color:#ffc9d1}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="topline"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" fill="none">
+      <defs><linearGradient id="lgA" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#fbbf24"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs>
+      <rect x="1.6" y="1.6" width="28.8" height="28.8" rx="8.5" stroke="url(#lgA)" stroke-width="1.3" opacity=".6"/>
+      <circle cx="16" cy="11.4" r="3.5" fill="url(#lgA)"/>
+      <path d="M6.4 20.6h6.2l-1.3 5.2H5.2z" fill="#f97316" opacity=".82"/>
+      <path d="M13.4 20.6h6.2l-1.3 5.2h-6.2z" fill="#fb923c" opacity=".62"/>
+    </svg>
+    <div>
+      <div class="bn">成均AI</div>
+      <div class="bs">光伏工艺优化中枢</div>
+    </div>
+  </div>
+  <a class="gohome" href="index.html" title="返回首页" style="display:inline-flex;align-items:center;gap:5px;margin-left:14px;padding:3px 10px;border:1px solid currentColor;border-radius:999px;font-size:11.5px;color:inherit;text-decoration:none;opacity:.75;white-space:nowrap">← 返回首页</a>
+  <div class="gsearch">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.4"/><path d="M10.4 10.4 14 14"/></svg>
+    <input id="gsearch" placeholder="检索用例名称、类别或算法，回车定位">
+  </div>
+  <div class="tbr">
+    <div class="clk"><i></i><span id="clk">--</span></div>
+    <div class="site">旭辉光伏基地 · 电池二厂</div>
+    <div class="user">
+      <div class="av">何</div>
+      <div>
+        <div class="un">何文彬</div>
+        <div class="ur">工艺总监</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="nav">
+    <div class="nav-t">作业菜单</div>
+    <div class="nv on" data-view="cases">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>
+      <span>用例列表</span>
+    </div>
+    <div class="nv" data-view="orders">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 2.4h5l3 3v8.2H4z"/><path d="M9 2.4v3h3"/><path d="M8 8.4v3.2M6.4 10h3.2"/></svg>
+      <span>参数变更申请</span>
+    </div>
+    <div class="nv" data-view="approve">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.4 4.4h11.2v7.4H2.4z"/><path d="M5.4 8.1l1.9 1.9 3.4-3.4"/></svg>
+      <span>审批处理</span>
+      <span class="bdg hide" id="navBadge">0</span>
+    </div>
+    <div class="nv" data-view="records">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/><path d="M8 4.6V8l2.4 1.5"/></svg>
+      <span>变更记录</span>
+    </div>
+    <div class="nv" data-view="lines">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.4 13.4h11.2"/><path d="M4 13.4V8l3.2 2V8L10.4 10V6.4l1.6 1.2v5.8"/></svg>
+      <span>产线档案</span>
+    </div>
+    <div class="nav-hr"></div>
+    <div class="nv" data-view="about">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/><path d="M8 7.3v3.6M8 5.2v.7"/></svg>
+      <span>系统说明</span>
+    </div>
+    <div class="nav-f">
+      <div>旭辉光伏基地 · 电池二厂</div>
+      <div>工艺参数服务 已接入</div>
+      <div>数据刷新间隔 五 分钟</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- 用例列表 -->
+    <section class="view on" id="v-cases">
+      <div class="ph">
+        <div>
+          <h1>机器学习用例列表</h1>
+          <p>覆盖工艺优化、缺陷分析、预测维护、能耗优化等环节，逐条跟踪用例的上线、观察与停用。</p>
+        </div>
+        <div><button class="btn" id="btnPick">仅看运行中</button></div>
+      </div>
+      <div class="tb">
+        <select class="sel" id="fCat"></select>
+        <select class="sel" id="fSt"></select>
+        <input class="inp" id="fQ" style="width:216px" placeholder="检索用例名称 / 负责人">
+        <button class="btn" id="fReset">重置筛选</button>
+        <span class="tip" style="margin-left:auto;font-size:11px;color:var(--d3)">点击行查看详情，启停开关可直接切换</span>
+      </div>
+      <div class="card">
+        <div class="ch">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>
+          <h2>用例清单</h2>
+          <span class="pill" id="casePill">合计 0 条</span>
+        </div>
+        <div style="overflow:auto">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th style="min-width:220px">用例名称</th>
+                <th>类别</th>
+                <th>算法</th>
+                <th>状态</th>
+                <th>启停</th>
+                <th>负责人</th>
+                <th>上线日期</th>
+                <th>今日调用</th>
+              </tr>
+            </thead>
+            <tbody id="caseBody"></tbody>
+          </table>
+        </div>
+        <div class="cf">
+          <span class="sum" id="caseSum">—</span>
+          <div class="pg" id="casePg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 参数变更申请 -->
+    <section class="view" id="v-orders">
+      <div class="ph">
+        <div>
+          <h1>参数变更申请</h1>
+          <p>工艺参数调整一律走变更单，提交后进入审批队列，通过后由系统下发到设备。</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 2.4h5l3 3v8.2H4z"/><path d="M9 2.4v3h3"/></svg>
+          <h2>新建变更申请</h2>
+          <span class="pill" id="formPill">申请人 何文彬</span>
+        </div>
+        <div class="fg">
+          <label>变更参数</label>
+          <div class="ctl"><select class="sel" id="fParam"></select></div>
+          <label>影响产线</label>
+          <div class="ctl"><select class="sel" id="fLine"></select></div>
+          <label>当前值</label>
+          <div class="ctl"><div class="ro" id="fCur">选择参数后自动带出</div></div>
+          <label>建议值</label>
+          <div class="ctl">
+            <input class="inp" id="fVal" inputmode="decimal" placeholder="填写建议值">
+            <div class="err" id="eVal"></div>
+          </div>
+          <label>变更原因</label>
+          <div class="ctl" style="grid-column:span 3">
+            <textarea class="inp" id="fWhy" rows="3" placeholder="说明变更依据与预期改善，便于审批人判断"></textarea>
+            <div class="err" id="eWhy"></div>
+          </div>
+        </div>
+        <div class="fa">
+          <button class="btn pri" id="fSub">提交审批</button>
+          <button class="btn" id="fClr">清空表单</button>
+          <span class="tip" id="fTip">参数建议值与工艺窗口需一致，超出区间的申请会被拦截</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.4 4.4h11.2v7.4H2.4z"/><path d="M5.4 8.1l1.9 1.9 3.4-3.4"/></svg>
+          <h2>申请列表</h2>
+          <span class="pill" id="orderPill">共 0 单</span>
+        </div>
+        <div style="overflow:auto">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>单号</th>
+                <th style="min-width:180px">变更参数</th>
+                <th>原值</th>
+                <th>建议值</th>
+                <th>影响产线</th>
+                <th>申请人</th>
+                <th>提交时间</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody id="orderBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 审批处理 -->
+    <section class="view" id="v-approve">
+      <div class="ph">
+        <div>
+          <h1>审批处理</h1>
+          <p>待我审批的工艺参数变更单，处理结果实时流转到变更记录并下发设备。</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.4 4.4h11.2v7.4H2.4z"/><path d="M5.4 8.1l1.9 1.9 3.4-3.4"/></svg>
+          <h2>待办变更单</h2>
+          <span class="pill" id="pendPill">待办 0 单</span>
+        </div>
+        <div id="pendList"></div>
+      </div>
+    </section>
+
+    <!-- 变更记录 -->
+    <section class="view" id="v-records">
+      <div class="ph">
+        <div>
+          <h1>变更记录</h1>
+          <p>已执行的参数变更历史，可按变更时间段、参数与执行结果回溯。</p>
+        </div>
+      </div>
+      <div class="tb">
+        <span style="font-size:11.5px;color:var(--d2)">变更日期</span>
+        <input class="inp" type="date" id="rFrom" style="width:142px">
+        <span style="color:var(--d3)">至</span>
+        <input class="inp" type="date" id="rTo" style="width:142px">
+        <select class="sel" id="rParam"></select>
+        <select class="sel" id="rRes">
+          <option value="">全部结果</option>
+          <option value="已生效">已生效</option>
+          <option value="部分生效">部分生效</option>
+          <option value="已回滚">已回滚</option>
+        </select>
+        <button class="btn" id="rReset">重置条件</button>
+      </div>
+      <div class="card">
+        <div class="ch">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/><path d="M8 4.6V8l2.4 1.5"/></svg>
+          <h2>历史变更记录</h2>
+          <span class="pill" id="recPill">共 0 条</span>
+        </div>
+        <div style="overflow:auto">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>记录号</th>
+                <th>变更日期</th>
+                <th>变更单号</th>
+                <th style="min-width:180px">参数</th>
+                <th>变更前</th>
+                <th>变更后</th>
+                <th>执行人</th>
+                <th>执行结果</th>
+              </tr>
+            </thead>
+            <tbody id="recBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 产线档案 -->
+    <section class="view" id="v-lines">
+      <div class="ph">
+        <div>
+          <h1>产线档案</h1>
+          <p>电池与组件产线的基础档案，点击卡片查看设备清单、关键工艺参数与在用用例。</p>
+        </div>
+      </div>
+      <div class="grid3" id="lineGrid"></div>
+    </section>
+
+    <!-- 系统说明 -->
+    <section class="view" id="v-about">
+      <div class="ph">
+        <div>
+          <h1>系统说明</h1>
+          <p>本系统的定位、纳管范围与工艺变更成效记录。</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/><path d="M8 7.3v3.6M8 5.2v.7"/></svg>
+          <h2>关于本系统</h2>
+          <span class="pill">成均AI 提供</span>
+        </div>
+        <div class="prose" style="padding:13px 15px">
+          <p>本系统由<b>成均AI</b>为旭辉光伏基地提供，面向电池与组件制造的关键工序，把机器学习用例嵌进工艺管理的日常动作里：参数怎么定、偏差怎么查、设备什么时候保养、能耗往哪里压，都在同一套界面里完成，工程师按班次复核即可。</p>
+          <p>目前纳入管理的机器学习用例<b>五十余个</b>，覆盖工艺优化、缺陷分析、预测维护、能耗优化、良率预测、配方推荐、质量检测与排产调度八类。每条用例都有负责人、上线日期与运行状态，停用与观察状态的用例保留在册，便于回看历史判断。</p>
+          <p>工艺参数调整一律走变更单：提交申请、填写依据、审批通过后由系统下发到设备，执行结果回到变更记录里，形成可追溯的闭环。变更成效按季度汇总到下表，指标由工艺与数据两侧共同复核。</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>
+          <h2>工艺变更成效记录</h2>
+          <span class="pill">统计口径见说明列</span>
+        </div>
+        <div style="overflow:auto">
+          <table class="tbl">
+            <thead>
+              <tr><th>指标</th><th>变化</th><th style="min-width:360px">统计口径</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>电池转换效率</td><td class="num">+12%</td><td>中试线与量产线同配方对比，连续六个自然月平均</td></tr>
+              <tr><td>组件缺陷率</td><td class="num">-41%</td><td>在线 EL 判定与外观复检合并口径，按投产片数计</td></tr>
+              <tr><td>单瓦成本</td><td class="num">-37%</td><td>含硅片、浆料、电耗与耗材，按当期采购价折算</td></tr>
+              <tr><td>单瓦碳排放</td><td class="num">-33%</td><td>按区域电网排放因子折算，含外购电力间接排放</td></tr>
+              <tr><td>年综合效益</td><td class="num">过亿</td><td>按当前产能与硅片价格区间测算，工艺侧归因部分</td></tr>
+              <tr><td>投资回本周期</td><td class="num">3~6 个月</td><td>以效益回收口径计算，随产线负荷小幅浮动</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="cf"><span class="sum">成效数据由工艺例会与财务口径共同确认，季度更新一次</span></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="ov" id="ov"></div>
+<aside class="dw" id="dw">
+  <div class="dwh" id="dwh"></div>
+  <div class="dwb" id="dwBody"></div>
+</aside>
+<div class="tws" id="tws"></div>
+
+<script>
+(function(){
+'use strict';
+
+var $=function(s,r){return (r||document).querySelector(s);};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+var NOW=new Date();
+
+function rng(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;var t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296;};}
+function pad(n,l){n=String(n);l=l||2;while(n.length<l){n='0'+n;}return n;}
+function fmtD(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function fmtDT(d){return fmtD(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes());}
+function daysAgo(n){return new Date(NOW.getTime()-n*86400000);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+/* ============ 人员 ============ */
+var OWN=[
+ {n:'何文彬',r:'工艺总监'},
+ {n:'苏雅',r:'数据工程师'},
+ {n:'罗海涛',r:'工艺工程师'},
+ {n:'陈立铭',r:'设备工程师'},
+ {n:'蔡文俊',r:'质量工程师'},
+ {n:'韩雪松',r:'算法工程师'},
+ {n:'邱明慧',r:'工艺工程师'},
+ {n:'万子航',r:'数据工程师'},
+ {n:'施一帆',r:'设备工程师'},
+ {n:'于正澜',r:'算法工程师'},
+ {n:'卓立群',r:'质量工程师'},
+ {n:'谷雨桐',r:'工艺工程师'}
+];
+
+/* ============ 产线 ============ */
+var LINES=[
+ {id:'L1',name:'电池一线（TOPCon）',seg:'前道 · 扩散与镀膜',dev:86,st:'运行',shift:'三班两运转',since:'2019-04'},
+ {id:'L2',name:'电池二线（TOPCon）',seg:'前道 · 湿法与退火',dev:74,st:'运行',shift:'三班两运转',since:'2020-09'},
+ {id:'L3',name:'电池三线（HJT）',seg:'中道 · 丝网印刷与烧结',dev:68,st:'观察',shift:'两班制',since:'2022-05'},
+ {id:'L4',name:'电池四线（PERC 技改）',seg:'中道 · 镀膜与检测',dev:59,st:'运行',shift:'三班两运转',since:'2023-03'},
+ {id:'L5',name:'组件一线',seg:'后道 · 串焊与层压',dev:92,st:'运行',shift:'两班制',since:'2021-07'},
+ {id:'L6',name:'组件二线',seg:'后道 · 装框与测试',dev:45,st:'停用',shift:'检修停产',since:'2024-01'}
+];
+
+var EQ_POOL=['PECVD 镀膜主机台','扩散炉一组','丝网印刷线体','烧结炉通道','湿法刻蚀槽体','退火炉温区组','分选检测台','层压机','串焊机','装框压合机','EL 检测工位','IV 测试仪'];
+
+/* ============ 用例 ============ */
+var CASE_RAW=[
+ ['PECVD 镀膜厚度自寻优','工艺优化','贝叶斯优化','运行',2,'2025-03-11'],
+ ['扩散方阻均匀性调优','工艺优化','高斯过程回归','运行',2,'2025-04-02'],
+ ['丝网印刷栅线形貌推荐','工艺优化','XGBoost 回归','运行',6,'2025-04-18'],
+ ['烧结峰值温度寻优','工艺优化','随机森林回归','运行',2,'2025-05-06'],
+ ['湿法刻蚀槽液补加预测','工艺优化','岭回归','观察',3,'2025-05-21'],
+ ['LPCVD 前驱体流量配比','配方推荐','高斯过程回归','运行',10,'2025-06-03'],
+ ['退火炉温区联动寻优','工艺优化','贝叶斯优化','运行',2,'2025-06-19'],
+ ['镀膜腔体真空度稳定控制','工艺优化','卡尔曼滤波','运行',3,'2025-07-01'],
+ ['组件层压温度曲线推荐','配方推荐','XGBoost 回归','运行',11,'2025-07-14'],
+ ['隐裂片在线识别','缺陷分析','卷积神经网络','运行',4,'2025-07-28'],
+ ['EL 图像虚焊判定','缺陷分析','卷积神经网络','运行',4,'2025-08-05'],
+ ['黑斑组件成因归因','缺陷分析','梯度提升树','观察',10,'2025-08-16'],
+ ['丝网断栅根因追溯','缺陷分析','关联规则分析','观察',6,'2025-08-27'],
+ ['碎片率异常聚集识别','缺陷分析','孤立森林','运行',4,'2025-09-03'],
+ ['镀膜色差批次聚类','质量检测','K-means 聚类','运行',10,'2025-09-15'],
+ ['电池片效率分档预测','良率预测','LightGBM','运行',7,'2025-09-24'],
+ ['组件功率档位预测','良率预测','LightGBM','运行',7,'2025-10-08'],
+ ['良率日预测与偏差告警','良率预测','时间序列回归','运行',7,'2025-10-21'],
+ ['镀膜机靶材寿命预测','预测维护','生存分析模型','运行',8,'2025-11-02'],
+ ['扩散炉石英舟寿命预测','预测维护','随机生存森林','观察',8,'2025-11-13'],
+ ['丝网刮刀磨损预警','预测维护','梯度提升树','运行',8,'2025-11-25'],
+ ['真空泵振动异常预警','预测维护','振动特征分类','运行',3,'2025-12-04'],
+ ['传送带轴承故障早期识别','预测维护','支持向量机','观察',8,'2025-12-16'],
+ ['刻蚀滚轮压力漂移预测','预测维护','残差回归','停用',3,'2025-12-28'],
+ ['冷冻机群控能耗寻优','能耗优化','强化学习','运行',5,'2026-01-06'],
+ ['空压系统加卸载策略','能耗优化','规则与回归组合','运行',5,'2026-01-15'],
+ ['车间照明与新风联动','能耗优化','线性规划','观察',5,'2026-01-27'],
+ ['单瓦电耗分解归因','能耗优化','沙普利值分解','运行',7,'2026-02-05'],
+ ['纯水站产水率优化','能耗优化','贝叶斯优化','运行',5,'2026-02-17'],
+ ['硅片来料分级推荐','配方推荐','层次聚类','运行',9,'2026-02-26'],
+ ['浆料配方替代推荐','配方推荐','多目标优化','观察',10,'2026-03-07'],
+ ['背板材料匹配推荐','配方推荐','协同过滤','运行',11,'2026-03-18'],
+ ['镀膜气体配比推荐','配方推荐','高斯过程回归','运行',9,'2026-03-27'],
+ ['组件边框胶量推荐','配方推荐','梯度提升树','观察',11,'2026-04-08'],
+ ['前道工序节拍瓶颈识别','排产调度','图神经网络','观察',6,'2026-04-16'],
+ ['组件线换型排产优化','排产调度','遗传算法','运行',6,'2026-04-25'],
+ ['硅片库存周转预测','排产调度','指数平滑','运行',6,'2026-05-06'],
+ ['交期风险预警','排产调度','逻辑回归','运行',4,'2026-05-15'],
+ ['班组人效匹配建议','排产调度','整数规划','停用',2,'2026-05-22'],
+ ['印刷偏移趋势预测','工艺优化','线性回归','运行',2,'2026-05-30'],
+ ['扩散炉区温差自适应补偿','工艺优化','PID 与学习校正','运行',2,'2026-06-08'],
+ ['烧结炉风量寻优','工艺优化','树模型','观察',3,'2026-06-16'],
+ ['电池片翘曲度预测','质量检测','神经网络','运行',10,'2026-06-25'],
+ ['组件隐裂复检优先级排序','质量检测','排序学习','运行',4,'2026-07-03'],
+ ['镀膜反射率预测','质量检测','梯度提升树','运行',10,'2026-07-12'],
+ ['焊接虚焊声学判别','缺陷分析','声纹特征分类','观察',4,'2026-07-20'],
+ ['层压气泡成因诊断','缺陷分析','决策树规则','运行',10,'2026-07-29'],
+ ['分选机误判纠正','质量检测','混淆矩阵驱动重训','运行',4,'2026-08-06'],
+ ['冷却水温度设定寻优','能耗优化','代理模型搜索','运行',5,'2026-08-14'],
+ ['工艺参数漂移监测','工艺优化','变点检测','运行',7,'2026-08-22'],
+ ['备件需求预测','预测维护','泊松回归','运行',8,'2026-08-30'],
+ ['设备综合效率归因','预测维护','分解回归','观察',8,'2026-09-05'],
+ ['浆料黏度在线校正','工艺优化','卡尔曼滤波','运行',9,'2026-09-12'],
+ ['组件功率衰减预测','良率预测','梯度提升树','运行',7,'2026-09-19'],
+ ['硅片隐裂与来料关联','缺陷分析','相关性与树模型','观察',10,'2026-09-26'],
+ ['全链路工艺参数推荐中枢','工艺优化','多目标优化与贝叶斯','运行',1,'2026-10-04']
+];
+
+var FEAT={
+ '工艺优化':['腔体温度','沉积时间','射频功率','气体流量','腔体真空度'],
+ '缺陷分析':['EL 灰度均值','图像对比度','缺陷面积','批次编码','设备状态码'],
+ '预测维护':['振动均方根','电流曲线斜率','累计运行时长','轴承温度','保养间隔'],
+ '能耗优化':['负载率','环境温度','能效比','峰谷时段','开机台数'],
+ '良率预测':['来料批号','方阻均值','膜厚均值','设备状态','班次'],
+ '配方推荐':['来料等级','目标规格','历史配方权重','环境湿度','设备型号'],
+ '质量检测':['在线检测值','图像特征','标定系数','抽检比例','工序节点'],
+ '排产调度':['订单结构','可用工时','换型时长','在制品数量','交期要求']
+};
+
+var CASES=CASE_RAW.map(function(r,i){
+ var rnd=rng(1013+i*137);
+ var st=r[3];
+ var base=st==='停用'?24:(st==='观察'?320:540);
+ var peak=base+Math.round(rnd()*base*1.6);
+ var trend=[];var v=peak*0.72;
+ for(var k=0;k<30;k++){
+   v=v*(0.972+rnd()*0.085)+(rnd()-0.42)*peak*0.03;
+   if(st==='停用'&&k>16){v=v*0.86;}
+   trend.push(Math.max(2,Math.round(v)));
+ }
+ var m1=(88+rnd()*10).toFixed(1);
+ var m2=(80+rnd()*14).toFixed(1);
+ return {
+  id:'UC-'+pad(i+1),
+  name:r[0],cat:r[1],alg:r[2],st:st,
+  owner:OWN[r[4]].n,role:OWN[r[4]].r,
+  line:LINES[i%LINES.length].name,
+  date:r[5],
+  ver:'v'+(2+Math.floor(rnd()*3))+'.'+Math.floor(rnd()*9),
+  feat:FEAT[r[1]],
+  samples:(8+Math.round(rnd()*42))+' 万条',
+  metrics:[
+   {k:'模型准确率',v:m1+'%'},
+   {k:'召回率',v:m2+'%'},
+   {k:'连续稳定天数',v:String(30+Math.floor(rnd()*280))},
+   {k:'日均人工干预',v:(1+Math.floor(rnd()*9))+' 次'}
+  ],
+  trend:trend,
+  today:trend[29]
+ };
+});
+
+/* ============ 参数库 ============ */
+var PARAMS=[
+ {n:'PECVD 沉积温度',u:'℃',lo:360,hi:470,cur:418},
+ {n:'PECVD 射频功率',u:'kW',lo:6,hi:13,cur:8.6},
+ {n:'扩散炉推舟速度',u:'mm/min',lo:80,hi:230,cur:150},
+ {n:'烧结峰值温度',u:'℃',lo:750,hi:870,cur:802},
+ {n:'清洗槽 HF 浓度',u:'%',lo:0.5,hi:3,cur:1.4},
+ {n:'镀膜腔体真空度',u:'Pa',lo:0.05,hi:0.6,cur:0.18},
+ {n:'刻蚀滚轮压力',u:'N',lo:20,hi:85,cur:46},
+ {n:'烘干隧道风速',u:'m/s',lo:2,hi:9,cur:5.2},
+ {n:'LPCVD 前驱体流量',u:'sccm',lo:200,hi:900,cur:520},
+ {n:'退火炉带速',u:'m/min',lo:3,hi:12,cur:7.4}
+];
+
+/* ============ 变更单与记录 ============ */
+var WHYS=[
+ '模型推荐区间内单瓦电耗更低，建议先在一条产线验证再推广',
+ '连续两周批次均值偏离目标窗口，建议回调到窗口中心值',
+ '同配方下膜厚波动收敛，建议同步收紧工艺窗口上限',
+ '试产数据显示缺陷率下降，建议扩大到全量生产班次',
+ '设备刚完成保养，建议同步刷新工艺设定值以避免漂移',
+ '供应商来料批次变化，建议调整槽液浓度与新批次匹配',
+ '夜间低负荷时段参数偏保守，建议按产线负荷分段设定',
+ '前后道节拍不匹配，建议调整烘干风速以平衡产能'
+];
+
+var ORDERS=[];
+var RECORDS=[];
+
+(function buildOrders(){
+ for(var i=0;i<26;i++){
+  var rnd=rng(4409+i*211);
+  var p=PARAMS[i%PARAMS.length];
+  var span=(p.hi-p.lo);
+  var delta=(rnd()*0.06+0.012)*(rnd()>0.32?1:-1);
+  var nv=Math.round((p.cur+span*delta)*100)/100;
+  if(nv<p.lo){nv=p.lo+span*0.04;}
+  if(nv>p.hi){nv=p.hi-span*0.04;}
+  nv=Math.round(nv*100)/100;
+  var st=i<7?'待审批':((i%5===2||i%7===3)?'已驳回':'已通过');
+  var d=daysAgo(92-i*3);
+  d.setHours(8+(i*3)%9,10+(i*7)%48,0,0);
+  ORDERS.push({
+   id:'CX-'+fmtD(d).slice(0,7).replace('-','')+'-'+pad(i+1,3),
+   param:p.n,unit:p.u,from:p.cur,to:nv,st:st,
+   line:LINES[i%LINES.length].name,
+   by:OWN[(i*3+2)%OWN.length].n,
+   time:d,
+   why:WHYS[i%WHYS.length],
+   opinion:st==='已通过'?'同意变更，按建议值下发':(st==='已驳回'?'参数与工艺窗口不匹配，退回补充依据':'')
+  });
+ }
+})();
+
+(function buildRecords(){
+ var decided=ORDERS.filter(function(o){return o.st==='已通过';});
+ decided.forEach(function(o,i){
+  var rnd=rng(9301+i*77);
+  var d=new Date(o.time.getTime()+86400000*(1+(i%2)));
+  RECORDS.push({
+   id:'CH-'+pad(RECORDS.length+1,3),
+   date:fmtD(d),
+   order:o.id,param:o.param,from:o.from,to:o.to,
+   op:'何文彬',
+   res:['已生效','已生效','已生效','部分生效','已回滚'][Math.floor(rnd()*5)]
+  });
+ });
+ var j=0;
+ while(RECORDS.length<48){
+  var rnd2=rng(2207+j*311);
+  var p=PARAMS[Math.floor(rnd2()*PARAMS.length)];
+  var span=p.hi-p.lo;
+  var from=Math.round((p.lo+span*0.25)*100)/100;
+  var to=Math.round((from+span*(0.03+rnd2()*0.05))*100)/100;
+  var day=daysAgo(150-Math.floor(rnd2()*140));
+  RECORDS.push({
+   id:'CH-'+pad(RECORDS.length+1,3),
+   date:fmtD(day),
+   order:'CX-'+fmtD(day).slice(0,7).replace('-','')+'-'+pad(60+j,3),
+   param:p.n,from:from,to:to,
+   op:OWN[Math.floor(rnd2()*OWN.length)].n,
+   res:['已生效','已生效','部分生效','已回滚'][Math.floor(rnd2()*4)]
+  });
+  j++;
+ }
+ RECORDS.sort(function(a,b){return a.date<b.date?1:(a.date>b.date?-1:0);});
+})();
+
+/* ============ 状态 ============ */
+var state={view:'cases',cf:{cat:'',st:'',q:''},page:1,size:10};
+
+/* ============ 通用 ============ */
+function toast(msg,kind){
+ var el=document.createElement('div');
+ el.className='tw'+(kind==='ok'?' ok':(kind==='no'?' no':''));
+ el.textContent=msg;
+ $('#tws').appendChild(el);
+ setTimeout(function(){
+  el.style.transition='opacity .25s,transform .25s';
+  el.style.opacity='0';el.style.transform='translateY(6px)';
+  setTimeout(function(){el.remove();},260);
+ },2300);
+}
+
+function stClass(s){
+ if(s==='运行'){return 'run';}
+ if(s==='观察'){return 'watch';}
+ if(s==='停用'){return 'off';}
+ if(s==='待审批'){return 'wait';}
+ if(s==='已通过'){return 'pass';}
+ if(s==='已驳回'){return 'rej';}
+ return 'info';
+}
+function badge(s){
+ var c=stClass(s);
+ var dot=(s==='已生效'||s==='部分生效'||s==='已回滚')?'':'<i></i>';
+ var cc=(s==='已生效')?'run':(s==='部分生效'?'watch':(s==='已回滚'?'rej':c));
+ return '<span class="st '+cc+'">'+dot+esc(s)+'</span>';
+}
+
+function pgHTML(pages,page){
+ var out='<button data-p="'+(page-1)+'"'+(page<=1?' disabled':'')+'>上一页</button>';
+ var arr=[];
+ if(pages<=7){
+  for(var i=1;i<=pages;i++){arr.push(i);}
+ }else{
+  arr.push(1);
+  var s=Math.max(2,page-1),e=Math.min(pages-1,page+1);
+  if(s>2){arr.push('...');}
+  for(var k=s;k<=e;k++){arr.push(k);}
+  if(e<pages-1){arr.push('...');}
+  arr.push(pages);
+ }
+ arr.forEach(function(it){
+  if(it==='...'){out+='<button disabled>…</button>';return;}
+  out+='<button data-p="'+it+'"'+(it===page?' class="on"':'')+'>'+it+'</button>';
+ });
+ out+='<button data-p="'+(page+1)+'"'+(page>=pages?' disabled':'')+'>下一页</button>';
+ return out;
+}
+
+/* ============ 视图切换 ============ */
+function switchView(v){
+ state.view=v;
+ $$('.nv').forEach(function(x){x.classList.toggle('on',x.dataset.view===v);});
+ $$('.view').forEach(function(x){x.classList.toggle('on',x.id==='v-'+v);});
+ $('.main').scrollTop=0;
+ if(v==='cases'){renderCases();}
+ if(v==='orders'){renderOrders();}
+ if(v==='approve'){renderPending();}
+ if(v==='records'){renderRecords();}
+ if(v==='lines'){renderLines();}
+}
+$$('.nv').forEach(function(el){
+ el.addEventListener('click',function(){switchView(el.dataset.view);});
+});
+
+/* ============ 用例列表 ============ */
+function currentCases(){
+ var q=state.cf.q.trim().toLowerCase();
+ return CASES.filter(function(c){
+  if(state.cf.cat&&c.cat!==state.cf.cat){return false;}
+  if(state.cf.st&&c.st!==state.cf.st){return false;}
+  if(q){
+   var hay=(c.name+' '+c.cat+' '+c.alg+' '+c.owner+' '+c.id).toLowerCase();
+   if(hay.indexOf(q)<0){return false;}
+  }
+  return true;
+ });
+}
+
+function renderCases(){
+ var list=currentCases();
+ var pages=Math.max(1,Math.ceil(list.length/state.size));
+ if(state.page>pages){state.page=pages;}
+ if(state.page<1){state.page=1;}
+ var start=(state.page-1)*state.size;
+ var rows=list.slice(start,start+state.size);
+ var tb=$('#caseBody');
+ if(!rows.length){
+  tb.innerHTML='<tr><td colspan="8" class="empty">没有匹配的用例，调整筛选条件后再看</td></tr>';
+ }else{
+  tb.innerHTML=rows.map(function(c){
+   return '<tr data-id="'+c.id+'">'
+    +'<td><div style="font-size:12.5px;color:#e8eefc">'+esc(c.name)+'</div>'
+    +'<div class="mono" style="font-size:10.5px;color:#3d4f75">'+c.id+' · '+esc(c.owner)+'</div></td>'
+    +'<td>'+esc(c.cat)+'</td>'
+    +'<td style="color:#bcd0f0">'+esc(c.alg)+'</td>'
+    +'<td>'+badge(c.st)+'</td>'
+    +'<td><button class="sw '+(c.st==='停用'?'':'on')+'" data-act="toggle" data-id="'+c.id+'" title="切换启停"></button></td>'
+    +'<td>'+esc(c.owner)+'</td>'
+    +'<td class="mono" style="font-size:11.5px;color:#93a5c6">'+c.date+'</td>'
+    +'<td class="num" data-today="'+c.id+'">'+c.today+'</td>'
+    +'</tr>';
+  }).join('');
+ }
+ $('#casePill').textContent='合计 '+list.length+' 条';
+ $('#caseSum').textContent='第 '+state.page+' / '+pages+' 页 · 当前筛选 '+list.length+' 条';
+ $('#casePg').innerHTML=pgHTML(pages,state.page);
+}
+
+$('#casePg').addEventListener('click',function(e){
+ var b=e.target.closest('button[data-p]');
+ if(!b||b.disabled){return;}
+ var p=parseInt(b.dataset.p,10);
+ if(isNaN(p)){return;}
+ state.page=p;
+ renderCases();
+});
+
+$('#caseBody').addEventListener('click',function(e){
+ var t=e.target.closest('[data-act]');
+ if(t&&t.dataset.act==='toggle'){
+  toggleCase(t.dataset.id);
+  return;
+ }
+ var tr=e.target.closest('tr[data-id]');
+ if(tr){openCase(tr.dataset.id);}
+});
+
+function toggleCase(id){
+ var c=CASES.filter(function(x){return x.id===id;})[0];
+ if(!c){return;}
+ if(c.st==='停用'){
+  c.st='运行';
+  toast('用例 '+c.id+' 已启用，进入运行状态','ok');
+ }else{
+  c.st='停用';
+  toast('用例 '+c.id+' 已停用，停止向产线下发建议','');
+ }
+ renderCases();
+}
+
+$('#fCat').innerHTML='<option value="">全部类别</option>'+Object.keys(FEAT).map(function(k){
+ return '<option value="'+k+'">'+k+'</option>';
+}).join('');
+$('#fSt').innerHTML='<option value="">全部状态</option><option value="运行">运行</option><option value="观察">观察</option><option value="停用">停用</option>';
+
+$('#fCat').addEventListener('change',function(){state.cf.cat=this.value;state.page=1;renderCases();});
+$('#fSt').addEventListener('change',function(){state.cf.st=this.value;state.page=1;renderCases();});
+$('#fQ').addEventListener('input',function(){state.cf.q=this.value;state.page=1;renderCases();});
+$('#fReset').addEventListener('click',function(){
+ state.cf={cat:'',st:'',q:''};state.page=1;
+ $('#fCat').value='';$('#fSt').value='';$('#fQ').value='';
+ renderCases();
+ toast('筛选条件已重置','');
+});
+$('#btnPick').addEventListener('click',function(){
+ var onlyRun=(state.cf.st==='运行');
+ state.cf.st=onlyRun?'':'运行';
+ $('#fSt').value=state.cf.st;
+ state.page=1;
+ renderCases();
+ this.textContent=onlyRun?'仅看运行中':'显示全部状态';
+});
+
+/* ============ 抽屉 ============ */
+function openDrawer(titleHTML,bodyHTML){
+ $('#dwh').innerHTML=titleHTML;
+ $('#dwBody').innerHTML=bodyHTML;
+ $('#ov').classList.add('on');
+ $('#dw').classList.add('on');
+ $('#dwBody').scrollTop=0;
+}
+function closeDrawer(){
+ $('#ov').classList.remove('on');
+ $('#dw').classList.remove('on');
+}
+$('#ov').addEventListener('click',closeDrawer);
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape'){closeDrawer();}
+});
+
+function kv(k,v){
+ return '<div><span>'+esc(k)+'</span>'+esc(v)+'</div>';
+}
+
+function spark(vals){
+ var w=430,h=96,padx=9,pady=9;
+ var max=Math.max.apply(null,vals),min=Math.min.apply(null,vals);
+ var span=Math.max(1,max-min);
+ var pts=vals.map(function(v,i){
+  var x=padx+(i/(vals.length-1))*(w-padx*2);
+  var y=h-pady-((v-min)/span)*(h-pady*2);
+  return [Math.round(x*10)/10,Math.round(y*10)/10];
+ });
+ var line=pts.map(function(p){return p[0]+','+p[1];}).join(' ');
+ var area=pts[0][0]+','+(h-pady)+' '+line+' '+pts[pts.length-1][0]+','+(h-pady);
+ var last7=vals.slice(-7);
+ var avg=last7.reduce(function(a,b){return a+b;},0)/last7.length;
+ var ay=h-pady-((avg-min)/span)*(h-pady*2);
+ return '<svg class="spark" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none">'
+  +'<defs><linearGradient id="sgA" x1="0" y1="0" x2="0" y2="1">'
+  +'<stop offset="0" stop-color="#f97316" stop-opacity=".38"/><stop offset="1" stop-color="#f97316" stop-opacity="0"/>'
+  +'</linearGradient></defs>'
+  +'<polygon points="'+area+'" fill="url(#sgA)"/>'
+  +'<polyline points="'+line+'" fill="none" stroke="#f97316" stroke-width="1.6"/>'
+  +'<line x1="'+padx+'" y1="'+ay+'" x2="'+(w-padx)+'" y2="'+ay+'" stroke="#fbbf24" stroke-width="1" stroke-dasharray="3 3" opacity=".72"/>'
+  +'<circle cx="'+pts[pts.length-1][0]+'" cy="'+pts[pts.length-1][1]+'" r="2.6" fill="#fbbf24"/>'
+  +'</svg>';
+}
+
+function openCase(id){
+ var c=CASES.filter(function(x){return x.id===id;})[0];
+ if(!c){return;}
+ var h='';
+ h+='<div class="sec"><h4>基础信息</h4><div class="kv">'
+  +kv('用例编号',c.id)+kv('类别',c.cat)
+  +kv('算法',c.alg)+kv('模型版本',c.ver)
+  +kv('负责人',c.owner+'（'+c.role+'）')+kv('所属产线',c.line)
+  +kv('上线日期',c.date)+kv('训练样本',c.samples)
+  +'</div></div>';
+ h+='<div class="sec"><h4>输入特征</h4><div class="tags">'
+  +c.feat.map(function(f){return '<span class="tag">'+esc(f)+'</span>';}).join('')
+  +'</div><div class="hint">特征由 MES 与设备采集接口按月回传，缺失值按上批次均值补齐后再进入推理。</div></div>';
+ h+='<div class="sec"><h4>模型指标</h4><table class="mt"><thead><tr><th>指标</th><th>当前值</th></tr></thead><tbody>'
+  +c.metrics.map(function(m){return '<tr><td>'+esc(m.k)+'</td><td class="num">'+esc(m.v)+'</td></tr>';}).join('')
+  +'</tbody></table></div>';
+ h+='<div class="sec"><h4>近30天日均可调用次数</h4>'+spark(c.trend)
+  +'<div class="hint">横轴为最近三十天，纵轴为日均调用次数，虚线为近七日均值。今日调用 '+c.today+' 次。</div></div>';
+ h+='<div class="sec"><h4>运行操作</h4><div style="display:flex;gap:7px;flex-wrap:wrap">'
+  +'<button class="btn gh" data-cact="recalc" data-id="'+c.id+'">触发重算</button>'
+  +'<button class="btn gh" data-cact="watch" data-id="'+c.id+'">转为观察</button>'
+  +'<button class="btn no gh" data-cact="stop" data-id="'+c.id+'">停用用例</button>'
+  +'</div></div>';
+ openDrawer(
+  '<h3>'+esc(c.name)+'</h3><div class="sub">'+c.id+' · '+esc(c.cat)+' · '+esc(c.owner)+'</div>'
+  +'<button class="x" id="dwX">✕</button>',h);
+ $('#dwX').addEventListener('click',closeDrawer);
+}
+
+$('#dwBody').addEventListener('click',function(e){
+ var b=e.target.closest('[data-cact]');
+ if(!b){return;}
+ var c=CASES.filter(function(x){return x.id===b.dataset.id;})[0];
+ if(!c){return;}
+ var act=b.dataset.cact;
+ if(act==='recalc'){
+  toast('已提交重算任务，结果回到当班复核队列','ok');
+ }else if(act==='watch'){
+  c.st='观察';
+  toast('用例 '+c.id+' 已转为观察状态','');
+  renderCases();openCase(c.id);
+ }else if(act==='stop'){
+  c.st='停用';
+  toast('用例 '+c.id+' 已停用','');
+  renderCases();openCase(c.id);
+ }
+});
+
+/* ============ 变更申请 ============ */
+$('#fParam').innerHTML='<option value="">请选择变更参数</option>'+PARAMS.map(function(p,i){
+ return '<option value="'+i+'">'+esc(p.n)+'（'+esc(p.u)+'）</option>';
+}).join('');
+$('#fLine').innerHTML=LINES.map(function(l){
+ return '<option value="'+esc(l.name)+'">'+esc(l.name)+'</option>';
+}).join('');
+
+$('#fParam').addEventListener('change',function(){
+ var i=this.value;
+ if(i===''){$('#fCur').textContent='选择参数后自动带出';return;}
+ var p=PARAMS[i];
+ $('#fCur').textContent=p.cur+' '+p.u+'　区间 '+p.lo+' ~ '+p.hi+' '+p.u;
+});
+
+$('#fClr').addEventListener('click',resetForm);
+function resetForm(){
+ $('#fParam').value='';$('#fVal').value='';$('#fWhy').value='';
+ $('#fCur').textContent='选择参数后自动带出';
+ $('#eVal').textContent='';$('#eWhy').textContent='';
+ $('#fTip').textContent='参数建议值与工艺窗口需一致，超出区间的申请会被拦截';
+}
+
+$('#fSub').addEventListener('click',function(){
+ var idx=$('#fParam').value;
+ var raw=$('#fVal').value.trim();
+ var why=$('#fWhy').value.trim();
+ var ok=true;
+ $('#eVal').textContent='';
+ $('#eWhy').textContent='';
+ if(idx===''){
+  $('#fTip').textContent='请先选择要变更的工艺参数';
+  toast('请选择变更参数后再提交','no');
+  return;
+ }
+ var p=PARAMS[idx];
+ var v=Number(raw);
+ if(raw===''||isNaN(v)){
+  $('#eVal').textContent='建议值须填写数字';
+  ok=false;
+ }else if(v<p.lo||v>p.hi){
+  $('#eVal').textContent='超出工艺窗口，允许区间为 '+p.lo+' ~ '+p.hi+' '+p.u;
+  ok=false;
+ }else if(Math.abs(v-p.cur)<0.0001){
+  $('#eVal').textContent='建议值与当前值相同，无需发起变更';
+  ok=false;
+ }
+ if(why.length<10){
+  $('#eWhy').textContent='变更原因请写清依据，不少于十字';
+  ok=false;
+ }
+ if(!ok){
+  $('#fTip').textContent='表单校验未通过，请按提示修改后重新提交';
+  toast('表单校验未通过','no');
+  return;
+ }
+ var now=new Date();
+ var seq=ORDERS.length+1;
+ var id='CX-'+fmtD(now).slice(0,7).replace('-','')+'-'+pad(seq,3);
+ ORDERS.unshift({
+  id:id,param:p.n,unit:p.u,from:p.cur,to:Math.round(v*100)/100,st:'待审批',
+  line:$('#fLine').value,by:'何文彬',time:now,why:why,opinion:''
+ });
+ $('#fTip').textContent='已提交，单号 '+id+'，等待审批';
+ resetFormKeepTip(id);
+ renderOrders();
+ renderPending();
+ updateBadge();
+ toast('变更单 '+id+' 已提交，进入审批队列','ok');
+});
+function resetFormKeepTip(id){
+ $('#fParam').value='';$('#fVal').value='';$('#fWhy').value='';
+ $('#fCur').textContent='选择参数后自动带出';
+ $('#eVal').textContent='';$('#eWhy').textContent='';
+ $('#fTip').textContent='已提交，单号 '+id+'，等待审批';
+}
+
+function renderOrders(){
+ $('#orderBody').innerHTML=ORDERS.map(function(o){
+  return '<tr>'
+   +'<td class="mono" style="color:#ffc48a;font-size:11.5px">'+o.id+'</td>'
+   +'<td>'+esc(o.param)+'</td>'
+   +'<td class="num">'+o.from+'</td>'
+   +'<td class="num" style="color:#fdba74">'+o.to+'</td>'
+   +'<td style="font-size:11.5px;color:#bcd0f0">'+esc(o.line)+'</td>'
+   +'<td>'+esc(o.by)+'</td>'
+   +'<td class="mono" style="font-size:11px;color:#93a5c6">'+fmtDT(o.time)+'</td>'
+   +'<td>'+badge(o.st)+'</td>'
+   +'</tr>';
+ }).join('');
+ $('#orderPill').textContent='共 '+ORDERS.length+' 单 · 待审批 '+pendingCount()+' 单';
+}
+
+/* ============ 审批处理 ============ */
+function pendingList(){
+ return ORDERS.filter(function(o){return o.st==='待审批';});
+}
+function pendingCount(){return pendingList().length;}
+
+function renderPending(){
+ var list=pendingList();
+ $('#pendPill').textContent='待办 '+list.length+' 单';
+ if(!list.length){
+  $('#pendList').innerHTML='<div class="empty">队列已清空，当前没有待处理的工艺变更单</div>';
+  return;
+ }
+ $('#pendList').innerHTML=list.map(function(o){
+  return '<div class="pend" data-id="'+o.id+'">'
+   +'<div>'
+   +'<div class="top"><span class="rid">'+o.id+'</span>'
+   +'<span style="color:#e8eefc">'+esc(o.param)+'</span>'
+   +'<span class="num" style="font-size:11.5px">'+o.from+' → <b style="color:#fdba74">'+o.to+'</b> '+esc(o.unit)+'</span>'
+   +badge('待审批')+'</div>'
+   +'<div class="why">申请理由：'+esc(o.why)+'</div>'
+   +'<div class="meta"><span>申请人 '+esc(o.by)+'</span><span>'+esc(o.line)+'</span><span>'+fmtDT(o.time)+'</span></div>'
+   +'<div class="rejbar" hidden></div>'
+   +'</div>'
+   +'<div class="acts">'
+   +'<button class="btn ok gh" data-pact="pass" data-id="'+o.id+'">通过</button>'
+   +'<button class="btn no gh" data-pact="rej" data-id="'+o.id+'">驳回</button>'
+   +'</div></div>';
+ }).join('');
+}
+
+$('#pendList').addEventListener('click',function(e){
+ var p=e.target.closest('[data-pact]');
+ if(p){
+  if(p.dataset.pact==='pass'){approveOrder(p.dataset.id);}
+  else{showReject(p.dataset.id);}
+  return;
+ }
+ var ok=e.target.closest('[data-rjok]');
+ if(ok){
+  var id=ok.dataset.rjok;
+  var row=ok.closest('.pend');
+  var ta=row.querySelector('.rejbar textarea');
+  var reason=(ta?ta.value:'').trim();
+  if(reason.length<4){
+   ta.style.borderColor='rgba(244,63,94,.65)';
+   toast('驳回意见请写清原因，不少于四字','no');
+   return;
+  }
+  rejectOrder(id,reason);
+  return;
+ }
+ var cancel=e.target.closest('[data-rjcancel]');
+ if(cancel){
+  var bar=cancel.closest('.rejbar');
+  bar.hidden=true;bar.innerHTML='';
+  return;
+ }
+});
+
+function showReject(id){
+ var row=$('.pend[data-id="'+id+'"]');
+ if(!row){return;}
+ var bar=row.querySelector('.rejbar');
+ if(!bar.hidden){bar.hidden=true;bar.innerHTML='';return;}
+ bar.hidden=false;
+ bar.innerHTML='<textarea class="inp" placeholder="填写驳回意见，说明需要补充的内容"></textarea>'
+  +'<button class="btn no gh" data-rjok="'+id+'">确认驳回</button>'
+  +'<button class="btn gh" data-rjcancel="'+id+'">取消</button>';
+ var ta=bar.querySelector('textarea');
+ if(ta){ta.focus();}
+}
+
+function appendRecord(o){
+ RECORDS.unshift({
+  id:'CH-'+pad(RECORDS.length+1,3),
+  date:fmtD(new Date()),
+  order:o.id,param:o.param,from:o.from,to:o.to,
+  op:'何文彬',res:'已生效'
+ });
+}
+
+function approveOrder(id){
+ var o=ORDERS.filter(function(x){return x.id===id;})[0];
+ if(!o){return;}
+ o.st='已通过';
+ o.opinion='同意变更，按建议值下发';
+ appendRecord(o);
+ renderOrders();
+ renderPending();
+ renderRecords();
+ updateBadge();
+ toast('变更单 '+o.id+' 已通过，参数已下发到 '+o.line,'ok');
+}
+
+function rejectOrder(id,reason){
+ var o=ORDERS.filter(function(x){return x.id===id;})[0];
+ if(!o){return;}
+ o.st='已驳回';
+ o.opinion=reason;
+ renderOrders();
+ renderPending();
+ updateBadge();
+ toast('变更单 '+o.id+' 已驳回，意见已回传申请人','no');
+}
+
+function updateBadge(){
+ var n=pendingCount();
+ var el=$('#navBadge');
+ el.textContent=n;
+ el.classList.toggle('hide',n===0);
+}
+
+/* ============ 变更记录 ============ */
+$('#rParam').innerHTML='<option value="">全部参数</option>'+PARAMS.map(function(p){
+ return '<option value="'+esc(p.n)+'">'+esc(p.n)+'</option>';
+}).join('');
+
+function renderRecords(){
+ var from=$('#rFrom').value,to=$('#rTo').value;
+ var p=$('#rParam').value,res=$('#rRes').value;
+ var list=RECORDS.filter(function(r){
+  if(from&&r.date<from){return false;}
+  if(to&&r.date>to){return false;}
+  if(p&&r.param!==p){return false;}
+  if(res&&r.res!==res){return false;}
+  return true;
+ });
+ $('#recPill').textContent='共 '+list.length+' 条';
+ if(!list.length){
+  $('#recBody').innerHTML='<tr><td colspan="8" class="empty">该时间段内没有变更记录</td></tr>';
+  return;
+ }
+ $('#recBody').innerHTML=list.map(function(r){
+  return '<tr>'
+   +'<td class="mono" style="color:#ffc48a;font-size:11.5px">'+r.id+'</td>'
+   +'<td class="mono" style="font-size:11.5px;color:#93a5c6">'+r.date+'</td>'
+   +'<td class="mono" style="font-size:11px;color:#7c8db0">'+esc(r.order)+'</td>'
+   +'<td>'+esc(r.param)+'</td>'
+   +'<td class="num">'+r.from+'</td>'
+   +'<td class="num" style="color:#fdba74">'+r.to+'</td>'
+   +'<td>'+esc(r.op)+'</td>'
+   +'<td>'+badge(r.res)+'</td>'
+   +'</tr>';
+ }).join('');
+}
+$('#rFrom').addEventListener('change',renderRecords);
+$('#rTo').addEventListener('change',renderRecords);
+$('#rParam').addEventListener('change',renderRecords);
+$('#rRes').addEventListener('change',renderRecords);
+$('#rReset').addEventListener('click',function(){
+ $('#rFrom').value='';$('#rTo').value='';$('#rParam').value='';$('#rRes').value='';
+ renderRecords();
+ toast('记录筛选条件已重置','');
+});
+
+/* ============ 产线档案 ============ */
+function lineEq(l,idx){
+ var rnd=rng(6101+idx*349);
+ var arr=[];
+ for(var i=0;i<5;i++){
+  var name=EQ_POOL[(idx*3+i)%EQ_POOL.length];
+  var stArr=['运行','运行','运行','保养','停机'];
+  arr.push({
+   name:name,
+   code:'EQ-'+(1100+idx*20+i),
+   st:stArr[Math.floor(rnd()*5)],
+   maint:fmtD(daysAgo(3+Math.floor(rnd()*70)))
+  });
+ }
+ return arr;
+}
+
+function renderLines(){
+ $('#lineGrid').innerHTML=LINES.map(function(l,i){
+  var n=CASES.filter(function(c){return c.line===l.name;}).length;
+  return '<div class="line" data-lid="'+l.id+'">'
+   +'<h3>'+esc(l.name)+'</h3>'
+   +'<div class="seg">'+esc(l.seg)+'</div>'
+   +'<div class="row">'
+   +badge(l.st)
+   +'<span class="st info">设备 '+l.dev+' 台</span>'
+   +'<span class="st info">在用用例 '+n+'</span>'
+   +'</div>'
+   +'<div class="row"><span class="go">查看详情'
+   +'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span></div>'
+   +'</div>';
+ }).join('');
+}
+
+$('#lineGrid').addEventListener('click',function(e){
+ var card=e.target.closest('.line');
+ if(card){openLine(card.dataset.lid);}
+});
+
+function openLine(id){
+ var l=LINES.filter(function(x){return x.id===id;})[0];
+ if(!l){return;}
+ var idx=LINES.indexOf(l);
+ var eq=lineEq(l,idx);
+ var cases=CASES.filter(function(c){return c.line===l.name;});
+ var h='';
+ h+='<div class="sec"><h4>产线信息</h4><div class="kv">'
+  +kv('产线编号',l.id)+kv('工段',l.seg)
+  +kv('设备台数',l.dev+' 台')+kv('运行状态',l.st)
+  +kv('班次安排',l.shift)+kv('投产时间',l.since)
+  +'</div></div>';
+ h+='<div class="sec"><h4>设备清单</h4><table class="mt"><thead><tr><th>设备</th><th>编号</th><th>状态</th><th>最近保养</th></tr></thead><tbody>'
+  +eq.map(function(e2){
+   return '<tr><td>'+esc(e2.name)+'</td><td class="mono" style="font-size:11px">'+e2.code+'</td><td>'+badge(e2.st)+'</td><td class="mono" style="font-size:11px">'+e2.maint+'</td></tr>';
+  }).join('')
+  +'</tbody></table></div>';
+ h+='<div class="sec"><h4>在用用例</h4><div class="tags">'
+  +(cases.length?cases.map(function(c){return '<span class="tag">'+esc(c.name)+'</span>';}).join(''):'<span class="hint">该产线当前没有挂载用例</span>')
+  +'</div><div class="hint">用例建议通过工艺参数接口下发，下发前需经审批人确认。</div></div>';
+ openDrawer('<h3>'+esc(l.name)+'</h3><div class="sub">'+l.id+' · '+esc(l.seg)+'</div>'
+  +'<button class="x" id="dwX2">✕</button>',h);
+ $('#dwX2').addEventListener('click',closeDrawer);
+}
+
+/* ============ 全局检索 ============ */
+$('#gsearch').addEventListener('keydown',function(e){
+ if(e.key!=='Enter'){return;}
+ var q=this.value.trim();
+ if(!q){return;}
+ state.cf.q=q;
+ state.cf.cat='';
+ state.cf.st='';
+ state.page=1;
+ $('#fCat').value='';$('#fSt').value='';$('#fQ').value=q;
+ switchView('cases');
+ renderCases();
+ var n=currentCases().length;
+ toast(n?'已按关键词筛选用例，共 '+n+' 条':'没有检索到匹配的用例',n?'ok':'no');
+});
+$('#gsearch').addEventListener('input',function(){
+ if(this.value.trim()===''){return;}
+ if(state.view!=='cases'){return;}
+ state.cf.q=this.value;
+ state.page=1;
+ $('#fQ').value=this.value;
+ renderCases();
+});
+
+/* ============ 时钟与定时小幅变化 ============ */
+function tick(){
+ var d=new Date();
+ $('#clk').textContent=fmtD(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+}
+tick();
+setInterval(tick,1000);
+
+setInterval(function(){
+ var pool=CASES.filter(function(c){return c.st==='运行';});
+ for(var k=0;k<3;k++){
+  var c=pool[Math.floor(Math.random()*pool.length)];
+  if(!c){continue;}
+  var d=Math.max(1,Math.round(c.today*0.02));
+  c.today=Math.max(1,c.today+(Math.random()>0.45?d:-d));
+  c.trend[29]=c.today;
+ }
+ if(state.view!=='cases'){return;}
+ $$('[data-today]').forEach(function(el){
+  var c=CASES.filter(function(x){return x.id===el.dataset.today;})[0];
+  if(c){el.textContent=c.today;}
+ });
+},9000);
+
+/* ============ 初始化 ============ */
+renderCases();
+renderOrders();
+renderPending();
+renderRecords();
+renderLines();
+updateBadge();
+})();
+</script>
+</body>
+</html>

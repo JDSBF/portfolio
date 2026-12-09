@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>成均AI · 多产线AI质检中心</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0e1318;--card:#161d24;--card2:#1a222a;--card3:#141c23;
+  --line:#26313a;--line2:#33424e;
+  --tx:#cfdae0;--tx2:#8fa0ac;--tx3:#63737f;--tx4:#4e5d68;
+  --green:#10b981;--green2:#4be3c0;--red:#ef4444;--amber:#f0a33c;--blue:#46a6cc;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;
+}
+html,body{height:100%}
+body{
+  background:var(--bg);color:var(--tx);overflow:hidden;
+  font:13px/1.5 "Segoe UI",-apple-system,"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;
+  background-image:linear-gradient(rgba(38,49,58,.30) 1px,transparent 1px),linear-gradient(90deg,rgba(38,49,58,.30) 1px,transparent 1px);
+  background-size:46px 46px;
+}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#0f161c}
+::-webkit-scrollbar-thumb{background:#2c3a45;border:2px solid #0f161c;border-radius:9px}
+::-webkit-scrollbar-thumb:hover{background:#3b4c59}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* ===== 顶栏 ===== */
+.topbar{flex:0 0 auto;display:flex;align-items:center;gap:13px;height:46px;padding:0 16px;
+  background:linear-gradient(180deg,#121a21,#0f151b);border-bottom:1px solid #2d3944;position:relative;z-index:30}
+.topbar:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(16,185,129,.5),rgba(70,166,204,.3),transparent)}
+.brand{display:flex;align-items:center;gap:9px}
+.bmark{width:26px;height:26px;flex:0 0 auto;display:block}
+.bname{font-size:14px;font-weight:700;color:#eaf3f6;letter-spacing:.3px;white-space:nowrap;line-height:1.25}
+.bname i{color:var(--green);font-style:normal}
+.bsub{font-size:9px;color:var(--tx4);letter-spacing:1.4px;font-family:var(--mono);line-height:1.2}
+.vsep{width:1px;height:22px;background:#2d3944;flex:0 0 auto}
+.cust{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx2);white-space:nowrap}
+.ctag{font-size:9px;font-family:var(--mono);color:var(--green2);border:1px solid #2b6a54;background:#0f1a17;padding:0 4px;line-height:15px}
+.spacer{flex:1}
+.clock{font-family:var(--mono);font-size:12px;color:var(--tx3);letter-spacing:.4px;white-space:nowrap}
+.clock b{color:#dfe9ee;font-weight:600}
+.userbox{display:flex;align-items:center;gap:8px}
+.uav{width:24px;height:24px;border:1px solid #2b6a54;background:#0f1a17;color:var(--green2);
+  display:grid;place-items:center;font-size:11px;font-family:var(--mono)}
+.uname{font-size:12px;color:#dfe9ee;line-height:1.25}
+.urole{font-size:10px;color:var(--tx4);line-height:1.25}
+
+/* ===== 产线 Tab ===== */
+.linetabs{flex:0 0 auto;display:flex;align-items:stretch;height:40px;padding:0 8px;
+  background:#121a21;border-bottom:1px solid #2d3944;overflow-x:auto}
+.lt{display:flex;align-items:center;gap:8px;padding:0 14px;cursor:pointer;border:none;border-bottom:2px solid transparent;
+  background:transparent;color:var(--tx2);font-size:12px;font-family:inherit;white-space:nowrap;transition:.15s}
+.lt:hover{color:#dfe9ee;background:rgba(16,185,129,.05)}
+.lt.on{color:#eaf3f6;border-bottom-color:var(--green);background:rgba(16,185,129,.08)}
+.lt .lcode{font-family:var(--mono);font-size:10px;color:var(--green2);border:1px solid #2b6a54;background:#0f1a17;padding:0 4px;line-height:15px}
+.lt.on .lcode{background:var(--green);color:#06130e;border-color:var(--green)}
+.lt .lnum{font-size:10px;color:var(--tx4);font-family:var(--mono)}
+.lt.on .lnum{color:var(--green2)}
+.lt .lpend{font-size:10px;font-family:var(--mono);color:var(--amber);border:1px solid #6b4b1f;background:rgba(240,163,60,.1);padding:0 4px;line-height:15px}
+
+/* ===== 主体 ===== */
+.shell{flex:1 1 auto;display:flex;min-height:0}
+.sidenav{flex:0 0 170px;background:#111a20;border-right:1px solid #2d3944;padding:10px 8px;overflow-y:auto}
+.navsec{font-size:9.5px;letter-spacing:1.6px;color:var(--tx4);font-family:var(--mono);padding:10px 10px 5px}
+.navi{display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;margin-bottom:2px;border:1px solid transparent;
+  background:transparent;color:var(--tx2);font-size:12.5px;font-family:inherit;cursor:pointer;text-align:left;border-radius:2px;
+  transition:.14s;position:relative}
+.navi:hover{background:rgba(255,255,255,.035);color:#dfe9ee}
+.navi.on{background:rgba(16,185,129,.12);border-color:#2b6a54;color:#eaf3f6}
+.navi.on:before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:2px;background:var(--green)}
+.navi svg{flex:0 0 auto;opacity:.85}
+.navi .cnt{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--green2);background:#0f1a17;
+  border:1px solid #2b6a54;min-width:19px;text-align:center;padding:0 4px;line-height:15px}
+.navi .cnt.w{color:#f0b263;border-color:#6b4b1f;background:rgba(240,163,60,.1)}
+.sidefoot{margin-top:14px;padding:9px 10px;border-top:1px dashed #2b3741;font-size:10.5px;color:var(--tx4);line-height:1.75}
+.sidefoot b{color:#9fb0bb;font-weight:600}
+
+.content{flex:1 1 auto;min-width:0;overflow-y:auto;padding:14px 16px 28px}
+.viewhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:11px}
+.vtitle{font-size:14px;font-weight:600;color:#eaf3f6;letter-spacing:.3px}
+.vnote{font-size:11.5px;color:var(--tx4);padding-bottom:1px}
+.vspacer{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:2px}
+.card+.card{margin-top:12px}
+.cardhead{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);
+  background:var(--card2);flex-wrap:wrap}
+.chead{font-size:12.5px;font-weight:600;color:#e3edf1;display:flex;align-items:center;gap:7px}
+.chead:before{content:"";width:3px;height:12px;background:var(--green);display:block}
+.csub{font-size:11px;color:var(--tx4)}
+.sp2{flex:1}
+
+/* ===== 工具条 / 表单控件 ===== */
+.tbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 12px;
+  border-bottom:1px solid var(--line);background:var(--card3)}
+.f{display:flex;align-items:center;gap:6px}
+.f>label{font-size:11px;color:var(--tx3);white-space:nowrap}
+input[type=text],input[type=number],select{
+  background:#0f161c;border:1px solid #313e49;color:#dfe9ee;font:12px inherit;font-family:inherit;
+  padding:4px 7px;border-radius:2px;outline:none;transition:.14s}
+input[type=text]:focus,input[type=number]:focus,select:focus{
+  border-color:var(--green);box-shadow:0 0 0 2px rgba(16,185,129,.13)}
+input[type=text]{width:152px}
+input[type=number]{width:88px;font-family:var(--mono);font-variant-numeric:tabular-nums}
+select{cursor:pointer}
+.tinfo{margin-left:auto;font-size:11px;color:var(--tx4);font-family:var(--mono)}
+
+.btn{display:inline-flex;align-items:center;gap:5px;background:#1c262e;border:1px solid #33424e;color:var(--tx);
+  font:12px inherit;font-family:inherit;padding:4px 10px;border-radius:2px;cursor:pointer;transition:.14s;white-space:nowrap}
+.btn:hover{background:#24313a;border-color:#43545f;color:#eaf3f6}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.pri{background:var(--green);border-color:var(--green);color:#06130e;font-weight:600}
+.btn.pri:hover{background:#14c98c;border-color:#14c98c}
+.btn.ok{background:rgba(16,185,129,.14);border-color:#2b6a54;color:var(--green2)}
+.btn.ok:hover{background:rgba(16,185,129,.24)}
+.btn.warn{background:rgba(240,163,60,.13);border-color:#6b4b1f;color:#f0b263}
+.btn.warn:hover{background:rgba(240,163,60,.22)}
+.btn.bad{background:rgba(239,68,68,.13);border-color:#6d2a2a;color:#f58b8b}
+.btn.bad:hover{background:rgba(239,68,68,.22)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:2px 7px;font-size:11px}
+
+/* ===== 表格 ===== */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{text-align:left;font-weight:600;font-size:11px;color:#93a3ae;background:#182028;
+  padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap;letter-spacing:.3px}
+tbody td{padding:6px 10px;border-bottom:1px solid #212b33;color:#c7d3da;white-space:nowrap}
+tbody tr{cursor:pointer;transition:background .1s}
+tbody tr:hover{background:rgba(16,185,129,.075)}
+tbody tr:hover td{color:#eaf3f6}
+tbody tr.newrow td{animation:flash 2.6s ease-out}
+@keyframes flash{0%{background:rgba(16,185,129,.30)}100%{background:transparent}}
+td.m,th.m{font-family:var(--mono);font-variant-numeric:tabular-nums}
+td.dim{color:var(--tx3)}
+td.acts{cursor:default}
+td.acts button+button{margin-left:5px}
+td.acts button{position:relative;z-index:2}
+.empty{padding:26px 12px;text-align:center;color:var(--tx4);font-size:12px}
+
+.bdg{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:0 7px;border-radius:9px;
+  border:1px solid;line-height:16px}
+.bdg:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;flex:0 0 auto}
+.b-ok{color:var(--green2);border-color:#2b6a54;background:rgba(16,185,129,.11)}
+.b-warn{color:#f0b263;border-color:#6b4b1f;background:rgba(240,163,60,.1)}
+.b-bad{color:#f58b8b;border-color:#6d2a2a;background:rgba(239,68,68,.1)}
+.b-blue{color:#7cc2df;border-color:#2c5468;background:rgba(70,166,204,.1)}
+.b-mute{color:var(--tx2);border-color:#37454f;background:rgba(255,255,255,.035)}
+
+/* ===== 分页 ===== */
+.pager{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.pinfo{font-size:11px;color:var(--tx4);font-family:var(--mono)}
+.pg{display:flex;gap:4px;margin-left:auto}
+.pg button{min-width:24px;height:24px;padding:0 5px;border:1px solid #33424e;background:var(--card3);
+  color:var(--tx2);font:11px var(--mono);cursor:pointer;border-radius:2px}
+.pg button:hover{border-color:#43545f;color:#eaf3f6}
+.pg button.on{background:rgba(16,185,129,.16);border-color:#2b6a54;color:var(--green2)}
+.pg button:disabled{opacity:.3;cursor:not-allowed}
+
+/* ===== 产线档案 ===== */
+.archbox{margin-bottom:12px;border:1px solid var(--line);background:var(--card);border-radius:2px}
+.archhead{display:flex;align-items:center;gap:8px;padding:7px 12px;cursor:pointer;background:var(--card2);
+  border-bottom:1px solid transparent;font-size:12px;color:#c7d3da;transition:.14s}
+.archhead:hover{color:#eaf3f6}
+.archbox.open .archhead{border-bottom-color:var(--line)}
+.archbody{display:none;padding:11px 12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px}
+.archbox.open .archbody{display:grid}
+.archk{font-size:10.5px;color:var(--tx4);letter-spacing:.2px}
+.archv{font-size:12px;color:#dfe9ee;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.chev{margin-left:auto;color:var(--tx4);transition:.2s}
+.archbox.open .chev{transform:rotate(180deg)}
+
+/* ===== 规则表单 ===== */
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px;padding:14px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field>label{font-size:11.5px;color:#a7b6c0;display:flex;align-items:center;gap:5px}
+.field .unit{font-size:10px;color:var(--tx4);font-family:var(--mono)}
+.field input{width:100%}
+.field .hint{font-size:10.5px;color:#5c6b76}
+.err{border-color:var(--red)!important;box-shadow:0 0 0 2px rgba(239,68,68,.14)!important}
+.em{font-size:10.5px;color:#f58b8b;min-height:14px;line-height:1.35}
+.formfoot{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line);background:var(--card3);flex-wrap:wrap}
+.verchip{font-family:var(--mono);font-size:11px;color:var(--green2);border:1px solid #2b6a54;
+  background:#0f1a17;padding:1px 7px;line-height:16px}
+
+.loglist{padding:2px 12px 10px;max-height:230px;overflow-y:auto}
+.logitem{display:flex;gap:9px;padding:6px 0;border-bottom:1px dashed #232d36;font-size:11.5px;color:var(--tx2);align-items:baseline}
+.logitem:last-child{border-bottom:none}
+.logt{font-family:var(--mono);font-size:10.5px;color:#5c6b76;white-space:nowrap;flex:0 0 88px}
+.logv{font-family:var(--mono);font-size:10.5px;color:var(--green2);flex:0 0 34px}
+.logu{font-size:10.5px;color:#7d8d99;flex:0 0 62px}
+.logx{flex:1;color:#b3c1c9}
+
+/* ===== 弹窗 ===== */
+.ov{position:fixed;inset:0;background:rgba(6,10,13,.78);display:none;align-items:center;justify-content:center;
+  z-index:90;padding:18px}
+.ov.on{display:flex}
+.dlg{background:var(--card);border:1px solid #33424e;border-radius:3px;width:min(768px,96vw);max-height:92vh;
+  display:flex;flex-direction:column;box-shadow:0 26px 60px -26px #000;animation:pop .16s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.dhead{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--card2)}
+.dtitle{font-size:13.5px;font-weight:600;color:#eaf3f6}
+.dsub{font-size:11px;color:var(--tx4);font-family:var(--mono)}
+.x{margin-left:auto;width:24px;height:24px;border:1px solid #33424e;background:transparent;color:var(--tx2);
+  cursor:pointer;font-size:13px;line-height:1;border-radius:2px;display:grid;place-items:center;flex:0 0 auto}
+.x:hover{color:#f58b8b;border-color:#6d2a2a}
+.dbody{padding:14px;overflow-y:auto}
+.dfoot{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line);
+  background:var(--card3);flex-wrap:wrap}
+.dfoot .dfs{margin-left:auto;font-size:11px;color:var(--tx4)}
+
+/* ===== 取景框 ===== */
+.stage{position:relative;border:1px solid #33424e;border-radius:2px;overflow:hidden;
+  background:radial-gradient(circle at 50% 44%,#16222a,#0b1116 78%)}
+.stage svg{display:block;width:100%;height:auto}
+.slabel{position:absolute;left:9px;top:7px;display:flex;gap:6px;align-items:center;
+  font-family:var(--mono);font-size:9.5px;color:var(--green2);letter-spacing:.6px}
+.recdot{width:5px;height:5px;background:var(--red);border-radius:50%;animation:blink 1.3s infinite}
+@keyframes blink{50%{opacity:.15}}
+.sright{position:absolute;right:9px;top:7px;font-family:var(--mono);font-size:9.5px;color:#6d818e;letter-spacing:.5px;text-align:right;line-height:1.5}
+.sbottom{position:absolute;left:9px;bottom:6px;font-family:var(--mono);font-size:9.5px;color:#6d818e;letter-spacing:.5px}
+.sbr{position:absolute;right:9px;bottom:6px;font-family:var(--mono);font-size:9.5px;color:var(--green2);letter-spacing:.5px}
+
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:2px;margin-top:12px}
+.kvi{background:var(--card3);padding:7px 10px}
+.kk{font-size:10.5px;color:var(--tx4);letter-spacing:.2px}
+.kv2{font-size:12px;color:#dfe9ee;font-family:var(--mono);font-variant-numeric:tabular-nums;margin-top:1px}
+.kv2.sans{font-family:inherit}
+.note{margin-top:12px;padding:8px 11px;border-left:2px solid #2b6a54;background:rgba(16,185,129,.055);
+  font-size:11.5px;color:#a7b6c0;line-height:1.7}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);background:#182028;
+  border:1px solid #2b6a54;color:#dff3ec;padding:8px 16px;font-size:12px;border-radius:2px;opacity:0;
+  pointer-events:none;transition:.24s;z-index:120;box-shadow:0 14px 34px -16px #000;
+  display:flex;align-items:center;gap:8px;max-width:82vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.er{border-color:#6d2a2a;color:#fbc4c4}
+.toast svg{flex:0 0 auto}
+
+.foot{margin-top:16px;padding:10px 12px;border:1px dashed #2b3741;border-radius:2px;
+  font-size:11px;color:#6d818e;line-height:1.85}
+.foot b{color:#9fb0bb;font-weight:600}
+.foot .d{color:#3f4c56;margin:0 6px}
+.subnote{font-size:11px;color:var(--tx4);padding:8px 12px;border-top:1px dashed #2b3741;line-height:1.8}
+.subnote b{color:#9fb0bb;font-weight:600}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="bmark" viewBox="0 0 26 26" aria-hidden="true">
+      <rect x="0.6" y="0.6" width="24.8" height="24.8" rx="2" fill="#0f1a17" stroke="#2b6a54"/>
+      <path d="M13 4.6 21 9v8l-8 4.4L5 17V9z" fill="none" stroke="#10b981" stroke-width="1.2"/>
+      <path d="M9.9 10.7 13 8.9l3.1 1.8v3.5L13 16l-3.1-1.8z" fill="#10b981" opacity=".9"/>
+      <circle cx="13" cy="20.9" r="1" fill="#4be3c0"/>
+    </svg>
+    <div>
+      <div class="bname">成均<i>AI</i> 质检工作台</div>
+      <div class="bsub">QUALITY WORKBENCH</div>
+    </div>
+  </div>
+  <a class="gohome" href="index.html" title="返回首页" style="display:inline-flex;align-items:center;gap:5px;margin-left:14px;padding:3px 10px;border:1px solid currentColor;border-radius:999px;font-size:11.5px;color:inherit;text-decoration:none;opacity:.75;white-space:nowrap">← 返回首页</a>
+  <div class="vsep"></div>
+  <div class="cust"><span class="ctag">客户</span><span>明锐电子工厂 · 质量管理部</span></div>
+  <div class="spacer"></div>
+  <div class="clock" id="clock">--:--:--</div>
+  <div class="vsep"></div>
+  <div class="userbox">
+    <div class="uav">何</div>
+    <div>
+      <div class="uname">何丽</div>
+      <div class="urole">检验组长 · 当班</div>
+    </div>
+  </div>
+</header>
+
+<div class="linetabs" id="linetabs"></div>
+
+<div class="shell">
+  <aside class="sidenav" id="sidenav"></aside>
+  <main class="content" id="content"></main>
+</div>
+
+<div class="ov" id="ov">
+  <div class="dlg">
+    <div class="dhead">
+      <div class="dtitle" id="dlgTitle">—</div>
+      <div class="dsub" id="dlgSub"></div>
+      <button class="x" id="dlgX" title="关闭">&times;</button>
+    </div>
+    <div class="dbody" id="dlgBody"></div>
+    <div class="dfoot" id="dlgFoot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" id="toastIcon"><path d="M2.6 7.4l2.8 2.8 6-6.4"/></svg><span id="toastText"></span></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ==================================================================
+   基础工具
+   ================================================================== */
+function lcg(seed){var s=(seed>>>0)||1;return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+function pad(n,w){var s=String(n);w=w||2;while(s.length<w){s="0"+s;}return s;}
+function esc(v){return String(v).replace(/[&<>"]/g,function(c){
+  return c==="&"?"&amp;":c==="<"?"&lt;":c===">"?"&gt;":"&quot;";});}
+function $(id){return document.getElementById(id);}
+function nm(d){return pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes());}
+function md(d){return pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function r3(v){return Math.round(v*1000)/1000;}
+function ago(days,h,m){var d=new Date();d.setDate(d.getDate()-days);d.setHours(h,m,0,0);return nm(d);}
+
+/* ==================================================================
+   固定资料
+   ================================================================== */
+var LINES=[
+  {id:"L1",code:"LN-A1",name:"电池钢壳全检",model:"18650 钢壳",stage:"冲压 → 全检",
+   dwg:["GT-2210-A","GT-2210-B","GT-2216-C"],
+   st:["上料工位","外观工位","尺寸工位","终检工位"],
+   dc:["凹坑","划伤","毛刺","卷边变形","镀层脱落"]},
+  {id:"L2",code:"LN-A2",name:"AOI 光学检测",model:"控制主板 V3",stage:"贴片 → 回流 → AOI",
+   dwg:["MB-3308-01","MB-3308-02","MB-3312-07"],
+   st:["印刷工位","贴片工位","回流工位","AOI 工位"],
+   dc:["锡桥","缺件","偏位","立碑","虚焊"]},
+  {id:"L3",code:"LN-A3",name:"冰洗装配全检",model:"滚筒外筒组",stage:"装配 → 气密 → 整机",
+   dwg:["WM-1140-05","WM-1140-06","WM-1152-02"],
+   st:["装配工位","紧固工位","气密工位","整机工位"],
+   dc:["漏装","错装","扭矩不足","间隙超差","密封圈破损"]},
+  {id:"L4",code:"LN-A4",name:"音箱异音检测",model:"扬声器模组 8Ω",stage:"点胶 → 焊线 → 听音",
+   dwg:["SP-7702-03","SP-7702-04","SP-7710-08"],
+   st:["点胶工位","焊线工位","装壳工位","听音工位"],
+   dc:["异音","破音","杂音","音压偏低","振膜变形"]}
+];
+
+var STAFF=[
+  {n:"何丽",e:"Q-1042",r:"检验组长"},
+  {n:"陈志远",e:"Q-1057",r:"检验员"},
+  {n:"韦春燕",e:"Q-1063",r:"检验员"},
+  {n:"邓瑞",e:"Q-1071",r:"检验员"},
+  {n:"苏晓彤",e:"Q-1078",r:"检验员"},
+  {n:"卢建华",e:"Q-1085",r:"检验员"},
+  {n:"谭雨薇",e:"Q-1091",r:"检验员"},
+  {n:"沈立铭",e:"Q-1096",r:"检验员"},
+  {n:"崔嘉怡",e:"Q-1103",r:"检验员"},
+  {n:"方振宇",e:"Q-1108",r:"检验员"}
+];
+var DIRECTOR="郑海峰";
+var SHIFTS=["早班","中班","夜班","休息"];
+
+var ARCH=[
+  [["漏液率","0.7 PPM"],["年节省成本","660 万元"],["日均全检量","12.8 万件"],
+   ["检测节拍","2.6 s/件"],["相机工位","4 个"],["成均AI 上线","14 个月"]],
+  [["直通率提升","+20%"],["人员投入","-87.5%"],["日均检测点","8.6 万点"],
+   ["误判率","0.6%"],["相机工位","6 个"],["成均AI 上线","11 个月"]],
+  [["判定准确率","99.9%"],["日均整机","4200 台"],["复检率","1.3%"],
+   ["装配工位","4 个"],["气密工位","2 个"],["成均AI 上线","18 个月"]],
+  [["漏检率","0.2%"],["日均模组","3.1 万只"],["异音类别","12 类"],
+   ["听音工位","2 个"],["成均AI 上线","9 个月"],["模型迭代","按周"]]
+];
+
+/* ==================================================================
+   运行时状态
+   ================================================================== */
+var S={
+  line:0,
+  view:"tasks",
+  archOpen:false,
+  filter:{kw:"",verdict:"",station:""},
+  dfilter:{cat:"",range:"3"},
+  page:{tasks:1,defects:1},
+  tasks:[],
+  defects:[],
+  rules:[],
+  logs:[],
+  reports:[],
+  staff:[],
+  shiftLog:[],
+  seed:0
+};
+var PAGE_T=12, PAGE_D=12;
+var CURTASK=null, CURDEF=null, DLG={type:"",idx:0};
+
+/* ==================================================================
+   数据构建
+   ================================================================== */
+function buildData(){
+  var t0=new Date();
+  LINES.forEach(function(L,li){
+    var r=lcg(45013+li*619);
+    var tasks=[],defs=[],code=L.code.slice(3);
+    var mk=function(name,ok){
+      return {c:name,ok:ok,x:0.18+r()*0.40,y:0.20+r()*0.40,w:0.14+r()*0.13,h:0.12+r()*0.13};
+    };
+    for(var i=0;i<64;i++){
+      var k=r(),v,cf,cat=null;
+      if(k<0.64){v="合格";cf=0.950+r()*0.048;}
+      else if(k<0.79){v="待复核";cf=0.802+r()*0.139;cat=L.dc[Math.floor(r()*L.dc.length)];}
+      else if(k<0.905){v="返检";cf=0.741+r()*0.187;cat=L.dc[Math.floor(r()*L.dc.length)];}
+      else{v="报废";cf=0.862+r()*0.134;cat=L.dc[Math.floor(r()*L.dc.length)];}
+      var age=i<15?0:(i<31?1:(i<48?2:3));
+      var ts;
+      if(age===0){ts=t0.getTime()-(i*8+2)*60000;}
+      else{
+        var bd=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()-age,8,0,0);
+        ts=bd.getTime()+((i*13)%540)*60000;
+      }
+      var dd=new Date(ts);
+      var batch="MR-"+code+"-"+pad(dd.getMonth()+1)+pad(dd.getDate())+"-"+pad(i+7,3);
+      var boxes=[];
+      if(cat){boxes.push(mk(cat,false));if(r()<0.30){boxes.push(mk(L.dc[Math.floor(r()*L.dc.length)],false));}}
+      else{boxes.push(mk("通过",true));}
+      var tk={
+        id:L.id+"-"+pad(i+1,3),
+        batch:batch,dwg:L.dwg[i%3],verdict:v,conf:cf,
+        station:L.st[Math.floor(r()*L.st.length)],
+        operator:STAFF[Math.floor(r()*STAFF.length)].n,
+        ts:ts,boxes:boxes,cat:cat||"—"
+      };
+      tasks.push(tk);
+      var act=null;
+      if(v==="返检"){act=r()<0.55?"回流返检":"已返修放行";}
+      else if(v==="报废"){act=r()<0.50?"隔离报废":"已报废入仓";}
+      else if(v==="待复核"){act=r()<0.45?"待人工复判":"已复判合格";}
+      else if(r()<0.26){act="已复判合格";}
+      if(act){
+        var bx=boxes[0];
+        defs.push({
+          id:"DF-"+code+"-"+pad(defs.length+1,3),
+          batch:batch,dwg:tk.dwg,
+          cat:cat||L.dc[Math.floor(r()*L.dc.length)],
+          pos:"区域"+"ABCD"[Math.floor(r()*4)]+"-"+(1+Math.floor(r()*9)),
+          conf:cf,act:act,ts:ts,operator:tk.operator,
+          box:{c:"缺陷区",ok:false,x:bx.x,y:bx.y,w:bx.w,h:bx.h},
+          coords:"X"+Math.round(360+bx.x*980)+" Y"+Math.round(180+bx.y*720)
+        });
+      }
+    }
+    tasks.sort(function(a,b){return b.ts-a.ts;});
+    defs.sort(function(a,b){return b.ts-a.ts;});
+    S.tasks[li]=tasks;
+    S.defects[li]=defs;
+  });
+}
+
+function buildRules(){
+  LINES.forEach(function(L,li){
+    var base=0.900+li*0.004;
+    S.rules[li]={
+      conf:r3(base),
+      tol:[0.05,0.04,0.06,0.03][li],
+      sens:[6,7,5,8][li],
+      frames:[2,2,3,2][li],
+      ver:3
+    };
+    S.logs[li]=[
+      {t:ago(3,9,12),u:"何丽",ver:3,txt:"灵敏度 5 → "+S.rules[li].sens},
+      {t:ago(6,14,40),u:DIRECTOR,ver:2,txt:"置信度下限 0.880 → "+base.toFixed(3)}
+    ];
+    S.shiftLog[li]=[
+      {t:ago(1,17,5),u:"何丽",txt:"夜班 陈志远 → 早班，补产线换型缺口"},
+      {t:ago(4,8,30),u:"何丽",txt:"中班 韦春燕 → 休息，年休登记"}
+    ];
+  });
+}
+
+function buildReports(){
+  LINES.forEach(function(L,li){
+    var r=lcg(77001+li*311);
+    var arr=[];
+    var sts=[["已签发",DIRECTOR],["待签发",""],["草稿",""],["已签发","何丽"],["已签发",DIRECTOR]];
+    for(var j=0;j<5;j++){
+      var end=new Date();end.setDate(end.getDate()-j*7);
+      var st0=new Date(end);st0.setDate(st0.getDate()-6);
+      var total=2400+Math.round(r()*3600);
+      var ok=Math.round(total*(0.962+r()*0.030));
+      arr.push({
+        no:"QR-"+L.code.slice(3)+"-"+pad(j+1,2),
+        period:md(st0)+" ~ "+md(end),
+        status:sts[j][0],signer:sts[j][1],
+        ts:end.getTime(),total:total,ok:ok,ng:total-ok,
+        rate:r3(ok/total*100)
+      });
+    }
+    S.reports[li]=arr;
+  });
+}
+
+function buildStaff(){
+  LINES.forEach(function(L,li){
+    var arr=[];
+    for(var i=0;i<7;i++){
+      var p=STAFF[(i+li*2)%STAFF.length];
+      arr.push({
+        n:p.n,e:p.e,r:p.r,
+        team:i%2===0?"甲班":"乙班",
+        today:SHIFTS[(i+li)%4],
+        tomorrow:SHIFTS[(i+li+1)%4],
+        hrs:38+((i*3+li)%10)
+      });
+    }
+    S.staff[li]=arr;
+  });
+}
+
+/* ==================================================================
+   便捷查询
+   ================================================================== */
+function pendCount(li){
+  var n=0,a=S.tasks[li];
+  for(var i=0;i<a.length;i++){if(a[i].verdict==="待复核"){n++;}}
+  return n;
+}
+function vClass(v){
+  if(v==="合格"){return "b-ok";}
+  if(v==="待复核"){return "b-warn";}
+  if(v==="返检"){return "b-blue";}
+  return "b-bad";
+}
+function dClass(a){
+  if(a.indexOf("报废")>=0){return "b-bad";}
+  if(a.indexOf("返")>=0){return "b-blue";}
+  if(a.indexOf("待")>=0){return "b-warn";}
+  return "b-ok";
+}
+function rClass(s){
+  if(s==="已签发"){return "b-ok";}
+  if(s==="待签发"){return "b-warn";}
+  return "b-mute";
+}
+
+/* ==================================================================
+   提示条
+   ================================================================== */
+var toastTimer=null;
+function toast(msg,bad){
+  var el=$("toast");
+  $("toastText").textContent=msg;
+  el.className="toast on"+(bad?" er":"");
+  var ic=$("toastIcon");
+  ic.innerHTML=bad?"<path d=\"M3.4 3.4l7.2 7.2M10.6 3.4l-7.2 7.2\"/>"
+                  :"<path d=\"M2.6 7.4l2.8 2.8 6-6.4\"/>";
+  if(toastTimer){clearTimeout(toastTimer);}
+  toastTimer=setTimeout(function(){el.className="toast"+(bad?" er":"");},2400);
+}
+
+/* ==================================================================
+   顶部产线 Tab + 侧栏
+   ================================================================== */
+function renderLineTabs(){
+  var h="";
+  LINES.forEach(function(L,li){
+    var p=pendCount(li);
+    h+='<button class="lt'+(li===S.line?" on":"")+'" data-line="'+li+'">'
+      +'<span class="lcode">'+L.code+'</span>'
+      +'<span>'+L.name+'</span>'
+      +(p>0?'<span class="lpend">'+p+'</span>':'')
+      +'<span class="lnum">'+S.tasks[li].length+' 条</span>'
+      +'</button>';
+  });
+  $("linetabs").innerHTML=h;
+}
+
+function renderNav(){
+  var li=S.line;
+  var pend=pendCount(li);
+  var defOpen=S.defects[li].length;
+  var repWait=S.reports[li].filter(function(x){return x.status==="待签发";}).length;
+  var items=[
+    ["tasks","检测任务",
+     '<rect x="2.2" y="2.6" width="9.6" height="9.2" rx="1"/>'+
+     '<path d="M5.1 2.6V1.7h3.8v.9"/><path d="M4.7 7.7l1.5 1.5 3-3.1"/>',
+     pend>0?'<span class="cnt w">'+pend+'</span>':"",pend],
+    ["defects","缺陷台账",
+     '<path d="M7 1.9l5.6 9.7H1.4z"/><path d="M7 5.4v2.7"/>'+
+     '<circle cx="7" cy="9.9" r=".55" fill="currentColor" stroke="none"/>',
+     '<span class="cnt">'+defOpen+'</span>',0],
+    ["rules","规则配置",
+     '<path d="M2 3.6h10M2 7h10M2 10.4h10"/>'+
+     '<circle cx="5" cy="3.6" r="1.5" fill="none"/><circle cx="9.2" cy="7" r="1.5" fill="none"/>'+
+     '<circle cx="6.4" cy="10.4" r="1.5" fill="none"/>',"",0],
+    ["reports","报告签发",
+     '<path d="M3.4 1.6h4.9l2.7 2.7v8.1H3.4z"/><path d="M8.2 1.6v2.8h2.8"/>'+
+     '<path d="M5.5 8.7l1.3 1.3 2.3-2.3"/>',
+     repWait>0?'<span class="cnt w">'+repWait+'</span>':"",repWait],
+    ["shifts","人员排班",
+     '<circle cx="7" cy="4.6" r="2.2"/><path d="M2.7 12.3c0-2.2 1.9-3.5 4.3-3.5s4.3 1.3 4.3 3.5"/>',"",0]
+  ];
+  var h='<div class="navsec">质检作业</div>';
+  items.forEach(function(it){
+    h+='<button class="navi'+(S.view===it[0]?" on":"")+'" data-view="'+it[0]+'">'
+      +'<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">'+it[2]+'</svg>'
+      +'<span>'+it[1]+'</span>'+it[3]+'</button>';
+  });
+  h+='<div class="sidefoot">'
+    +'含各产线在检批次<br>'
+    +'<b>当班组长</b> 何丽<br>'
+    +'<b>签发权限</b> 质量总监 '+DIRECTOR+'<br>'
+    +'<b>数据源</b> 成均AI 视觉检测引擎'
+    +'</div>';
+  $("sidenav").innerHTML=h;
+}
+
+function paintCounts(){
+  renderLineTabs();
+  renderNav();
+}
+
+/* ==================================================================
+   取景框 SVG
+   ================================================================== */
+function partSvg(li){
+  var g="";
+  if(li===0){
+    g+='<rect x="156" y="52" width="72" height="112" rx="8" fill="url(#gm)" stroke="#5b7180" opacity=".95"/>'
+     +'<ellipse cx="192" cy="53" rx="36" ry="8.5" fill="#8ba0ad" fill-opacity=".32" stroke="#7e94a2"/>'
+     +'<ellipse cx="192" cy="163" rx="36" ry="8.5" fill="#0b1318" fill-opacity=".8" stroke="#4a5c67"/>'
+     +'<line x1="170" y1="72" x2="170" y2="148" stroke="#a9bcc6" stroke-width="1.4" opacity=".35"/>'
+     +'<line x1="213" y1="72" x2="213" y2="148" stroke="#08100f" stroke-width="2" opacity=".45"/>'
+     +'<rect x="181" y="60" width="22" height="1" fill="#c9d8e0" opacity=".5"/>';
+  }else if(li===1){
+    g+='<rect x="96" y="46" width="192" height="124" rx="4" fill="#123322" stroke="#2b6a54"/>'
+     +'<rect x="104" y="54" width="176" height="108" rx="2" fill="none" stroke="#1f4a35" stroke-dasharray="3 3"/>';
+    var mx,my;
+    for(mx=0;mx<9;mx++){
+      for(my=0;my<5;my++){
+        g+='<circle cx="'+(114+mx*19)+'" cy="'+(64+my*20)+'" r="2.2" fill="#8ba0ad" fill-opacity=".45"/>';
+      }
+    }
+    g+='<rect x="150" y="82" width="46" height="34" rx="2" fill="#1b2a30" stroke="#6b8290"/>'
+     +'<rect x="220" y="82" width="30" height="34" rx="2" fill="#1b2a30" stroke="#6b8290"/>'
+     +'<path d="M150 82h46M150 116h46" stroke="#3c4f5b"/>'
+     +'<rect x="126" y="140" width="40" height="12" rx="1.5" fill="#1b2a30" stroke="#6b8290"/>'
+     +'<circle cx="106" cy="140" r="3.4" fill="none" stroke="#6b8290"/>';
+  }else if(li===2){
+    g+='<rect x="104" y="52" width="176" height="112" rx="8" fill="url(#gm)" stroke="#5b7180" opacity=".92"/>'
+     +'<rect x="126" y="64" width="132" height="6" rx="3" fill="#c9d8e0" opacity=".22"/>'
+     +'<circle cx="192" cy="108" r="34" fill="none" stroke="#7e94a2" stroke-width="1.4"/>'
+     +'<circle cx="192" cy="108" r="15" fill="#0b1318" stroke="#6b8290"/>'
+     +'<path d="M192 74v68M158 108h68" stroke="#33454f" stroke-dasharray="4 4"/>'
+     +'<circle cx="122" cy="70" r="4.2" fill="#0b1318" stroke="#6b8290"/>'
+     +'<circle cx="262" cy="70" r="4.2" fill="#0b1318" stroke="#6b8290"/>'
+     +'<circle cx="122" cy="146" r="4.2" fill="#0b1318" stroke="#6b8290"/>'
+     +'<circle cx="262" cy="146" r="4.2" fill="#0b1318" stroke="#6b8290"/>';
+  }else{
+    g+='<circle cx="192" cy="109" r="63" fill="#16222b" stroke="#5b7180"/>'
+     +'<circle cx="192" cy="109" r="47" fill="none" stroke="#3c4f5b" stroke-dasharray="2 3"/>'
+     +'<circle cx="192" cy="109" r="27" fill="url(#gm)" fill-opacity=".45" stroke="#7e94a2"/>'
+     +'<circle cx="192" cy="109" r="9" fill="#0b1318" stroke="#6b8290"/>'
+     +'<circle cx="140" cy="57" r="4.5" fill="#0b1318" stroke="#6b8290"/>'
+     +'<circle cx="244" cy="57" r="4.5" fill="#0b1318" stroke="#6b8290"/>'
+     +'<circle cx="140" cy="161" r="4.5" fill="#0b1318" stroke="#6b8290"/>'
+     +'<circle cx="244" cy="161" r="4.5" fill="#0b1318" stroke="#6b8290"/>'
+     +'<path d="M192 62v94" stroke="#33454f" stroke-dasharray="3 5" opacity=".7"/>';
+  }
+  return '<g stroke-width="1">'+g+'</g>';
+}
+
+function stageSvg(boxes,li,stamp){
+  var W=384,H=218,g="";
+  var x,y;
+  for(x=24;x<W-20;x+=32){g+='<line x1="'+x+'" y1="20" x2="'+x+'" y2="'+(H-20)+'" stroke="#1d2830" stroke-width=".6"/>';}
+  for(y=20;y<H-20;y+=32){g+='<line x1="24" y1="'+y+'" x2="'+(W-24)+'" y2="'+y+'" stroke="#1d2830" stroke-width=".6"/>';}
+  g+='<line x1="'+(W/2)+'" y1="20" x2="'+(W/2)+'" y2="'+(H-20)+'" stroke="#2b6a54" stroke-width=".7" stroke-dasharray="3 5" opacity=".75"/>';
+  g+='<line x1="24" y1="'+(H/2)+'" x2="'+(W-24)+'" y2="'+(H/2)+'" stroke="#2b6a54" stroke-width=".7" stroke-dasharray="3 5" opacity=".75"/>';
+  g+='<circle cx="'+(W/2)+'" cy="'+(H/2)+'" r="12" fill="none" stroke="#2b6a54" stroke-width=".7" opacity=".55"/>';
+  var c=10,l=16;
+  [[c,c,1,1],[W-c,c,-1,1],[c,H-c,1,-1],[W-c,H-c,-1,-1]].forEach(function(k){
+    g+='<path d="M'+(k[0]+k[2]*l)+' '+k[1]+' L'+k[0]+' '+k[1]+' L'+k[0]+' '+(k[1]+k[3]*l)
+      +'" fill="none" stroke="#10b981" stroke-width="1.3" opacity=".85"/>';
+  });
+  g+=partSvg(li);
+  boxes.forEach(function(b){
+    var bx=42+Math.max(0,Math.min(b.x,1))*300,
+        by=34+Math.max(0,Math.min(b.y,1))*150,
+        bw=Math.max(14,b.w*300),bh=Math.max(14,b.h*150);
+    if(bx+bw>352){bw=352-bx;}
+    if(by+bh>196){bh=196-by;}
+    var col=b.ok?"#10b981":"#ef4444";
+    g+='<rect x="'+bx.toFixed(1)+'" y="'+by.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'
+      +bh.toFixed(1)+'" fill="'+col+'" fill-opacity=".09" stroke="'+col
+      +'" stroke-width="1" stroke-dasharray="4 3"/>';
+    var k2=7;
+    [[bx,by,1,1],[bx+bw,by,-1,1],[bx,by+bh,1,-1],[bx+bw,by+bh,-1,-1]].forEach(function(p){
+      g+='<path d="M'+(p[0]+p[2]*k2)+' '+p[1]+' L'+p[0]+' '+p[1]+' L'+p[0]+' '+(p[1]+p[3]*k2)
+        +'" fill="none" stroke="'+col+'" stroke-width="1.8"/>';
+    });
+    var tw=b.c.length*8.4+12;
+    var ty=by>28?by-12:by+bh+2;
+    g+='<rect x="'+bx.toFixed(1)+'" y="'+ty.toFixed(1)+'" width="'+tw.toFixed(1)
+      +'" height="12" rx="1" fill="'+col+'" fill-opacity=".92"/>';
+    g+='<text x="'+(bx+5).toFixed(1)+'" y="'+(ty+9).toFixed(1)
+      +'" font-size="8.5" font-family="ui-monospace,Consolas,monospace" fill="#06130e">'+esc(b.c)+'</text>';
+  });
+  g+='<rect x="24" y="'+(H/2)+'" width="'+(W-48)+'" height="1" fill="#4be3c0" opacity=".3"/>';
+  g+='<text x="'+(W-28)+'" y="'+(H/2-6)+'" font-size="8" text-anchor="end" '
+    +'font-family="ui-monospace,Consolas,monospace" fill="#4be3c0" opacity=".55">SCAN</text>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="检测画面">'
+    +'<defs><linearGradient id="gm" x1="0" y1="0" x2="1" y2="0">'
+    +'<stop offset="0" stop-color="#24323c"/><stop offset=".42" stop-color="#4c6070"/>'
+    +'<stop offset=".62" stop-color="#8ba0ad"/><stop offset="1" stop-color="#2b3a45"/>'
+    +'</linearGradient>'
+    +'<radialGradient id="gc" cx=".5" cy=".42" r=".62">'
+    +'<stop offset="0" stop-color="#1b2a33"/><stop offset="1" stop-color="#0a1015"/>'
+    +'</radialGradient></defs>'
+    +'<rect width="'+W+'" height="'+H+'" fill="url(#gc)"/>'+g+'</svg>';
+}
+
+function stageWrap(boxes,li,stamp,tag){
+  var L=LINES[li];
+  return '<div class="stage">'+stageSvg(boxes,li,stamp)
+    +'<div class="slabel"><span class="recdot"></span>CAM-0'+(li+1)+' · '+L.code+' · '+(tag||"AOI")+'</div>'
+    +'<div class="sright">2048×1536<br>f/5.6 ISO 320</div>'
+    +'<div class="sbottom">帧 '+(stamp||"0128")+' · 曝光 3.2 ms</div>'
+    +'<div class="sbr">成均AI 视觉引擎</div>'
+    +'</div>';
+}
+
+/* ==================================================================
+   视图一：检测任务
+   ================================================================== */
+function taskList(){
+  var f=S.filter,a=S.tasks[S.line],out=[],i,t,k;
+  for(i=0;i<a.length;i++){
+    t=a[i];
+    if(f.verdict&&t.verdict!==f.verdict){continue;}
+    if(f.station&&t.station!==f.station){continue;}
+    if(f.kw){
+      k=(t.batch+" "+t.dwg+" "+t.operator+" "+t.station).toLowerCase();
+      if(k.indexOf(f.kw.toLowerCase())<0){continue;}
+    }
+    out.push(t);
+  }
+  return out;
+}
+
+function renderTasks(){
+  var L=LINES[S.line],li=S.line;
+  var h='<div class="viewhead"><div class="vtitle">检测任务</div>'
+    +'<div class="vnote">'+L.code+' '+L.name+' · 全检记录与复核队列</div>'
+    +'<div class="vspacer"></div>'
+    +'<span class="verchip">规则版本 V'+S.rules[li].ver+'</span></div>';
+  h+='<div class="archbox'+(S.archOpen?" open":"")+'" id="archbox">'
+    +'<div class="archhead" data-act="arch">'
+    +'<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="#4be3c0" stroke-width="1.3">'
+    +'<path d="M2 4.2h10M2 7h10M2 9.8h10"/></svg>'
+    +'<span>产线档案 · '+L.code+' '+L.name+'</span>'
+    +'<span class="archk" style="margin-left:10px">'+L.model+' · '+L.stage+'</span>'
+    +'<svg class="chev" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4">'
+    +'<path d="M3 5l3 3 3-3"/></svg></div>'
+    +'<div class="archbody">';
+  ARCH[li].forEach(function(a){
+    h+='<div><div class="archk">'+a[0]+'</div><div class="archv">'+a[1]+'</div></div>';
+  });
+  h+='</div></div>';
+
+  h+='<div class="card">'
+    +'<div class="tbar">'
+    +'<div class="f"><label>搜索</label><input type="text" id="f-kw" placeholder="批次号 / 图号 / 检验员" value="'+esc(S.filter.kw)+'"></div>'
+    +'<div class="f"><label>判定</label><select id="f-verdict">'
+    +'<option value="">全部</option>'
+    +["合格","待复核","返检","报废"].map(function(v){
+      return '<option value="'+v+'"'+(S.filter.verdict===v?" selected":"")+'>'+v+'</option>';
+    }).join("")
+    +'</select></div>'
+    +'<div class="f"><label>工位</label><select id="f-station">'
+    +'<option value="">全部</option>'
+    +L.st.map(function(s){
+      return '<option value="'+s+'"'+(S.filter.station===s?" selected":"")+'>'+s+'</option>';
+    }).join("")
+    +'</select></div>'
+    +'<button class="btn ghost sm" data-act="freset">重置</button>'
+    +'<span class="tinfo" id="taskInfo"></span>'
+    +'</div>'
+    +'<div id="taskWrap"></div>'
+    +'<div class="pager" id="taskPager"></div>'
+    +'</div>';
+
+  h+='<div class="foot">'
+    +'<b>产线口径说明</b>　本产线全检记录由 <b>成均AI</b> 视觉检测引擎逐件判定，'
+    +'置信度低于规则阈值时进入待复核队列，由检验员人工确认后流转。'
+    +'<span class="d">|</span>钢壳全检 漏液率 0.7 PPM、年节省 660 万元；'
+    +'AOI 直通率 +20%、人员投入 -87.5%；冰洗装配 判定准确率 99.9%；异音检测 漏检率 0.2%。'
+    +'</div>';
+
+  $("content").innerHTML=h;
+  fillTasks();
+}
+
+function fillTasks(){
+  var li=S.line,a=taskList();
+  var tp=Math.max(1,Math.ceil(a.length/PAGE_T));
+  if(S.page.tasks>tp){S.page.tasks=tp;}
+  if(S.page.tasks<1){S.page.tasks=1;}
+  var pg=S.page.tasks,st=(pg-1)*PAGE_T,slice=a.slice(st,st+PAGE_T);
+  var now=Date.now();
+  var h='<div class="tw"><table><thead><tr>'
+    +'<th>批次号</th><th>图号</th><th>判定</th><th>置信度</th><th>工位</th><th>检验员</th><th>检测时间</th><th>记录号</th>'
+    +'</tr></thead><tbody>';
+  if(!slice.length){
+    h+='<tr><td colspan="8"><div class="empty">当前筛选条件下没有检测记录，请调整筛选条件</div></td></tr>';
+  }
+  slice.forEach(function(t){
+    var fresh=(now-t.ts)<9000;
+    h+='<tr data-id="'+t.id+'"'+(fresh?' class="newrow"':"")+'>'
+      +'<td class="m">'+t.batch+'</td>'
+      +'<td class="m">'+t.dwg+'</td>'
+      +'<td><span class="bdg '+vClass(t.verdict)+'">'+t.verdict+'</span></td>'
+      +'<td class="m">'+t.conf.toFixed(3)+'</td>'
+      +'<td class="dim">'+t.station+'</td>'
+      +'<td class="dim">'+t.operator+'</td>'
+      +'<td class="m dim">'+nm(new Date(t.ts))+'</td>'
+      +'<td class="m dim">'+t.id+'</td>'
+      +'</tr>';
+  });
+  h+='</tbody></table></div>';
+  $("taskWrap").innerHTML=h;
+  $("taskPager").innerHTML=pagerHtml(a.length,pg,tp,"tpage");
+  $("taskInfo").textContent="共 "+a.length+" 条 · 待复核 "+pendCount(li)+" 条";
+}
+
+function pagerHtml(total,pg,tp,act){
+  var h='<span class="pinfo">共 '+total+' 条 · 第 '+pg+' / '+tp+' 页</span><span class="pg">';
+  h+='<button data-act="'+act+'" data-p="'+(pg-1)+'"'+(pg<=1?' disabled':'')+'>‹</button>';
+  var s=Math.max(1,pg-2),e=Math.min(tp,s+4);
+  if(e-s<4){s=Math.max(1,e-4);}
+  var i;
+  for(i=s;i<=e;i++){
+    h+='<button data-act="'+act+'" data-p="'+i+'"'+(i===pg?' class="on"':'')+'>'+i+'</button>';
+  }
+  h+='<button data-act="'+act+'" data-p="'+(pg+1)+'"'+(pg>=tp?' disabled':'')+'>›</button></span>';
+  return h;
+}
+
+/* ==================================================================
+   视图二：缺陷台账
+   ================================================================== */
+function defList(){
+  var f=S.dfilter,a=S.defects[S.line],lim=parseInt(f.range,10),out=[],i,d;
+  var now=Date.now();
+  for(i=0;i<a.length;i++){
+    d=a[i];
+    if(f.cat&&d.cat!==f.cat){continue;}
+    if(!isNaN(lim)){
+      var days=(now-d.ts)/86400000;
+      if(days>lim+1){continue;}
+    }
+    out.push(d);
+  }
+  return out;
+}
+
+function renderDefects(){
+  var L=LINES[S.line],li=S.line;
+  var h='<div class="viewhead"><div class="vtitle">缺陷台账</div>'
+    +'<div class="vnote">'+L.code+' '+L.name+' · 全部缺陷记录与处置状态</div></div>';
+  h+='<div class="card"><div class="tbar">'
+    +'<div class="f"><label>缺陷类别</label><select id="d-cat">'
+    +'<option value="">全部类别</option>'
+    +L.dc.map(function(c){
+      return '<option value="'+c+'"'+(S.dfilter.cat===c?" selected":"")+'>'+c+'</option>';
+    }).join("")
+    +'</select></div>'
+    +'<div class="f"><label>时间范围</label><select id="d-range">'
+    +[["1","今日"],["3","近 3 天"],["7","近 7 天"],["all","全部"]].map(function(o){
+      return '<option value="'+o[0]+'"'+(S.dfilter.range===o[0]?" selected":"")+'>'+o[1]+'</option>';
+    }).join("")
+    +'</select></div>'
+    +'<button class="btn ghost sm" data-act="dreset">重置</button>'
+    +'<span class="tinfo" id="defInfo"></span>'
+    +'</div><div id="defWrap"></div>'
+    +'<div class="pager" id="defPager"></div></div>';
+  h+='<div class="subnote">缺陷记录在复核判定为 <b>返检</b> 或 <b>报废</b> 时自动写入台账；'
+    +'处置状态随复判结果更新，<b>待人工复判</b> 的条目仍保留在列表中等待处理。</div>';
+  $("content").innerHTML=h;
+  fillDefects();
+}
+
+function fillDefects(){
+  var a=defList();
+  var tp=Math.max(1,Math.ceil(a.length/PAGE_D));
+  if(S.page.defects>tp){S.page.defects=tp;}
+  if(S.page.defects<1){S.page.defects=1;}
+  var pg=S.page.defects,st=(pg-1)*PAGE_D,slice=a.slice(st,st+PAGE_D);
+  var h='<div class="tw"><table><thead><tr>'
+    +'<th>缺陷号</th><th>批次号</th><th>缺陷类别</th><th>位置</th><th>置信度</th><th>处置</th><th>记录时间</th>'
+    +'</tr></thead><tbody>';
+  if(!slice.length){
+    h+='<tr><td colspan="7"><div class="empty">该时间范围内没有缺陷记录</div></td></tr>';
+  }
+  slice.forEach(function(d){
+    h+='<tr data-did="'+d.id+'">'
+      +'<td class="m">'+d.id+'</td>'
+      +'<td class="m">'+d.batch+'</td>'
+      +'<td>'+d.cat+'</td>'
+      +'<td class="dim">'+d.pos+'</td>'
+      +'<td class="m">'+d.conf.toFixed(3)+'</td>'
+      +'<td><span class="bdg '+dClass(d.act)+'">'+d.act+'</span></td>'
+      +'<td class="m dim">'+nm(new Date(d.ts))+'</td>'
+      +'</tr>';
+  });
+  h+='</tbody></table></div>';
+  $("defWrap").innerHTML=h;
+  $("defPager").innerHTML=pagerHtml(a.length,pg,tp,"dpage");
+  $("defInfo").textContent="本页 "+a.length+" 条 · 待复判 "+a.filter(function(x){return x.act==="待人工复判";}).length+" 条";
+}
+
+/* ==================================================================
+   视图三：规则配置
+   ================================================================== */
+function renderRules(){
+  var L=LINES[S.line],li=S.line,rl=S.rules[li];
+  var h='<div class="viewhead"><div class="vtitle">规则配置</div>'
+    +'<div class="vnote">'+L.code+' '+L.name+' · 检测判定阈值（成均AI 引擎参数）</div>'
+    +'<div class="vspacer"></div>'
+    +'<span class="verchip">当前版本 V'+rl.ver+'</span></div>';
+
+  h+='<div class="card"><div class="cardhead"><div class="chead">判定阈值</div>'
+    +'<div class="csub">保存后版本号 +1 并写入变更记录</div></div>'
+    +'<div class="formgrid">'
+    +'<div class="field"><label>置信度下限 <span class="unit">0.500 – 0.995</span></label>'
+    +'<input type="number" id="r-conf" step="0.001" min="0.5" max="0.995" value="'+rl.conf.toFixed(3)+'">'
+    +'<div class="hint">低于该值的判定进入待复核队列</div><div class="em" id="e-conf"></div></div>'
+    +'<div class="field"><label>判定公差 <span class="unit">mm · 0.005 – 0.500</span></label>'
+    +'<input type="number" id="r-tol" step="0.001" min="0.005" max="0.5" value="'+rl.tol.toFixed(3)+'">'
+    +'<div class="hint">尺寸类缺陷的允许偏差上限</div><div class="em" id="e-tol"></div></div>'
+    +'<div class="field"><label>灵敏度 <span class="unit">1 – 10 级</span></label>'
+    +'<input type="number" id="r-sens" step="1" min="1" max="10" value="'+rl.sens+'">'
+    +'<div class="hint">数值越高越严格，误判随之上升</div><div class="em" id="e-sens"></div></div>'
+    +'<div class="field"><label>连续确认帧数 <span class="unit">1 – 5 帧</span></label>'
+    +'<input type="number" id="r-frames" step="1" min="1" max="5" value="'+rl.frames+'">'
+    +'<div class="hint">同一缺陷连续命中多少帧后输出</div><div class="em" id="e-frames"></div></div>'
+    +'</div>'
+    +'<div class="formfoot">'
+    +'<button class="btn pri" data-act="rulesave">保存并升级版本</button>'
+    +'<button class="btn ghost" data-act="rulereset">还原为当前版本</button>'
+    +'<span class="tinfo">保存人 何丽 · 检验组长</span>'
+    +'</div></div>';
+
+  h+='<div class="card"><div class="cardhead"><div class="chead">变更记录</div>'
+    +'<div class="csub">共 '+S.logs[li].length+' 条</div></div>'
+    +'<div class="loglist">';
+  S.logs[li].forEach(function(g){
+    h+='<div class="logitem"><span class="logt">'+g.t+'</span>'
+      +'<span class="logv">V'+g.ver+'</span>'
+      +'<span class="logu">'+g.u+'</span>'
+      +'<span class="logx">'+g.txt+'</span></div>';
+  });
+  h+='</div></div>';
+  $("content").innerHTML=h;
+}
+
+function saveRules(){
+  var li=S.line,rl=S.rules[li];
+  var elConf=$("r-conf"),elTol=$("r-tol"),elSens=$("r-sens"),elFrames=$("r-frames");
+  var ems={conf:$("e-conf"),tol:$("e-tol"),sens:$("e-sens"),frames:$("e-frames")};
+  var els={conf:elConf,tol:elTol,sens:elSens,frames:elFrames};
+  var kv,ok=true,firstBad=null;
+  for(kv in ems){ems[kv].textContent="";els[kv].classList.remove("err");}
+  function bad(key,msg){
+    ok=false;ems[key].textContent=msg;els[key].classList.add("err");
+    if(!firstBad){firstBad=els[key];}
+  }
+  var conf=parseFloat(elConf.value);
+  if(isNaN(conf)){bad("conf","请填写置信度下限");}
+  else if(conf<0.5||conf>0.995){bad("conf","置信度下限需在 0.500 – 0.995 之间");}
+  var tol=parseFloat(elTol.value);
+  if(isNaN(tol)){bad("tol","请填写判定公差");}
+  else if(tol<0.005||tol>0.5){bad("tol","判定公差需在 0.005 – 0.500 mm 之间");}
+  var sens=parseInt(elSens.value,10);
+  if(isNaN(sens)){bad("sens","请填写灵敏度");}
+  else if(sens<1||sens>10){bad("sens","灵敏度需为 1 – 10 的整数");}
+  var frames=parseInt(elFrames.value,10);
+  if(isNaN(frames)){bad("frames","请填写连续确认帧数");}
+  else if(frames<1||frames>5){bad("frames","连续确认帧数需为 1 – 5 的整数");}
+  if(!ok){
+    if(firstBad){firstBad.focus();}
+    toast("阈值填写不符合范围要求，未保存","1");
+    return;
+  }
+  var chg=[];
+  if(r3(conf)!==rl.conf){chg.push("置信度下限 "+rl.conf.toFixed(3)+" → "+r3(conf).toFixed(3));}
+  if(r3(tol)!==rl.tol){chg.push("判定公差 "+rl.tol.toFixed(3)+" → "+r3(tol).toFixed(3)+" mm");}
+  if(sens!==rl.sens){chg.push("灵敏度 "+rl.sens+" → "+sens);}
+  if(frames!==rl.frames){chg.push("连续确认帧数 "+rl.frames+" → "+frames);}
+  if(!chg.length){
+    toast("阈值与当前版本一致，版本号未变化");
+    return;
+  }
+  rl.conf=r3(conf);rl.tol=r3(tol);rl.sens=sens;rl.frames=frames;rl.ver+=1;
+  S.logs[li].unshift({t:nm(new Date()),u:"何丽",ver:rl.ver,txt:chg.join("；")});
+  toast("阈值已保存，版本升级至 V"+rl.ver);
+  renderRules();
+  var vc=document.querySelector(".verchip");
+  if(vc){vc.textContent="当前版本 V"+rl.ver;}
+}
+
+/* ==================================================================
+   视图四：报告签发
+   ================================================================== */
+function renderReports(){
+  var L=LINES[S.line],li=S.line,a=S.reports[li];
+  var wait=a.filter(function(x){return x.status==="待签发";}).length;
+  var h='<div class="viewhead"><div class="vtitle">报告签发</div>'
+    +'<div class="vnote">'+L.code+' '+L.name+' · 检测报告签发流程</div>'
+    +'<div class="vspacer"></div>'
+    +'<span class="verchip">待签发 '+wait+' 份</span></div>';
+  h+='<div class="card"><div class="cardhead"><div class="chead">检测报告</div>'
+    +'<div class="csub">草稿 → 待签发 → 已签发，签发人由质量总监确认</div></div>'
+    +'<div class="tw"><table><thead><tr>'
+    +'<th>报告号</th><th>产线</th><th>周期</th><th>抽检数</th><th>不良数</th><th>直通率</th>'
+    +'<th>状态</th><th>签发人</th><th>操作</th></tr></thead><tbody>';
+  a.forEach(function(rep,i){
+    var ops="";
+    if(rep.status==="草稿"){
+      ops='<button class="btn ok sm" data-act="rep" data-sub="submit" data-i="'+i+'">提交签发</button>';
+    }else if(rep.status==="待签发"){
+      ops='<button class="btn pri sm" data-act="rep" data-sub="sign" data-i="'+i+'">签发</button>'
+         +'<button class="btn bad sm" data-act="rep" data-sub="back" data-i="'+i+'">退回</button>';
+    }else{
+      ops='<button class="btn warn sm" data-act="rep" data-sub="undo" data-i="'+i+'">撤回</button>';
+    }
+    h+='<tr>'
+      +'<td class="m">'+rep.no+'</td>'
+      +'<td class="dim">'+L.code+'</td>'
+      +'<td class="m dim">'+rep.period+'</td>'
+      +'<td class="m">'+rep.total+'</td>'
+      +'<td class="m">'+rep.ng+'</td>'
+      +'<td class="m">'+rep.rate.toFixed(2)+'%</td>'
+      +'<td><span class="bdg '+rClass(rep.status)+'">'+rep.status+'</span></td>'
+      +'<td class="dim">'+(rep.signer||"—")+'</td>'
+      +'<td class="acts">'+ops+'</td>'
+      +'</tr>';
+  });
+  h+='</tbody></table></div>';
+  h+='<div class="subnote">报告提交后进入质量总监签发队列；退回的报告回到草稿状态，需补齐复核记录后重新提交。</div>';
+  h+='</div>';
+  $("content").innerHTML=h;
+}
+
+/* ==================================================================
+   视图五：人员排班
+   ================================================================== */
+function renderShifts(){
+  var L=LINES[S.line],li=S.line,a=S.staff[li];
+  var h='<div class="viewhead"><div class="vtitle">人员排班</div>'
+    +'<div class="vnote">'+L.code+' '+L.name+' · 检验员班次安排</div>'
+    +'<div class="vspacer"></div>'
+    +'<span class="verchip">检验员 '+a.length+' 人 · 组长 何丽</span></div>';
+  h+='<div class="card"><div class="cardhead"><div class="chead">排班表</div>'
+    +'<div class="csub">调班即时生效，并写入排班变更记录</div></div>'
+    +'<div class="tw"><table><thead><tr>'
+    +'<th>姓名</th><th>工号</th><th>岗位</th><th>班组</th><th>今日班次</th><th>明日班次</th><th>本周工时</th><th>操作</th>'
+    +'</tr></thead><tbody>';
+  a.forEach(function(p,i){
+    h+='<tr>'
+      +'<td>'+p.n+'</td>'
+      +'<td class="m dim">'+p.e+'</td>'
+      +'<td class="dim">'+p.r+'</td>'
+      +'<td class="dim">'+p.team+'</td>'
+      +'<td><span class="bdg '+(p.today==="休息"?"b-mute":"b-ok")+'">'+p.today+'</span></td>'
+      +'<td><span class="bdg '+(p.tomorrow==="休息"?"b-mute":"b-blue")+'">'+p.tomorrow+'</span></td>'
+      +'<td class="m">'+p.hrs+' h</td>'
+      +'<td class="acts"><button class="btn sm" data-act="shift" data-i="'+i+'">调班</button></td>'
+      +'</tr>';
+  });
+  h+='</tbody></table></div>'
+    +'<div class="subnote">早班 07:30 – 15:30　·　中班 15:30 – 23:30　·　夜班 23:30 – 07:30<br>'
+    +'每班次至少 1 名检验员在岗，夜班复核权限由检验组长临时授予。</div></div>';
+
+  h+='<div class="card"><div class="cardhead"><div class="chead">排班变更记录</div>'
+    +'<div class="csub">共 '+S.shiftLog[li].length+' 条</div></div><div class="loglist">';
+  S.shiftLog[li].forEach(function(g){
+    h+='<div class="logitem"><span class="logt">'+g.t+'</span>'
+      +'<span class="logv" style="flex:0 0 40px">调班</span>'
+      +'<span class="logu">'+g.u+'</span>'
+      +'<span class="logx">'+g.txt+'</span></div>';
+  });
+  h+='</div></div>';
+  $("content").innerHTML=h;
+}
+
+/* ==================================================================
+   渲染调度
+   ================================================================== */
+function renderView(){
+  if(S.view==="tasks"){renderTasks();}
+  else if(S.view==="defects"){renderDefects();}
+  else if(S.view==="rules"){renderRules();}
+  else if(S.view==="reports"){renderReports();}
+  else{renderShifts();}
+}
+
+function boot(){
+  renderLineTabs();
+  renderNav();
+  renderView();
+}
+
+/* ==================================================================
+   弹窗
+   ================================================================== */
+function openDlg(title,sub,body,foot,type,idx){
+  $("dlgTitle").textContent=title;
+  $("dlgSub").textContent=sub||"";
+  $("dlgBody").innerHTML=body;
+  $("dlgFoot").innerHTML=foot||"";
+  $("ov").className="ov on";
+  DLG.type=type||"";
+  DLG.idx=idx||0;
+}
+function closeDlg(){
+  $("ov").className="ov";
+  DLG.type="";DLG.idx=0;CURTASK=null;CURDEF=null;
+}
+
+function openReview(id){
+  var li=S.line,a=S.tasks[li],i,t=null;
+  for(i=0;i<a.length;i++){if(a[i].id===id){t=a[i];break;}}
+  if(!t){return;}
+  CURTASK=t;
+  var L=LINES[li];
+  var body=stageWrap(t.boxes,li,pad(120+t.id.slice(-3)*1,4),"AOI");
+  body+='<div class="kv">'
+    +'<div class="kvi"><div class="kk">批次号</div><div class="kv2">'+t.batch+'</div></div>'
+    +'<div class="kvi"><div class="kk">图号</div><div class="kv2">'+t.dwg+'</div></div>'
+    +'<div class="kvi"><div class="kk">检测工位</div><div class="kv2 sans">'+t.station+'</div></div>'
+    +'<div class="kvi"><div class="kk">系统判定</div><div class="kv2 sans">'+t.verdict+'</div></div>'
+    +'<div class="kvi"><div class="kk">置信度</div><div class="kv2">'+t.conf.toFixed(3)+'</div></div>'
+    +'<div class="kvi"><div class="kk">检测时间</div><div class="kv2">'+nm(new Date(t.ts))+'</div></div>'
+    +'<div class="kvi"><div class="kk">检验员</div><div class="kv2 sans">'+t.operator+'</div></div>'
+    +'<div class="kvi"><div class="kk">产线</div><div class="kv2">'+L.code+'</div></div>'
+    +'</div>';
+  body+='<div class="note">复核人 <b>何丽</b>（检验组长）　当前规则版本 V'+S.rules[li].ver
+    +'　置信度下限 '+S.rules[li].conf.toFixed(3)+'　判定公差 ±'+S.rules[li].tol.toFixed(3)+' mm<br>'
+    +'判定为合格即放行入下一工序；返检进入返修回流；报废转入隔离区并计入缺陷台账。</div>';
+  var foot='<button class="btn ok" data-act="judge" data-v="合格">合格</button>'
+    +'<button class="btn warn" data-act="judge" data-v="返检">返检</button>'
+    +'<button class="btn bad" data-act="judge" data-v="报废">报废</button>'
+    +'<span class="dfs">判定提交后弹窗自动关闭</span>'
+    +'<button class="btn ghost" data-act="dlgclose" style="margin-left:8px">取消</button>';
+  openDlg("复核 · "+t.batch,"CAM-0"+(li+1)+" 取景画面",body,foot,"review",0);
+}
+
+function openDefect(did){
+  var li=S.line,a=S.defects[li],i,d=null;
+  for(i=0;i<a.length;i++){if(a[i].id===did){d=a[i];break;}}
+  if(!d){return;}
+  CURDEF=d;
+  var L=LINES[li];
+  var body=stageWrap([d.box],li,pad(120+i*1,4),"DEFECT");
+  body+='<div class="kv">'
+    +'<div class="kvi"><div class="kk">缺陷号</div><div class="kv2">'+d.id+'</div></div>'
+    +'<div class="kvi"><div class="kk">批次号</div><div class="kv2">'+d.batch+'</div></div>'
+    +'<div class="kvi"><div class="kk">缺陷类别</div><div class="kv2 sans">'+d.cat+'</div></div>'
+    +'<div class="kvi"><div class="kk">位置区域</div><div class="kv2 sans">'+d.pos+'</div></div>'
+    +'<div class="kvi"><div class="kk">像素坐标</div><div class="kv2">'+d.coords+'</div></div>'
+    +'<div class="kvi"><div class="kk">置信度</div><div class="kv2">'+d.conf.toFixed(3)+'</div></div>'
+    +'<div class="kvi"><div class="kk">处置</div><div class="kv2 sans">'+d.act+'</div></div>'
+    +'<div class="kvi"><div class="kk">记录时间</div><div class="kv2">'+nm(new Date(d.ts))+'</div></div>'
+    +'</div>';
+  body+='<div class="note">该缺陷由 <b>成均AI</b> 视觉引擎在 '+L.name+' 工位检出，'
+    +'图号 '+d.dwg+'，检出置信度 '+d.conf.toFixed(3)+'。'
+    +'返检条目随返修单回流，报废条目需由检验组长签字确认后入隔离区。</div>';
+  var foot='<button class="btn ok" data-act="def-act" data-v="已复判合格">标记复判合格</button>'
+    +'<button class="btn warn" data-act="def-act" data-v="回流返检">推送返修单</button>'
+    +'<span class="dfs">处置变更立即写入台账</span>'
+    +'<button class="btn ghost" data-act="dlgclose" style="margin-left:8px">关闭</button>';
+  openDlg("缺陷详情 · "+d.id,d.pos,body,foot,"defect",0);
+}
+
+function openShift(idx){
+  var li=S.line,s=S.staff[li][idx];
+  var body='<div class="kv">'
+    +'<div class="kvi"><div class="kk">姓名</div><div class="kv2 sans">'+s.n+'</div></div>'
+    +'<div class="kvi"><div class="kk">工号</div><div class="kv2">'+s.e+'</div></div>'
+    +'<div class="kvi"><div class="kk">岗位</div><div class="kv2 sans">'+s.r+'</div></div>'
+    +'<div class="kvi"><div class="kk">班组</div><div class="kv2 sans">'+s.team+'</div></div>'
+    +'<div class="kvi"><div class="kk">今日班次</div><div class="kv2 sans">'+s.today+'</div></div>'
+    +'<div class="kvi"><div class="kk">明日班次</div><div class="kv2 sans">'+s.tomorrow+'</div></div>'
+    +'</div>';
+  body+='<div class="formgrid" style="padding:0;margin-top:13px">'
+    +'<div class="field"><label>目标班次</label><select id="sh-sel">'
+    +SHIFTS.map(function(x){
+      return '<option value="'+x+'"'+(x===s.tomorrow?" selected":"")+'>'+x+'</option>';
+    }).join("")
+    +'</select><div class="hint">选中后今日班次立即变更</div></div>'
+    +'<div class="field"><label>调班原因</label>'
+    +'<input type="text" id="sh-why" value="产线换型临时调整"><div class="hint">写入排班变更记录</div></div>'
+    +'<div class="field"><label>生效日期</label>'
+    +'<input type="text" id="sh-date" value="今日 当班"><div class="hint">当日生效需组长确认</div></div>'
+    +'</div>';
+  var foot='<button class="btn ghost" data-act="dlgclose">取消</button>'
+    +'<span class="dfs">确认人 何丽（检验组长）</span>'
+    +'<button class="btn pri" data-act="shift-ok" data-i="'+idx+'">确认调班</button>';
+  openDlg("调班 · "+s.n,s.e+" · "+s.team,body,foot,"shift",idx);
+}
+
+/* ==================================================================
+   交互处理
+   ================================================================== */
+function switchLine(li){
+  if(li===S.line){return;}
+  S.line=li;
+  S.filter={kw:"",verdict:"",station:""};
+  S.dfilter={cat:"",range:"3"};
+  S.page={tasks:1,defects:1};
+  S.archOpen=false;
+  paintCounts();
+  renderView();
+  toast("已切换至 "+LINES[li].code+" "+LINES[li].name);
+}
+
+function switchView(v){
+  if(v===S.view){return;}
+  S.view=v;
+  renderNav();
+  renderView();
+  $("content").scrollTop=0;
+}
+
+function handleAct(act,ds){
+  if(act==="tpage"||act==="dpage"){
+    var p=parseInt(ds.p,10);
+    if(isNaN(p)){return;}
+    if(act==="tpage"){S.page.tasks=p;fillTasks();}
+    else{S.page.defects=p;fillDefects();}
+    return;
+  }
+  if(act==="arch"){S.archOpen=!S.archOpen;renderTasks();return;}
+  if(act==="freset"){
+    S.filter={kw:"",verdict:"",station:""};S.page.tasks=1;renderTasks();
+    toast("筛选条件已重置");return;
+  }
+  if(act==="dreset"){
+    S.dfilter={cat:"",range:"3"};S.page.defects=1;renderDefects();
+    toast("筛选条件已重置");return;
+  }
+  if(act==="rulesave"){saveRules();return;}
+  if(act==="rulereset"){renderRules();toast("表单已还原为当前版本参数");return;}
+  if(act==="rep"){
+    var i=parseInt(ds.i,10),rep=S.reports[S.line][i];
+    if(!rep){return;}
+    if(ds.sub==="submit"){rep.status="待签发";toast("报告 "+rep.no+" 已提交签发");}
+    else if(ds.sub==="sign"){rep.status="已签发";rep.signer=DIRECTOR;toast("报告 "+rep.no+" 已签发 · 签发人 "+DIRECTOR);}
+    else if(ds.sub==="back"){rep.status="草稿";rep.signer="";toast("报告 "+rep.no+" 已退回起草","1");}
+    else if(ds.sub==="undo"){rep.status="待签发";rep.signer="";toast("报告 "+rep.no+" 已撤回至待签发");}
+    renderReports();paintCounts();return;
+  }
+  if(act==="shift"){
+    openShift(parseInt(ds.i,10));return;
+  }
+  if(act==="shift-ok"){
+    var k=parseInt(ds.i,10),p=S.staff[S.line][k];
+    var sel=$("sh-sel"),why=$("sh-why");
+    var to=sel?sel.value:"";
+    var reason=why?why.value:"临时调整";
+    if(!to){return;}
+    if(to===p.today){
+      toast("目标班次与今日班次相同，未发生变更","1");
+      return;
+    }
+    var from=p.today;
+    p.today=to;
+    S.shiftLog[S.line].unshift({
+      t:nm(new Date()),u:"何丽",
+      txt:p.n+" "+from+" → "+to+"，"+reason
+    });
+    closeDlg();renderShifts();paintCounts();
+    toast(p.n+" 班次已由 "+from+" 调整为 "+to);
+    return;
+  }
+  if(act==="judge"){
+    if(!CURTASK){return;}
+    var t=CURTASK,v=ds.v,li=S.line;
+    t.verdict=v;
+    if(v!=="合格"){
+      var bx=t.boxes[0]||{c:t.cat,x:0.4,y:0.4,w:0.2,h:0.2};
+      S.defects[li].unshift({
+        id:"DF-"+LINES[li].code.slice(3)+"-"+pad(S.defects[li].length+1,3),
+        batch:t.batch,dwg:t.dwg,cat:t.cat==="—"?LINES[li].dc[0]:t.cat,
+        pos:"区域"+"ABCD"[(t.ts%4)],conf:t.conf,
+        act:v==="报废"?"隔离报废":"回流返检",
+        ts:t.ts,operator:t.operator,
+        box:{c:"缺陷区",ok:false,x:bx.x,y:bx.y,w:bx.w,h:bx.h},
+        coords:"X"+Math.round(360+bx.x*980)+" Y"+Math.round(180+bx.y*720)
+      });
+    }
+    closeDlg();
+    if(S.view==="tasks"){fillTasks();}
+    paintCounts();
+    toast("批次 "+t.batch+" 已判定为"+v+"，状态已流转");
+    return;
+  }
+  if(act==="def-act"){
+    var df=CURDEF;
+    if(!df){return;}
+    df.act=ds.v;
+    closeDlg();fillDefects();
+    toast("缺陷 "+df.id+" 处置已更新为"+ds.v);
+    return;
+  }
+  if(act==="dlgclose"){closeDlg();return;}
+}
+
+/* ==================================================================
+   事件绑定
+   ================================================================== */
+$("linetabs").addEventListener("click",function(e){
+  var b=e.target.closest("[data-line]");
+  if(!b){return;}
+  switchLine(parseInt(b.getAttribute("data-line"),10));
+});
+
+$("sidenav").addEventListener("click",function(e){
+  var b=e.target.closest("[data-view]");
+  if(!b){return;}
+  switchView(b.getAttribute("data-view"));
+});
+
+var CONTENT=$("content");
+
+CONTENT.addEventListener("click",function(e){
+  var act=e.target.closest("[data-act]");
+  if(act){
+    e.preventDefault();
+    handleAct(act.getAttribute("data-act"),act.dataset);
+    return;
+  }
+  var tr=e.target.closest("tr[data-id]");
+  if(tr){openReview(tr.getAttribute("data-id"));return;}
+  var td=e.target.closest("tr[data-did]");
+  if(td){openDefect(td.getAttribute("data-did"));return;}
+});
+
+CONTENT.addEventListener("input",function(e){
+  var t=e.target;
+  if(t.id==="f-kw"){
+    S.filter.kw=t.value;
+    S.page.tasks=1;
+    fillTasks();
+  }
+});
+
+CONTENT.addEventListener("change",function(e){
+  var t=e.target;
+  if(t.id==="f-verdict"){S.filter.verdict=t.value;S.page.tasks=1;fillTasks();}
+  else if(t.id==="f-station"){S.filter.station=t.value;S.page.tasks=1;fillTasks();}
+  else if(t.id==="d-cat"){S.dfilter.cat=t.value;S.page.defects=1;fillDefects();}
+  else if(t.id==="d-range"){S.dfilter.range=t.value;S.page.defects=1;fillDefects();}
+});
+
+$("dlgFoot").addEventListener("click",function(e){
+  var b=e.target.closest("[data-act]");
+  if(!b){return;}
+  e.preventDefault();
+  handleAct(b.getAttribute("data-act"),b.dataset);
+});
+
+$("dlgX").addEventListener("click",closeDlg);
+$("ov").addEventListener("click",function(e){
+  if(e.target===$("ov")){closeDlg();}
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){closeDlg();}
+});
+
+/* ==================================================================
+   时钟
+   ================================================================== */
+function tickClock(){
+  var d=new Date();
+  var w=["日","一","二","三","四","五","六"][d.getDay()];
+  $("clock").innerHTML=pad(d.getMonth()+1)+"-"+pad(d.getDate())
+    +" 周"+w+" <b>"+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())+"</b>";
+}
+
+/* ==================================================================
+   定时进入新检测记录
+   ================================================================== */
+function pushRecord(){
+  var li=S.line,L=LINES[li];
+  var r=Math.random(),v,cf,cat=null;
+  if(r<0.74){v="合格";cf=0.950+Math.random()*0.048;}
+  else if(r<0.92){v="待复核";cf=0.802+Math.random()*0.139;cat=L.dc[Math.floor(Math.random()*L.dc.length)];}
+  else{v="返检";cf=0.741+Math.random()*0.187;cat=L.dc[Math.floor(Math.random()*L.dc.length)];}
+  S.seed+=1;
+  var now=new Date();
+  var boxes=[];
+  var mk=function(name,ok){
+    return {c:name,ok:ok,x:0.2+Math.random()*0.38,y:0.22+Math.random()*0.38,
+      w:0.14+Math.random()*0.12,h:0.12+Math.random()*0.12};
+  };
+  boxes.push(cat?mk(cat,false):mk("通过",true));
+  var t={
+    id:L.id+"-N"+pad(S.seed,3),
+    batch:"MR-"+L.code.slice(3)+"-"+pad(now.getMonth()+1)+pad(now.getDate())+"-"+pad(1+Math.floor(Math.random()*899),3),
+    dwg:L.dwg[Math.floor(Math.random()*3)],
+    verdict:v,conf:cf,
+    station:L.st[Math.floor(Math.random()*L.st.length)],
+    operator:STAFF[Math.floor(Math.random()*STAFF.length)].n,
+    ts:now.getTime(),boxes:boxes,cat:cat||"—"
+  };
+  S.tasks[li].unshift(t);
+  if(S.view==="tasks"&&S.page.tasks===1){
+    var focusEl=document.activeElement;
+    var keepId=focusEl&&focusEl.id;
+    fillTasks();
+    if(keepId&&keepId==="f-kw"){
+      var el=$(keepId);
+      if(el){el.focus();}
+    }
+  }
+  paintCounts();
+}
+
+/* ==================================================================
+   启动
+   ================================================================== */
+buildData();
+buildRules();
+buildReports();
+buildStaff();
+boot();
+tickClock();
+setInterval(tickClock,1000);
+setInterval(pushRecord,9000);
+setTimeout(function(){pushRecord();},4200);
+
+})();
+</script>
+</body>
+</html>

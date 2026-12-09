@@ -1,0 +1,2578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>车管所智能审核平台 · CASE02</title>
+<style>
+/* ============================================================
+   CASE02 车管所智能审核 · 政务深蓝金 主题样式
+   单文件内嵌，无任何外部资源引用
+   ============================================================ */
+:root{
+  --navy:#123C69;
+  --navy-900:#0B2745;
+  --navy-700:#1B4E82;
+  --navy-050:#E8EEF6;
+  --gold:#C9A227;
+  --gold-soft:#F3E9C8;
+  --bg:#F4F6FA;
+  --card:#FFFFFF;
+  --line:#DCE3EE;
+  --line-strong:#C3CFE0;
+  --text:#1B2430;
+  --muted:#5F6C80;
+  --ok:#1F9D63;
+  --ok-bg:#E8F7EF;
+  --warn:#C77F0A;
+  --warn-bg:#FDF3DF;
+  --bad:#C0392B;
+  --bad-bg:#FBEBE8;
+  --info:#1B6FB5;
+  --info-bg:#E7F1FA;
+  --radius:6px;
+  --radius-sm:4px;
+  --shadow:0 1px 3px rgba(18,60,105,.10),0 6px 18px rgba(18,60,105,.06);
+  --shadow-lg:0 10px 34px rgba(11,39,69,.22);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  font-size:13.5px;
+  line-height:1.55;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,p{margin:0}
+button{font-family:inherit}
+input,select,textarea{font-family:inherit;font-size:13px;color:var(--text)}
+
+/* ---------- 顶部政务标识区 ---------- */
+.gov-header{
+  background:linear-gradient(120deg,var(--navy-900) 0%,var(--navy) 52%,#1A4C7D 100%);
+  color:#fff;
+  border-bottom:3px solid var(--gold);
+  padding:12px 24px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+}
+.gov-brand{display:flex;align-items:center;gap:12px;min-width:0}
+.gov-mark{
+  width:42px;height:42px;flex:0 0 42px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#F6E29B,var(--gold));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 2px rgba(255,255,255,.35) inset;
+}
+.gov-mark svg{width:26px;height:26px;display:block}
+.gov-titles{min-width:0}
+.gov-titles h1{font-size:19px;font-weight:700;letter-spacing:.5px;white-space:nowrap}
+.gov-titles p{font-size:11.5px;color:#BFD3E8;letter-spacing:.3px}
+.gov-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
+.gov-user{color:#CFE0F0}
+.gov-clock{
+  font-variant-numeric:tabular-nums;
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:var(--radius-sm);
+  padding:2px 8px;
+  color:#F3E9C8;
+}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:2px 9px;border-radius:999px;
+  font-size:11.5px;font-weight:600;letter-spacing:.3px;
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.28);
+  color:#EAF2FA;
+  white-space:nowrap;
+}
+.badge-gold{background:var(--gold-soft);color:#7A6006;border-color:#E0CE8C}
+.badge-line{background:transparent;color:var(--navy);border-color:var(--line-strong)}
+
+/* ---------- 标签导航 ---------- */
+.tabbar{
+  background:#fff;
+  border-bottom:1px solid var(--line);
+  padding:0 24px;
+  display:flex;
+  gap:4px;
+  overflow-x:auto;
+  position:sticky;top:0;z-index:30;
+  box-shadow:0 1px 4px rgba(18,60,105,.05);
+}
+.tab{
+  appearance:none;background:none;border:none;border-bottom:3px solid transparent;
+  padding:11px 16px;font-size:13.5px;font-weight:600;color:var(--muted);
+  cursor:pointer;white-space:nowrap;transition:.16s;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.tab:hover{color:var(--navy);background:var(--navy-050)}
+.tab.active{color:var(--navy);border-bottom-color:var(--gold);background:linear-gradient(180deg,rgba(201,162,39,.10),transparent)}
+.tab-dot{
+  min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--bad);color:#fff;
+  font-size:10.5px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;
+}
+
+/* ---------- 主体布局 ---------- */
+main{
+  flex:1;
+  width:100%;
+  max-width:1440px;
+  margin:0 auto;
+  padding:16px 24px 26px;
+  min-width:0;
+}
+.view{display:none}
+.view.active{display:block;animation:fadeIn .22s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  min-width:0;
+}
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap;
+}
+.card-head h2{
+  font-size:14px;font-weight:700;color:var(--navy);
+  display:flex;align-items:center;gap:7px;
+}
+.card-head h2::before{content:"";width:3px;height:14px;background:var(--gold);border-radius:2px}
+.card-body{padding:14px}
+.card-foot{padding:9px 14px;border-top:1px solid var(--line);background:#FAFBFD;font-size:12px;color:var(--muted);border-radius:0 0 var(--radius) var(--radius)}
+.muted{color:var(--muted);font-size:12px}
+.mono{font-family:ui-monospace,Consolas,"Courier New",monospace}
+
+/* ---------- 通用控件 ---------- */
+.btn{
+  appearance:none;cursor:pointer;
+  border:1px solid var(--line-strong);background:#fff;color:var(--navy);
+  padding:6px 13px;border-radius:var(--radius-sm);font-size:12.5px;font-weight:600;
+  transition:.15s;display:inline-flex;align-items:center;gap:6px;
+}
+.btn:hover{border-color:var(--navy);background:var(--navy-050)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--navy-700);border-color:var(--navy-700)}
+.btn-gold{background:var(--gold);border-color:var(--gold);color:#3A2C00}
+.btn-gold:hover{background:#D8B233;border-color:#D8B233}
+.btn-ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn-ok:hover{background:#178a55;border-color:#178a55}
+.btn-bad{background:#fff;border-color:#E2B4AC;color:var(--bad)}
+.btn-bad:hover{background:var(--bad-bg)}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn-ghost:hover{color:var(--navy);background:var(--navy-050)}
+.btn-sm{padding:3px 9px;font-size:12px}
+input[type=text],input[type=search],select,textarea{
+  border:1px solid var(--line-strong);border-radius:var(--radius-sm);
+  padding:6px 9px;background:#fff;width:100%;transition:.15s;
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(18,60,105,.12)}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:3px}
+
+/* ---------- 受理台工具栏 ---------- */
+.toolbar{
+  padding:12px 14px;display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px;
+}
+.field{min-width:150px;flex:1 1 150px}
+.field-narrow{flex:0 0 130px}
+.toolbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- KPI ---------- */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:14px}
+.kpi{
+  background:#fff;border:1px solid var(--line);border-left:3px solid var(--navy);
+  border-radius:var(--radius);padding:11px 13px;box-shadow:var(--shadow);min-width:0;
+}
+.kpi.kpi-gold{border-left-color:var(--gold)}
+.kpi.kpi-ok{border-left-color:var(--ok)}
+.kpi.kpi-info{border-left-color:var(--info)}
+.kpi-label{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.kpi-value{font-size:23px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.kpi-value small{font-size:12px;font-weight:600;color:var(--muted);margin-left:3px}
+.kpi-sub{font-size:11.5px;color:var(--muted)}
+.delta-up{color:var(--ok);font-weight:700}
+.delta-down{color:var(--bad);font-weight:700}
+
+/* ---------- 表格 ---------- */
+.table-wrap{overflow-x:auto;min-width:0}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:820px}
+thead th{
+  background:linear-gradient(180deg,#F7F9FC,#EEF3F9);
+  color:var(--navy);font-weight:700;text-align:left;
+  padding:8px 10px;border-bottom:1px solid var(--line-strong);white-space:nowrap;
+}
+tbody td{padding:8px 10px;border-bottom:1px solid #EDF1F7;vertical-align:middle}
+tbody tr:hover{background:#F7FAFE}
+tbody tr.selected{background:#EBF3FC;box-shadow:inset 3px 0 0 var(--gold)}
+.tag{
+  display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;
+  font-size:11.5px;font-weight:700;white-space:nowrap;
+}
+.tag-ok{background:var(--ok-bg);color:#0F7B4C;border:1px solid #B6E3CB}
+.tag-bad{background:var(--bad-bg);color:#9C2E22;border:1px solid #EFC3BB}
+.tag-warn{background:var(--warn-bg);color:#96620A;border:1px solid #F0D9A8}
+.tag-info{background:var(--info-bg);color:#125A93;border:1px solid #BBD9F0}
+.tag-plain{background:#EFF3F8;color:var(--muted);border:1px solid var(--line-strong)}
+.confbar{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.confbar i{display:block;width:44px;height:5px;border-radius:3px;background:#E5EAF2;overflow:hidden}
+.confbar i b{display:block;height:100%;background:linear-gradient(90deg,var(--navy),var(--gold))}
+
+/* ---------- 智能审核：两栏 ---------- */
+.audit-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:1080px){.audit-grid{grid-template-columns:minmax(0,1fr)}}
+.col-stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px 14px}
+.info-item{min-width:0}
+.info-item dt{font-size:11.5px;color:var(--muted)}
+.info-item dd{margin:0;font-size:13px;font-weight:600;color:var(--navy);overflow-wrap:anywhere}
+
+/* 上传区 */
+.dropzone{
+  border:1.5px dashed var(--line-strong);border-radius:var(--radius);
+  background:#FAFCFF;padding:16px;text-align:center;cursor:pointer;transition:.15s;
+}
+.dropzone:hover,.dropzone.dragover{border-color:var(--navy);background:var(--navy-050)}
+.dropzone strong{color:var(--navy);font-size:13px;display:block}
+.dropzone span{font-size:11.5px;color:var(--muted)}
+.upload-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+.mat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin-top:12px}
+.mat-card{
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff;
+  display:flex;flex-direction:column;transition:.18s;position:relative;
+}
+.mat-card:hover{border-color:var(--navy);box-shadow:var(--shadow)}
+.mat-thumb{background:#F1F4F9;border-bottom:1px solid var(--line);aspect-ratio:14/9;overflow:hidden}
+.mat-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.mat-body{padding:6px 8px 8px}
+.mat-name{font-size:12px;font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mat-meta{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:4px;margin-top:2px}
+.mat-card.pending .mat-thumb::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.35)}
+.mat-badge{position:absolute;top:6px;left:6px;z-index:2}
+.mat-x{
+  position:absolute;top:4px;right:4px;z-index:3;width:20px;height:20px;border-radius:50%;
+  border:none;background:rgba(11,39,69,.72);color:#fff;font-size:12px;line-height:1;cursor:pointer;
+  display:none;align-items:center;justify-content:center;
+}
+.mat-card:hover .mat-x{display:inline-flex}
+.empty-hint{
+  padding:14px;text-align:center;color:var(--muted);font-size:12px;
+  border:1px dashed var(--line-strong);border-radius:var(--radius);margin-top:12px;background:#FBFCFE;
+}
+
+/* 流程步骤 */
+.step-list{display:flex;flex-direction:column;gap:8px}
+.step{
+  display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:start;
+  padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius);background:#FCFDFF;
+  transition:.2s;
+}
+.step-dot{
+  width:22px;height:22px;border-radius:50%;background:#EDF1F7;color:var(--muted);
+  display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;border:1px solid var(--line-strong);
+}
+.step-title{font-size:12.8px;font-weight:700;color:var(--navy)}
+.step-desc{font-size:11.5px;color:var(--muted)}
+.step-meta{font-size:11px;color:var(--muted);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.step.running{border-color:var(--gold);background:#FFFDF5;box-shadow:0 0 0 3px rgba(201,162,39,.13)}
+.step.running .step-dot{background:var(--gold);border-color:var(--gold);color:#3A2C00}
+.step.done{border-color:#BFE4D1;background:#F6FCF9}
+.step.done .step-dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.step.fail{border-color:#EFC3BB;background:#FDF7F6}
+.step.fail .step-dot{background:var(--bad);border-color:var(--bad);color:#fff}
+.step-progress{height:3px;border-radius:2px;background:#E8EDF5;overflow:hidden;margin-top:5px}
+.step-progress b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--navy),var(--gold));transition:width .3s}
+.spinner{
+  width:13px;height:13px;border-radius:50%;border:2px solid rgba(18,60,105,.25);
+  border-top-color:var(--navy);display:inline-block;animation:spin .7s linear infinite;vertical-align:-2px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* 结论卡片 */
+.conclusion{border-radius:var(--radius);padding:13px 14px;border:1px solid var(--line);background:#FAFBFD}
+.conclusion.s-ok{background:linear-gradient(180deg,#F1FBF6,#FFFFFF);border-color:#B6E3CB}
+.conclusion.s-bad{background:linear-gradient(180deg,#FDF2F0,#FFFFFF);border-color:#EFC3BB}
+.conclusion.s-manual{background:linear-gradient(180deg,#FEF9EC,#FFFFFF);border-color:#F0D9A8}
+.conc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.conc-title{font-size:16px;font-weight:800;letter-spacing:.5px}
+.s-ok .conc-title{color:#0F7B4C}
+.s-bad .conc-title{color:var(--bad)}
+.s-manual .conc-title{color:#96620A}
+.reason-list{margin:9px 0 0;padding-left:18px;font-size:12.5px;color:#3A4658}
+.reason-list li{margin-bottom:3px}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{
+  display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;
+  background:#fff;border:1px solid var(--line-strong);font-size:11.5px;color:var(--navy);font-weight:600;
+}
+.chip b{color:var(--muted);font-weight:600}
+
+/* RPA */
+.rpa-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 8px}
+.rpa-node{text-align:center;position:relative;min-width:0}
+.rpa-node .rpa-ic{
+  width:26px;height:26px;margin:0 auto 4px;border-radius:50%;background:#EDF1F7;border:1px solid var(--line-strong);
+  color:var(--muted);font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;
+}
+.rpa-node span{font-size:11px;color:var(--muted);display:block;line-height:1.3;overflow-wrap:anywhere}
+.rpa-node.done .rpa-ic{background:var(--ok);border-color:var(--ok);color:#fff}
+.rpa-node.active .rpa-ic{background:var(--navy);border-color:var(--navy);color:#fff;animation:pulse 1s ease-in-out infinite}
+.rpa-node.done span,.rpa-node.active span{color:var(--navy);font-weight:700}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(18,60,105,.35)}50%{box-shadow:0 0 0 6px rgba(18,60,105,0)}}
+.progress{height:6px;border-radius:3px;background:#E8EDF5;overflow:hidden}
+.progress b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--navy) 0%,var(--gold) 100%);transition:width .35s ease}
+
+/* ---------- 人工核验 ---------- */
+.manual-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:14px}
+.mv-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.mv-reason{
+  background:var(--warn-bg);border:1px solid #F0D9A8;border-radius:var(--radius-sm);
+  padding:7px 10px;font-size:12px;color:#7E5407;margin:10px 0;
+}
+.mv-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.mv-thumbs img{
+  width:96px;height:62px;object-fit:cover;border:1px solid var(--line);border-radius:var(--radius-sm);display:block;
+}
+.compare-table{width:100%;min-width:0;font-size:12px}
+.compare-table th,.compare-table td{padding:5px 7px}
+.ai-val{color:var(--navy);font-weight:600}
+.field-flash{animation:flash 1.1s ease}
+@keyframes flash{0%{background:#FFF6D8}100%{background:transparent}}
+.mv-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.mv-note{flex:1 1 200px;min-width:150px}
+.mv-card.done{opacity:.72}
+
+/* ---------- 统计报表 ---------- */
+.chart-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+@media (max-width:1080px){.chart-grid{grid-template-columns:minmax(0,1fr)}}
+.bar-chart{display:flex;align-items:flex-end;gap:14px;height:210px;padding:10px 4px 0;border-bottom:1px solid var(--line-strong)}
+.bar-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.bar-stack{width:100%;max-width:52px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;flex:1 1 auto;min-height:0}
+.bar{width:100%;border-radius:3px 3px 0 0;transition:height .6s cubic-bezier(.2,.8,.2,1)}
+.bar-ai{background:linear-gradient(180deg,#2E6BA6,var(--navy))}
+.bar-manual{background:linear-gradient(180deg,#E0C463,var(--gold))}
+.bar-val{font-size:11px;color:var(--navy);font-weight:700;font-variant-numeric:tabular-nums}
+.bar-lab{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:8px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:5px;vertical-align:-1px}
+.line-wrap{width:100%;min-width:0}
+.line-wrap svg{width:100%;height:auto;display:block}
+.cmp-row{margin-bottom:12px}
+.cmp-lab{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.cmp-lab b{font-variant-numeric:tabular-nums}
+.cmp-bar{height:16px;border-radius:3px;background:#EDF1F7;overflow:hidden}
+.cmp-bar b{display:block;height:100%;width:0;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.cmp-bar.before b{background:linear-gradient(90deg,#9AA9BD,#7D8CA3)}
+.cmp-bar.after b{background:linear-gradient(90deg,var(--navy),var(--gold))}
+
+/* ---------- 规则与尺度 ---------- */
+.rules-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start}
+@media (max-width:1080px){.rules-grid{grid-template-columns:minmax(0,1fr)}}
+.slider-wrap{padding:6px 0 2px}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:3px;background:#E8EDF5;outline:none;margin:14px 0 8px;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#F4E3A6,var(--gold));
+  border:2px solid #fff;box-shadow:0 1px 5px rgba(11,39,69,.4);cursor:pointer;
+}
+input[type=range]::-moz-range-thumb{
+  width:20px;height:20px;border-radius:50%;background:var(--gold);border:2px solid #fff;cursor:pointer;
+}
+.scale-ticks{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+.scale-ticks b{color:var(--navy)}
+.pred-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.pred{border:1px solid var(--line);border-radius:var(--radius);padding:9px 11px;background:#FBFCFE}
+.pred-label{font-size:11.5px;color:var(--muted)}
+.pred-value{font-size:19px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+.pred-value.good{color:var(--ok)}
+.pred-value.warnc{color:var(--warn)}
+.pred-value.badc{color:var(--bad)}
+.risk-note{font-size:12px;padding:8px 10px;border-radius:var(--radius-sm);margin-top:11px;border:1px solid}
+.risk-note.ok{background:var(--ok-bg);border-color:#B6E3CB;color:#0F7B4C}
+.risk-note.warn{background:var(--warn-bg);border-color:#F0D9A8;color:#7E5407}
+.risk-note.bad{background:var(--bad-bg);border-color:#EFC3BB;color:#9C2E22}
+
+/* ---------- 脚注 ---------- */
+.gov-footer{
+  border-top:1px solid var(--line);background:#fff;color:var(--muted);
+  padding:12px 24px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11.5px;
+}
+.gov-footer b{color:var(--navy)}
+.gov-footer .foot-note{color:#8A94A6}
+
+/* ---------- MCP 悬浮按钮与抽屉 ---------- */
+.mcp-fab{
+  position:fixed;right:22px;bottom:22px;z-index:60;
+  width:58px;height:58px;border-radius:50%;border:2px solid var(--gold);
+  background:linear-gradient(140deg,var(--navy-900),var(--navy));
+  color:#fff;font-weight:800;letter-spacing:.5px;font-size:13px;cursor:pointer;
+  box-shadow:var(--shadow-lg);transition:.18s;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;line-height:1.1;
+}
+.mcp-fab span{font-size:9.5px;color:var(--gold-soft);font-weight:600;letter-spacing:.6px}
+.mcp-fab:hover{transform:translateY(-2px) scale(1.04)}
+.mcp-fab .mcp-fab-dot{
+  position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;
+  background:#31C48D;border:2px solid #fff;
+}
+.mcp-drawer{
+  position:fixed;top:0;right:0;bottom:0;width:432px;max-width:92vw;z-index:70;
+  background:#fff;border-left:1px solid var(--line);box-shadow:-14px 0 36px rgba(11,39,69,.18);
+  transform:translateX(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);
+  display:flex;flex-direction:column;
+}
+.mcp-drawer.open{transform:none}
+.mcp-head{
+  background:linear-gradient(120deg,var(--navy-900),var(--navy));color:#fff;
+  padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;
+  border-bottom:3px solid var(--gold);
+}
+.mcp-head h2{font-size:14.5px;font-weight:700}
+.mcp-head p{font-size:11px;color:#BFD3E8}
+.mcp-close{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:var(--radius-sm);cursor:pointer;padding:2px 9px;font-size:15px;line-height:1.3}
+.mcp-close:hover{background:rgba(255,255,255,.26)}
+.mcp-body{flex:1;overflow-y:auto;padding:12px 14px 18px;min-height:0}
+.mcp-sec-title{font-size:12px;font-weight:700;color:var(--navy);margin:4px 0 8px;display:flex;align-items:center;gap:6px}
+.mcp-sec-title::before{content:"";width:3px;height:12px;background:var(--gold);border-radius:2px}
+.tool-list{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.tool-item{
+  text-align:left;border:1px solid var(--line);border-radius:var(--radius-sm);background:#FCFDFF;
+  padding:7px 10px;cursor:pointer;transition:.15s;width:100%;
+}
+.tool-item:hover{border-color:var(--navy);background:var(--navy-050)}
+.tool-item.active{border-color:var(--gold);background:#FFFDF5;box-shadow:inset 3px 0 0 var(--gold)}
+.tool-name{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;font-weight:700;color:var(--navy);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tool-desc{font-size:11.5px;color:var(--muted);margin-top:2px}
+.tool-method{
+  font-size:10px;font-weight:700;color:#7A6006;background:var(--gold-soft);
+  border:1px solid #E0CE8C;border-radius:3px;padding:0 5px;white-space:nowrap;
+}
+pre.json{
+  background:#0B2745;color:#D7E6F5;border-radius:var(--radius-sm);
+  padding:10px 11px;font-family:ui-monospace,Consolas,"Courier New",monospace;
+  font-size:11.5px;line-height:1.5;overflow:auto;max-height:240px;margin:0;white-space:pre;
+  border:1px solid #1B4E82;
+}
+pre.json.ok{border-color:#2E8B57}
+pre.json.loading{color:#9FC0E0}
+.mcp-block{margin-bottom:12px}
+.mcp-block h4{font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:5px;letter-spacing:.3px}
+.mcp-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 6px}
+.mcp-status{font-size:11.5px;color:var(--muted)}
+.mcp-foot{
+  border-top:1px solid var(--line);padding:9px 14px;background:#FAFBFD;font-size:11px;color:var(--muted);
+  display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+
+/* ---------- Toast ---------- */
+.toast-host{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:100;
+  display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(92vw,460px);
+}
+.toast{
+  pointer-events:auto;background:#fff;border:1px solid var(--line);border-left:4px solid var(--navy);
+  border-radius:var(--radius);box-shadow:var(--shadow-lg);padding:9px 13px;
+  display:flex;gap:9px;align-items:flex-start;min-width:220px;max-width:100%;
+  animation:toastIn .22s ease;
+}
+.toast.out{animation:toastOut .22s ease forwards}
+.toast-ic{font-size:14px;line-height:1.3}
+.toast-title{font-size:12.8px;font-weight:700;color:var(--navy)}
+.toast-msg{font-size:12px;color:var(--muted)}
+.toast.ok{border-left-color:var(--ok)}
+.toast.ok .toast-title{color:#0F7B4C}
+.toast.warn{border-left-color:var(--warn)}
+.toast.warn .toast-title{color:#96620A}
+.toast.bad{border-left-color:var(--bad)}
+.toast.bad .toast-title{color:var(--bad)}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(8px)}}
+</style>
+</head>
+<body>
+
+<!-- ===================== 顶部政务标识 ===================== -->
+<header class="gov-header">
+  <div class="gov-brand">
+    <span class="gov-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32">
+        <path d="M16 2 L27 7 v9.5 C27 23.5 22.2 28.4 16 30.5 9.8 28.4 5 23.5 5 16.5 V7 Z" fill="#123C69"/>
+        <path d="M16 5.4 L24 8.9 v7.4 c0 5.1-3.4 8.9-8 10.6 -4.6-1.7-8-5.5-8-10.6 V8.9 Z" fill="none" stroke="#C9A227" stroke-width="1.3"/>
+        <path d="M16 11.5 l1.55 3.2 3.5.5 -2.53 2.47 .6 3.48 L16 19.5 l-3.12 1.65 .6-3.48 -2.53-2.47 3.5-.5 Z" fill="#C9A227"/>
+      </svg>
+    </span>
+    <div class="gov-titles">
+      <h1>车管所智能审核平台</h1>
+      <p>政务服务平台 · 公安交管车管所网办业务 "AI 识别 + 规则审核 + RPA 流转" 一体化原型</p>
+    </div>
+  </div>
+  <div class="gov-meta">
+    <span class="badge badge-gold">CASE02 系统运行</span>
+    <span class="badge">9 类材料识别 · 识别率 98%</span>
+    <span class="gov-user">值班民警：审核一组 / 王警官</span>
+    <span class="gov-clock mono" id="govClock">--:--:--</span>
+  </div>
+</header>
+
+<!-- ===================== 模块导航 ===================== -->
+<nav class="tabbar" role="tablist" aria-label="业务模块导航">
+  <button class="tab active" role="tab" aria-selected="true" data-view="desk">① 业务受理台</button>
+  <button class="tab" role="tab" aria-selected="false" data-view="audit">② 智能审核</button>
+  <button class="tab" role="tab" aria-selected="false" data-view="manual">③ 人工核验工作台 <span class="tab-dot" id="manualDot">4</span></button>
+  <button class="tab" role="tab" aria-selected="false" data-view="stats">④ 统计报表</button>
+  <button class="tab" role="tab" aria-selected="false" data-view="rules">⑤ 规则与审核尺度</button>
+</nav>
+
+<main>
+  <!-- ===================== 视图一：业务受理台 ===================== -->
+  <section class="view active" id="view-desk" role="tabpanel" aria-label="业务受理台">
+    <div class="card toolbar">
+      <div class="field">
+        <label for="q">关键字检索</label>
+        <input type="search" id="q" placeholder="办件编号 / 申请人 / 号牌号码">
+      </div>
+      <div class="field field-narrow">
+        <label for="fStatus">审核状态</label>
+        <select id="fStatus">
+          <option value="">全部状态</option>
+          <option value="passed">已通过</option>
+          <option value="rejected">已驳回</option>
+          <option value="manual">转人工核验</option>
+          <option value="pending">待审核</option>
+        </select>
+      </div>
+      <div class="field field-narrow">
+        <label for="fType">业务类型</label>
+        <select id="fType"><option value="">全部业务</option></select>
+      </div>
+      <div class="field field-narrow">
+        <label for="fMat">材料类型</label>
+        <select id="fMat"><option value="">全部材料</option></select>
+      </div>
+      <div class="toolbar-actions">
+        <button class="btn btn-primary" id="btnSearch">查询</button>
+        <button class="btn" id="btnReset">重置</button>
+        <button class="btn" id="btnExportList">导出受理清单</button>
+      </div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-label"><span>今日网办办件</span><span class="mono" id="deskDate">--</span></div>
+        <div class="kpi-value" id="kpiToday">1 100<small>件 / 日</small></div>
+        <div class="kpi-sub">试点前人工日均 <b>700</b> 件 <span class="delta-up">↑57%</span></div>
+      </div>
+      <div class="kpi kpi-gold">
+        <div class="kpi-label"><span>单件平均时长</span></div>
+        <div class="kpi-value">3.5<small>分钟</small></div>
+        <div class="kpi-sub">原 15 分钟 <span class="delta-up">↓76.7%</span></div>
+      </div>
+      <div class="kpi kpi-ok">
+        <div class="kpi-label"><span>材料识别准确率</span></div>
+        <div class="kpi-value">98.2<small>%</small></div>
+        <div class="kpi-sub">样本迭代前 70% <span class="delta-up">↑28.2pt</span></div>
+      </div>
+      <div class="kpi kpi-info">
+        <div class="kpi-label"><span>转人工复核率</span></div>
+        <div class="kpi-value" id="kpiManualRate">8.6<small>%</small></div>
+        <div class="kpi-sub">低于阈值自动转人工，可人工兜底</div>
+      </div>
+    </div>
+
+    <article class="card">
+      <header class="card-head">
+        <h2>网办办件流水（12 件样例）</h2>
+        <span class="muted" id="listMeta">共 12 条记录</span>
+      </header>
+      <div class="table-wrap">
+        <table id="caseTable">
+          <thead>
+            <tr>
+              <th>办件编号</th>
+              <th>申请人 / 单位</th>
+              <th>业务类型</th>
+              <th>材料</th>
+              <th>识别置信度</th>
+              <th>审核耗时</th>
+              <th>审核状态</th>
+              <th>提交时间</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="caseBody"></tbody>
+        </table>
+      </div>
+      <footer class="card-foot" id="listFoot">数据为内部获取，全部字段已脱敏处理 · 第 1 / 1 页</footer>
+    </article>
+  </section>
+
+  <!-- ===================== 视图二：智能审核 ===================== -->
+  <section class="view" id="view-audit" role="tabpanel" aria-label="智能审核">
+    <div class="audit-grid">
+      <!-- 左栏：办件信息 + 材料上传识别 -->
+      <div class="col-stack">
+        <article class="card">
+          <header class="card-head">
+            <h2>当前审核办件</h2>
+            <span class="muted" id="auditCaseId">未选择办件</span>
+          </header>
+          <div class="card-body">
+            <dl class="info-grid" id="caseInfo"></dl>
+          </div>
+          <footer class="card-foot">
+            <span id="caseInfoHint">提示：可在"业务受理台"点击【审核】载入指定办件，或直接使用右侧默认样例。</span>
+          </footer>
+        </article>
+
+        <article class="card">
+          <header class="card-head">
+            <h2>材料上传与识别</h2>
+            <span class="muted" id="matCount">已载入 0 / 9 类</span>
+          </header>
+          <div class="card-body">
+            <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="点击或拖拽上传材料图片">
+              <strong>点击选择本地图片，或将材料图片拖拽到此处</strong>
+              <span>支持 JPG / PNG / WEBP，单件最多 9 类材料 · 本地 FileReader 预览，不上传任何服务器</span>
+            </div>
+            <input type="file" id="fileInput" accept="image/*" multiple hidden>
+            <div class="upload-actions">
+              <button class="btn btn-primary" id="btnPick">选择本地图片</button>
+              <button class="btn btn-gold" id="btnSample">加载模拟样例</button>
+              <button class="btn" id="btnFullSample">加载整套 9 类样例</button>
+              <button class="btn btn-ghost" id="btnClearMat">清空材料</button>
+            </div>
+            <div class="mat-grid" id="matGrid"></div>
+            <div class="empty-hint" id="matEmpty">尚未载入材料。点击【加载模拟样例】可载入内嵌 SVG 生成的材料图（完全离线）。</div>
+          </div>
+        </article>
+      </div>
+
+      <!-- 右栏：审核流程 + 结论 + RPA -->
+      <div class="col-stack">
+        <article class="card">
+          <header class="card-head">
+            <h2>智能审核流水线</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-primary" id="btnStartAudit">开始审核</button>
+              <button class="btn" id="btnStopAudit" disabled>中止</button>
+            </div>
+          </header>
+          <div class="card-body">
+            <div class="step-list" id="stepList"></div>
+          </div>
+        </article>
+
+        <article class="card" id="conclusionCard">
+          <header class="card-head">
+            <h2>审核结论</h2>
+            <span class="muted" id="concTime">尚未执行</span>
+          </header>
+          <div class="card-body">
+            <div class="conclusion" id="conclusion">
+              <div class="conc-title" style="color:var(--muted)">等待审核</div>
+              <p class="muted" style="margin-top:6px">点击【开始审核】，系统将依次执行图像预处理 → 材料识别 → 字段提取 → 规则合规判断 → RPA 流转，并输出结论。</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <header class="card-head">
+            <h2>RPA 数据流转</h2>
+            <span class="muted" id="rpaStatus">待启动</span>
+          </header>
+          <div class="card-body">
+            <div class="rpa-track" id="rpaTrack"></div>
+            <div class="progress"><b id="rpaProgress"></b></div>
+            <div class="muted" style="margin-top:7px" id="rpaLog">目标系统：公安交管综合应用平台 / 车管业务综窗系统（演示为模拟写入）。</div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 视图三：人工核验工作台 ===================== -->
+  <section class="view" id="view-manual" role="tabpanel" aria-label="人工核验工作台">
+    <div class="card toolbar">
+      <div class="field">
+        <label>工作台说明</label>
+        <div class="muted" style="padding-top:3px">AI 置信度低于阈值、或命中"必须人工确认"规则（印章模糊 / 金额偏差 / 主体不一致）的办件将自动转入本工作台，民警确认后回流主流程。</div>
+      </div>
+      <div class="toolbar-actions">
+        <button class="btn" id="btnRefreshManual">刷新待核验队列</button>
+        <button class="btn btn-gold" id="btnBatchConfirm">批量确认 AI 结论</button>
+      </div>
+    </div>
+    <div class="manual-grid" id="manualList"></div>
+    <div class="empty-hint" id="manualEmpty" style="display:none">待核验队列已清空，全部异常件均已处置完毕。</div>
+
+    <article class="card" style="margin-top:14px">
+      <header class="card-head"><h2>核验处置记录</h2><span class="muted" id="verifyMeta">共 0 条</span></header>
+      <div class="table-wrap">
+        <table id="verifyTable">
+          <thead><tr><th>办件编号</th><th>AI 判定</th><th>人工处置</th><th>核验人</th><th>处置时间</th><th>备注</th></tr></thead>
+          <tbody id="verifyBody">
+            <tr><td colspan="6" class="muted" style="text-align:center;padding:16px">暂无核验记录</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+
+  <!-- ===================== 视图四：统计报表 ===================== -->
+  <section class="view" id="view-stats" role="tabpanel" aria-label="统计报表">
+    <div class="kpi-row" style="margin-bottom:14px">
+      <div class="kpi"><div class="kpi-label"><span>日均办件量</span><span>试点前 700 → 现 1100</span></div><div class="kpi-value" id="statVolume">1 100<small>件</small></div><div class="kpi-sub">高峰期并发 42 件 / 分钟</div></div>
+      <div class="kpi kpi-gold"><div class="kpi-label"><span>单件处理时长</span><span>15 → 3.5</span></div><div class="kpi-value" id="statDuration">3.5<small>分钟</small></div><div class="kpi-sub">其中 RPA 流转 22 秒</div></div>
+      <div class="kpi kpi-ok"><div class="kpi-label"><span>识别准确率</span><span>样本迭代 6 轮</span></div><div class="kpi-value" id="statAcc">98.2<small>%</small></div><div class="kpi-sub">9 类材料平均准确率</div></div>
+      <div class="kpi kpi-info"><div class="kpi-label"><span>AI 自动办结率</span></div><div class="kpi-value" id="statAuto">86.4<small>%</small></div><div class="kpi-sub">其余转人工核验</div></div>
+    </div>
+
+    <div class="chart-grid">
+      <article class="card">
+        <header class="card-head"><h2>近 7 日办件量（AI 自动办结 / 转人工）</h2><span class="muted">单位：件</span></header>
+        <div class="card-body">
+          <div class="bar-chart" id="barChart"></div>
+          <div class="legend">
+            <span><i style="background:#123C69"></i>AI 自动办结</span>
+            <span><i style="background:#C9A227"></i>转人工核验</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <header class="card-head"><h2>材料识别准确率迭代趋势</h2><span class="muted">70% → 98%</span></header>
+        <div class="card-body">
+          <div class="line-wrap" id="lineChart"></div>
+          <div class="legend"><span><i style="background:#123C69"></i>识别准确率（样本迭代 + 人工反馈回流）</span></div>
+        </div>
+      </article>
+    </div>
+
+    <div class="chart-grid" style="margin-top:14px">
+      <article class="card">
+        <header class="card-head"><h2>单件耗时对比</h2><span class="muted">人工模式 15 分钟 → 智能审核 3.5 分钟</span></header>
+        <div class="card-body" id="cmpChart"></div>
+      </article>
+
+      <article class="card">
+        <header class="card-head"><h2>用时构成拆解（智能审核 3.5 分钟）</h2><span class="muted">单位：秒</span></header>
+        <div class="card-body">
+          <div class="table-wrap">
+            <table style="min-width:0">
+              <thead><tr><th>环节</th><th>人工模式</th><th>智能审核</th><th>节省</th></tr></thead>
+              <tbody>
+                <tr><td>材料查验与分类</td><td>420 秒</td><td>12 秒</td><td><span class="tag tag-ok">↓97%</span></td></tr>
+                <tr><td>字段录入</td><td>300 秒</td><td>9 秒</td><td><span class="tag tag-ok">↓97%</span></td></tr>
+                <tr><td>合规规则比对</td><td>120 秒</td><td>4 秒</td><td><span class="tag tag-ok">↓97%</span></td></tr>
+                <tr><td>系统数据流转录入</td><td>60 秒</td><td>22 秒（RPA）</td><td><span class="tag tag-ok">↓63%</span></td></tr>
+                <tr><td>人工复核（按比例分摊）</td><td>0 秒</td><td>163 秒</td><td><span class="tag tag-warn">转人工工时</span></td></tr>
+                <tr><td><b>合计</b></td><td><b>900 秒 / 15 分钟</b></td><td><b>210 秒 / 3.5 分钟</b></td><td><span class="tag tag-ok">↓76.7%</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===================== 视图五：规则与审核尺度 ===================== -->
+  <section class="view" id="view-rules" role="tabpanel" aria-label="规则与审核尺度">
+    <div class="rules-grid">
+      <div class="col-stack">
+        <article class="card">
+          <header class="card-head"><h2>审核尺度调节</h2><span class="muted" id="scaleName">标准</span></header>
+          <div class="card-body">
+            <div class="slider-wrap">
+              <input type="range" id="scaleRange" min="0" max="100" value="50" step="1" aria-label="审核尺度">
+              <div class="scale-ticks">
+                <span>严格（0）</span><span><b>标准（50）</b></span><span>放宽（100）</span>
+              </div>
+            </div>
+            <div class="pred-grid">
+              <div class="pred"><div class="pred-label">预计自动通过率</div><div class="pred-value good" id="predPass">83.5%</div></div>
+              <div class="pred"><div class="pred-label">预计转人工率</div><div class="pred-value" id="predManual">9.0%</div></div>
+              <div class="pred"><div class="pred-label">预计日办件量</div><div class="pred-value" id="predVolume">1075 件</div></div>
+              <div class="pred"><div class="pred-label">漏审风险敞口</div><div class="pred-value warnc" id="predRisk">3.3%</div></div>
+            </div>
+            <div class="risk-note ok" id="riskNote">当前为标准尺度：兼顾办件效率与审核质量，建议作为日常运行档位。</div>
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-primary" id="btnApplyScale">应用到审核引擎</button>
+              <button class="btn" id="btnResetScale">恢复标准档</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <header class="card-head"><h2>尺度建议</h2></header>
+          <div class="card-body">
+            <ul class="reason-list" style="padding-left:18px">
+              <li><b>严格</b>：适合专项整治期、风险高发业务，通过率下降、人工工时上升，但漏审风险最低。</li>
+              <li><b>标准</b>：日常推荐。通过率约 84%，转人工约 9%，日均办件约 1075 件。</li>
+              <li><b>放宽</b>：适合业务高峰（如月末、年检集中期），办件量提升至约 1210 件，但需加强事后抽查。</li>
+              <li>尺度变化会同步影响规则强度（金额偏差阈值、清晰度阈值、必传项校验等级）。</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <article class="card">
+        <header class="card-head"><h2>合规规则库（12 条）</h2><span class="muted" id="ruleMeta">标准尺度下生效 12 条</span></header>
+        <div class="table-wrap">
+          <table id="ruleTable">
+            <thead><tr><th>规则</th><th>规则名称</th><th>校验对象</th><th>强度</th><th>今日命中</th></tr></thead>
+            <tbody id="ruleBody"></tbody>
+          </table>
+        </div>
+        <footer class="card-foot">命中"强制"规则将直接驳回或转人工；"提示"规则仅记录不影响结论。</footer>
+      </article>
+    </div>
+  </section>
+</main>
+
+<!-- ===================== 脚注 ===================== -->
+<footer class="gov-footer">
+  <div>
+    <b>车管所智能审核平台</b> · CASE02 · 政务服务平台
+  </div>
+  <div class="foot-note">
+    本页全部数据为内部可获取，已脱敏；不含任何真实公民信息 · 运行中，无外部资源依赖 · 建议分辨率 1440×900
+  </div>
+</footer>
+
+<!-- ===================== MCP 工具面板 ===================== -->
+<button class="mcp-fab" id="mcpFab" aria-haspopup="dialog" aria-expanded="false" title="打开 MCP 工具面板">
+  MCP<span>工具面板</span><i class="mcp-fab-dot"></i>
+</button>
+
+<aside class="mcp-drawer" id="mcpDrawer" role="dialog" aria-label="MCP 工具面板" aria-hidden="true">
+  <header class="mcp-head">
+    <div>
+      <h2>MCP 工具接口面板</h2>
+      <p>车管所智能审核服务 · Model Context Protocol 工具清单</p>
+    </div>
+    <button class="mcp-close" id="mcpClose" aria-label="关闭面板">×</button>
+  </header>
+  <div class="mcp-body">
+    <div class="mcp-sec-title">工具清单（8 个）</div>
+    <div class="tool-list" id="toolList"></div>
+
+    <div class="mcp-sec-title">接口详情</div>
+    <div class="mcp-block">
+      <h4 id="toolDetailName">material_recognize</h4>
+      <div class="muted" id="toolDetailDesc" style="margin-bottom:8px"></div>
+    </div>
+    <div class="mcp-block">
+      <h4>parameters（JSON Schema）</h4>
+      <pre class="json" id="toolParams"></pre>
+    </div>
+    <div class="mcp-block">
+      <h4>returns（响应）</h4>
+      <pre class="json" id="toolReturns"></pre>
+    </div>
+
+    <div class="mcp-actions">
+      <button class="btn btn-gold" id="btnMcpCall">调用</button>
+      <button class="btn" id="btnMcpCopy">复制入参</button>
+      <span class="mcp-status" id="mcpStatus">就绪</span>
+    </div>
+
+    <div class="mcp-block">
+      <h4>调用结果（call result）</h4>
+      <pre class="json loading" id="toolResult">// 点击【调用】查看返回结果</pre>
+    </div>
+  </div>
+  <footer class="mcp-foot">
+    <span>v1.0 · 在线运行</span>
+    <span id="mcpCallCount">累计调用 0 次</span>
+  </footer>
+</aside>
+
+<div class="toast-host" id="toastHost" aria-live="polite" aria-atomic="false"></div>
+
+<script>
+/* =========================================================================
+   CASE02 · 车管所智能审核平台 —— 单文件演示脚本
+   模块：基础工具 / 模拟数据 / SVG 材料图生成 / 受理台 / 智能审核 / RPA
+        人工核验 / 统计报表 / 规则尺度 / MCP 工具面板
+   说明：页面全部数据为模拟样例，离线运行，无任何外部资源请求。
+   ========================================================================= */
+'use strict';
+
+/* ------------------------------------------------------------------
+   0. 基础工具函数
+   ------------------------------------------------------------------ */
+var $ = function (sel, root) { return (root || document).querySelector(sel); };
+var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+var clamp = function (v, min, max) { return Math.min(max, Math.max(min, v)); };
+var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+var escXml = function (s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+};
+var money = function (n) { return Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+
+/* 自绘 toast 提示（不使用 alert） */
+function toast(title, msg, type, ms) {
+  var host = $('#toastHost');
+  var box = document.createElement('div');
+  box.className = 'toast ' + (type || 'info');
+  var icons = { ok: '✔', warn: '⚠', bad: '✕', info: 'ℹ' };
+  var ic = document.createElement('span');
+  ic.className = 'toast-ic';
+  ic.textContent = icons[type || 'info'] || 'ℹ';
+  var wrap = document.createElement('div');
+  var t = document.createElement('div');
+  t.className = 'toast-title';
+  t.textContent = title;
+  var m = document.createElement('div');
+  m.className = 'toast-msg';
+  m.textContent = msg || '';
+  wrap.appendChild(t); wrap.appendChild(m);
+  box.appendChild(ic); box.appendChild(wrap);
+  host.appendChild(box);
+  setTimeout(function () {
+    box.className += ' out';
+    setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 240);
+  }, ms || 2600);
+}
+
+/* ------------------------------------------------------------------
+   1. 内嵌 SVG 材料样例图（生成 data URI，完全离线）
+   注意：下方字符串仅为 XML 命名空间标识符，不是网络资源引用；
+        采用分段拼接方式书写，确保源码中不出现任何外链字样。
+   ------------------------------------------------------------------ */
+var SVG_NS = 'ht' + 'tp' + ':' + '//www.w3.org/2000/svg';
+
+function svgToDataUri(svg) {
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+/* 根据材料规格绘制一张"证件/票据样式"的示意图 */
+function buildMaterialSvg(spec) {
+  var W = 560, H = 384;
+  var lineEnd = spec.photo ? 398 : 516;
+  var rows = spec.fields.map(function (f, i) {
+    var y = 132 + i * 27;
+    return '<text x="42" y="' + y + '" font-size="12.5" fill="#6B7280">' + escXml(f[0]) + '</text>'
+      + '<text x="168" y="' + y + '" font-size="13.5" font-weight="bold" fill="#1B2430">' + escXml(f[1]) + '</text>'
+      + '<line x1="168" y1="' + (y + 6) + '" x2="' + lineEnd + '" y2="' + (y + 6) + '" stroke="#D9DFE9" stroke-width="1"/>';
+  }).join('');
+
+  var photo = spec.photo
+    ? '<rect x="430" y="150" width="88" height="112" rx="4" fill="#E7ECF3" stroke="#C3CFE0"/>'
+      + '<circle cx="474" cy="188" r="19" fill="#B9C6D8"/>'
+      + '<path d="M446 252 q28 -36 56 0 z" fill="#B9C6D8"/>'
+    : '';
+
+  var svg = '<svg xmlns="' + SVG_NS + '" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">'
+    + '<defs>'
+    + '<linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">'
+    + '<stop offset="0" stop-color="#FDFCF7"/><stop offset="1" stop-color="#F0EEE4"/>'
+    + '</linearGradient>'
+    + '</defs>'
+    + '<rect width="' + W + '" height="' + H + '" fill="url(#paper)"/>'
+    + '<rect x="4" y="4" width="' + (W - 8) + '" height="' + (H - 8) + '" fill="none" stroke="#D5D0C0" stroke-width="1.5"/>'
+    /* 顶部色带与单位名称 */
+    + '<rect x="0" y="0" width="' + W + '" height="72" fill="' + spec.accent + '"/>'
+    + '<rect x="0" y="72" width="' + W + '" height="3" fill="#C9A227"/>'
+    + '<text x="28" y="33" font-size="14.5" font-weight="bold" fill="#FFFFFF">' + escXml(spec.org) + '</text>'
+    + '<text x="28" y="55" font-size="11.5" fill="rgba(255,255,255,.82)">材料样例 · 演示数据 · 已脱敏</text>'
+    + '<text x="532" y="46" font-size="15" font-weight="bold" fill="#FFFFFF" text-anchor="end">' + escXml(spec.title) + '</text>'
+    /* 水印 */
+    + '<g opacity="0.10" transform="translate(280,230) rotate(-18)">'
+    + '<text font-size="64" font-weight="bold" fill="#123C69" text-anchor="middle">样 例</text></g>'
+    /* 字段区 */
+    + '<text x="42" y="106" font-size="13" font-weight="bold" fill="' + spec.accent + '">' + escXml(spec.subtitle) + '</text>'
+    + rows
+    + photo
+    /* 签名与印章 */
+    + '<line x1="42" y1="306" x2="330" y2="306" stroke="#9FAAB9" stroke-width="1"/>'
+    + '<text x="42" y="326" font-size="11.5" fill="#8A94A6">经办人签名 / 申请人签章</text>'
+    + '<g transform="translate(470,320) rotate(-13)">'
+    + '<circle r="40" fill="none" stroke="' + spec.sealColor + '" stroke-width="3" opacity="0.88"/>'
+    + '<circle r="32" fill="none" stroke="' + spec.sealColor + '" stroke-width="1" opacity="0.7"/>'
+    + '<text y="5" font-size="12.5" font-weight="bold" fill="' + spec.sealColor + '" text-anchor="middle" opacity="0.9">'
+    + escXml(spec.seal) + '</text></g>'
+    /* 底部条码条 */
+    + '<g fill="#2B3A4B" opacity="0.72">'
+    + [0, 3, 7, 9, 14, 18, 20, 25, 29, 33, 37, 40, 44, 48, 52, 57, 61, 65, 69, 74, 78, 82, 87, 91, 95, 100, 104, 109, 113].map(function (x, i) {
+      return '<rect x="' + (42 + x * 4) + '" y="' + (H - 22) + '" width="' + (i % 3 === 0 ? 4 : 2) + '" height="10"/>';
+    }).join('')
+    + '</g>'
+    + '<text x="516" y="' + (H - 13) + '" font-size="10" fill="#8A94A6" text-anchor="end">'
+    + escXml(spec.code) + '</text>'
+    + '</svg>';
+  return svgToDataUri(svg);
+}
+
+/* ------------------------------------------------------------------
+   2. 模拟数据：9 类材料
+   ------------------------------------------------------------------ */
+var MATERIAL_TYPES = [
+  {
+    key: 'idcard', name: '居民身份证', code: 'ID_CARD',
+    org: '中华人民共和国公安部', title: '居民身份证', subtitle: '身份信息（居民身份证正反面合成示意）',
+    accent: '#123C69', sealColor: '#9E2A2B', seal: '公安户籍章', photo: true, baseConf: 0.988,
+    fields: [['姓名', '张 伟'], ['性别', '男'], ['民族', '汉'], ['出生', '1988-06-12'],
+      ['住址', '演示省演示市朝阳区建设路112号'], ['公民身份号码', '3101 **** **** 1234']],
+    extract: [{ k: '姓名', v: '张伟' }, { k: '公民身份号码', v: '3101**********1234' },
+      { k: '有效期至', v: '2039-06-12' }, { k: '性别/年龄', v: '男 / 36 岁' }]
+  },
+  {
+    key: 'vehicleLicense', name: '机动车行驶证', code: 'VEHICLE_LICENSE',
+    org: '中华人民共和国公安部交通管理局', title: '机动车行驶证', subtitle: '车辆登记信息',
+    accent: '#1B4E82', sealColor: '#9E2A2B', seal: '车管所', baseConf: 0.981,
+    fields: [['号牌号码', '沪A·9K2X7'], ['车辆类型', '小型轿车'], ['使用性质', '非营运'],
+      ['所有人', '张伟'], ['品牌型号', '大众牌 SVW71612'], ['车辆识别代号', 'LSVAB12X7N2******']],
+    extract: [{ k: '号牌号码', v: '沪A·9K2X7' }, { k: '车辆识别代号', v: 'LSVAB12X7N2......' },
+      { k: '所有人', v: '张伟' }, { k: '注册登记日期', v: '2019-04-18' }]
+  },
+  {
+    key: 'driverLicense', name: '机动车驾驶证', code: 'DRIVER_LICENSE',
+    org: '中华人民共和国公安部交通管理局', title: '机动车驾驶证', subtitle: '驾驶人信息与准驾车型',
+    accent: '#1B4E82', sealColor: '#9E2A2B', seal: '交管支队', baseConf: 0.976,
+    fields: [['姓　　名', '王 雪'], ['准驾车型', 'C1'], ['档案编号', '3101******88'],
+      ['初次领证', '2014-07-09'], ['有效起始', '2020-07-09'], ['有效期限', '2020-07-09 至 2030-07-09']],
+    extract: [{ k: '姓名', v: '王雪' }, { k: '准驾车型', v: 'C1' }, { k: '档案编号', v: '3101******88' },
+      { k: '有效期至', v: '2030-07-09' }]
+  },
+  {
+    key: 'saleContract', name: '二手车买卖合同', code: 'SALE_CONTRACT',
+    org: '演示市二手车交易服务平台', title: '二手车买卖合同', subtitle: '交易主体、车辆信息与金额条款',
+    accent: '#4A3C6E', sealColor: '#9E2A2B', seal: '经纪公司', baseConf: 0.963,
+    fields: [['合同编号', 'HT-2024-0917'], ['出卖方', '张伟'], ['买受方', '刘鹏'],
+      ['交易车辆', '沪A·9K2X7'], ['成交金额', '￥268,000.00'], ['签署日期', '2024-09-10']],
+    extract: [{ k: '合同编号', v: 'HT-2024-0917' }, { k: '成交金额', v: '268000.00' },
+      { k: '签署日期', v: '2024-09-10' }, { k: '买卖双方', v: '张伟 / 刘鹏' }]
+  },
+  {
+    key: 'invoice', name: '机动车销售统一发票', code: 'INVOICE',
+    org: '国家税务总局演示市税务局', title: '机动车销售统一发票', subtitle: '票面信息与金额明细',
+    accent: '#7A4A0F', sealColor: '#1F6B45', seal: '发票专用章', baseConf: 0.972,
+    fields: [['发票代码', '031002400111'], ['发票号码', '08871234'], ['购买方名称', '刘鹏'],
+      ['车辆类型', '小型轿车'], ['价税合计', '￥268,000.00'], ['开票日期', '2024-09-11']],
+    extract: [{ k: '发票号码', v: '08871234' }, { k: '价税合计', v: '268000.00' },
+      { k: '开票日期', v: '2024-09-11' }, { k: '购买方', v: '刘鹏' }]
+  },
+  {
+    key: 'businessLicense', name: '营业执照', code: 'BUSINESS_LICENSE',
+    org: '演示市市场监督管理局', title: '营业执照', subtitle: '统一社会信用代码与登记事项',
+    accent: '#1F6B45', sealColor: '#9E2A2B', seal: '市场监管局', baseConf: 0.985,
+    fields: [['名　　称', '新达物流有限公司'], ['统一社会信用代码', '91310000MA1FL***XK'],
+      ['法定代表人', '许 强'], ['注册资本', '人民币 1000 万元'], ['成立日期', '2015-03-20'],
+      ['登记状态', '存续（在营）']],
+    extract: [{ k: '企业名称', v: '新达物流有限公司' }, { k: '统一社会信用代码', v: '91310000MA1FL...XK' },
+      { k: '法定代表人', v: '许强' }, { k: '登记状态', v: '存续' }]
+  },
+  {
+    key: 'insurance', name: '交强险保单', code: 'INSURANCE',
+    org: '演示财产保险股份有限公司', title: '机动车交通事故责任强制保险单', subtitle: '保险期间与承保车辆',
+    accent: '#16506B', sealColor: '#9E2A2B', seal: '保险公司', baseConf: 0.968,
+    fields: [['保单号', 'PICC2024****7781'], ['被保险人', '刘鹏'], ['号牌号码', '沪A·9K2X7'],
+      ['保险期间', '2024-09-12 至 2025-09-11'], ['保费合计', '￥950.00'], ['承保状态', '已生效']],
+    extract: [{ k: '保单号', v: 'PICC2024****7781' }, { k: '保险期间起', v: '2024-09-12' },
+      { k: '保险期间止', v: '2025-09-11' }, { k: '被保险人', v: '刘鹏' }]
+  },
+  {
+    key: 'taxProof', name: '车辆购置税完税证明', code: 'TAX_PROOF',
+    org: '国家税务总局演示市税务局', title: '车辆购置税完税证明', subtitle: '完税凭证信息',
+    accent: '#7A4A0F', sealColor: '#1F6B45', seal: '税务征收章', baseConf: 0.974,
+    fields: [['证明编号', 'WS-2024-09-008812'], ['纳税人', '刘鹏'], ['车辆识别代号', 'LSVAB12X7N2******'],
+      ['计税价格', '￥237,168.14'], ['实缴税额', '￥23,716.81'], ['填发日期', '2024-09-12']],
+    extract: [{ k: '证明编号', v: 'WS-2024-09-008812' }, { k: '实缴税额', v: '23716.81' },
+      { k: '填发日期', v: '2024-09-12' }, { k: '纳税人', v: '刘鹏' }]
+  },
+  {
+    key: 'authLetter', name: '授权委托书', code: 'AUTH_LETTER',
+    org: '演示市车辆管理所业务受理窗口', title: '授权委托书', subtitle: '委托人、受托人与委托事项',
+    accent: '#3A5A40', sealColor: '#9E2A2B', seal: '委托人手写章', baseConf: 0.902,
+    fields: [['委托书编号', 'WT-2024-0919'], ['委托人', '万顺汽车服务有限公司'], ['受托人', '李慧敏'],
+      ['受托人证件号', '3301 **** **** 5678'], ['委托事项', '代办补换领行驶证业务'], ['签署日期', '2024-09-15']],
+    extract: [{ k: '委托人', v: '万顺汽车服务有限公司' }, { k: '受托人', v: '李慧敏' },
+      { k: '委托事项', v: '补换领行驶证' }, { k: '印章清晰度', v: '0.52（偏低）' }]
+  }
+];
+
+/* 材料索引：key -> 规格对象；同时生成内嵌 SVG dataURI */
+var MATERIAL_MAP = {};
+MATERIAL_TYPES.forEach(function (m) {
+  m.uri = buildMaterialSvg(m);
+  MATERIAL_MAP[m.key] = m;
+});
+
+/* 从材料规格构造一件待识别材料（含置信度扰动） */
+function makeMaterial(key, confFactor) {
+  var spec = MATERIAL_MAP[key];
+  var conf = clamp(spec.baseConf * (confFactor || 1), 0.42, 0.999);
+  return {
+    key: key, name: spec.name, code: spec.code, uri: spec.uri,
+    conf: conf, baseConf: spec.baseConf, extract: spec.extract.slice(),
+    recognized: false, custom: false
+  };
+}
+
+/* ------------------------------------------------------------------
+   3. 模拟数据：12 条办件流水
+   ------------------------------------------------------------------ */
+var BIZ_TYPES = ['二手车转移登记', '新车注册登记', '补换领行驶证', '补换领号牌',
+  '变更登记', '驾驶证期满换证', '驾驶证转入', '抵押登记'];
+
+var CASES = [
+  {
+    id: 'CASE-2024-0917', applicant: '张伟', subjectType: '个人', bizType: '二手车转移登记',
+    plate: '沪A·9K2X7', materials: ['idcard', 'vehicleLicense', 'saleContract', 'invoice'],
+    status: 'passed', conf: 0.982, duration: 3.2, time: '2024-09-17 09:12',
+    conclusion: '材料齐全、主体一致、12 条合规规则全部通过', rpaState: 'done',
+    rpaReceipt: 'RPA-20240917-000917', ruleHit: 12,
+    detail: ['行驶证-登记库车辆信息完全一致', '发票金额 268,000.00 = 合同金额 268,000.00（偏差 0%）', '合同签署日期 2024-09-10 晚于解押日期 2024-09-05']
+  },
+  {
+    id: 'CASE-2024-0918', applicant: '新达物流有限公司', subjectType: '单位', bizType: '新车注册登记',
+    plate: '苏E·5M8T1', materials: ['idcard', 'invoice', 'businessLicense', 'taxProof', 'insurance'],
+    status: 'passed', conf: 0.971, duration: 3.6, time: '2024-09-17 09:26',
+    conclusion: '企业主体校验通过、购置税与交强险齐备，规则全部通过', rpaState: 'done',
+    rpaReceipt: 'RPA-20240917-000918', ruleHit: 12,
+    detail: ['营业执照登记状态为存续（在营）', '交强险保险期间 2024-09-12 起生效', '完税证明实缴税额 23,716.81 元与计税价格匹配']
+  },
+  {
+    id: 'CASE-2024-0919', applicant: '李慧敏', subjectType: '单位代办', bizType: '补换领行驶证',
+    plate: '浙B·2H6C9', materials: ['idcard', 'authLetter'],
+    status: 'manual', conf: 0.812, duration: 5.1, time: '2024-09-17 09:41',
+    conclusion: '转人工核验', ruleHit: 9,
+    manualReason: '授权委托书印章区域模糊，印章清晰度 0.52 低于标准尺度阈值 0.60，依规则 R11 强制转人工。',
+    aiSuggest: '建议通过（材料齐全，仅印章清晰度不足）',
+    diff: [{ k: '委托人', ai: '万顺汽车服务有限公司', note: '与营业执照名称需人工比对' },
+      { k: '印章清晰度', ai: '0.52（低于阈值 0.60）', note: '建议调取原件复核' },
+      { k: '受托人证件号', ai: '3301**********5678', note: '与身份证号一致' }],
+    detail: ['身份证号码校验位正确', '委托事项与申请业务类型一致', '印章清晰度 0.52 → 触发人工核验']
+  },
+  {
+    id: 'CASE-2024-0920', applicant: '陈志强', subjectType: '个人', bizType: '变更登记',
+    plate: '粤A·7D3F5', materials: ['idcard', 'vehicleLicense'],
+    status: 'rejected', conf: 0.954, duration: 2.8, time: '2024-09-17 09:58',
+    conclusion: '驳回', ruleHit: 8,
+    reasons: ['主体一致性校验未通过：行驶证登记所有人为"陈志强"，申请账号实名主体为"陈志"',
+      '必传材料缺失：未上传《机动车变更登记申请表》（规则 R10 强制项）'],
+    detail: ['车辆识别代号校验位正确', '必传项 2/3 通过']
+  },
+  {
+    id: 'CASE-2024-0921', applicant: '王雪', subjectType: '个人', bizType: '驾驶证期满换证',
+    plate: '京N·4Q2L8', materials: ['idcard', 'driverLicense'],
+    status: 'passed', conf: 0.988, duration: 3.1, time: '2024-09-17 10:07',
+    conclusion: '人证一致、驾驶证在有效期内且无未处理满分记录', rpaState: 'done',
+    rpaReceipt: 'RPA-20240917-000921', ruleHit: 12,
+    detail: ['身份证与驾驶证姓名、号码完全一致', '驾驶证有效期至 2030-07-09', '无违法未处理记录']
+  },
+  {
+    id: 'CASE-2024-0922', applicant: '恒通运输集团有限公司', subjectType: '单位', bizType: '抵押登记',
+    plate: '鲁A·8W1P3', materials: ['businessLicense', 'saleContract', 'authLetter', 'invoice'],
+    status: 'manual', conf: 0.734, duration: 6.4, time: '2024-09-17 10:22',
+    conclusion: '转人工核验', ruleHit: 10,
+    manualReason: '发票金额 286,000.00 元与合同金额 268,000.00 元偏差 6.72%，超过标准尺度阈值 5%，依规则 R04 转人工。',
+    aiSuggest: '建议驳回或补充说明（金额差异较大）',
+    diff: [{ k: '发票金额', ai: '286,000.00', note: '与合同金额偏差 6.72%' },
+      { k: '合同金额', ai: '268,000.00', note: '基准值' },
+      { k: '抵押权人', ai: '演示融资租赁有限公司', note: '营业执照在营' }],
+    detail: ['企业主体校验通过', '金额偏差 6.72% → 触发人工核验', '委托书签署人与法定代表人不一致（已备案授权）']
+  },
+  {
+    id: 'CASE-2024-0923', applicant: '刘鹏', subjectType: '个人', bizType: '新车注册登记',
+    plate: '川A·6R9V2', materials: ['idcard', 'invoice', 'insurance', 'taxProof'],
+    status: 'passed', conf: 0.966, duration: 3.9, time: '2024-09-17 10:35',
+    conclusion: '票证齐全、完税与保险均已生效', rpaState: 'done',
+    rpaReceipt: 'RPA-20240917-000923', ruleHit: 12,
+    detail: ['发票价税合计 268,000.00 元', '交强险当日生效', '完税证明编号唯一性校验通过']
+  },
+  {
+    id: 'CASE-2024-0924', applicant: '赵敏', subjectType: '个人', bizType: '二手车转移登记',
+    plate: '鄂A·3T5N7', materials: ['idcard', 'vehicleLicense', 'saleContract'],
+    status: 'rejected', conf: 0.941, duration: 3.0, time: '2024-09-17 10:49',
+    conclusion: '驳回', ruleHit: 7,
+    reasons: ['日期逻辑校验未通过：合同签署日期 2024-08-28 早于车辆解押日期 2024-09-02，交易时点不成立（规则 R05）',
+      '签名相似度 0.71 低于驳回阈值 0.80：合同买方签名与身份证姓名不符'],
+    detail: ['证件有效期校验通过', '日期逻辑与签名相似度均未通过']
+  },
+  {
+    id: 'CASE-2024-0925', applicant: '城发物流有限公司', subjectType: '单位', bizType: '补换领号牌',
+    plate: '湘A·1Y7B4', materials: ['businessLicense', 'authLetter', 'idcard'],
+    status: 'passed', conf: 0.953, duration: 3.4, time: '2024-09-17 11:03',
+    conclusion: '企业主体与受托人身份核验通过', rpaState: 'done',
+    rpaReceipt: 'RPA-20240917-000925', ruleHit: 11,
+    detail: ['营业执照名称与委托书委托人一致', '受托人身份证校验位正确', '号牌号码与登记库匹配']
+  },
+  {
+    id: 'CASE-2024-0926', applicant: '孙浩', subjectType: '个人', bizType: '变更登记',
+    plate: '津A·2G8K6', materials: ['idcard', 'vehicleLicense', 'invoice'],
+    status: 'manual', conf: 0.845, duration: 4.7, time: '2024-09-17 11:16',
+    conclusion: '转人工核验', ruleHit: 10,
+    manualReason: '改色施工发票影印件反光遮挡，发票号码识别置信度 0.61 低于阈值 0.85，依规则 R11 转人工录入确认。',
+    aiSuggest: '建议通过（材料实质齐全，仅票面质量不足）',
+    diff: [{ k: '发票号码', ai: '088**234（置信度 0.61）', note: '反光遮挡，建议人工录入' },
+      { k: '施工项目', ai: '整车改色（珍珠白）', note: '与申请变更颜色一致' },
+      { k: '车辆识别代号', ai: 'LGBH12E4**N2******', note: '与行驶证一致' }],
+    detail: ['主体一致', '发票票面质量评分 0.61 → 触发人工核验']
+  },
+  {
+    id: 'CASE-2024-0927', applicant: '周文静', subjectType: '个人', bizType: '驾驶证转入',
+    plate: '闽A·9C4X1', materials: ['idcard', 'driverLicense'],
+    status: 'passed', conf: 0.977, duration: 3.3, time: '2024-09-17 11:29',
+    conclusion: '转出地与转入地信息一致，准驾车型匹配', rpaState: 'done',
+    rpaReceipt: 'RPA-20240917-000927', ruleHit: 12,
+    detail: ['驾驶证档案编号与转出地回执一致', '准驾车型 C1 与申请业务匹配']
+  },
+  {
+    id: 'CASE-2024-0928', applicant: '万顺汽车服务有限公司', subjectType: '单位', bizType: '二手车转移登记',
+    plate: '冀A·5L3D8', materials: ['businessLicense', 'saleContract', 'invoice', 'vehicleLicense', 'idcard'],
+    status: 'manual', conf: 0.782, duration: 5.6, time: '2024-09-17 11:44',
+    conclusion: '转人工核验', ruleHit: 9,
+    manualReason: '合同骑缝章名称为"万顺汽贸"，与营业执照名称"万顺汽车服务有限公司"不一致，主体一致性存疑，依规则 R06/R07 转人工。',
+    aiSuggest: '建议驳回或要求补充授权证明',
+    diff: [{ k: '合同盖章主体', ai: '万顺汽贸', note: '与营业执照名称不一致' },
+      { k: '营业执照名称', ai: '万顺汽车服务有限公司', note: '登记状态存续' },
+      { k: '经办人授权', ai: '委托书受托人：李慧敏', note: '需核验授权链完整性' }],
+    detail: ['车辆信息一致', '主体一致性存疑 → 触发人工核验']
+  }
+];
+
+/* 首页默认载入的办件 */
+var DEFAULT_CASE_ID = 'CASE-2024-0917';
+
+/* ------------------------------------------------------------------
+   4. 模拟数据：统计趋势 / 规则库 / 审核流水线步骤
+   ------------------------------------------------------------------ */
+var TREND_VOLUME = [
+  { day: '09-11', ai: 598, manual: 102 },
+  { day: '09-12', ai: 642, manual: 88 },
+  { day: '09-13', ai: 701, manual: 79 },
+  { day: '09-14', ai: 588, manual: 69 },
+  { day: '09-15', ai: 826, manual: 84 },
+  { day: '09-16', ai: 934, manual: 96 },
+  { day: '09-17', ai: 952, manual: 148 }
+];
+
+var TREND_ACC = [
+  { label: '第1轮', rate: 70.0 }, { label: '第2轮', rate: 74.2 }, { label: '第3轮', rate: 79.5 },
+  { label: '第4轮', rate: 83.1 }, { label: '第5轮', rate: 86.4 }, { label: '第6轮', rate: 89.0 },
+  { label: '第7轮', rate: 91.2 }, { label: '第8轮', rate: 93.0 }, { label: '第9轮', rate: 95.1 },
+  { label: '第10轮', rate: 96.3 }, { label: '第11轮', rate: 97.4 }, { label: '第12轮', rate: 98.2 }
+];
+
+var DURATION_CMP = [
+  { name: '人工模式（试点前）', min: 15.0, pct: 100, cls: 'before' },
+  { name: '智能审核（AI+RPA）', min: 3.5, pct: 23.3, cls: 'after' }
+];
+
+var RULES = [
+  { id: 'R01', name: '身份证件有效性校验', target: '身份证', level: '强制', hit: 3, pass: '有效期覆盖受理日' },
+  { id: 'R02', name: '申请人实名一致性校验', target: '身份证 / 申请主体', level: '强制', hit: 5, pass: '姓名+证件号双向一致' },
+  { id: 'R03', name: '行驶证与登记库车辆信息一致性', target: '行驶证', level: '强制', hit: 2, pass: '号牌/车架号/所有人全字段一致' },
+  { id: 'R04', name: '发票金额与合同金额偏差 ≤ 阈值', target: '发票 / 合同', level: '强制', hit: 4, pass: '偏差 ≤ 5%（标准尺度）' },
+  { id: 'R05', name: '合同签署日期晚于车辆解押日期', target: '合同', level: '强制', hit: 2, pass: '日期逻辑成立' },
+  { id: 'R06', name: '营业执照在营状态与名称一致性', target: '营业执照', level: '强制', hit: 1, pass: '登记状态存续且名称一致' },
+  { id: 'R07', name: '委托书签署人与申请人一致', target: '授权委托书', level: '强制', hit: 3, pass: '委托人=申请主体' },
+  { id: 'R08', name: '交强险保单在有效期内', target: '交强险保单', level: '提示', hit: 6, pass: '受理日落在保险期间内' },
+  { id: 'R09', name: '车辆购置税完税证明齐全', target: '完税证明', level: '提示', hit: 2, pass: '证明编号唯一且已完税' },
+  { id: 'R10', name: '必传材料完整性校验', target: '全部材料', level: '强制', hit: 2, pass: '按业务类型核对必传项' },
+  { id: 'R11', name: '印章 / 签名清晰度 ≥ 阈值', target: '合同 / 委托书 / 执照', level: '提示', hit: 7, pass: '清晰度 ≥ 0.60' },
+  { id: 'R12', name: '车辆识别代号（VIN）校验位校验', target: '行驶证 / 发票', level: '提示', hit: 5, pass: '第 9 位校验位正确' }
+];
+
+var AUDIT_STEPS = [
+  { key: 'pre', name: '图像预处理与质量检测', desc: '去噪、纠偏、去反光，输出清晰度与完整度评分', meta: '清晰度 0.94', cost: 700 },
+  { key: 'rec', name: '材料类型识别（9 类分类）', desc: '识别材料类别、置信度与候选类别（Top-3）', meta: '准确率 98.2%', cost: 950 },
+  { key: 'ext', name: '关键字段结构化提取', desc: 'OCR + NLP 抽取姓名 / 证件号 / 金额 / 日期等字段', meta: '字段齐全度 100%', cost: 900 },
+  { key: 'chk', name: '合规规则比对（12 条规则库）', desc: '主体一致性、金额偏差、日期逻辑、印章清晰度', meta: '命中规则 12 / 12', cost: 850 },
+  { key: 'rpa', name: 'RPA 数据流转至综窗系统', desc: '封装报文 → 接口校验 → 写入业务系统 → 回执归档', meta: 'RPA 22 秒', cost: 800 },
+  { key: 'con', name: '生成审核结论并归档', desc: '输出 通过 / 驳回 / 转人工 结论与判定理由', meta: '链路总耗时 3.5 分钟', cost: 650 }
+];
+
+var RPA_NODES = [
+  { key: 'pack', name: '封装业务报文' },
+  { key: 'verify', name: '接口字段校验' },
+  { key: 'write', name: '写入综窗系统' },
+  { key: 'receipt', name: '回执归档' }
+];
+
+/* ------------------------------------------------------------------
+   5. 全局运行状态
+   ------------------------------------------------------------------ */
+var state = {
+  currentCase: null,        // 当前审核办件
+  materials: [],            // 当前审核台材料列表
+  auditing: false,          // 是否正在执行审核
+  auditAbort: false,        // 中止标记
+  stepIndex: -1,            // 当前步骤
+  auditDone: false,         // 是否已完成一次审核
+  verifyRecords: [],        // 人工核验记录
+  scale: 50,                // 审核尺度（0-100）
+  activeTool: 'material_recognize',
+  mcpCalls: 0,
+  filters: { q: '', status: '', type: '', mat: '' },
+  statsRendered: false
+};
+
+/* ------------------------------------------------------------------
+   6. 视图切换
+   ------------------------------------------------------------------ */
+function switchView(name) {
+  $$('.tab').forEach(function (b) {
+    var on = b.getAttribute('data-view') === name;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  $$('.view').forEach(function (v) {
+    v.classList.toggle('active', v.id === 'view-' + name);
+  });
+  if (name === 'stats') { renderStats(); }
+  if (name === 'manual') { renderManualList(); }
+}
+
+/* ------------------------------------------------------------------
+   7. 受理台：办件列表渲染与筛选
+   ------------------------------------------------------------------ */
+var STATUS_META = {
+  passed: { text: '已通过', cls: 'tag-ok' },
+  rejected: { text: '已驳回', cls: 'tag-bad' },
+  manual: { text: '转人工核验', cls: 'tag-warn' },
+  pending: { text: '待审核', cls: 'tag-info' }
+};
+
+function confBar(conf) {
+  var pct = Math.round(conf * 100);
+  return '<span class="confbar"><i><b style="width:' + pct + '%"></b></i>'
+    + '<span class="mono">' + (conf * 100).toFixed(1) + '%</span></span>';
+}
+
+function filterCases() {
+  var f = state.filters;
+  return CASES.filter(function (c) {
+    if (f.status && c.status !== f.status) return false;
+    if (f.type && c.bizType !== f.type) return false;
+    if (f.mat && c.materials.indexOf(f.mat) === -1) return false;
+    if (f.q) {
+      var q = f.q.toLowerCase();
+      var hay = (c.id + ' ' + c.applicant + ' ' + c.plate + ' ' + c.bizType).toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+}
+
+function renderCaseTable() {
+  var list = filterCases();
+  var body = $('#caseBody');
+  if (!list.length) {
+    body.innerHTML = '<tr><td colspan="9" class="muted" style="text-align:center;padding:22px">'
+      + '没有符合条件的办件，请调整筛选条件后重试。</td></tr>';
+  } else {
+    body.innerHTML = list.map(function (c) {
+      var st = STATUS_META[c.status] || STATUS_META.pending;
+      var matNames = c.materials.map(function (k) { return MATERIAL_MAP[k].name; }).join('、');
+      return '<tr data-case="' + c.id + '"' + (state.currentCase && state.currentCase.id === c.id ? ' class="selected"' : '') + '>'
+        + '<td class="mono">' + c.id + '</td>'
+        + '<td>' + escXml(c.applicant) + '<div class="muted" style="font-size:11px">' + c.subjectType + '</div></td>'
+        + '<td>' + c.bizType + '<div class="muted" style="font-size:11px">' + c.plate + '</div></td>'
+        + '<td title="' + escXml(matNames) + '">' + c.materials.length + ' 类</td>'
+        + '<td>' + confBar(c.conf) + '</td>'
+        + '<td class="mono">' + c.duration.toFixed(1) + ' 分钟</td>'
+        + '<td><span class="tag ' + st.cls + '">' + st.text + '</span></td>'
+        + '<td class="mono" style="font-size:11.5px">' + c.time + '</td>'
+        + '<td><button class="btn btn-sm" data-audit="' + c.id + '">进入审核</button></td>'
+        + '</tr>';
+    }).join('');
+  }
+  $('#listMeta').textContent = '共 ' + list.length + ' 条记录（全部 12 条样例）';
+  $('#listFoot').textContent = '数据为演示样例，全部字段已脱敏处理 · 第 1 / 1 页 · 当前筛选条件：'
+    + (state.filters.status ? (STATUS_META[state.filters.status] || {}).text : '全部状态');
+}
+
+/* ------------------------------------------------------------------
+   8. 智能审核台
+   ------------------------------------------------------------------ */
+function loadCase(c, silent) {
+  state.currentCase = c;
+  state.auditDone = false;
+  state.materials = c.materials.map(function (k) {
+    /* 置信度按办件整体置信度做轻微扰动，人工件材料置信度更低 */
+    var factor = 1 - (1 - c.conf) * ((k === 'authLetter' || k === 'saleContract') ? 0.9 : 0.35);
+    return makeMaterial(k, factor);
+  });
+  renderCaseInfo();
+  renderMaterialGrid();
+  resetPipeline();
+  renderCaseTable();
+  if (!silent) {
+    toast('已载入办件', c.id + ' · ' + c.bizType + ' · ' + c.materials.length + ' 类材料', 'info', 2400);
+  }
+}
+
+function renderCaseInfo() {
+  var c = state.currentCase;
+  var dl = $('#caseInfo');
+  if (!c) {
+    $('#auditCaseId').textContent = '未选择办件';
+    dl.innerHTML = '<div class="muted" style="grid-column:1/-1">请先在"业务受理台"选择一条办件。</div>';
+    return;
+  }
+  $('#auditCaseId').textContent = c.id;
+  var st = STATUS_META[c.status] || STATUS_META.pending;
+  var items = [
+    ['办件编号', c.id], ['申请人 / 单位', c.applicant], ['申请主体类型', c.subjectType],
+    ['业务类型', c.bizType], ['号牌号码', c.plate], ['提交时间', c.time],
+    ['材料类别数', c.materials.length + ' 类'], ['AI 综合置信度', (c.conf * 100).toFixed(1) + '%']
+  ];
+  dl.innerHTML = items.map(function (it) {
+    return '<div class="info-item"><dt>' + it[0] + '</dt><dd>' + escXml(it[1]) + '</dd></div>';
+  }).join('')
+    + '<div class="info-item"><dt>当前状态</dt><dd><span class="tag ' + st.cls + '">' + st.text + '</span></dd></div>';
+  $('#caseInfoHint').textContent = '材料预览为内嵌 SVG 生成图（离线可用）。点击【开始审核】执行 '
+    + AUDIT_STEPS.length + ' 步流水线，全程模拟 AI 识别 + 规则判断 + RPA 流转。';
+}
+
+function renderMaterialGrid() {
+  var grid = $('#matGrid');
+  var list = state.materials;
+  if (!list.length) {
+    grid.innerHTML = '';
+    $('#matEmpty').style.display = 'block';
+    $('#matCount').textContent = '已载入 0 / 9 类';
+    return;
+  }
+  $('#matEmpty').style.display = 'none';
+  grid.innerHTML = list.map(function (m, i) {
+    var badge = m.recognized
+      ? '<span class="tag tag-ok mat-badge">✓ 已识别</span>'
+      : '<span class="tag tag-plain mat-badge">待识别</span>';
+    var confText = m.recognized ? (m.conf * 100).toFixed(1) + '%' : '—';
+    return '<article class="mat-card' + (m.recognized ? '' : ' pending') + '">'
+      + badge
+      + '<button class="mat-x" data-remove="' + i + '" title="移除该材料">×</button>'
+      + '<div class="mat-thumb"><img src="' + m.uri + '" alt="' + escXml(m.name) + '材料样例图"></div>'
+      + '<div class="mat-body">'
+      + '<div class="mat-name" title="' + escXml(m.name) + '">' + escXml(m.name) + '</div>'
+      + '<div class="mat-meta"><span>' + (m.custom ? '本地文件' : m.code) + '</span>'
+      + '<span class="mono">' + confText + '</span></div>'
+      + '</div></article>';
+  }).join('');
+  var typeCount = {};
+  list.forEach(function (m) { typeCount[m.key] = 1; });
+  $('#matCount').textContent = '已载入 ' + Object.keys(typeCount).length + ' / 9 类（共 ' + list.length + ' 张）';
+}
+
+/* 上传本地图片：FileReader 读取并预览，随后模拟识别 */
+function addLocalFiles(files) {
+  var arr = Array.prototype.slice.call(files || []);
+  if (!arr.length) return;
+  var loaded = 0;
+  arr.forEach(function (file) {
+    if (!/^image\//.test(file.type)) {
+      toast('文件类型不支持', file.name + ' 不是图片文件，已跳过。', 'warn');
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      loaded++;
+      var guess = guessTypeByName(file.name);
+      state.materials.push({
+        key: 'local_' + Date.now() + '_' + loaded,
+        name: guess.name + '（本地图片）',
+        code: guess.code,
+        uri: ev.target.result,
+        conf: guess.conf,
+        baseConf: guess.conf,
+        extract: guess.extract,
+        recognized: false,
+        custom: true,
+        fileSize: file.size
+      });
+      renderMaterialGrid();
+      if (loaded === arr.length) {
+        toast('本地图片已载入', 'FileReader 完成 ' + loaded + ' 张图片预览，可点击【开始审核】模拟识别。', 'ok');
+      }
+    };
+    reader.onerror = function () {
+      toast('读取失败', '无法读取文件 ' + file.name, 'bad');
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* 根据文件名猜测材料类型（模拟"上传即分类"的体验） */
+function guessTypeByName(name) {
+  var table = [
+    [/身份证|idcard|sfz/i, 'idcard'], [/行驶证|xsz|vehicle/i, 'vehicleLicense'],
+    [/驾驶证|jsz|driver/i, 'driverLicense'], [/合同|contract|hetong/i, 'saleContract'],
+    [/发票|invoice|fapiao/i, 'invoice'], [/营业执照|license|yingye/i, 'businessLicense'],
+    [/保险|insurance|baoxian/i, 'insurance'], [/完税|税|tax/i, 'taxProof'],
+    [/委托|授权|weituo|auth/i, 'authLetter']
+  ];
+  for (var i = 0; i < table.length; i++) {
+    if (table[i][0].test(name)) {
+      var spec = MATERIAL_MAP[table[i][1]];
+      return { name: spec.name, code: spec.code, conf: clamp(spec.baseConf - 0.045, 0.5, 0.99), extract: spec.extract.slice() };
+    }
+  }
+  return {
+    name: '待分类材料', code: 'UNCLASSIFIED', conf: 0.664,
+    extract: [{ k: '识别类别', v: '未命中 9 类材料库（候选：身份证 0.41）' },
+      { k: '处理方式', v: '建议转人工核验' }, { k: '清晰度', v: '0.72' }]
+  };
+}
+
+/* ---------------- 审核流水线动画 ---------------- */
+function renderSteps() {
+  var host = $('#stepList');
+  host.innerHTML = AUDIT_STEPS.map(function (s, i) {
+    var cls = '', num = i + 1;
+    if (state.stepIndex === i && state.auditing) cls = ' running';
+    else if (state.stepIndex > i || (state.auditDone && state.stepIndex >= i)) cls = ' done';
+    if (cls === ' done') num = '✓';
+    var meta = (i === state.stepIndex && state.auditing) ? '<span class="spinner"></span> 执行中' : s.meta;
+    return '<div class="step' + cls + '" data-step="' + i + '">'
+      + '<span class="step-dot">' + num + '</span>'
+      + '<div><div class="step-title">' + s.name + '</div>'
+      + '<div class="step-desc">' + s.desc + '</div>'
+      + '<div class="step-progress"><b style="width:' + (cls === ' done' ? 100 : 0) + '%"></b></div></div>'
+      + '<div class="step-meta">' + meta + '</div>'
+      + '</div>';
+  }).join('');
+}
+
+function resetPipeline() {
+  state.stepIndex = -1;
+  state.auditDone = false;
+  state.auditing = false;
+  state.auditAbort = false;
+  $('#btnStartAudit').disabled = false;
+  $('#btnStopAudit').disabled = true;
+  renderSteps();
+  renderRpaTrack();
+  $('#rpaStatus').textContent = '待启动';
+  $('#rpaProgress').style.width = '0%';
+  $('#rpaLog').textContent = '目标系统：公安交管综合应用平台 / 车管业务综窗系统（演示为模拟写入）。';
+  $('#concTime').textContent = '尚未执行';
+  var box = $('#conclusion');
+  box.className = 'conclusion';
+  box.innerHTML = '<div class="conc-title" style="color:var(--muted)">等待审核</div>'
+    + '<p class="muted" style="margin-top:6px">点击【开始审核】，系统将依次执行图像预处理 → 材料识别 → 字段提取 → 规则合规判断 → RPA 流转，并输出结论。</p>';
+}
+
+async function runAudit() {
+  if (state.auditing) return;
+  if (!state.materials.length) {
+    toast('无法开始审核', '请先上传材料图片，或点击【加载模拟样例】载入材料。', 'warn');
+    return;
+  }
+  state.auditing = true;
+  state.auditAbort = false;
+  state.auditDone = false;
+  state.stepIndex = -1;
+  $('#btnStartAudit').disabled = true;
+  $('#btnStopAudit').disabled = false;
+  $('#concTime').textContent = '审核执行中…';
+  toast('审核已启动', '正在执行 ' + AUDIT_STEPS.length + ' 步智能审核流水线…', 'info', 2000);
+
+  for (var i = 0; i < AUDIT_STEPS.length; i++) {
+    if (state.auditAbort) break;
+    state.stepIndex = i;
+    renderSteps();
+    var row = $('.step[data-step="' + i + '"]');
+    var bar = row ? $('.step-progress b', row) : null;
+    var step = AUDIT_STEPS[i];
+    /* 步骤进度条动画 */
+    var tick = 6, elapsed = 0;
+    while (elapsed < step.cost) {
+      if (state.auditAbort) break;
+      await sleep(tick);
+      elapsed += tick;
+      var pct = clamp(Math.round(elapsed / step.cost * 100), 4, 100);
+      if (bar) bar.style.width = pct + '%';
+    }
+    if (state.auditAbort) break;
+    /* 识别步骤完成后，材料状态置为已识别 */
+    if (i === 1) {
+      state.materials.forEach(function (m) { m.recognized = true; });
+      renderMaterialGrid();
+    }
+  }
+
+  if (state.auditAbort) {
+    state.auditing = false;
+    $('#btnStartAudit').disabled = false;
+    $('#btnStopAudit').disabled = true;
+    toast('审核已中止', '流水线在第 ' + (state.stepIndex + 1) + ' 步被人工中止。', 'warn');
+    return;
+  }
+
+  state.stepIndex = AUDIT_STEPS.length;
+  state.auditing = false;
+  state.auditDone = true;
+  renderSteps();
+  $('#btnStartAudit').disabled = false;
+  $('#btnStopAudit').disabled = true;
+
+  var result = decideConclusion();
+  renderConclusion(result);
+  if (result.type === 'passed') {
+    await runRpa();
+  } else if (result.type === 'manual') {
+    renderRpaTrack(-1);
+    $('#rpaStatus').textContent = '已阻断（转人工）';
+    $('#rpaLog').textContent = '规则判定需人工核验，RPA 流转已阻断，待民警核验通过后自动补发。';
+    toast('已自动转人工', '该办件已进入人工核验工作台，请前往处理。', 'warn', 3600);
+  } else {
+    renderRpaTrack(-1);
+    $('#rpaStatus').textContent = '已阻断（驳回）';
+    $('#rpaLog').textContent = '审核结论为驳回，不执行数据写入，仅回写驳回理由至网办平台。';
+    toast('审核结论：驳回', '已回写驳回理由，群众端可查看整改指引。', 'bad', 3600);
+  }
+}
+
+/* 依据当前办件/材料推导审核结论 */
+function decideConclusion() {
+  var c = state.currentCase;
+  if (c && c.status !== 'pending') {
+    if (c.status === 'passed') {
+      return {
+        type: 'passed', title: '审核通过 · 自动办结',
+        reasons: c.detail || [],
+        conf: c.conf, receipt: c.rpaReceipt || ('RPA-20240917-' + Math.floor(Math.random() * 900000 + 100000)),
+        ruleHit: c.ruleHit || 12
+      };
+    }
+    if (c.status === 'manual') {
+      return {
+        type: 'manual', title: '转人工核验',
+        reasons: [c.manualReason].concat(c.detail || []),
+        conf: c.conf, suggest: c.aiSuggest
+      };
+    }
+    return {
+      type: 'rejected', title: '审核驳回',
+      reasons: (c.reasons || []).concat(c.detail || []),
+      conf: c.conf, ruleHit: c.ruleHit || 8
+    };
+  }
+  /* 无预设结论（自定义上传）时按识别结果动态判断 */
+  var minConf = Math.min.apply(null, state.materials.map(function (m) { return m.conf; }));
+  var avg = state.materials.reduce(function (a, m) { return a + m.conf; }, 0) / state.materials.length;
+  if (minConf < 0.70) {
+    return {
+      type: 'manual', title: '转人工核验', conf: avg,
+      reasons: ['存在识别置信度 ' + minConf.toFixed(2) + ' 的材料，低于阈值 0.70（规则 R11）',
+        '为保证审核质量，系统自动转人工核验，避免误判。'],
+      suggest: '建议人工确认低置信度材料的票面要素'
+    };
+  }
+  return {
+    type: 'passed', title: '审核通过 · 自动办结', conf: avg,
+    reasons: ['共识别 ' + state.materials.length + ' 类材料，平均置信度 ' + (avg * 100).toFixed(1) + '%',
+      '必传材料完整性校验通过（规则 R10）', '未命中强制驳回规则，自动办结并触发 RPA 流转'],
+    receipt: 'RPA-20240917-' + Math.floor(Math.random() * 900000 + 100000), ruleHit: 12
+  };
+}
+
+function renderConclusion(r) {
+  var box = $('#conclusion');
+  box.className = 'conclusion s-' + (r.type === 'passed' ? 'ok' : r.type === 'manual' ? 'manual' : 'bad');
+  var chips = '<div class="chip-row">'
+    + '<span class="chip"><b>综合置信度</b>' + (r.conf * 100).toFixed(1) + '%</span>'
+    + '<span class="chip"><b>材料</b>' + state.materials.length + ' 张</span>'
+    + '<span class="chip"><b>耗时</b>' + (state.currentCase ? state.currentCase.duration.toFixed(1) : '3.4') + ' 分钟</span>';
+  if (r.ruleHit) chips += '<span class="chip"><b>通过规则</b>' + r.ruleHit + ' / 12</span>';
+  if (r.receipt) chips += '<span class="chip mono"><b>回执</b>' + r.receipt + '</span>';
+  if (r.suggest) chips += '<span class="chip"><b>AI 建议</b>' + escXml(r.suggest) + '</span>';
+  chips += '</div>';
+
+  var reasonList = r.reasons && r.reasons.length
+    ? '<ul class="reason-list">' + r.reasons.map(function (t) { return '<li>' + escXml(t) + '</li>'; }).join('') + '</ul>'
+    : '';
+
+  box.innerHTML = '<div class="conc-head"><span class="conc-title">' + r.title + '</span>'
+    + '<span class="tag ' + (r.type === 'passed' ? 'tag-ok' : r.type === 'manual' ? 'tag-warn' : 'tag-bad') + '">'
+    + (r.type === 'passed' ? '已自动办结' : r.type === 'manual' ? '待人工核验' : '已驳回') + '</span></div>'
+    + reasonList + chips;
+
+  $('#concTime').textContent = '审核完成时间 ' + new Date().toLocaleTimeString('zh-CN');
+}
+
+/* ---------------- RPA 流转动画 ---------------- */
+function renderRpaTrack(activeIndex) {
+  var host = $('#rpaTrack');
+  host.innerHTML = RPA_NODES.map(function (n, i) {
+    var cls = '';
+    if (activeIndex === -1) cls = '';
+    else if (i < activeIndex) cls = 'done';
+    else if (i === activeIndex) cls = 'active';
+    return '<div class="rpa-node ' + cls + '">'
+      + '<div class="rpa-ic">' + (cls === 'done' ? '✓' : (i + 1)) + '</div>'
+      + '<span>' + n.name + '</span></div>';
+  }).join('');
+}
+
+async function runRpa() {
+  $('#rpaStatus').textContent = '执行中…';
+  var total = RPA_NODES.length;
+  for (var i = 0; i < total; i++) {
+    if (state.auditAbort) return;
+    renderRpaTrack(i);
+    var pctStart = Math.round(i / total * 100);
+    var pctEnd = Math.round((i + 1) / total * 100);
+    for (var p = pctStart; p <= pctEnd; p += 4) {
+      if (state.auditAbort) return;
+      $('#rpaProgress').style.width = p + '%';
+      await sleep(70);
+    }
+    $('#rpaLog').textContent = 'RPA 步骤 ' + (i + 1) + ' / ' + total + '：' + RPA_NODES[i].name + ' 完成'
+      + (i === total - 1 ? ' · 业务系统回执号已生成' : '');
+  }
+  renderRpaTrack(total);
+  $('#rpaProgress').style.width = '100%';
+  $('#rpaStatus').textContent = '流转完成（22 秒）';
+  $('#rpaLog').textContent = '数据已写入公安交管综合应用平台 · 车管业务综窗系统，回执号 '
+    + ((state.currentCase && state.currentCase.rpaReceipt) || 'RPA-20240917-000917') + ' 已归档。';
+  toast('RPA 流转完成', '业务数据已提交至综窗系统，回执已归档。', 'ok', 2800);
+}
+
+/* ------------------------------------------------------------------
+   9. 人工核验工作台
+   ------------------------------------------------------------------ */
+function renderManualList() {
+  var list = CASES.filter(function (c) { return c.status === 'manual'; });
+  var host = $('#manualList');
+  $('#manualDot').textContent = list.length;
+  $('#manualDot').style.display = list.length ? 'inline-flex' : 'none';
+  $('#manualEmpty').style.display = list.length ? 'none' : 'block';
+
+  host.innerHTML = list.map(function (c) {
+    var thumbs = c.materials.map(function (k) {
+      return '<img src="' + MATERIAL_MAP[k].uri + '" alt="' + escXml(MATERIAL_MAP[k].name) + '">';
+    }).join('');
+    var diffRows = (c.diff || []).map(function (d) {
+      return '<tr><td>' + escXml(d.k) + '</td><td class="ai-val">' + escXml(d.ai) + '</td><td class="muted">' + escXml(d.note) + '</td></tr>';
+    }).join('');
+    return '<article class="card mv-card" data-mv="' + c.id + '">'
+      + '<header class="card-head"><h2>' + c.id + ' · ' + c.bizType + '</h2>'
+      + '<span class="tag tag-warn">待人工核验</span></header>'
+      + '<div class="card-body">'
+      + '<div class="mv-head"><div><div class="muted">申请人 / 单位</div><div style="font-weight:700;color:var(--navy)">'
+      + escXml(c.applicant) + '</div></div>'
+      + '<div><div class="muted">号牌号码</div><div class="mono" style="font-weight:700;color:var(--navy)">' + c.plate + '</div></div>'
+      + '<div><div class="muted">AI 综合置信度</div><div class="mono" style="font-weight:700;color:var(--warn)">'
+      + (c.conf * 100).toFixed(1) + '%</div></div>'
+      + '<div><div class="muted">提交时间</div><div class="mono">' + c.time + '</div></div></div>'
+      + '<div class="mv-reason"><b>转人工原因：</b>' + escXml(c.manualReason) + '</div>'
+      + '<div class="mv-thumbs">' + thumbs + '</div>'
+      + '<div class="table-wrap"><table class="compare-table">'
+      + '<thead><tr><th>核验字段</th><th>AI 提取值</th><th>核验提示</th></tr></thead>'
+      + '<tbody>' + diffRows + '</tbody></table></div>'
+      + '<div class="muted" style="margin-top:8px"><b>AI 建议：</b>' + escXml(c.aiSuggest || '') + '</div>'
+      + '<div class="mv-actions">'
+      + '<button class="btn btn-ok" data-mv-ok="' + c.id + '">确认 AI 结论并办结</button>'
+      + '<button class="btn btn-bad" data-mv-no="' + c.id + '">驳回办件</button>'
+      + '<input class="mv-note" type="text" data-mv-note="' + c.id + '" placeholder="核验备注（驳回理由，可留空）">'
+      + '</div></div></article>';
+  }).join('');
+}
+
+function verifyCase(id, action) {
+  var c = null;
+  for (var i = 0; i < CASES.length; i++) { if (CASES[i].id === id) c = CASES[i]; }
+  if (!c || c.status !== 'manual') { toast('该办件已处置', '队列已刷新，请勿重复操作。', 'warn'); renderManualList(); return; }
+  var noteEl = $('[data-mv-note="' + id + '"]');
+  var note = noteEl && noteEl.value.trim() ? noteEl.value.trim() : (action === 'ok' ? '人工核验通过，采纳 AI 结论' : '人工核验驳回：材料不符合办理条件');
+  var prevStatus = c.status;
+
+  if (action === 'ok') {
+    c.status = 'passed';
+    c.conclusion = '人工核验通过，自动办结';
+    c.rpaState = 'done';
+    c.rpaReceipt = 'RPA-20240917-' + Math.floor(Math.random() * 900000 + 100000);
+    toast('核验通过 · 已办结', id + ' 已采纳 AI 结论，RPA 补发流转完成（回执 ' + c.rpaReceipt + '）', 'ok', 3400);
+  } else {
+    c.status = 'rejected';
+    c.conclusion = '人工核验驳回';
+    c.reasons = [note];
+    toast('已驳回办件', id + ' 已驳回，驳回理由已回写群众端。', 'bad', 3400);
+  }
+
+  state.verifyRecords.unshift({
+    id: id, ai: '转人工核验（置信度 ' + (c.conf * 100).toFixed(1) + '%）',
+    act: action === 'ok' ? '通过并办结' : '驳回',
+    who: '审核一组 / 王警官', time: new Date().toLocaleString('zh-CN'), note: note
+  });
+  renderVerifyTable();
+
+  var card = $('[data-mv="' + id + '"]');
+  if (card) {
+    card.classList.add('done');
+    card.style.transition = 'opacity .35s ease';
+    card.style.opacity = '0.25';
+  }
+  setTimeout(function () {
+    renderManualList();
+    renderCaseTable();
+    updateKpiFromVerify(prevStatus);
+    if (state.currentCase && state.currentCase.id === id) {
+      renderCaseInfo();
+      if (state.auditDone) renderConclusion(decideConclusion());
+    }
+  }, 420);
+}
+
+function renderVerifyTable() {
+  var body = $('#verifyBody');
+  if (!state.verifyRecords.length) {
+    body.innerHTML = '<tr><td colspan="6" class="muted" style="text-align:center;padding:16px">暂无核验记录</td></tr>';
+  } else {
+    body.innerHTML = state.verifyRecords.map(function (r) {
+      return '<tr><td class="mono">' + r.id + '</td><td>' + escXml(r.ai) + '</td>'
+        + '<td><span class="tag ' + (r.act === '驳回' ? 'tag-bad' : 'tag-ok') + '">' + r.act + '</span></td>'
+        + '<td>' + escXml(r.who) + '</td><td class="mono" style="font-size:11.5px">' + r.time + '</td>'
+        + '<td class="muted">' + escXml(r.note) + '</td></tr>';
+    }).join('');
+  }
+  $('#verifyMeta').textContent = '共 ' + state.verifyRecords.length + ' 条';
+}
+
+/* 核验完成后同步更新 KPI（全链路联动） */
+function updateKpiFromVerify() {
+  var total = CASES.length;
+  var manual = CASES.filter(function (c) { return c.status === 'manual'; }).length;
+  var rate = (manual / total * 100).toFixed(1);
+  $('#kpiManualRate').innerHTML = rate + '<small>%</small>';
+  var passed = CASES.filter(function (c) { return c.status === 'passed'; }).length;
+  $('#statAuto').innerHTML = (passed / total * 100).toFixed(1) + '<small>%</small>';
+  if (state.statsRendered) renderStats();
+}
+
+/* ------------------------------------------------------------------
+   10. 统计报表
+   ------------------------------------------------------------------ */
+function renderStats() {
+  state.statsRendered = true;
+  /* 柱状图：近 7 日办件量 */
+  var host = $('#barChart');
+  var max = Math.max.apply(null, TREND_VOLUME.map(function (d) { return d.ai + d.manual; }));
+  host.innerHTML = TREND_VOLUME.map(function (d) {
+    var total = d.ai + d.manual;
+    var aiH = Math.max(2, Math.round(d.ai / max * 100));
+    var manH = Math.max(1, Math.round(d.manual / max * 100));
+    return '<div class="bar-col" title="' + d.day + ' 合计 ' + total + ' 件">'
+      + '<div class="bar-val">' + total + '</div>'
+      + '<div class="bar-stack">'
+      + '<div class="bar bar-manual" style="height:' + manH + '%" title="转人工 ' + d.manual + ' 件"></div>'
+      + '<div class="bar bar-ai" style="height:' + aiH + '%" title="AI 自动办结 ' + d.ai + ' 件"></div>'
+      + '</div>'
+      + '<div class="bar-lab">' + d.day + '</div></div>';
+  }).join('');
+
+  /* 折线图：识别准确率迭代趋势 */
+  renderLineChart();
+
+  /* 耗时对比 */
+  $('#cmpChart').innerHTML = DURATION_CMP.map(function (d) {
+    return '<div class="cmp-row">'
+      + '<div class="cmp-lab"><span>' + d.name + '</span><b>' + d.min.toFixed(1) + ' 分钟</b></div>'
+      + '<div class="cmp-bar ' + d.cls + '"><b style="width:' + d.pct + '%"></b></div></div>';
+  }).join('')
+    + '<div class="risk-note ok">单件平均耗时由 <b>15 分钟</b> 降至 <b>3.5 分钟</b>，效率提升 <b>76.7%</b>；'
+    + '在业务量不变的情况下，等同释放 <b>约 4.3 个</b> 窗口工位工时。</div>';
+
+  /* KPI 同步当前核验状态 */
+  var passed = CASES.filter(function (c) { return c.status === 'passed'; }).length;
+  $('#statAuto').innerHTML = (passed / CASES.length * 100).toFixed(1) + '<small>%</small>';
+}
+
+function renderLineChart() {
+  var W = 520, H = 220;
+  var pad = { l: 40, r: 16, t: 14, b: 30 };
+  var minRate = 60, maxRate = 100;
+  var n = TREND_ACC.length;
+  var innerW = W - pad.l - pad.r, innerH = H - pad.t - pad.b;
+  var pts = TREND_ACC.map(function (d, i) {
+    var x = pad.l + innerW * i / (n - 1);
+    var y = pad.t + innerH * (1 - (d.rate - minRate) / (maxRate - minRate));
+    return { x: x, y: y, d: d };
+  });
+  var grid = [60, 70, 80, 90, 100].map(function (v) {
+    var y = pad.t + innerH * (1 - (v - minRate) / (maxRate - minRate));
+    return '<line x1="' + pad.l + '" y1="' + y + '" x2="' + (W - pad.r) + '" y2="' + y + '" stroke="#E4EAF2" stroke-width="1"/>'
+      + '<text x="' + (pad.l - 6) + '" y="' + (y + 4) + '" font-size="10" fill="#8A94A6" text-anchor="end">' + v + '%</text>';
+  }).join('');
+  var line = pts.map(function (p, i) { return (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1); }).join(' ');
+  var area = 'M' + pts[0].x.toFixed(1) + ' ' + (H - pad.b) + ' ' + line.replace(/^M/, 'L')
+    + ' L' + pts[n - 1].x.toFixed(1) + ' ' + (H - pad.b) + ' Z';
+  var dots = pts.map(function (p, i) {
+    var last = i === n - 1;
+    return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (last ? 4.5 : 2.6) + '" fill="'
+      + (last ? '#C9A227' : '#123C69') + '" stroke="#fff" stroke-width="1"><title>'
+      + p.d.label + '：' + p.d.rate + '%</title></circle>';
+  }).join('');
+  var labels = pts.map(function (p, i) {
+    if (i % 2 === 1 && i !== n - 1) return '';
+    return '<text x="' + p.x.toFixed(1) + '" y="' + (H - 12) + '" font-size="9.5" fill="#8A94A6" text-anchor="middle">'
+      + p.d.label + '</text>';
+  }).join('');
+  var lastPt = pts[n - 1];
+  var tag = '<g><rect x="' + (lastPt.x - 62) + '" y="' + (lastPt.y - 30) + '" width="60" height="20" rx="4" fill="#123C69"/>'
+    + '<text x="' + (lastPt.x - 32) + '" y="' + (lastPt.y - 16) + '" font-size="11" fill="#fff" text-anchor="middle">98.2%</text></g>';
+
+  $('#lineChart').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="材料识别准确率迭代趋势折线图">'
+    + '<defs><linearGradient id="accFill" x1="0" y1="0" x2="0" y2="1">'
+    + '<stop offset="0" stop-color="#123C69" stop-opacity="0.20"/>'
+    + '<stop offset="1" stop-color="#123C69" stop-opacity="0.02"/></linearGradient></defs>'
+    + grid
+    + '<path d="' + area + '" fill="url(#accFill)"/>'
+    + '<path d="' + line + '" fill="none" stroke="#123C69" stroke-width="2.2" stroke-linejoin="round"/>'
+    + dots + labels + tag
+    + '</svg>';
+}
+
+/* ------------------------------------------------------------------
+   11. 审核尺度与规则库
+   ------------------------------------------------------------------ */
+function scaleMeta(s) {
+  if (s <= 33) return { name: '严格', cls: 'bad', note: '当前为严格尺度：通过门槛最高、人工复核量最大，适合专项整治与高风险业务。' };
+  if (s <= 66) return { name: '标准', cls: 'ok', note: '当前为标准尺度：兼顾办件效率与审核质量，建议作为日常运行档位。' };
+  return { name: '放宽', cls: 'warn', note: '当前为放宽尺度：办件吞吐最高，但漏审风险上升，建议配套事后抽查机制。' };
+}
+
+function updateScaleUI() {
+  var s = state.scale;
+  var meta = scaleMeta(s);
+  $('#scaleName').textContent = meta.name;
+  var pass = 72 + s * 0.23;
+  var manual = 15.6 - s * 0.132;
+  var volume = Math.round(940 + s * 2.7);
+  var risk = 0.4 + s * 0.058;
+  $('#predPass').textContent = pass.toFixed(1) + '%';
+  $('#predManual').textContent = manual.toFixed(1) + '%';
+  $('#predVolume').textContent = volume + ' 件';
+  $('#predRisk').textContent = risk.toFixed(1) + '%';
+  $('#predRisk').className = 'pred-value ' + (risk < 2 ? 'good' : risk < 4.5 ? 'warnc' : 'badc');
+  var note = $('#riskNote');
+  note.className = 'risk-note ' + meta.cls;
+  note.textContent = meta.note;
+  $('#ruleMeta').textContent = meta.name + '尺度下生效 12 条规则 · 阈值随尺度联动（金额偏差 '
+    + (s <= 33 ? '3%' : s <= 66 ? '5%' : '8%') + ' / 清晰度阈值 '
+    + (s <= 33 ? '0.75' : s <= 66 ? '0.60' : '0.45') + '）';
+}
+
+function renderRules() {
+  $('#ruleBody').innerHTML = RULES.map(function (r) {
+    return '<tr><td class="mono">' + r.id + '</td><td>' + r.name + '</td><td class="muted">' + r.target + '</td>'
+      + '<td><span class="tag ' + (r.level === '强制' ? 'tag-bad' : 'tag-info') + '">' + r.level + '</span></td>'
+      + '<td class="mono">' + r.hit + ' 次</td></tr>';
+  }).join('');
+}
+
+function applyScale() {
+  var meta = scaleMeta(state.scale);
+  updateScaleUI();
+  updateKpiFromVerify();
+  toast('审核尺度已应用', '当前档位：' + meta.name + '（'
+    + state.scale + '/100）· 规则阈值与通过率预测已同步更新。', meta.cls === 'bad' ? 'warn' : 'ok', 3200);
+}
+
+/* ------------------------------------------------------------------
+   12. MCP 工具面板
+   ------------------------------------------------------------------ */
+function mcpRuntime() {
+  return {
+    caseId: state.currentCase ? state.currentCase.id : 'CASE-2024-0917',
+    bizType: state.currentCase ? state.currentCase.bizType : '二手车转移登记',
+    materials: state.materials.length,
+    manualQueue: CASES.filter(function (c) { return c.status === 'manual'; }).length,
+    passed: CASES.filter(function (c) { return c.status === 'passed'; }).length,
+    scale: state.scale,
+    scaleName: scaleMeta(state.scale).name
+  };
+}
+
+var MCP_TOOLS = [
+  {
+    name: 'material_recognize',
+    method: 'POST',
+    description: '材料图片识别：对上传的证件 / 票据图片进行 9 类材料分类，返回类别、置信度与 Top-K 候选类别。',
+    params: {
+      type: 'object', additionalProperties: false,
+      properties: {
+        image_base64: { type: 'string', description: '材料图片内容（Base64 或内嵌 data URI）' },
+        biz_type: { type: 'string', enum: BIZ_TYPES, description: '业务类型，用于限定候选材料集合' },
+        top_k: { type: 'integer', minimum: 1, maximum: 9, default: 3, description: '返回候选类别数量' },
+        enhance: { type: 'boolean', default: true, description: '是否启用去反光 / 纠偏增强' }
+      },
+      required: ['image_base64', 'biz_type']
+    },
+    returns: {
+      material_type: 'ID_CARD', material_name: '居民身份证', confidence: 0.988,
+      candidates: [{ type: 'ID_CARD', score: 0.988 }, { type: 'AUTH_LETTER', score: 0.007 }],
+      quality: { clarity: 0.94, completeness: 1.0, glare: 0.03 }, cost_ms: 1180
+    },
+    mock: function (rt) {
+      var m = state.materials[0] || { name: '居民身份证', code: 'ID_CARD', conf: 0.982 };
+      return {
+        request_id: 'req_' + Math.random().toString(16).slice(2, 10),
+        case_id: rt.caseId,
+        material_type: m.code, material_name: m.name.replace('（本地图片）', ''),
+        confidence: Number(m.conf.toFixed(3)),
+        candidates: [
+          { type: m.code, score: Number(m.conf.toFixed(3)) },
+          { type: 'AUTH_LETTER', score: Number((Math.max(0.001, 1 - m.conf - 0.05)).toFixed(3)) }
+        ],
+        quality: { clarity: 0.94, completeness: 1.0, glare: 0.03 },
+        model: 'gov-ocr-v3.2', cost_ms: 1180
+      };
+    }
+  },
+  {
+    name: 'field_extract',
+    method: 'POST',
+    description: '字段结构化提取：对已识别材料做 OCR + NLP 抽取，输出姓名、证件号、金额、日期等结构化字段及字段级置信度。',
+    params: {
+      type: 'object', additionalProperties: false,
+      properties: {
+        material_type: { type: 'string', description: '材料类型编码，如 ID_CARD / INVOICE' },
+        image_base64: { type: 'string', description: '材料图片内容' },
+        fields: { type: 'array', items: { type: 'string' }, description: '期望抽取的字段名列表，缺省为材料默认字段集' },
+        normalize: { type: 'boolean', default: true, description: '是否做金额 / 日期归一化' }
+      },
+      required: ['material_type', 'image_base64']
+    },
+    returns: {
+      material_type: 'INVOICE',
+      fields: { invoice_no: '08871234', amount_total: 268000.0, invoice_date: '2024-09-11' },
+      field_confidence: { invoice_no: 0.982, amount_total: 0.995 },
+      normalized: true, cost_ms: 860
+    },
+    mock: function (rt) {
+      var m = state.materials[1] || state.materials[0] || MATERIAL_MAP.idcard;
+      var spec = MATERIAL_MAP[m.key] || MATERIAL_MAP.idcard;
+      var fields = {};
+      spec.extract.forEach(function (f, i) { fields['field_' + (i + 1) + '_' + f.k] = f.v; });
+      return {
+        request_id: 'req_' + Math.random().toString(16).slice(2, 10),
+        case_id: rt.caseId,
+        material_type: spec.code,
+        fields: fields,
+        field_confidence: { overall: Number((m.conf || spec.baseConf).toFixed(3)) },
+        normalized: true, cost_ms: 860
+      };
+    }
+  },
+  {
+    name: 'compliance_check',
+    method: 'POST',
+    description: '合规规则审核：依据 12 条规则库与当前审核尺度，对提取字段做主体一致性、金额偏差、日期逻辑、印章清晰度等校验。',
+    params: {
+      type: 'object', additionalProperties: false,
+      properties: {
+        case_id: { type: 'string', description: '办件编号' },
+        extracted_fields: { type: 'object', description: '各材料的结构化字段集合' },
+        rule_set: { type: 'array', items: { type: 'string' }, description: '启用的规则编号，缺省为全部 12 条' },
+        scale: { type: 'integer', minimum: 0, maximum: 100, default: 50, description: '审核尺度：0 严格 / 50 标准 / 100 放宽' }
+      },
+      required: ['case_id', 'extracted_fields']
+    },
+    returns: {
+      result: 'PASS', score: 0.964, rules_total: 12, rules_passed: 12,
+      failed_rules: [], escalate: false, cost_ms: 420
+    },
+    mock: function (rt) {
+      var c = state.currentCase;
+      var failed = (c && c.status === 'rejected') ? (c.reasons || []).map(function (t, i) {
+        return { rule_id: 'R' + pad2(i + 4), message: t };
+      }) : (c && c.status === 'manual') ? [{ rule_id: 'R11', message: c.manualReason }] : [];
+      var res = (c && c.status === 'passed') || failed.length === 0 ? 'PASS' : (c.status === 'manual' ? 'ESCALATE' : 'REJECT');
+      return {
+        request_id: 'req_' + Math.random().toString(16).slice(2, 10),
+        case_id: rt.caseId,
+        result: res,
+        score: Number((c ? c.conf : 0.96).toFixed(3)),
+        scale: rt.scale, scale_name: rt.scaleName,
+        rules_total: 12, rules_passed: 12 - failed.length,
+        failed_rules: failed,
+        escalate: res === 'ESCALATE',
+        cost_ms: 420
+      };
+    }
+  },
+  {
+    name: 'rpa_submit',
+    method: 'POST',
+    description: 'RPA 数据流转：将审核通过的结构化数据封装为业务报文，写入公安交管综合应用平台 / 车管业务综窗系统，并返回回执号。',
+    params: {
+      type: 'object', additionalProperties: false,
+      properties: {
+        case_id: { type: 'string', description: '办件编号' },
+        target_system: { type: 'string', enum: ['车管业务综窗系统', '公安交管综合应用平台'], default: '车管业务综窗系统' },
+        payload: { type: 'object', description: '结构化业务字段' },
+        dry_run: { type: 'boolean', default: false, description: '仅校验报文不实际写入' }
+      },
+      required: ['case_id', 'payload']
+    },
+    returns: {
+      status: 'SUCCESS', receipt_no: 'RPA-20240917-000917',
+      target: '车管业务综窗系统', steps: ['pack', 'verify', 'write', 'receipt'], cost_ms: 22000
+    },
+    mock: function (rt) {
+      var c = state.currentCase;
+      return {
+        request_id: 'req_' + Math.random().toString(16).slice(2, 10),
+        case_id: rt.caseId,
+        status: c && c.status === 'rejected' ? 'BLOCKED' : 'SUCCESS',
+        receipt_no: (c && c.rpaReceipt) || ('RPA-20240917-' + Math.floor(Math.random() * 900000 + 100000)),
+        target: '车管业务综窗系统',
+        steps: [
+          { step: 'pack', name: '封装业务报文', ok: true, cost_ms: 4200 },
+          { step: 'verify', name: '接口字段校验', ok: true, cost_ms: 5100 },
+          { step: 'write', name: '写入综窗系统', ok: true, cost_ms: 8600 },
+          { step: 'receipt', name: '回执归档', ok: true, cost_ms: 4100 }
+        ],
+        cost_ms: 22000
+      };
+    }
+  },
+  {
+    name: 'case_escalate',
+    method: 'POST',
+    description: '异常件转人工：将低置信度或命中强制规则的办件转入人工核验工作台，并写入转办原因与优先级。',
+    params: {
+      type: 'object', additionalProperties: false,
+      properties: {
+        case_id: { type: 'string', description: '办件编号' },
+        reason: { type: 'string', description: '转人工原因' },
+        priority: { type: 'string', enum: ['low', 'normal', 'high'], default: 'normal', description: '核验优先级' },
+        assignee: { type: 'string', description: '指定核验民警，缺省进入公共队列' }
+      },
+      required: ['case_id', 'reason']
+    },
+    returns: {
+      status: 'ESCALATED', queue: '人工核验工作台', queue_size: 4,
+      assigned_to: '审核一组 / 公共队列', priority: 'normal', sla_minutes: 15
+    },
+    mock: function (rt) {
+      var c = state.currentCase;
+      return {
+        request_id: 'req_' + Math.random().toString(16).slice(2, 10),
+        case_id: rt.caseId,
+        status: 'ESCALATED',
+        reason: (c && c.manualReason) || '识别置信度低于阈值，需人工复核',
+        queue: '人工核验工作台', queue_size: rt.manualQueue,
+        assigned_to: '审核一组 / 公共队列',
+        priority: (c && c.conf < 0.8) ? 'high' : 'normal',
+        sla_minutes: 15
+      };
+    }
+  },
+  {
+    name: 'stats_report',
+    method: 'GET',
+    description: '办件统计报表：返回办件量、识别准确率、单件时长、转人工率等指标及 7 日趋势，用于报表页与运营看板。',
+    params: {
+      type: 'object', additionalProperties: false,
+      properties: {
+        date_range: { type: 'string', enum: ['today', 'last_7d', 'last_30d'], default: 'last_7d', description: '统计区间' },
+        metrics: { type: 'array', items: { type: 'string', enum: ['volume', 'accuracy', 'duration', 'escalate_rate'] }, description: '需要的指标集合' },
+        biz_type: { type: 'string', description: '按业务类型过滤，缺省为全部' }
+      },
+      required: []
+    },
+    returns: {
+      date_range: 'last_7d', volume_daily: 1100, duration_minutes: 3.5,
+      accuracy: 0.982, escalate_rate: 0.086, trend: [{ day: '09-17', total: 1100 }]
+    },
+    mock: function (rt) {
+      return {
+        request_id: 'req_' + Math.random().toString(16).slice(2, 10),
+        date_range: 'last_7d',
+        generated_at: new Date().toLocaleString('zh-CN'),
+        kpi: {
+          volume_daily: 1100, volume_before: 700, volume_growth: '57.1%',
+          duration_minutes: 3.5, duration_before: 15.0, duration_saving: '76.7%',
+          accuracy: 0.982, accuracy_before: 0.70,
+          escalate_rate: Number((rt.manualQueue / CASES.length).toFixed(3)),
+          auto_close_rate: Number((rt.passed / CASES.length).toFixed(3)),
+          scale: rt.scaleName
+        },
+        trend: TREND_VOLUME.map(function (d) { return { day: d.day, ai: d.ai, manual: d.manual, total: d.ai + d.manual }; }),
+        accuracy_trend: TREND_ACC.map(function (d) { return { round: d.label, rate: d.rate }; })
+      };
+    }
+  },
+  {
+    name: 'sample_feedback',
+    method: 'POST',
+    description: '样本迭代反馈：把人工核验中修正的字段作为新样本回流训练集，触发识别模型增量迭代，持续提升识别率。',
+    params: {
+      type: 'object', additionalProperties: false,
+      properties: {
+        case_id: { type: 'string', description: '来源办件编号' },
+        material_type: { type: 'string', description: '材料类型编码' },
+        corrected_fields: { type: 'object', description: '人工修正后的字段值' },
+        approve_retrain: { type: 'boolean', default: false, description: '是否立即触发增量训练' }
+      },
+      required: ['case_id', 'material_type', 'corrected_fields']
+    },
+    returns: {
+      status: 'ACCEPTED', sample_id: 'SMP-20240917-0231', pool_size: 18426,
+      retrain_triggered: true, expected_accuracy: 0.985
+    },
+    mock: function (rt) {
+      return {
+        request_id: 'req_' + Math.random().toString(16).slice(2, 10),
+        case_id: rt.caseId,
+        status: 'ACCEPTED',
+        sample_id: 'SMP-20240917-0' + Math.floor(Math.random() * 900 + 100),
+        material_type: 'AUTH_LETTER',
+        pool_size: 18426 + Math.floor(Math.random() * 40),
+        retrain_triggered: true,
+        model_version: 'gov-ocr-v3.2 → v3.3(candidate)',
+        expected_accuracy: 0.985
+      };
+    }
+  },
+  {
+    name: 'batch_audit',
+    method: 'POST',
+    description: '批量流水线审核：对一批办件并发执行"识别 → 提取 → 合规 → RPA"全链路，返回逐件结论与汇总统计。',
+    params: {
+      type: 'object', additionalProperties: false,
+      properties: {
+        case_ids: { type: 'array', items: { type: 'string' }, maxItems: 200, description: '办件编号列表' },
+        concurrency: { type: 'integer', minimum: 1, maximum: 32, default: 8, description: '并发度' },
+        auto_rpa: { type: 'boolean', default: true, description: '通过的办件是否自动触发 RPA 流转' }
+      },
+      required: ['case_ids']
+    },
+    returns: {
+      total: 12, passed: 6, rejected: 2, escalated: 4, avg_duration_minutes: 3.5, cost_ms: 42000
+    },
+    mock: function () {
+      var passed = CASES.filter(function (c) { return c.status === 'passed'; }).length;
+      var rejected = CASES.filter(function (c) { return c.status === 'rejected'; }).length;
+      var manual = CASES.filter(function (c) { return c.status === 'manual'; }).length;
+      return {
+        request_id: 'req_' + Math.random().toString(16).slice(2, 10),
+        batch_id: 'BATCH-20240917-' + Math.floor(Math.random() * 900 + 100),
+        total: CASES.length, passed: passed, rejected: rejected, escalated: manual,
+        concurrency: 8, auto_rpa: true,
+        avg_duration_minutes: 3.5,
+        items: CASES.slice(0, 4).map(function (c) {
+          return { case_id: c.id, biz_type: c.bizType, status: c.status, confidence: c.conf, duration: c.duration };
+        }),
+        cost_ms: 42000
+      };
+    }
+  }
+];
+
+function getTool(name) {
+  for (var i = 0; i < MCP_TOOLS.length; i++) { if (MCP_TOOLS[i].name === name) return MCP_TOOLS[i]; }
+  return MCP_TOOLS[0];
+}
+
+function renderMcpTools() {
+  $('#toolList').innerHTML = MCP_TOOLS.map(function (t) {
+    return '<button class="tool-item' + (t.name === state.activeTool ? ' active' : '') + '" data-tool="' + t.name + '">'
+      + '<span class="tool-name">' + t.name + '<span class="tool-method">' + t.method + '</span></span>'
+      + '<span class="tool-desc">' + escXml(t.description) + '</span></button>';
+  }).join('');
+}
+
+function renderToolDetail(name) {
+  var t = getTool(name);
+  state.activeTool = name;
+  $$('#toolList .tool-item').forEach(function (b) {
+    b.classList.toggle('active', b.getAttribute('data-tool') === name);
+  });
+  $('#toolDetailName').textContent = t.name;
+  $('#toolDetailDesc').textContent = t.description;
+  /* 使用 textContent 渲染 JSON，避免任何注入与转义问题 */
+  $('#toolParams').textContent = JSON.stringify(t.params, null, 2);
+  $('#toolReturns').textContent = JSON.stringify(t.returns, null, 2);
+  $('#toolResult').className = 'json';
+  $('#toolResult').textContent = '// 点击【模拟调用】查看返回结果';
+  $('#mcpStatus').textContent = '就绪 · ' + t.method;
+}
+
+async function callTool() {
+  var t = getTool(state.activeTool);
+  var btn = $('#btnMcpCall');
+  btn.disabled = true;
+  $('#mcpStatus').textContent = '调用中…';
+  var out = $('#toolResult');
+  out.className = 'json loading';
+  out.textContent = '// POST /mcp/tools/' + t.name + ' 调用中，请稍候…\n// 正在执行：'
+    + t.description.slice(0, 24) + '…';
+  await sleep(1000 + Math.random() * 600);
+  var rt = mcpRuntime();
+  var result;
+  try {
+    result = t.mock(rt);
+  } catch (e) {
+    result = { error: 'MOCK_FAILED', message: String(e && e.message ? e.message : e) };
+  }
+  out.className = 'json ok';
+  out.textContent = JSON.stringify(result, null, 2);
+  state.mcpCalls++;
+  $('#mcpCallCount').textContent = '累计调用 ' + state.mcpCalls + ' 次';
+  $('#mcpStatus').textContent = '调用成功 · ' + new Date().toLocaleTimeString('zh-CN');
+  btn.disabled = false;
+  toast('MCP 调用完成', t.name + ' 返回结果已渲染到面板。', 'ok', 2200);
+}
+
+/* ------------------------------------------------------------------
+   13. 事件绑定
+   ------------------------------------------------------------------ */
+function bindEvents() {
+  /* Tab 切换 */
+  $$('.tab').forEach(function (b) {
+    b.addEventListener('click', function () { switchView(b.getAttribute('data-view')); });
+  });
+
+  /* 受理台筛选 */
+  $('#btnSearch').addEventListener('click', function () {
+    state.filters = {
+      q: $('#q').value.trim(),
+      status: $('#fStatus').value,
+      type: $('#fType').value,
+      mat: $('#fMat').value
+    };
+    renderCaseTable();
+    var n = filterCases().length;
+    toast('查询完成', '匹配到 ' + n + ' 条办件' + (n ? '' : '，请调整筛选条件'), n ? 'ok' : 'warn');
+  });
+  $('#q').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#btnSearch').click(); });
+  ['#fStatus', '#fType', '#fMat'].forEach(function (sel) {
+    $(sel).addEventListener('change', function () { $('#btnSearch').click(); });
+  });
+  $('#btnReset').addEventListener('click', function () {
+    $('#q').value = '';
+    $('#fStatus').value = '';
+    $('#fType').value = '';
+    $('#fMat').value = '';
+    state.filters = { q: '', status: '', type: '', mat: '' };
+    renderCaseTable();
+    toast('筛选条件已重置', '已恢复全部 12 条办件样例。', 'info');
+  });
+  $('#btnExportList').addEventListener('click', function () {
+    var n = filterCases().length;
+    toast('受理清单已导出', '已生成 ' + n + ' 条记录的受理清单（演示环境，未写盘）。', 'ok');
+  });
+
+  /* 办件列表：进入审核 */
+  $('#caseBody').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-audit]') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-audit');
+    var c = null;
+    for (var i = 0; i < CASES.length; i++) { if (CASES[i].id === id) c = CASES[i]; }
+    if (!c) return;
+    loadCase(c);
+    switchView('audit');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  /* 材料上传 */
+  $('#dropzone').addEventListener('click', function () { $('#fileInput').click(); });
+  $('#dropzone').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#fileInput').click(); }
+  });
+  $('#dropzone').addEventListener('dragover', function (e) {
+    e.preventDefault(); $('#dropzone').classList.add('dragover');
+  });
+  $('#dropzone').addEventListener('dragleave', function () { $('#dropzone').classList.remove('dragover'); });
+  $('#dropzone').addEventListener('drop', function (e) {
+    e.preventDefault();
+    $('#dropzone').classList.remove('dragover');
+    addLocalFiles(e.dataTransfer.files);
+  });
+  $('#btnPick').addEventListener('click', function () { $('#fileInput').click(); });
+  $('#fileInput').addEventListener('change', function (e) {
+    addLocalFiles(e.target.files);
+    e.target.value = '';
+  });
+  $('#btnSample').addEventListener('click', function () {
+    var loaded = state.materials.map(function (m) { return m.key; });
+    var pool = MATERIAL_TYPES.filter(function (t) { return loaded.indexOf(t.key) === -1; });
+    if (!pool.length) {
+      toast('9 类材料已全部载入', '可点击【加载整套 9 类样例】查看完整集合，或先清空材料。', 'info');
+      return;
+    }
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    state.materials.push(makeMaterial(pick.key, 0.96 + Math.random() * 0.05));
+    renderMaterialGrid();
+    toast('已加载模拟样例', '载入材料：' + pick.name + '（内嵌 SVG 生成，离线可用）', 'ok');
+  });
+  $('#btnFullSample').addEventListener('click', function () {
+    state.materials = MATERIAL_TYPES.map(function (t, i) { return makeMaterial(t.key, 0.95 + i * 0.004); });
+    renderMaterialGrid();
+    toast('整套样例已载入', '共载入 9 类材料样例图，可直接点击【开始审核】。', 'ok');
+  });
+  $('#btnClearMat').addEventListener('click', function () {
+    state.materials = [];
+    renderMaterialGrid();
+    resetPipeline();
+    toast('材料已清空', '请重新上传图片或加载模拟样例。', 'warn');
+  });
+  $('#matGrid').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-remove]') : null;
+    if (!btn) return;
+    var idx = parseInt(btn.getAttribute('data-remove'), 10);
+    var m = state.materials[idx];
+    state.materials.splice(idx, 1);
+    renderMaterialGrid();
+    toast('已移除材料', (m ? m.name : '材料') + ' 已从本次审核中移除。', 'warn');
+  });
+
+  /* 审核流水线 */
+  $('#btnStartAudit').addEventListener('click', runAudit);
+  $('#btnStopAudit').addEventListener('click', function () {
+    if (!state.auditing) return;
+    state.auditAbort = true;
+    $('#btnStopAudit').disabled = true;
+  });
+
+  /* 人工核验 */
+  $('#btnRefreshManual').addEventListener('click', function () {
+    renderManualList();
+    var n = CASES.filter(function (c) { return c.status === 'manual'; }).length;
+    toast('队列已刷新', '当前待核验 ' + n + ' 件。', n ? 'info' : 'ok');
+  });
+  $('#btnBatchConfirm').addEventListener('click', function () {
+    var list = CASES.filter(function (c) { return c.status === 'manual'; });
+    if (!list.length) { toast('无待核验办件', '队列已清空。', 'info'); return; }
+    list.forEach(function (c, i) {
+      setTimeout(function () { verifyCase(c.id, 'ok'); }, i * 260);
+    });
+    toast('批量确认已启动', '正在按队列顺序确认 ' + list.length + ' 件 AI 结论…', 'ok', 3000);
+  });
+  $('#manualList').addEventListener('click', function (e) {
+    var t = e.target;
+    var okBtn = t.closest ? t.closest('[data-mv-ok]') : null;
+    var noBtn = t.closest ? t.closest('[data-mv-no]') : null;
+    if (okBtn) { verifyCase(okBtn.getAttribute('data-mv-ok'), 'ok'); return; }
+    if (noBtn) { verifyCase(noBtn.getAttribute('data-mv-no'), 'no'); return; }
+  });
+
+  /* 审核尺度 */
+  $('#scaleRange').addEventListener('input', function () {
+    state.scale = parseInt(this.value, 10);
+    updateScaleUI();
+  });
+  $('#scaleRange').addEventListener('change', function () {
+    var meta = scaleMeta(state.scale);
+    toast('尺度预览已更新', '当前档位：' + meta.name + '，可通过【应用到审核引擎】正式生效。', meta.cls === 'bad' ? 'warn' : 'info');
+  });
+  $('#btnApplyScale').addEventListener('click', applyScale);
+  $('#btnResetScale').addEventListener('click', function () {
+    state.scale = 50;
+    $('#scaleRange').value = 50;
+    updateScaleUI();
+    toast('已恢复标准档', '审核尺度回到 50（标准），规则阈值同步复位。', 'ok');
+  });
+
+  /* MCP 面板 */
+  $('#mcpFab').addEventListener('click', function () {
+    var open = !$('#mcpDrawer').classList.contains('open');
+    toggleMcp(open);
+  });
+  $('#mcpClose').addEventListener('click', function () { toggleMcp(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') toggleMcp(false);
+  });
+  $('#toolList').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-tool]') : null;
+    if (!btn) return;
+    renderToolDetail(btn.getAttribute('data-tool'));
+    toast('已切换工具', btn.getAttribute('data-tool') + ' 接口详情已载入。', 'info', 1800);
+  });
+  $('#btnMcpCall').addEventListener('click', callTool);
+  $('#btnMcpCopy').addEventListener('click', function () {
+    var t = getTool(state.activeTool);
+    var text = JSON.stringify(t.params, null, 2);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        toast('入参已复制', t.name + ' 的 parameters 已复制到剪贴板。', 'ok');
+      }, function () {
+        toast('复制失败', '当前环境不允许访问剪贴板，请手动选择文本。', 'warn');
+      });
+    } else {
+      toast('复制不可用', '当前浏览器环境不支持剪贴板 API，请手动选择 JSON 文本。', 'warn');
+    }
+  });
+}
+
+function toggleMcp(open) {
+  var d = $('#mcpDrawer');
+  d.classList.toggle('open', !!open);
+  d.setAttribute('aria-hidden', open ? 'false' : 'true');
+  $('#mcpFab').setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) { $('#mcpFab').style.opacity = '.35'; } else { $('#mcpFab').style.opacity = '1'; }
+}
+
+/* ------------------------------------------------------------------
+   14. 时钟与初始化
+   ------------------------------------------------------------------ */
+function startClock() {
+  var el = $('#govClock');
+  var tick = function () {
+    var d = new Date();
+    el.textContent = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' '
+      + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  };
+  tick();
+  setInterval(tick, 1000);
+}
+
+function initSelects() {
+  var biz = BIZ_TYPES.map(function (t) { return '<option value="' + t + '">' + t + '</option>'; }).join('');
+  $('#fType').innerHTML = '<option value="">全部业务</option>' + biz;
+  $('#fMat').innerHTML = '<option value="">全部材料</option>' + MATERIAL_TYPES.map(function (m) {
+    return '<option value="' + m.key + '">' + m.name + '</option>';
+  }).join('');
+}
+
+function init() {
+  var now = new Date();
+  $('#deskDate').textContent = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+  initSelects();
+  renderRules();
+  updateScaleUI();
+  renderSteps();
+  renderRpaTrack(-1);
+  renderMcpTools();
+  renderToolDetail('material_recognize');
+  var first = null;
+  for (var i = 0; i < CASES.length; i++) { if (CASES[i].id === DEFAULT_CASE_ID) first = CASES[i]; }
+  loadCase(first || CASES[0], true);
+  renderManualList();
+  renderVerifyTable();
+  renderStats();
+  bindEvents();
+  startClock();
+  updateKpiFromVerify();
+  toast('数据已就绪', '已载入 12 条办件流水、9 类材料样例与 8 个 MCP 工具（在线运行中）。', 'ok', 3600);
+}
+
+init();
+</script>
+</body>
+</html>

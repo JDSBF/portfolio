@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CASE07 · 研发 Spec 工作台 · 从个人提效到组织能力</title>
+<style>
+/* ============ 主题：科技紫 · 类 IDE ============ */
+:root{
+  --bg:#16121F;
+  --bg2:#1B1626;
+  --panel:#1E1830;
+  --panel2:#241D38;
+  --line:#332B49;
+  --purple:#7C3AED;
+  --purple-l:#A78BFA;
+  --cyan:#22D3EE;
+  --green:#4ADE80;
+  --yellow:#FBBF24;
+  --red:#F87171;
+  --text:#E9E6F2;
+  --muted:#8B84A3;
+  --mono:ui-monospace,SFMono-Regular,"Cascadia Code",Consolas,"Courier New",monospace;
+  --font:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{
+  background:var(--bg);color:var(--text);font-family:var(--font);font-size:13.5px;line-height:1.55;
+  background-image:radial-gradient(1100px 520px at 78% -12%,rgba(124,58,237,.20),transparent 62%);
+  background-attachment:fixed;
+}
+h1,h2,h3,h4{margin:0;font-weight:700}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#191324}
+::-webkit-scrollbar-thumb{background:#3B3355;border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:var(--purple)}
+
+/* ============ 顶栏（模拟 IDE 标题栏） ============ */
+.topbar{
+  display:flex;align-items:center;gap:15px;padding:9px 16px;
+  background:rgba(22,18,31,.95);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:60;
+  backdrop-filter:blur(10px);
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:300px}
+.logo{
+  width:30px;height:30px;border-radius:8px;flex:none;
+  background:linear-gradient(135deg,var(--purple),var(--purple-l));
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#fff;
+  box-shadow:0 0 16px rgba(124,58,237,.55);
+}
+.brand h1{font-size:14px}
+.brand small{display:block;color:var(--muted);font-size:10.5px;font-weight:400;font-family:var(--mono)}
+.badge{
+  font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.8px;padding:3px 9px;border-radius:100px;
+  background:linear-gradient(90deg,rgba(124,58,237,.30),rgba(167,139,250,.20));
+  border:1px solid rgba(167,139,250,.4);color:var(--purple-l);white-space:nowrap;
+}
+.mode-switch{display:flex;gap:3px;flex:1;overflow-x:auto}
+.mbtn{
+  padding:6px 13px;border-radius:7px;font-size:12.5px;color:var(--muted);white-space:nowrap;transition:.15s;
+}
+.mbtn:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.mbtn.active{background:linear-gradient(135deg,var(--purple),var(--purple-l));color:#fff;font-weight:700;box-shadow:0 2px 12px rgba(124,58,237,.45)}
+.top-right{display:flex;align-items:center;gap:8px;flex:none}
+.kpi-chip{font-family:var(--mono);font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:7px;padding:4px 9px;background:var(--panel)}
+.kpi-chip b{color:var(--purple-l)}
+
+/* ============ 主布局：侧栏 + 编辑区 + 状态栏 ============ */
+.ide{display:grid;grid-template-columns:262px minmax(0,1fr) 300px;gap:0;height:calc(100vh - 49px - 24px)}
+.sidebar{background:var(--bg2);border-right:1px solid var(--line);overflow:auto;padding:10px 0}
+.editor{overflow:auto;background:var(--bg)}
+.rightbar{background:var(--bg2);border-left:1px solid var(--line);overflow:auto;padding:12px}
+.statusbar{
+  height:24px;background:linear-gradient(90deg,var(--purple),#5B21B6);display:flex;align-items:center;
+  gap:16px;padding:0 13px;font-family:var(--mono);font-size:10.5px;color:#F3F0FF;
+}
+.statusbar .sp{margin-left:auto}
+
+/* ============ 侧栏 ============ */
+.side-title{
+  padding:7px 12px;font-size:10.5px;letter-spacing:1.2px;color:var(--muted);
+  text-transform:uppercase;font-family:var(--mono);
+}
+.tree-item{
+  display:flex;align-items:center;gap:7px;padding:6px 12px;font-size:12.5px;cursor:pointer;
+  border-left:2px solid transparent;transition:.12s;
+}
+.tree-item:hover{background:rgba(124,58,237,.14)}
+.tree-item.active{background:rgba(124,58,237,.24);border-left-color:var(--purple-l);color:#fff}
+.tree-item.sub{padding-left:26px;font-size:12px;color:#C6BFDC}
+.tree-item.sub.active{color:#fff}
+.caret{width:9px;font-size:9px;color:var(--muted);transition:.15s;display:inline-block}
+.caret.open{transform:rotate(90deg)}
+.fico{width:14px;text-align:center;flex:none;font-size:11px}
+.req-tag{font-family:var(--mono);font-size:9.5px;color:var(--muted);margin-left:auto}
+.side-sep{height:1px;background:var(--line);margin:10px 0}
+
+/* ============ 编辑区 ============ */
+.tabbar{
+  display:flex;align-items:stretch;background:var(--bg2);border-bottom:1px solid var(--line);
+  overflow-x:auto;position:sticky;top:0;z-index:20;
+}
+.ftab{
+  display:flex;align-items:center;gap:8px;padding:7px 12px;font-size:12px;color:var(--muted);
+  border-right:1px solid var(--line);white-space:nowrap;cursor:pointer;
+}
+.ftab:hover{background:rgba(124,58,237,.12);color:var(--text)}
+.ftab.active{background:var(--bg);color:#fff;box-shadow:inset 0 2px 0 var(--purple-l)}
+.ftab .x{font-size:13px;color:var(--muted)}
+.ftab .x:hover{color:var(--red)}
+.breadcrumb{
+  padding:6px 14px;font-family:var(--mono);font-size:11px;color:var(--muted);
+  border-bottom:1px solid var(--line);background:rgba(255,255,255,.015);
+}
+.pane{padding:15px 17px}
+.pane-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:13px}
+.pane-head h2{font-size:16px}
+.pane-head h2::before{content:"◆";color:var(--purple-l);margin-right:7px;font-size:12px}
+.pane-head .desc{color:var(--muted);font-size:11.5px;margin-top:3px;font-family:var(--mono)}
+.view{display:none}
+.view.active{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ============ 文档区 ============ */
+.doc-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:13px}
+.dtab{
+  padding:6px 13px;border-radius:8px;font-size:12.5px;border:1px solid var(--line);
+  background:var(--panel);color:var(--muted);transition:.15s;
+}
+.dtab:hover{color:var(--text);border-color:var(--purple-l)}
+.dtab.active{background:linear-gradient(135deg,var(--purple),var(--purple-l));color:#fff;border-color:transparent;font-weight:700}
+.code-surface{
+  background:#0F0B18;border:1px solid var(--line);border-radius:10px;padding:15px 17px;
+  font-family:var(--mono);font-size:12.5px;line-height:1.85;min-height:430px;max-height:560px;overflow:auto;
+  white-space:pre-wrap;color:#D6D0E8;
+}
+.doc-render h4{font-family:var(--font);font-size:13.5px;color:var(--purple-l);margin:15px 0 6px;letter-spacing:.3px}
+.doc-render h4:first-child{margin-top:0}
+.doc-render .body{font-family:var(--font);font-size:12.8px;color:#CFC9E4;white-space:pre-wrap;line-height:1.85}
+.doc-render .meta{font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:12px}
+.cursor{display:inline-block;width:8px;height:15px;background:var(--purple-l);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ============ 代码高亮 ============ */
+.kw{color:#C792EA}
+.str{color:#C3E88D}
+.num{color:#F78C6C}
+.cmt{color:#5F5A75;font-style:italic}
+.fn{color:#82AAFF}
+.typ{color:#FFCB6B}
+
+/* ============ 通用卡片 ============ */
+.grid{display:grid;gap:12px}
+.g-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;transition:.18s}
+.card:hover{border-color:rgba(167,139,250,.5);box-shadow:0 4px 22px rgba(124,58,237,.16)}
+.btn{padding:7px 14px;border-radius:8px;font-size:12.5px;font-weight:600;background:var(--panel2);border:1px solid var(--line);color:var(--text);transition:.15s}
+.btn:hover{border-color:var(--purple-l);color:var(--purple-l)}
+.btn.primary{background:linear-gradient(135deg,var(--purple),var(--purple-l));color:#fff;border-color:transparent;box-shadow:0 3px 14px rgba(124,58,237,.4)}
+.btn.primary:hover{filter:brightness(1.1);color:#fff}
+.btn.sm{padding:4px 10px;font-size:11.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}
+.mono{font-family:var(--mono)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;padding:2px 8px;border-radius:100px;background:rgba(124,58,237,.18);border:1px solid rgba(167,139,250,.35);color:var(--purple-l);font-family:var(--mono)}
+.pill.g{background:rgba(74,222,128,.13);border-color:rgba(74,222,128,.35);color:var(--green)}
+.pill.y{background:rgba(251,191,36,.13);border-color:rgba(251,191,36,.35);color:var(--yellow)}
+.bar{height:8px;border-radius:5px;background:#241D38;overflow:hidden}
+.bar > i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,var(--purple),var(--purple-l));transition:width .85s cubic-bezier(.2,.8,.2,1)}
+.bar.g > i{background:linear-gradient(90deg,#16A34A,var(--green))}
+.bar.y > i{background:linear-gradient(90deg,#D97706,var(--yellow))}
+.divider{height:1px;background:var(--line);margin:13px 0}
+
+/* ============ 效能度量 ============ */
+.metric-row{display:grid;grid-template-columns:130px minmax(0,1fr) 96px;gap:11px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.055)}
+.metric-row:last-child{border-bottom:none}
+.dumbbell{position:relative;height:22px}
+.dumbbell .track{position:absolute;top:9px;left:0;right:0;height:5px;background:#241D38;border-radius:4px}
+.dumbbell .seg{position:absolute;top:9px;height:5px;border-radius:4px;background:linear-gradient(90deg,rgba(124,58,237,.5),rgba(74,222,128,.7))}
+.dot-a,.dot-b{position:absolute;top:4px;width:15px;height:15px;border-radius:50%;transition:left .8s cubic-bezier(.2,.8,.2,1)}
+.dot-a{background:#7C3AED;box-shadow:0 0 10px rgba(124,58,237,.8)}
+.dot-b{background:#4ADE80;box-shadow:0 0 10px rgba(74,222,128,.8)}
+
+/* ============ 能力摸底 ============ */
+.radar-wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:12px;align-items:center}
+.person-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;cursor:pointer;transition:.15s}
+.person-row:hover{background:rgba(124,58,237,.14)}
+.person-row.active{background:rgba(124,58,237,.24)}
+.avatar{width:30px;height:30px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fff}
+
+/* ============ 课程表 ============ */
+.course-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.day-card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px;cursor:pointer;transition:.18s}
+.day-card:hover{border-color:var(--purple-l);transform:translateY(-2px)}
+.day-card.active{border-color:var(--purple-l);background:linear-gradient(180deg,rgba(124,58,237,.22),rgba(124,58,237,.06))}
+.day-card .dnum{font-family:var(--mono);font-size:19px;font-weight:800;color:var(--purple-l);line-height:1.1}
+.day-card .dtitle{font-size:12.5px;font-weight:700;margin-top:5px;line-height:1.45}
+
+/* ============ 模板库 ============ */
+.tpl{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:13px;display:flex;flex-direction:column;gap:9px}
+.tpl:hover{border-color:var(--purple-l)}
+.tpl pre{
+  background:#0F0B18;border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin:0;
+  font-family:var(--mono);font-size:11px;color:#B9B2CE;white-space:pre-wrap;max-height:150px;overflow:auto;line-height:1.65;
+}
+
+/* ============ 时间轴 ============ */
+.tl{position:relative;padding-left:26px}
+.tl::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,var(--purple),var(--purple-l),#22D3EE)}
+.tl-item{position:relative;padding-bottom:18px;cursor:pointer}
+.tl-item::before{content:"";position:absolute;left:-24px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--bg2);border:2px solid var(--purple-l)}
+.tl-item.active::before{background:var(--purple-l);box-shadow:0 0 12px var(--purple-l)}
+.tl-item h4{font-size:13.5px}
+.tl-item p{font-size:12px;color:var(--muted);margin:3px 0 0}
+
+/* ============ Toast ============ */
+#toastBox{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);z-index:400;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{
+  background:#241D38;border:1px solid var(--purple-l);border-radius:10px;padding:10px 17px;font-size:12.5px;
+  box-shadow:0 6px 28px rgba(124,58,237,.35);animation:tin .28s ease;max-width:560px;
+}
+.toast.ok{border-color:var(--green);box-shadow:0 6px 28px rgba(74,222,128,.25)}
+.toast.warn{border-color:var(--yellow);box-shadow:0 6px 28px rgba(251,191,36,.25)}
+.toast.err{border-color:var(--red)}
+@keyframes tin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ============ MCP ============ */
+#mcpFab{
+  position:fixed;right:20px;bottom:34px;z-index:300;width:56px;height:56px;border-radius:50%;
+  background:linear-gradient(135deg,var(--purple),var(--purple-l));color:#fff;font-weight:900;font-size:13.5px;
+  box-shadow:0 6px 24px rgba(124,58,237,.6);transition:.2s;
+}
+#mcpFab:hover{transform:scale(1.08)}
+.mcp-drawer{
+  position:fixed;right:0;top:0;bottom:0;width:min(560px,96vw);z-index:310;background:#191324;
+  border-left:1px solid var(--line);transform:translateX(102%);transition:transform .3s cubic-bezier(.3,.9,.2,1);
+  display:flex;flex-direction:column;box-shadow:-18px 0 50px rgba(0,0,0,.55);
+}
+.mcp-drawer.open{transform:none}
+.mcp-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.mcp-body{flex:1;overflow:auto;padding:13px 15px}
+.tool{border:1px solid var(--line);border-radius:10px;margin-bottom:9px;background:var(--panel)}
+.tool-head{padding:10px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.tool-head:hover{background:var(--panel2)}
+.tool-name{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--purple-l)}
+.tool-desc{font-size:11.5px;color:var(--muted);margin-top:3px}
+.tool-body{display:none;padding:0 12px 12px}
+.tool.open .tool-body{display:block}
+.codeblock{
+  background:#0C0913;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-family:var(--mono);
+  font-size:11px;color:#A9D6F5;white-space:pre;overflow-x:auto;line-height:1.6;margin-top:7px;
+}
+.codeblock.res{color:#A7F3C0}
+.sec-label{font-size:10px;color:var(--muted);letter-spacing:1px;margin:10px 0 0;text-transform:uppercase;font-family:var(--mono)}
+.close-x{font-size:19px;color:var(--muted);line-height:1}
+.close-x:hover{color:var(--purple-l)}
+@media(max-width:1280px){.ide{grid-template-columns:230px minmax(0,1fr)}.rightbar{display:none}.course-grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+<!-- ============ 顶栏 ============ -->
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">S</div>
+    <div>
+      <h1>Spec 工作台 · 研发 AI 转型</h1>
+      <small>fund-spec-workbench / main</small>
+    </div>
+  </div>
+  <span class="badge">CASE07</span>
+  <nav class="mode-switch" id="mainTabs">
+    <button class="mbtn active" data-view="editor">Spec 文档</button>
+    <button class="mbtn" data-view="metrics">效能度量</button>
+    <button class="mbtn" data-view="audit">能力摸底</button>
+    <button class="mbtn" data-view="course">5.5 天培训</button>
+    <button class="mbtn" data-view="templates">模板库</button>
+    <button class="mbtn" data-view="roadmap">三期迭代</button>
+  </nav>
+  <div class="top-right">
+    <span class="kpi-chip">代码时间 <b>-33%</b></span>
+    <span class="kpi-chip">文档时间 <b>-50%</b></span>
+  </div>
+</header>
+
+<!-- ============ IDE 主体 ============ -->
+<div class="ide">
+
+  <!-- 左侧文件树 -->
+  <aside class="sidebar">
+    <div class="side-title">需求与 Spec 文档</div>
+    <div id="reqTree"></div>
+    <div class="side-sep"></div>
+    <div class="side-title">快捷入口</div>
+    <div class="tree-item" data-jump="metrics"><span class="fico">📊</span>效能度量</div>
+    <div class="tree-item" data-jump="audit"><span class="fico">🎯</span>团队能力摸底</div>
+    <div class="tree-item" data-jump="course"><span class="fico">🎓</span>培训课程地图</div>
+    <div class="tree-item" data-jump="templates"><span class="fico">📁</span>Spec 模板库</div>
+    <div class="tree-item" data-jump="roadmap"><span class="fico">🗺</span>三期迭代路线</div>
+  </aside>
+
+  <!-- 编辑区 -->
+  <main class="editor">
+    <div class="tabbar" id="fileTabs"></div>
+    <div class="breadcrumb" id="breadcrumb">spec / REQ-2024-031 / PM需求.md</div>
+
+    <!-- ---- 视图：Spec 文档 ---- -->
+    <section class="view active" id="v-editor">
+      <div class="pane">
+        <div class="pane-head">
+          <div>
+            <h2 id="docTitle">基金估值模块 · PM 需求 Spec</h2>
+            <p class="desc" id="docSub">doc/REQ-2024-031/pm-requirement.md · 4 角色协作文档体系</p>
+          </div>
+          <div class="row">
+            <button class="btn primary" id="btnGenSpec">✨ AI 生成 Spec</button>
+            <button class="btn" id="btnGenCode">⟨/⟩ 生成代码骨架</button>
+            <button class="btn" id="btnSplit">⇄ 拆分四角色文档</button>
+          </div>
+        </div>
+
+        <div class="doc-tabs" id="roleTabs">
+          <button class="dtab active" data-role="pm">📋 PM 需求 Spec</button>
+          <button class="dtab" data-role="fe">🎨 前端 Spec</button>
+          <button class="dtab" data-role="be">⚙ 后端 Spec</button>
+          <button class="dtab" data-role="qa">🧪 测试 Spec</button>
+        </div>
+
+        <div class="code-surface" id="docSurface">
+          <span class="doc-render" id="docRender">
+            <h4>提示</h4>
+            <div class="body">点击右上角「✨ AI 生成 Spec」按当前角色与需求生成文档（演示为逐字打字动画）。</div>
+          </span>
+        </div>
+
+        <div class="divider"></div>
+        <div class="row" style="justify-content:space-between">
+          <div class="row">
+            <span class="pill" id="pillRole">role: pm</span>
+            <span class="pill" id="pillTokens">tokens: 0</span>
+            <span class="pill g" id="pillState">state: idle</span>
+          </div>
+          <div class="row">
+            <button class="btn sm" id="btnCopyDoc">复制文档</button>
+            <button class="btn sm" id="btnExportDoc">导出 .md</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---- 视图：效能度量 ---- -->
+    <section class="view" id="v-metrics">
+      <div class="pane">
+        <div class="pane-head">
+          <div>
+            <h2>效能度量 · 传统研发 vs AI Coding</h2>
+            <p class="desc">指标口径：同一批需求的平均单需求耗时（人时），基线 = 传统模式 100</p>
+          </div>
+          <div class="row">
+            <button class="btn active" id="btnMetricToggle">切换基线视图</button>
+          </div>
+        </div>
+
+        <div class="grid g-4" style="margin-bottom:14px">
+          <div class="card"><div class="muted mono" style="font-size:10.5px">代码编写时间</div><div class="mono" style="font-size:30px;font-weight:800;color:var(--green)">-33%</div><div class="muted" style="font-size:11px">100 → 67 人时</div></div>
+          <div class="card"><div class="muted mono" style="font-size:10.5px">文档撰写时间</div><div class="mono" style="font-size:30px;font-weight:800;color:var(--green)">-50%</div><div class="muted" style="font-size:11px">100 → 50 人时</div></div>
+          <div class="card"><div class="muted mono" style="font-size:10.5px">测试用例时间</div><div class="mono" style="font-size:30px;font-weight:800;color:var(--yellow)">-2%</div><div class="muted" style="font-size:11px">100 → 98 人时（基本持平）</div></div>
+          <div class="card"><div class="muted mono" style="font-size:10.5px">需求返工率</div><div class="mono" style="font-size:30px;font-weight:800;color:var(--green)">-41%</div><div class="muted" style="font-size:11px">Spec 前置澄清的效果</div></div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:13.5px;margin-bottom:6px">各环节耗时对比（紫 = 传统，绿 = AI Coding）</h3>
+          <div id="metricList"></div>
+          <div class="divider"></div>
+          <div class="row" style="gap:20px">
+            <span class="row" style="gap:6px"><span class="dot-a" style="position:static"></span><span class="muted" style="font-size:11.5px">传统模式</span></span>
+            <span class="row" style="gap:6px"><span class="dot-b" style="position:static"></span><span class="muted" style="font-size:11.5px">AI Coding</span></span>
+            <span class="muted mono" style="font-size:11px">数据来源：实际工时记录</span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="grid g-2">
+          <div class="card">
+            <h3 style="font-size:13.5px;margin-bottom:9px">培训前后对比</h3>
+            <div id="beforeAfter"></div>
+          </div>
+          <div class="card">
+            <h3 style="font-size:13.5px;margin-bottom:9px">说明与口径</h3>
+            <ul class="muted" style="font-size:12px;line-height:1.9;padding-left:17px;margin:0">
+              <li>耗时口径为「从需求澄清开始到产出物交付」的人时合计</li>
+              <li>测试环节未显著下降：AI 生成的用例仍需人工评审与补充边界</li>
+              <li>文档时间下降最明显：Spec 模板 + AI 生成初稿 + 人工修订</li>
+              <li>返工率下降来自需求前置澄清，而非代码生成本身</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---- 视图：能力摸底 ---- -->
+    <section class="view" id="v-audit">
+      <div class="pane">
+        <div class="pane-head">
+          <div>
+            <h2>团队能力摸底（真实操作验证）</h2>
+            <p class="desc">不看问卷看操作：给一个真实小需求，限时 40 分钟，按产出物评分</p>
+          </div>
+          <button class="btn primary" id="btnReAudit">🔄 重新摸底</button>
+        </div>
+
+        <div class="grid" style="grid-template-columns:minmax(0,1.1fr) minmax(320px,0.9fr);align-items:start">
+          <div class="card">
+            <h3 style="font-size:13.5px;margin-bottom:9px">团队 5 人评分（点击查看维度雷达）</h3>
+            <div id="personList"></div>
+            <div class="divider"></div>
+            <div class="grid g-3">
+              <div><div class="muted mono" style="font-size:10.5px">团队均分</div><div class="mono" style="font-size:22px;font-weight:800;color:var(--purple-l)" id="teamAvg">--</div></div>
+              <div><div class="muted mono" style="font-size:10.5px">最高分</div><div class="mono" style="font-size:22px;font-weight:800;color:var(--green)" id="teamMax">--</div></div>
+              <div><div class="muted mono" style="font-size:10.5px">待提升人数（&lt;70）</div><div class="mono" style="font-size:22px;font-weight:800;color:var(--yellow)" id="teamLow">--</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="font-size:13.5px;margin-bottom:6px" id="radarName">张伟 · 前端工程师</h3>
+            <p class="muted mono" style="font-size:11px" id="radarSub">5 维能力模型</p>
+            <div class="radar-wrap">
+              <svg viewBox="0 0 240 240" style="width:100%;height:auto" id="radarSvg"></svg>
+              <div id="radarDims"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="card">
+          <h3 style="font-size:13.5px;margin-bottom:9px">摸底任务说明（操作验证）</h3>
+          <div class="grid g-3">
+            <div><div class="pill">任务 1</div><p class="muted" style="font-size:12px;margin:7px 0 0">用 AI 把一个模糊需求转成 Spec，限时 15 分钟</p></div>
+            <div><div class="pill">任务 2</div><p class="muted" style="font-size:12px;margin:7px 0 0">基于 Spec 生成代码骨架并跑通接口，限时 15 分钟</p></div>
+            <div><div class="pill">任务 3</div><p class="muted" style="font-size:12px;margin:7px 0 0">为生成代码补充测试用例并说明边界，限时 10 分钟</p></div>
+          </div>
+          <div class="divider"></div>
+          <p class="muted" style="font-size:12px;margin:0">评分维度：Prompt 能力 / Spec 能力 / 编码产出 / 评审意识 / 工具链熟悉度，各 20 分，合计 100 分。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---- 视图：培训课程 ---- -->
+    <section class="view" id="v-course">
+      <div class="pane">
+        <div class="pane-head">
+          <div>
+            <h2>5.5 天培训课程地图</h2>
+            <p class="desc">以「业务故事线」贯穿：每半天产出一个可交付物，而非纯讲授</p>
+          </div>
+          <span class="pill g">已完成 5.5 / 5.5 天</span>
+        </div>
+        <div class="course-grid" id="courseGrid"></div>
+        <div class="divider"></div>
+        <div class="card" id="courseDetail">
+          <h3 style="font-size:13.5px;margin-bottom:9px">点击上方任意半天查看详情</h3>
+          <p class="muted" style="font-size:12px;margin:0">每天包含目标、形式、产出物与验收标准。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---- 视图：模板库 ---- -->
+    <section class="view" id="v-templates">
+      <div class="pane">
+        <div class="pane-head">
+          <div>
+            <h2>Spec 模板库 · 方法沉淀</h2>
+            <p class="desc">把个人经验固化为组织资产：一键复制模板到自己的需求目录</p>
+          </div>
+          <span class="pill">共 6 个模板 · 复用率 78%</span>
+        </div>
+        <div class="grid g-3" id="tplGrid"></div>
+      </div>
+    </section>
+
+    <!-- ---- 视图：三期迭代 ---- -->
+    <section class="view" id="v-roadmap">
+      <div class="pane">
+        <div class="pane-head">
+          <div>
+            <h2>三期迭代路线</h2>
+            <p class="desc">从个人提效 → 团队协作 → 组织能力，点击任一阶段查看里程碑</p>
+          </div>
+        </div>
+        <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(320px,1fr);align-items:start">
+          <div class="card"><div class="tl" id="roadmapTl"></div></div>
+          <div class="card" id="phaseDetail">
+            <h3 style="font-size:13.5px;margin-bottom:9px">点击左侧阶段查看里程碑</h3>
+            <p class="muted" style="font-size:12px;margin:0">每个阶段包含目标、关键动作、度量指标与风险。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 右侧 AI 助手 -->
+  <aside class="rightbar">
+    <h3 style="font-size:13px;margin-bottom:9px">AI 助手</h3>
+    <div class="card" style="margin-bottom:11px">
+      <div class="muted mono" style="font-size:10.5px">当前上下文</div>
+      <div style="font-size:12.5px;margin-top:5px" id="ctxReq">REQ-2024-031 基金估值模块</div>
+      <div class="muted mono" style="font-size:10.5px;margin-top:5px" id="ctxDoc">pm-requirement.md</div>
+    </div>
+    <div id="aiSuggest"></div>
+    <div class="divider"></div>
+    <h4 style="font-size:12.5px;margin-bottom:8px">Spec 覆盖率</h4>
+    <div class="muted" style="font-size:11.5px;margin-bottom:5px">3 个需求 / 12 份文档</div>
+    <div class="bar g"><i id="specCover" style="width:0%"></i></div>
+    <div class="muted mono" style="font-size:10.5px;margin-top:5px" id="specCoverTxt">0%</div>
+    <div class="divider"></div>
+    <h4 style="font-size:12.5px;margin-bottom:8px">AI 使用率</h4>
+    <div class="muted" style="font-size:11.5px;margin-bottom:5px">团队 5 人 · 周活跃</div>
+    <div class="bar"><i id="aiUse" style="width:0%"></i></div>
+    <div class="muted mono" style="font-size:10.5px;margin-top:5px" id="aiUseTxt">0%</div>
+  </aside>
+</div>
+
+<!-- ============ 状态栏 ============ -->
+<div class="statusbar">
+  <span>⎇ main</span>
+  <span id="sbFile">pm-requirement.md</span>
+  <span id="sbState">Ready</span>
+  <span class="sp" id="sbMsg">Spec 工作台 v1.0 </span>
+  <span>UTF-8</span>
+  <span>Markdown</span>
+  <span>⚡ AI: on</span>
+</div>
+
+<button id="mcpFab" title="MCP 工具面板">MCP</button>
+<aside class="mcp-drawer" id="mcpDrawer">
+  <div class="mcp-head">
+    <div>
+      <h3 style="font-size:13.5px">MCP 工具面板</h3>
+      <p class="muted mono" style="font-size:10.5px;margin:3px 0 0">spec-workbench-mcp · v1.7.2 · 6 tools</p>
+    </div>
+    <button class="close-x" id="mcpClose">✕</button>
+  </div>
+  <div class="mcp-body" id="mcpBody"></div>
+</aside>
+
+<div id="toastBox"></div>
+
+<script>
+/* =========================================================================
+   CASE07 · 研发 Spec 工作台（纯前端模拟）
+   ========================================================================= */
+
+/* ---------------- 基础工具 ---------------- */
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function toast(msg, type) {
+  var box = $('#toastBox');
+  var el = document.createElement('div');
+  el.className = 'toast ' + (type || '');
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(function () {
+    el.style.transition = 'opacity .3s'; el.style.opacity = '0';
+    setTimeout(function () { el.remove(); }, 320);
+  }, 2500);
+}
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; });
+}
+
+/** 代码高亮：先分词再逐段转义，避免二次替换 */
+function highlight(code) {
+  var re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)|\b(\d+(?:\.\d+)?)\b|\b(const|let|var|function|return|if|else|for|while|await|async|import|from|export|default|class|extends|new|this|try|catch|throw|type|interface|enum|public|private|readonly|def|self|None|True|False|SELECT|FROM|WHERE|INSERT|INTO|VALUES|JOIN|ON|GROUP|BY|ORDER|LIMIT|CREATE|TABLE|INDEX)\b|\b([A-Za-z_$][\w$]*)(?=\()/g;
+  var out = '', last = 0, m;
+  while ((m = re.exec(code)) !== null) {
+    out += esc(code.slice(last, m.index));
+    if (m[1]) out += '<span class="cmt">' + esc(m[1]) + '</span>';
+    else if (m[2]) out += '<span class="str">' + esc(m[2]) + '</span>';
+    else if (m[3]) out += '<span class="num">' + esc(m[3]) + '</span>';
+    else if (m[4]) out += '<span class="kw">' + esc(m[4]) + '</span>';
+    else if (m[5]) out += '<span class="fn">' + esc(m[5]) + '</span>';
+    last = m.index + m[0].length;
+  }
+  out += esc(code.slice(last));
+  return out;
+}
+
+/* ---------------- 模拟数据 ---------------- */
+/* 3 个需求，每个需求 4 份 Spec 文档 */
+var REQUIREMENTS = [
+  {
+    id: 'REQ-2024-031', name: '基金估值模块', team: '估值研发组', status: '开发中', progress: 72,
+    desc: '为公募基金日终估值提供自动化估值与偏离校验能力',
+    docs: {
+      pm: {
+        file: 'pm-requirement.md',
+        sections: [
+          { h: '1. 背景与目标', body: '当前日终估值依赖人工核对估值表与行情源，单只基金平均耗时 8 分钟，全量 240 只基金需要 32 人时。\n目标：将日终估值全流程压缩至 8 人时以内，偏离告警准确率 ≥ 98%。' },
+          { h: '2. 用户与场景', body: '· 估值核算岗：每日 17:00 发起估值任务，需要批量执行与异常定位\n· 风控岗：关注偏离阈值触发情况，需要留痕与可追溯\n· 运营岗：需要导出估值结果与监管报表' },
+          { h: '3. 功能需求', body: 'R1 批量估值任务创建（支持按基金池/自定义组合）\nR2 行情源自动比对（中债 / 中证 / 第三方）\nR3 偏离超阈值自动告警（阈值可配置，默认 0.5%）\nR4 估值结果与监管报表导出（XBRL 模板）' },
+          { h: '4. 验收标准', body: 'AC1 240 只基金批量估值耗时 ≤ 8 人时\nAC2 偏离告警召回率 ≥ 98%，误报率 ≤ 3%\nAC3 全流程操作留痕，可按基金维度回溯\nAC4 报表导出与既有模板字段 100% 对齐' },
+          { h: '5. 非功能需求', body: '· 性能：单只基金估值计算 ≤ 3 秒\n· 可用性：日终窗口（17:00-20:00）可用性 99.9%\n· 合规：估值数据不出内网，操作日志留存 3 年' },
+          { h: '6. 待确认问题', body: 'Q1 第三方行情源的采购预算是否已审批？\nQ2 偏离阈值是否需要按基金类型差异化配置？' }
+        ]
+      },
+      fe: {
+        file: 'frontend-spec.md',
+        sections: [
+          { h: '1. 页面结构', body: '/valuation\n├─ TaskCreate      批量估值任务创建\n├─ TaskMonitor     任务执行监控（实时进度）\n├─ DeviationList   偏离告警列表 + 下钻详情\n└─ ReportExport    报表导出' },
+          { h: '2. 组件拆分', body: 'FundPoolSelector   基金池选择（支持搜索/多选/保存为组合）\nTaskProgressTable  任务进度表（虚拟滚动，支持 240+ 行）\nDeviationBadge     偏离度标签（按阈值分色：绿/黄/红）\nExportDialog       导出弹窗（模板选择 + 字段映射预览）' },
+          { h: '3. 接口约定', body: 'POST /api/valuation/tasks          创建任务\nGET  /api/valuation/tasks/{id}     查询进度（轮询 3s，或 SSE）\nGET  /api/valuation/deviations     偏离列表（分页）\nPOST /api/valuation/export         导出报表' },
+          { h: '4. 状态与异常', body: '· 任务执行中：进度条 + 已用时 + 预计剩余\n· 任务失败：错误码映射为中文提示，提供「重试」\n· 接口超时：3 次重试后降级为轮询并提示用户' },
+          { h: '5. 验收标准', body: 'AC1 240 行任务表滚动流畅（≥ 55fps）\nAC2 偏离告警从推送到列表展示 ≤ 2 秒\nAC3 所有金额字段千分位 + 4 位小数展示\nAC4 支持导出操作，与后端字段 100% 对齐' }
+        ]
+      },
+      be: {
+        file: 'backend-spec.md',
+        sections: [
+          { h: '1. 服务拆分', body: 'valuation-task-svc    任务编排与状态机\nvaluation-calc-svc    估值计算（可水平扩展）\nmarket-data-svc       行情源适配（中债/中证/第三方）\ndeviation-svc         偏离校验与告警' },
+          { h: '2. 数据模型', body: 'CREATE TABLE valuation_task (\n  id           BIGINT PRIMARY KEY,\n  fund_pool_id BIGINT NOT NULL,\n  status       VARCHAR(16),  -- PENDING/RUNNING/SUCCESS/FAILED\n  created_at   DATETIME,\n  finished_at  DATETIME NULL\n);\n-- 索引：idx_status_created(status, created_at)' },
+          { h: '3. 核心流程', body: '1) 接收任务 → 落库 PENDING → 投递 MQ\n2) calc-svc 消费 → 拉取行情 → 计算 → 写结果\n3) deviation-svc 订阅结果 → 校验阈值 → 超限告警\n4) 全部子任务完成 → 任务置 SUCCESS' },
+          { h: '4. 性能与容量', body: '· 单只基金计算 ≤ 3s，240 只并发 16 线程 ≤ 45s 纯计算\n· 行情数据本地缓存 TTL 5 分钟\n· 任务表按季度分表，历史数据归档至冷存储' },
+          { h: '5. 验收标准', body: 'AC1 批量任务端到端 ≤ 8 人时中计算部分 ≤ 3 分钟\nAC2 幂等：同一任务重复消费不产生重复结果\nAC3 告警延迟 ≤ 30 秒\nAC4 全链路 traceId 可追踪' }
+        ]
+      },
+      qa: {
+        file: 'test-spec.md',
+        sections: [
+          { h: '1. 测试范围', body: '估值计算准确性、偏离告警准确性、批量任务稳定性、报表导出一致性、权限与留痕' },
+          { h: '2. 用例设计', body: 'TC-001 正常估值：240 只基金批量执行，校验结果与人工核对一致\nTC-002 行情缺失：某基金行情源无数据，应降级并标记「待人工确认」\nTC-003 偏离告警：构造 0.6% 偏离，应触发告警且仅触发一次\nTC-004 并发任务：同时发起 3 个任务，互不干扰、结果正确\nTC-005 断点续跑：任务中断后重启，已完成的基金不重复计算' },
+          { h: '3. 边界与异常', body: '· 基金池为空 / 含已清算基金\n· 行情源返回超时或字段缺失\n· 任务执行中用户取消\n· 导出时字段映射缺失' },
+          { h: '4. 性能测试', body: '240 只基金批量估值，目标 P95 ≤ 3 分钟；并发 20 用户创建任务，接口 P95 ≤ 800ms' },
+          { h: '5. 验收标准', body: 'AC1 用例执行通过率 100%（含回归）\nAC2 严重缺陷 0，一般缺陷 ≤ 3\nAC3 自动化覆盖核心流程 ≥ 70%' }
+        ]
+      }
+    },
+    aiSuggest: [
+      'PM Spec 中「待确认问题」有 2 项未闭环，建议先与风控岗确认阈值配置粒度。',
+      '前端 Spec 未定义轮询降级后的用户提示文案，建议补充。',
+      '后端 Spec 的数据模型缺少 fund_code 字段，测试 Spec 的 TC-001 会用到。'
+    ]
+  },
+  {
+    id: 'REQ-2024-034', name: '汽车行业研报看板', team: '投研数字化组', status: 'Spec 评审', progress: 45,
+    desc: '聚合研报、公告与产业链数据，为研究员提供行业看板与 AI 摘要',
+    docs: {
+      pm: {
+        file: 'pm-requirement.md',
+        sections: [
+          { h: '1. 背景与目标', body: '研究员平均每周花费 6 小时检索与整理汽车行业研报，重复劳动多。\n目标：将研报检索与初步整理时间降低 50%，看板日活覆盖 ≥ 80% 研究员。' },
+          { h: '2. 用户与场景', body: '· 行业研究员：按细分赛道（整车/零部件/电池）查看看板\n· 投资经理：关注关键指标变动与研报观点变化\n· 合规：关注引用来源可追溯' },
+          { h: '3. 功能需求', body: 'R1 研报聚合与去重（同一报告多来源）\nR2 AI 摘要与观点抽取（含原文引用定位）\nR3 行业指标看板（销量/渗透率/装机量）\nR4 自选股与关键词订阅推送' },
+          { h: '4. 验收标准', body: 'AC1 摘要与原文观点一致率 ≥ 95%\nAC2 看板首屏加载 ≤ 1.5 秒\nAC3 所有 AI 生成内容均可一键跳转原文段落' },
+          { h: '5. 合规要求', body: '· AI 摘要必须标注「AI 生成，仅供参考」\n· 禁止展示未公开的内部研报\n· 引用来源需保留原始链接与抓取时间' }
+        ]
+      },
+      fe: {
+        file: 'frontend-spec.md',
+        sections: [
+          { h: '1. 页面结构', body: '/research/auto\n├─ IndustryBoard   行业指标看板\n├─ ReportFeed      研报流（筛选/去重标识）\n├─ AISummary       摘要抽屉（含引用定位）\n└─ Subscription    订阅设置' },
+          { h: '2. 组件拆分', body: 'MetricCardGrid    指标卡片网格（支持同比/环比）\nReportCard        研报卡（来源标签 + AI 摘要标识）\nCitationPanel     引用面板（点击跳转原文段落）\nTagFilterBar      标签筛选（赛道/机构/时间）' },
+          { h: '3. 接口约定', body: 'GET  /api/research/reports        研报列表（支持分页/筛选）\nGET  /api/research/summary/{id}   AI 摘要（含 citations）\nGET  /api/research/metrics        行业指标\nPOST /api/research/subscription   订阅设置' },
+          { h: '4. 交互要求', body: '· AI 摘要需有明确的「AI 生成」视觉标识\n· 引用点击后在原文中高亮对应段落\n· 看板支持一键切换同比 / 环比视图' },
+          { h: '5. 验收标准', body: 'AC1 首屏 ≤ 1.5s，卡片滚动流畅\nAC2 引用跳转定位准确率 100%\nAC3 AI 标识在所有摘要展示位均可见' }
+        ]
+      },
+      be: {
+        file: 'backend-spec.md',
+        sections: [
+          { h: '1. 服务拆分', body: 'research-ingest-svc   研报抓取与去重\nresearch-ai-svc       摘要与观点抽取\nresearch-metric-svc   行业指标计算\nsubscription-svc      订阅与推送' },
+          { h: '2. 去重策略', body: '· 一级：报告标题 + 发布日期指纹（SimHash）\n· 二级：正文前 512 字向量余弦相似度 ≥ 0.94 判定重复\n· 保留最早来源为主记录，其余挂载为副本链接' },
+          { h: '3. AI 摘要约束', body: '· 输出必须包含 citations 数组，每项含 report_id 与段落偏移\n· 摘要长度 120-200 字，禁止生成投资建议\n· 所有输出标注 model_version 与生成时间' },
+          { h: '4. 数据模型', body: 'CREATE TABLE research_report (\n  id          BIGINT PRIMARY KEY,\n  title       VARCHAR(255),\n  source      VARCHAR(64),\n  publish_at  DATETIME,\n  simhash     BIGINT,\n  is_primary  TINYINT\n);' },
+          { h: '5. 验收标准', body: 'AC1 去重准确率 ≥ 97%，误合并 ≤ 1%\nAC2 摘要生成 P95 ≤ 6 秒\nAC3 指标计算与数据源对账一致' }
+        ]
+      },
+      qa: {
+        file: 'test-spec.md',
+        sections: [
+          { h: '1. 测试范围', body: '研报去重、AI 摘要准确性、引用定位、指标计算、订阅推送、AI 标识合规' },
+          { h: '2. 用例设计', body: 'TC-101 同一研报多渠道入库，应合并为 1 条主记录 + 2 条副本\nTC-102 摘要内容与原文偏离，应被一致性校验拦截\nTC-103 点击引用，原文应高亮正确段落\nTC-104 指标同比计算与手工核算一致\nTC-105 未公开研报不得出现在任何列表与检索结果中' },
+          { h: '3. 合规测试', body: '· 全站 AI 生成内容必须带标识\n· 越权账号不得访问内部研报\n· 引用链接失效时降级为文本展示' },
+          { h: '4. 验收标准', body: 'AC1 摘要一致率抽检 ≥ 95%\nAC2 合规用例 100% 通过\nAC3 严重缺陷 0' }
+        ]
+      }
+    },
+    aiSuggest: [
+      'PM Spec 未定义「未公开研报」的判定规则，建议补充数据源白名单。',
+      '前端 Spec 的 CitationPanel 未说明引用失效的降级展示。',
+      '测试 Spec 建议增加「摘要模型版本升级后的一致性回归」用例。'
+    ]
+  },
+  {
+    id: 'REQ-2024-037', name: '权限中心重构', team: '平台架构组', status: '已上线', progress: 100,
+    desc: '统一权限模型（RBAC + 数据权限），替换三套存量鉴权逻辑',
+    docs: {
+      pm: {
+        file: 'pm-requirement.md',
+        sections: [
+          { h: '1. 背景与目标', body: '现有三套鉴权逻辑分散在业务系统中，权限变更平均耗时 2 天且易出错。\n目标：权限变更生效 ≤ 10 分钟，鉴权接口 P95 ≤ 50ms，覆盖全部 6 个业务系统。' },
+          { h: '2. 用户与场景', body: '· 管理员：配置角色与数据权限范围\n· 业务用户：按岗位自动获得权限\n· 审计：查询权限变更历史' },
+          { h: '3. 功能需求', body: 'R1 角色与权限点管理（支持继承）\nR2 数据权限（部门/产品线/自定义范围）\nR3 权限变更实时生效（缓存失效广播）\nR4 权限变更审计留痕与差异对比' },
+          { h: '4. 验收标准', body: 'AC1 鉴权接口 P95 ≤ 50ms，QPS ≥ 3000\nAC2 权限变更 10 分钟内全系统生效\nAC3 6 个业务系统全部切换完成，功能一致\nAC4 权限变更 100% 留痕可回溯' }
+        ]
+      },
+      fe: {
+        file: 'frontend-spec.md',
+        sections: [
+          { h: '1. 页面结构', body: '/admin/permission\n├─ RoleList       角色列表（树形，支持继承）\n├─ RoleEditor     角色编辑（权限点勾选）\n├─ DataScope      数据权限范围配置\n└─ AuditLog       变更审计与差异对比' },
+          { h: '2. 组件拆分', body: 'PermissionTree    权限点树（三级，支持搜索）\nInheritBadge      继承来源标识\nDiffViewer        变更前后差异对比（绿增红删）\nScopePicker       数据范围选择器' },
+          { h: '3. 接口约定', body: 'GET  /api/perm/roles              角色列表\nPUT  /api/perm/roles/{id}         更新角色\nPOST /api/perm/roles/{id}/scope  设置数据范围\nGET  /api/perm/audit              审计日志' },
+          { h: '4. 交互要求', body: '· 保存前展示权限变更 diff 预览\n· 高风险权限（如导出）需二次确认\n· 继承权限不可直接修改，需跳转父角色' },
+          { h: '5. 验收标准', body: 'AC1 权限树 3000+ 节点渲染 ≤ 1 秒\nAC2 diff 预览与实际生效结果一致\nAC3 高风险权限二次确认生效' }
+        ]
+      },
+      be: {
+        file: 'backend-spec.md', sections: [
+          { h: '1. 服务拆分', body: 'authz-core-svc    权限模型与决策引擎\nauthz-cache-svc   多级缓存与失效广播\nauthz-audit-svc   审计与差异记录\nauthz-migration   存量权限迁移' },
+          { h: '2. 模型设计', body: 'subject (用户/岗位) → role (角色) → permission (权限点) → resource (资源)\ndata_scope: 部门 / 产品线 / 自定义表达式\n支持角色继承：child_role 继承 parent_role 权限点并集' },
+          { h: '3. 性能设计', body: '· 本地缓存（Caffeine）+ Redis 两级缓存\n· 变更通过 MQ 广播失效，保证 10 分钟内最终一致\n· 决策结果按 subject+resource 维度缓存 60 秒' },
+          { h: '4. 迁移方案', body: '阶段一：双写双读，比对结果差异\n阶段二：以新模型为准，差异告警\n阶段三：下线存量鉴权逻辑' },
+          { h: '5. 验收标准', body: 'AC1 P95 ≤ 50ms，QPS ≥ 3000\nAC2 迁移期差异率 ≤ 0.1%\nAC3 灰度期间可一键回滚' }
+        ]
+      },
+      qa: {
+        file: 'test-spec.md',
+        sections: [
+          { h: '1. 测试范围', body: '权限模型正确性、缓存一致性、性能压测、存量迁移一致性、越权防护' },
+          { h: '2. 用例设计', body: 'TC-201 角色继承：子角色应获得父角色全部权限点\nTC-202 数据权限：A 部门用户不得访问 B 部门数据\nTC-203 缓存失效：权限变更后 10 分钟内全系统生效\nTC-204 越权尝试：直接构造请求应被拒绝并告警\nTC-205 迁移一致性：新旧鉴权结果比对差异率 ≤ 0.1%' },
+          { h: '3. 性能测试', body: '压测目标 QPS 3000，P95 ≤ 50ms，缓存命中率 ≥ 95%' },
+          { h: '4. 安全测试', body: '· 水平越权（同角色跨部门）\n· 垂直越权（低权限调用高权限接口）\n· 权限变更竞态条件' },
+          { h: '5. 验收标准', body: 'AC1 安全用例 100% 通过\nAC2 压测指标达标\nAC3 6 系统切换后功能一致' }
+        ]
+      }
+    },
+    aiSuggest: [
+      '已上线：建议补充上线后 30 天的权限变更成功率度量。',
+      '前端 Spec 的 Permi: 树渲染性能目标需在压测中验证。',
+      '测试 Spec 的越权用例建议纳入 CI 常态化执行。'
+    ]
+  }
+];
+
+var ROLE_META = {
+  pm: { name: 'PM 需求 Spec', icon: '📋' },
+  fe: { name: '前端 Spec', icon: '🎨' },
+  be: { name: '后端 Spec', icon: '⚙' },
+  qa: { name: '测试 Spec', icon: '🧪' }
+};
+
+/* 团队 5 人：角色 / 工具偏好 / 五维评分 */
+var TEAM = [
+  { name: '张伟', role: '前端工程师', tools: 'Cursor + v0', color: '#7C3AED', dims: [88, 84, 90, 76, 86] },
+  { name: '李娜', role: '后端工程师', tools: 'Claude Code + Copilot', color: '#22D3EE', dims: [82, 78, 88, 80, 74] },
+  { name: '王强', role: '产品经理', tools: 'ChatGPT + Notion AI', color: '#FBBF24', dims: [74, 66, 52, 70, 68] },
+  { name: '陈静', role: '测试工程师', tools: 'Copilot + 自研用例助手', color: '#4ADE80', dims: [70, 68, 60, 84, 66] },
+  { name: '刘洋', role: '全栈工程师', tools: 'Cursor + Claude Code', color: '#F87171', dims: [94, 90, 92, 88, 92] }
+];
+var DIM_NAMES = ['Prompt 能力', 'Spec 能力', '编码产出', '评审意识', '工具熟练'];
+
+/* 效能度量数据（基线 100 = 传统模式） */
+var METRICS = [
+  { name: '需求澄清', before: 100, after: 62, desc: 'Spec 前置 + AI 追问清单' },
+  { name: '代码编写', before: 100, after: 67, desc: '代码时间 -1/3' },
+  { name: '文档撰写', before: 100, after: 50, desc: '文档时间 -50%' },
+  { name: '测试用例', before: 100, after: 98, desc: '基本持平，仍需人工补边界' },
+  { name: '联调对接', before: 100, after: 74, desc: '接口约定前置后减少扯皮' },
+  { name: '需求返工', before: 100, after: 59, desc: '返工率 -41%' }
+];
+
+/* 5.5 天课程 */
+var COURSE = [
+  { day: 'D1 AM', title: '认知对齐与业务故事线', goal: '统一对 AI 能力的预期，明确「能做什么/不能做什么」', form: '讲授 + 案例研讨', output: '团队 AI 能力共识清单', check: '每人写出 3 个可落地的场景' },
+  { day: 'D1 PM', title: 'Spec 方法论与模板', goal: '掌握以 Spec 为中心的协作方式', form: '讲授 + 现场演练', output: '1 份完整 PM 需求 Spec', check: 'Spec 通过评审 checklist' },
+  { day: 'D2 AM', title: '提示工程基础', goal: '掌握结构化提示与上下文投喂', form: '实操（每人一台机器）', output: '10 条可复用 Prompt', check: 'Prompt 在真实任务中产出可用结果' },
+  { day: 'D2 PM', title: 'AI Coding 工作流', goal: '打通 Spec → 代码骨架 → 单测链路', form: '结对实操', output: '一个可运行的接口 Demo', check: '接口跑通 + 单元测试通过' },
+  { day: 'D3 AM', title: '多角色 Spec 拆分', goal: '把 PM Spec 拆成前端/后端/测试可执行文档', form: '角色扮演 + 交叉评审', output: '4 份角色 Spec', check: '跨角色接口字段 100% 对齐' },
+  { day: 'D3 PM', title: '代码评审与质量控制', goal: '建立 AI 生成代码的评审标准', form: '案例复盘', output: 'AI 代码评审 checklist', check: '能识别 5 类典型问题' },
+  { day: 'D4 AM+PM', title: '真实需求实战（基金估值模块）', goal: '用真实需求跑完整流程', form: '小组作战（2 组）', output: '可演示的估值模块 Demo', check: 'Demo 通过业务方验收' },
+  { day: 'D5 AM', title: '效能度量与复盘', goal: '建立可量化的效能基线', form: '数据复盘', output: '效能度量看板 v1', check: '指标口径达成一致' },
+  { day: 'D5 PM', title: '方法沉淀与模板复用', goal: '把个人经验转化为组织资产', form: '工作坊', output: '6 个 Spec 模板入库', check: '模板被他人复用 ≥ 1 次' },
+  { day: 'D5.5', title: '组织机制与推广计划', goal: '确定三期迭代与推广节奏', form: '管理层共创', output: '三期迭代路线图', check: '路线图获得管理层确认' }
+];
+
+/* Spec 模板库 */
+var TEMPLATES = [
+  { name: 'PM 需求 Spec 模板', role: 'PM', text: '# {需求名称}\n\n## 1. 背景与目标\n- 现状痛点：\n- 目标（可量化）：\n\n## 2. 用户与场景\n- 用户角色：\n- 典型场景：\n\n## 3. 功能需求\n- R1\n- R2\n\n## 4. 验收标准\n- AC1\n- AC2\n\n## 5. 待确认问题\n- Q1' },
+  { name: '前端 Spec 模板', role: '前端', text: '# {需求} 前端 Spec\n\n## 1. 页面结构\n## 2. 组件拆分\n## 3. 接口约定\n- METHOD /path  说明\n## 4. 状态与异常\n## 5. 验收标准\n- AC1 性能指标\n- AC2 交互指标' },
+  { name: '后端 Spec 模板', role: '后端', text: '# {需求} 后端 Spec\n\n## 1. 服务拆分\n## 2. 数据模型\n```sql\nCREATE TABLE ...\n```\n## 3. 核心流程\n## 4. 性能与容量\n## 5. 验收标准' },
+  { name: '测试 Spec 模板', role: '测试', text: '# {需求} 测试 Spec\n\n## 1. 测试范围\n## 2. 用例设计\n- TC-001\n## 3. 边界与异常\n## 4. 性能测试\n## 5. 验收标准' },
+  { name: 'AI Coding Prompt 模板', role: '通用', text: '角色：资深 {技术栈} 工程师\n上下文：以下是 Spec 文档\n任务：生成 {模块} 代码骨架\n约束：\n- 遵循团队代码规范\n- 补充必要注释与异常处理\n- 输出单测用例\n验收：接口可运行，单测通过' },
+  { name: '效能度量记录模板', role: '管理', text: '需求编号：\n环节 | 传统耗时 | AI 耗时 | 备注\n需求澄清 | | |\n代码编写 | | |\n文档撰写 | | |\n测试用例 | | |\n联调对接 | | |\n返工次数 | | |' }
+];
+
+/* 三期迭代 */
+var PHASES = [
+  {
+    name: '第一期 · 个人提效', period: '第 1-4 周', status: '已完成',
+    points: ['5.5 天集中培训与真实需求实战', '每人独立完成 1 个需求全流程', '产出 6 个 Spec 模板并入库', '建立效能度量基线'],
+    kpi: [['代码编写时间', '-33%'], ['文档撰写时间', '-50%'], ['模板复用率', '78%']],
+    risk: '个人工具偏好分散，需统一工具链与安全边界'
+  },
+  {
+    name: '第二期 · 团队协作', period: '第 5-12 周', status: '进行中',
+    points: ['Spec 驱动的多角色协作流程上线', '需求评审在 Spec 层完成，不再口头对齐', 'AI 生成代码纳入常规 Code Review', '试点 2 个真实业务需求'],
+    kpi: [['需求返工率', '-41%'], ['评审轮次', '3.2 → 1.6'], ['跨角色接口对齐', '100%']],
+    risk: '评审习惯改变阻力大，需要主管带头示范'
+  },
+  {
+    name: '第三期 · 组织能力', period: '第 13-24 周', status: '规划中',
+    points: ['Spec 工作台接入全研发团队（30+ 人）', '效能度量看板作为管理抓手', '新员工入职用 Spec 模板上手', '把方法沉淀为部门级标准'],
+    kpi: [['Spec 覆盖率', '100%'], ['新人上手周期', '-40%'], ['人均交付需求', '+35%']],
+    risk: '规模化后质量参差，需要建立模板版本管理'
+  }
+];
+
+/* ---------------- MCP 工具 ---------------- */
+var MCP_TOOLS = [
+  {
+    name: 'spec_generate',
+    desc: '根据需求描述与角色生成 Spec 文档初稿，返回 Markdown 与结构化章节。',
+    params: {
+      type: 'object',
+      properties: {
+        requirement: { type: 'string', description: '需求描述或需求编号' },
+        role: { type: 'string', enum: ['pm', 'fe', 'be', 'qa'] },
+        template_id: { type: 'string', default: 'tpl-pm-v2' },
+        include_acceptance: { type: 'boolean', default: true }
+      },
+      required: ['requirement', 'role']
+    },
+    result: {
+      doc_id: 'doc_REQ-2024-031_pm_01',
+      role: 'pm',
+      sections: 6,
+      markdown_length: 3820,
+      acceptance_criteria: ['240 只基金批量估值耗时 ≤ 8 人时', '偏离告警召回率 ≥ 98%，误报率 ≤ 3%'],
+      open_questions: ['第三方行情源的采购预算是否已审批？', '偏离阈值是否需要按基金类型差异化配置？'],
+      model: 'workbench-spec-v3'
+    }
+  },
+  {
+    name: 'spec_split',
+    desc: '把 PM 需求 Spec 拆分为前端 / 后端 / 测试可执行的角色文档，并校验接口字段一致性。',
+    params: {
+      type: 'object',
+      properties: {
+        pm_doc_id: { type: 'string' },
+        targets: { type: 'array', items: { type: 'string', enum: ['fe', 'be', 'qa'] } },
+        strict_mode: { type: 'boolean', description: '严格模式下接口字段不一致将报错', default: true }
+      },
+      required: ['pm_doc_id']
+    },
+    result: {
+      pm_doc_id: 'doc_REQ-2024-031_pm_01',
+      generated: [
+        { role: 'fe', doc_id: 'doc_REQ-2024-031_fe_01', endpoints: 4, components: 4 },
+        { role: 'be', doc_id: 'doc_REQ-2024-031_be_01', services: 4, tables: 1 },
+        { role: 'qa', doc_id: 'doc_REQ-2024-031_qa_01', cases: 5, coverage_target: 0.7 }
+      ],
+      conflicts: [],
+      consistency_score: 0.98
+    }
+  },
+  {
+    name: 'code_draft',
+    desc: '基于 Spec 生成代码骨架（含接口、数据模型与注释），返回文件清单与 diff 摘要。',
+    params: {
+      type: 'object',
+      properties: {
+        spec_doc_id: { type: 'string' },
+        language: { type: 'string', enum: ['typescript', 'java', 'python', 'go'], default: 'typescript' },
+        include_test: { type: 'boolean', default: true },
+        style_guide: { type: 'string', default: 'team-default' }
+      },
+      required: ['spec_doc_id']
+    },
+    result: {
+      spec_doc_id: 'doc_REQ-2024-031_be_01',
+      files: [
+        { path: 'src/service/valuation-task.service.ts', lines: 168, kind: 'service' },
+        { path: 'src/controller/valuation.controller.ts', lines: 96, kind: 'controller' },
+        { path: 'src/dto/create-task.dto.ts', lines: 42, kind: 'dto' },
+        { path: 'test/valuation-task.spec.ts', lines: 120, kind: 'test' }
+      ],
+      coverage_hint: 0.71,
+      todo_markers: 3
+    }
+  },
+  {
+    name: 'efficiency_metric',
+    desc: '按需求或团队输出效能度量数据，返回各环节耗时对比与基线差值。',
+    params: {
+      type: 'object',
+      properties: {
+        scope: { type: 'string', enum: ['requirement', 'team', 'project'], default: 'requirement' },
+        requirement_ids: { type: 'array', items: { type: 'string' } },
+        baseline: { type: 'string', enum: ['traditional', 'last_quarter'], default: 'traditional' }
+      },
+      required: []
+    },
+    result: {
+      baseline: 'traditional(100)',
+      stages: [
+        { stage: '需求澄清', before: 100, after: 62 },
+        { stage: '代码编写', before: 100, after: 67 },
+        { stage: '文档撰写', before: 100, after: 50 },
+        { stage: '测试用例', before: 100, after: 98 }
+      ],
+      rework_rate_delta: -0.41,
+      sample_size: 3
+    }
+  },
+  {
+    name: 'team_audit',
+    desc: '执行团队能力摸底：派发真实小任务并按五维模型评分，返回个人与团队能力画像。',
+    params: {
+      type: 'object',
+      properties: {
+        team_id: { type: 'string' },
+        task_pack: { type: 'string', enum: ['basic', 'advanced'], default: 'basic' },
+        time_limit_min: { type: 'integer', default: 40 },
+        dimensions: { type: 'array', items: { type: 'string' }, default: ['prompt', 'spec', 'coding', 'review', 'tooling'] }
+      },
+      required: ['team_id']
+    },
+    result: {
+      team_id: 'team-fund-rd',
+      members: [
+        { name: '刘洋', role: '全栈工程师', score: 91.2, weakest: 'review' },
+        { name: '张伟', role: '前端工程师', score: 84.8, weakest: 'review' },
+        { name: '李娜', role: '后端工程师', score: 80.4, weakest: 'tooling' },
+        { name: '陈静', role: '测试工程师', score: 69.6, weakest: 'coding' },
+        { name: '王强', role: '产品经理', score: 66.0, weakest: 'coding' }
+      ],
+      team_average: 78.4,
+      below_threshold: 2
+    }
+  },
+  {
+    name: 'course_query',
+    desc: '查询培训课程地图与单半天详情，返回目标、形式、产出物与验收标准。',
+    params: {
+      type: 'object',
+      properties: {
+        day: { type: 'string', description: '如 "D3 AM"，不传则返回全部' },
+        format: { type: 'string', enum: ['full', 'summary'], default: 'summary' }
+      },
+      required: []
+    },
+    result: {
+      total_days: 5.5,
+      sessions: 10,
+      sample: {
+        day: 'D4 AM+PM',
+        title: '真实需求实战（基金估值模块）',
+        goal: '用真实需求跑完整流程',
+        output: '可演示的估值模块 Demo',
+        check: '系统通过业务方验收'
+      }
+    }
+  }
+];
+
+/* ---------------- 状态 ---------------- */
+var state = {
+  reqIndex: 0,
+  role: 'pm',
+  view: 'editor',
+  openDocs: [],
+  typing: null,
+  activePerson: 0,
+  activeCourse: 0,
+  activePhase: 0,
+  metricBaseline: 'traditional'
+};
+
+/* ---------------- 导航 ---------------- */
+function switchView(v) {
+  state.view = v;
+  $$('#mainTabs .mbtn').forEach(function (b) { b.classList.toggle('active', b.dataset.view === v); });
+  $$('.view').forEach(function (s) { s.classList.toggle('active', s.id === 'v-' + v); });
+  var names = { editor: 'Spec 文档', metrics: '效能度量', audit: '能力摸底', course: '培训课程', templates: '模板库', roadmap: '三期迭代' };
+  $('#sbMsg').textContent = '当前视图：' + names[v];
+}
+function initTabs() {
+  $$('#mainTabs .mbtn').forEach(function (b) {
+    b.addEventListener('click', function () { switchView(b.dataset.view); });
+  });
+  $$('[data-jump]').forEach(function (t) {
+    t.addEventListener('click', function () { switchView(t.dataset.jump); });
+  });
+}
+
+/* ---------------- 需求树 ---------------- */
+function renderTree() {
+  var html = '';
+  REQUIREMENTS.forEach(function (r, ri) {
+    html += '<div class="tree-item" data-req="' + ri + '">' +
+      '<span class="caret open">▶</span><span class="fico">📦</span>' + esc(r.name) +
+      '<span class="req-tag">' + r.id + '</span></div>';
+    Object.keys(r.docs).forEach(function (role) {
+      var d = r.docs[role];
+      html += '<div class="tree-item sub" data-req="' + ri + '" data-role="' + role + '">' +
+        '<span class="fico">' + ROLE_META[role].icon + '</span>' + d.file + '</div>';
+    });
+  });
+  $('#reqTree').innerHTML = html;
+
+  $$('#reqTree .tree-item').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var ri = parseInt(el.dataset.req, 10);
+      var role = el.dataset.role;
+      state.reqIndex = ri;
+      if (role) {
+        state.role = role;
+        openInEditor(ri, role);
+      } else {
+        toast('需求 ' + REQUIREMENTS[ri].id + ' · ' + REQUIREMENTS[ri].name + ' · 进度 ' + REQUIREMENTS[ri].progress + '%');
+        if (state.view !== 'editor') switchView('editor');
+        openInEditor(ri, state.role);
+      }
+    });
+  });
+  markTreeActive();
+}
+
+function markTreeActive() {
+  $$('#reqTree .tree-item.sub').forEach(function (el) {
+    el.classList.toggle('active', parseInt(el.dataset.req, 10) === state.reqIndex && el.dataset.role === state.role);
+  });
+}
+
+/* 打开文档到编辑区 */
+function openInEditor(ri, role) {
+  switchView('editor');
+  var r = REQUIREMENTS[ri];
+  var d = r.docs[role];
+  var key = r.id + '/' + d.file;
+  if (!state.openDocs.some(function (x) { return x.key === key; })) {
+    state.openDocs.push({ key: key, ri: ri, role: role });
+    if (state.openDocs.length > 4) state.openDocs.shift();
+  }
+  renderFileTabs();
+  $('#docTitle').textContent = r.name + ' · ' + ROLE_META[role].name;
+  $('#docSub').textContent = 'doc/' + r.id + '/' + d.file + ' · 需求状态：' + r.status + ' · 进度 ' + r.progress + '%';
+  $('#breadcrumb').textContent = 'spec / ' + r.id + ' / ' + d.file;
+  $('#sbFile').textContent = d.file;
+  $('#pillRole').textContent = 'role: ' + role;
+  $('#pillTokens').textContent = 'tokens: 0';
+  $('#pillState').textContent = 'state: idle';
+  $('#pillState').className = 'pill g';
+  $('#ctxReq').textContent = r.id + ' ' + r.name;
+  $('#ctxDoc').textContent = d.file;
+  $$('#roleTabs .dtab').forEach(function (t) { t.classList.toggle('active', t.dataset.role === role); });
+  markTreeActive();
+  renderAiSuggest(ri);
+  resetDocPlaceholder(r, d, role);
+}
+
+function resetDocPlaceholder(r, d, role) {
+  $('#docRender').innerHTML = '<div class="meta">// ' + ROLE_META[role].name + ' · ' + d.file + ' · ' + d.sections.length + ' 个章节 · 未生成</div>' +
+    '<h4>提示</h4><div class="body">点击「✨ AI 生成 Spec」按当前需求与角色生成文档（逐字打字动画）。</div>';
+}
+
+function renderFileTabs() {
+  $('#fileTabs').innerHTML = state.openDocs.map(function (o) {
+    var d = REQUIREMENTS[o.ri].docs[o.role];
+    var act = (o.ri === state.reqIndex && o.role === state.role);
+    return '<div class="ftab ' + (act ? 'active' : '') + '" data-open="' + o.key + '">' +
+      '<span>' + ROLE_META[o.role].icon + '</span>' + d.file + '<span class="x" data-close="' + o.key + '">✕</span></div>';
+  }).join('') || '<div class="ftab">（未打开文档）</div>';
+
+  $$('#fileTabs .ftab[data-open]').forEach(function (t) {
+    t.addEventListener('click', function (e) {
+      if (e.target.dataset.close) return;
+      var o = state.openDocs.filter(function (x) { return x.key === t.dataset.open; })[0];
+      if (o) { state.reqIndex = o.ri; state.role = o.role; openInEditor(o.ri, o.role); }
+    });
+  });
+  $$('#fileTabs [data-close]').forEach(function (x) {
+    x.addEventListener('click', function (e) {
+      e.stopPropagation();
+      state.openDocs = state.openDocs.filter(function (o) { return o.key !== x.dataset.close; });
+      renderFileTabs();
+      toast('已关闭文档标签');
+    });
+  });
+}
+
+/* ---------------- AI 生成 Spec（打字机） ---------------- */
+function docToText(r, d, role) {
+  var head = '// ' + r.id + ' · ' + r.name + ' · ' + ROLE_META[role].name + '\n' +
+    '// FILE: ' + d.file + ' | STATUS: ' + r.status + ' | PROGRESS: ' + r.progress + '%\n\n';
+  var body = d.sections.map(function (s) {
+    return '## ' + s.h + '\n' + s.body + '\n';
+  }).join('\n');
+  return head + body;
+}
+
+function typewrite(el, text, done) {
+  if (state.typing) { clearInterval(state.typing); state.typing = null; }
+  var i = 0;
+  el.textContent = '';
+  var caret = document.createElement('span');
+  caret.className = 'cursor';
+  el.appendChild(caret);
+  var step = Math.max(1, Math.round(text.length / 260));
+  state.typing = setInterval(function () {
+    i += step;
+    caret.remove();
+    el.textContent = text.slice(0, i);
+    el.appendChild(caret);
+    $('#pillTokens').textContent = 'tokens: ' + Math.round(i * 0.78);
+    if (i >= text.length) {
+      clearInterval(state.typing);
+      state.typing = null;
+      caret.remove();
+      el.textContent = text;
+      if (done) done();
+    }
+  }, 16);
+}
+
+function genSpec() {
+  var r = REQUIREMENTS[state.reqIndex];
+  var d = r.docs[state.role];
+  var text = docToText(r, d, state.role);
+  $('#pillState').textContent = 'state: generating';
+  $('#pillState').className = 'pill y';
+  $('#sbState').textContent = 'AI 生成中…';
+  toast('调用 spec_generate：' + r.id + ' / ' + state.role);
+
+  typewrite($('#docRender'), text, function () {
+    // 打字完成后渲染结构化文档
+    $('#docRender').innerHTML = '<div class="meta">// ' + r.id + ' · ' + d.file + ' · ' + d.sections.length + ' 章节 · 生成完成</div>' +
+      d.sections.map(function (s) {
+        return '<h4>' + esc(s.h) + '</h4><div class="body">' + esc(s.body) + '</div>';
+      }).join('');
+    $('#pillState').textContent = 'state: ready';
+    $('#pillState').className = 'pill g';
+    $('#sbState').textContent = 'Spec 生成完成';
+    $('#pillTokens').textContent = 'tokens: ' + Math.round(text.length * 0.78);
+    toast('Spec 生成完成：' + d.file + '（' + d.sections.length + ' 章节）', 'ok');
+  });
+}
+
+/* ---------------- 代码骨架 ---------------- */
+var CODE_SAMPLES = {
+  pm: {
+    lang: 'markdown',
+    code: '// PM Spec → 任务拆分骨架（AI 生成）\n// 需求：{REQ}\n\n## 迭代拆分\n- Sprint 1: R1 批量估值任务创建 + R2 行情源比对\n- Sprint 2: R3 偏离告警 + R4 报表导出\n\n## 关键里程碑\n| 里程碑 | 交付物 | 验收 |\n| --- | --- | --- |\n| M1 | 任务创建接口 | AC1 部分 |\n| M2 | 偏离告警 | AC2 |\n'
+  },
+  fe: {
+    lang: 'typescript',
+    code: '// 由前端 Spec 生成（AI 骨架，需人工补全）\nimport { http } from "@/utils/http";\n\nexport interface ValuationTask {\n  id: number;\n  fundPoolId: number;\n  status: "PENDING" | "RUNNING" | "SUCCESS" | "FAILED";\n  progress: number;\n}\n\n/** 创建批量估值任务 */\nexport function createValuationTask(fundPoolId: number) {\n  return http.post<ValuationTask>("/api/valuation/tasks", { fundPoolId });\n}\n\n/** 轮询任务进度（3s 间隔，失败降级提示） */\nexport function pollTask(id: number) {\n  return http.get<ValuationTask>(`/api/valuation/tasks/${id}`);\n}\n'
+  },
+  be: {
+    lang: 'typescript',
+    code: '// 由后端 Spec 生成（AI 骨架，需人工补全）\n@Service()\nexport class ValuationTaskService {\n  constructor(\n    private readonly repo: ValuationTaskRepository,\n    private readonly mq: MessageQueue,\n  ) {}\n\n  /** 创建任务：落库 PENDING → 投递 MQ（幂等） */\n  async createTask(dto: CreateTaskDto): Promise<ValuationTask> {\n    const task = await this.repo.insert({\n      fundPoolId: dto.fundPoolId,\n      status: "PENDING",\n    });\n    await this.mq.publish("valuation.calc", { taskId: task.id });\n    return task;\n  }\n\n  /** 校验偏离阈值，超限则告警 */\n  async checkDeviation(taskId: number, threshold = 0.005) {\n    const rows = await this.repo.deviations(taskId);\n    return rows.filter((r) => Math.abs(r.deviation) >= threshold);\n  }\n}\n'
+  },
+  qa: {
+    lang: 'typescript',
+    code: '// 由测试 Spec 生成（AI 骨架）\ndescribe("ValuationTask", () => {\n  it("TC-001 正常估值：批量执行结果与人工核对一致", async () => {\n    const task = await createTask({ fundPoolId: 1001 });\n    expect(task.status).toBe("PENDING");\n  });\n\n  it("TC-003 偏离告警：0.6% 偏离应触发且仅触发一次", async () => {\n    const alerts = await checkDeviation(1001, 0.005);\n    expect(alerts).toHaveLength(1);\n  });\n});\n'
+  }
+};
+
+function genCode() {
+  var r = REQUIREMENTS[state.reqIndex];
+  var sample = CODE_SAMPLES[state.role];
+  var code = sample.code.replace('{REQ}', r.name);
+  $('#pillState').textContent = 'state: drafting';
+  $('#pillState').className = 'pill y';
+  toast('调用 code_draft：生成 ' + sample.lang + ' 代码骨架');
+  var out = '// ' + r.id + ' · ' + r.docs[state.role].file + ' → code skeleton (' + sample.lang + ')\n\n' + code;
+  typewrite($('#docRender'), out, function () {
+    $('#docRender').innerHTML = '<div class="meta">// code_draft · ' + sample.lang + ' · 4 files · 覆盖率提示 71%</div>' +
+      '<pre class="mono" style="margin:0;white-space:pre-wrap;font-size:12.5px;line-height:1.8">' + highlight(code) + '</pre>';
+    $('#pillState').textContent = 'state: ready';
+    $('#pillState').className = 'pill g';
+    $('#sbState').textContent = 'code_draft 完成';
+    toast('代码骨架已生成，可复制到 IDE 继续开发', 'ok');
+  });
+}
+
+/* ---------------- 角色 Tab ---------------- */
+function initRoleTabs() {
+  $$('#roleTabs .dtab').forEach(function (t) {
+    t.addEventListener('click', function () {
+      state.role = t.dataset.role;
+      openInEditor(state.reqIndex, state.role);
+      toast('切换文档：' + ROLE_META[state.role].name);
+    });
+  });
+  $('#btnGenSpec').addEventListener('click', genSpec);
+  $('#btnGenCode').addEventListener('click', genCode);
+  $('#btnSplit').addEventListener('click', function () {
+    toast('调用 spec_split：PM Spec → 前端 / 后端 / 测试，一致性 98%', 'ok');
+    var r = REQUIREMENTS[state.reqIndex];
+    var roles = ['pm', 'fe', 'be', 'qa'];
+    roles.forEach(function (role, i) {
+      setTimeout(function () {
+        if (!state.openDocs.some(function (x) { return x.key === r.id + '/' + r.docs[role].file; })) {
+          state.openDocs.push({ key: r.id + '/' + r.docs[role].file, ri: state.reqIndex, role: role });
+        }
+        renderFileTabs();
+      }, i * 260);
+    });
+    setTimeout(function () { toast('已生成 4 份角色文档并加入编辑区标签', 'ok'); }, roles.length * 260 + 200);
+  });
+  $('#btnCopyDoc').addEventListener('click', function () {
+    var r = REQUIREMENTS[state.reqIndex];
+    var text = docToText(r, r.docs[state.role], state.role);
+    if (navigator.clipboard) { navigator.clipboard.writeText(text).catch(function () {}); }
+    toast('已复制 ' + r.docs[state.role].file + ' 全文', 'ok');
+  });
+  $('#btnExportDoc').addEventListener('click', function () {
+    var r = REQUIREMENTS[state.reqIndex];
+    toast('已导出 doc/' + r.id + '/' + r.docs[state.role].file + '（演示）', 'ok');
+  });
+}
+
+/* ---------------- AI 建议 ---------------- */
+function renderAiSuggest(ri) {
+  var list = REQUIREMENTS[ri].aiSuggest;
+  $('#aiSuggest').innerHTML = '<h4 style="font-size:12.5px;margin-bottom:8px">AI 建议（' + list.length + '）</h4>' +
+    list.map(function (s, i) {
+      return '<div class="card" style="margin-bottom:8px;padding:10px">' +
+        '<div class="pill" style="margin-bottom:5px">建议 ' + (i + 1) + '</div>' +
+        '<div style="font-size:12px;line-height:1.7;color:#CFC9E4">' + esc(s) + '</div>' +
+        '</div>';
+    }).join('');
+}
+
+/* ---------------- 效能度量 ---------------- */
+function renderMetrics() {
+  var box = $('#metricList');
+  var max = 110;
+  box.innerHTML = METRICS.map(function (m) {
+    var aPct = m.before / max * 100, bPct = m.after / max * 100;
+    var delta = Math.round((m.after - m.before) / m.before * 100);
+    var color = delta <= -20 ? 'var(--green)' : (delta <= -5 ? 'var(--yellow)' : 'var(--muted)');
+    return '<div class="metric-row">' +
+      '<div><div style="font-size:12.5px;font-weight:600">' + m.name + '</div>' +
+      '<div class="muted mono" style="font-size:10px">' + m.desc + '</div></div>' +
+      '<div class="dumbbell">' +
+      '  <div class="track"></div>' +
+      '  <div class="seg" data-seg style="left:' + bPct + '%;width:' + Math.max(0, aPct - bPct) + '%"></div>' +
+      '  <div class="dot-a" data-da style="left:calc(' + aPct + '% - 7px)"></div>' +
+      '  <div class="dot-b" data-db style="left:calc(' + bPct + '% - 7px)"></div>' +
+      '</div>' +
+      '<div style="text-align:right"><div class="mono" style="font-size:12.5px;font-weight:700;color:' + color + '">' + (delta >= 0 ? '+' : '') + delta + '%</div>' +
+      '<div class="muted mono" style="font-size:10px">' + m.before + ' → ' + m.after + '</div></div>' +
+      '</div>';
+  }).join('');
+}
+
+function renderBeforeAfter() {
+  var items = [
+    ['员工 AI 工具使用率', 20, 100],
+    ['人均周产出需求数', 45, 72],
+    ['需求返工率（越低越好）', 100, 59],
+    ['Spec 模板使用率', 10, 78]
+  ];
+  $('#beforeAfter').innerHTML = items.map(function (it) {
+    return '<div style="margin-bottom:11px">' +
+      '<div class="row" style="justify-content:space-between"><span style="font-size:12px">' + it[0] + '</span>' +
+      '<span class="mono muted" style="font-size:11px">' + it[1] + '% → ' + it[2] + '%</span></div>' +
+      '<div class="bar g" style="margin-top:6px"><i data-w="' + it[2] + '"></i></div></div>';
+  }).join('');
+  setTimeout(function () {
+    $$('#beforeAfter .bar > i').forEach(function (el) { el.style.width = el.dataset.w + '%'; });
+  }, 80);
+}
+
+function initMetrics() {
+  renderMetrics();
+  renderBeforeAfter();
+  $('#btnMetricToggle').addEventListener('click', function () {
+    state.metricBaseline = state.metricBaseline === 'traditional' ? 'last_quarter' : 'traditional';
+    var isTrad = state.metricBaseline === 'traditional';
+    METRICS.forEach(function (m) {
+      if (!isTrad) {
+        m.before = Math.round(m.before * 0.92);
+        m.after = Math.max(20, Math.round(m.after * 0.97));
+      } else {
+        m.before = 100;
+      }
+    });
+    // 恢复标准基线数据
+    if (isTrad) {
+      var base = [100, 100, 100, 100, 100, 100];
+      var aft = [62, 67, 50, 98, 74, 59];
+      METRICS.forEach(function (m, i) { m.before = base[i]; m.after = aft[i]; });
+    }
+    renderMetrics();
+    toast('已切换度量基线：' + (isTrad ? '传统模式 (100)' : '上季度基线'), 'ok');
+  });
+}
+
+/* ---------------- 能力摸底 ---------------- */
+function scoreOf(p) {
+  return Math.round(p.dims.reduce(function (s, d) { return s + d; }, 0) / p.dims.length * 10) / 10;
+}
+
+function renderPersons() {
+  var sorted = TEAM.map(function (p, i) { return { p: p, i: i, s: scoreOf(p) }; })
+    .sort(function (a, b) { return b.s - a.s; });
+  $('#personList').innerHTML = sorted.map(function (o) {
+    var cls = o.s >= 85 ? 'g' : (o.s >= 70 ? '' : 'y');
+    var barCls = o.s >= 85 ? 'g' : (o.s >= 70 ? '' : 'y');
+    return '<div class="person-row ' + (state.activePerson === o.i ? 'active' : '') + '" data-person="' + o.i + '">' +
+      '<div class="avatar" style="background:' + o.p.color + '">' + o.p.name.slice(0, 1) + '</div>' +
+      '<div style="flex:1;min-width:0">' +
+      '  <div class="row" style="justify-content:space-between"><span style="font-size:12.5px;font-weight:600">' + o.p.name + '</span>' +
+      '  <span class="mono" style="font-size:12.5px;font-weight:700">' + o.s.toFixed(1) + '</span></div>' +
+      '  <div class="muted mono" style="font-size:10px;margin:2px 0 4px">' + o.p.role + ' · ' + o.p.tools + '</div>' +
+      '  <div class="bar ' + barCls + '"><i data-w="' + o.s + '"></i></div>' +
+      '</div></div>';
+  }).join('');
+
+  setTimeout(function () {
+    $$('#personList .bar > i').forEach(function (el) { el.style.width = el.dataset.w + '%'; });
+  }, 60);
+
+  $$('#personList .person-row').forEach(function (el) {
+    el.addEventListener('click', function () {
+      state.activePerson = parseInt(el.dataset.person, 10);
+      renderPersons();
+      renderRadar();
+    });
+  });
+
+  var scores = TEAM.map(scoreOf);
+  var avg = scores.reduce(function (s, x) { return s + x; }, 0) / scores.length;
+  $('#teamAvg').textContent = avg.toFixed(1);
+  $('#teamMax').textContent = Math.max.apply(null, scores).toFixed(1);
+  $('#teamLow').textContent = scores.filter(function (s) { return s < 70; }).length;
+  $('#specCover').style.width = '75%';
+  $('#specCoverTxt').textContent = '75% （9 / 12 份文档已完成）';
+  $('#aiUse').style.width = '86%';
+  $('#aiUseTxt').textContent = '86% （5 人中 4 人周活跃 ≥ 4 天）';
+}
+
+function renderRadar() {
+  var p = TEAM[state.activePerson];
+  var cx = 120, cy = 118, R = 88;
+  var n = 5;
+  function pt(i, r) {
+    var ang = -Math.PI / 2 + i * 2 * Math.PI / n;
+    return [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r];
+  }
+  var html = '';
+  // 网格
+  [0.25, 0.5, 0.75, 1].forEach(function (k) {
+    var pts = [];
+    for (var i = 0; i < n; i++) { var q = pt(i, R * k); pts.push(q[0].toFixed(1) + ',' + q[1].toFixed(1)); }
+    html += '<polygon points="' + pts.join(' ') + '" fill="none" stroke="#332B49" stroke-width="1"/>';
+  });
+  // 轴
+  for (var i = 0; i < n; i++) {
+    var q = pt(i, R);
+    html += '<line x1="' + cx + '" y1="' + cy + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '" stroke="#332B49"/>';
+  }
+  // 数据面
+  var dp = [];
+  for (var j = 0; j < n; j++) {
+    var qq = pt(j, R * (p.dims[j] / 100));
+    dp.push(qq[0].toFixed(1) + ',' + qq[1].toFixed(1));
+  }
+  html += '<polygon points="' + dp.join(' ') + '" fill="rgba(124,58,237,.35)" stroke="#A78BFA" stroke-width="2"/>';
+  for (var k2 = 0; k2 < n; k2++) {
+    var q3 = pt(k2, R * (p.dims[k2] / 100));
+    html += '<circle cx="' + q3[0].toFixed(1) + '" cy="' + q3[1].toFixed(1) + '" r="3.5" fill="#A78BFA"/>';
+  }
+  $('#radarSvg').innerHTML = html;
+  $('#radarName').textContent = p.name + ' · ' + p.role;
+  $('#radarSub').textContent = '工具偏好：' + p.tools + ' · 综合 ' + scoreOf(p).toFixed(1) + ' 分';
+  $('#radarDims').innerHTML = DIM_NAMES.map(function (d, i) {
+    return '<div style="margin-bottom:8px">' +
+      '<div class="row" style="justify-content:space-between"><span style="font-size:11.5px">' + d + '</span>' +
+      '<span class="mono" style="font-size:11px;color:#A78BFA">' + p.dims[i] + '</span></div>' +
+      '<div class="bar" style="margin-top:4px"><i data-w="' + p.dims[i] + '"></i></div></div>';
+  }).join('');
+  setTimeout(function () {
+    $$('#radarDims .bar > i').forEach(function (el) { el.style.width = el.dataset.w + '%'; });
+  }, 50);
+}
+
+function initAudit() {
+  renderPersons();
+  renderRadar();
+  $('#btnReAudit').addEventListener('click', function () {
+    toast('正在派发真实操作任务（限时 40 分钟）…');
+    TEAM.forEach(function (p) {
+      p.dims = p.dims.map(function (d) {
+        var v = d + Math.round((Math.random() - 0.35) * 14);
+        return Math.max(35, Math.min(100, v));
+      });
+    });
+    renderPersons();
+    renderRadar();
+    setTimeout(function () {
+      toast('重新摸底完成：团队均分 ' + (TEAM.reduce(function (s, p) { return s + scoreOf(p); }, 0) / TEAM.length).toFixed(1), 'ok');
+    }, 500);
+  });
+}
+
+/* ---------------- 课程 ---------------- */
+function renderCourse() {
+  $('#courseGrid').innerHTML = COURSE.map(function (c, i) {
+    return '<div class="day-card ' + (state.activeCourse === i ? 'active' : '') + '" data-course="' + i + '">' +
+      '<div class="dnum">' + c.day + '</div>' +
+      '<div class="dtitle">' + esc(c.title) + '</div>' +
+      '<div class="muted" style="font-size:11px;margin-top:6px">' + esc(c.form) + '</div>' +
+      '</div>';
+  }).join('');
+  $$('[data-course]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      state.activeCourse = parseInt(el.dataset.course, 10);
+      renderCourse();
+      renderCourseDetail();
+    });
+  });
+  renderCourseDetail();
+}
+
+function renderCourseDetail() {
+  var c = COURSE[state.activeCourse];
+  $('#courseDetail').innerHTML = '<div class="row" style="justify-content:space-between;margin-bottom:10px">' +
+    '<h3 style="font-size:13.5px">' + c.day + ' · ' + esc(c.title) + '</h3>' +
+    '<span class="pill g">已完成</span></div>' +
+    '<div class="grid g-2">' +
+    '  <div><div class="muted mono" style="font-size:10.5px">培训目标</div><p style="font-size:12.5px;margin:5px 0 0">' + esc(c.goal) + '</p></div>' +
+    '  <div><div class="muted mono" style="font-size:10.5px">培训形式</div><p style="font-size:12.5px;margin:5px 0 0">' + esc(c.form) + '</p></div>' +
+    '  <div><div class="muted mono" style="font-size:10.5px">产出物</div><p style="font-size:12.5px;margin:5px 0 0;color:#A78BFA">' + esc(c.output) + '</p></div>' +
+    '  <div><div class="muted mono" style="font-size:10.5px">验收标准</div><p style="font-size:12.5px;margin:5px 0 0;color:#4ADE80">' + esc(c.check) + '</p></div>' +
+    '</div>';
+}
+
+/* ---------------- 模板库 ---------------- */
+function renderTemplates() {
+  $('#tplGrid').innerHTML = TEMPLATES.map(function (t, i) {
+    return '<article class="tpl">' +
+      '<div class="row" style="justify-content:space-between"><b style="font-size:13px">' + esc(t.name) + '</b>' +
+      '<span class="pill">' + t.role + '</span></div>' +
+      '<pre>' + esc(t.text) + '</pre>' +
+      '<div class="row" style="justify-content:space-between">' +
+      '  <span class="muted mono" style="font-size:10.5px">复用 ' + (12 + i * 7) + ' 次</span>' +
+      '  <button class="btn sm primary" data-tpl="' + i + '">复制模板</button>' +
+      '</div></article>';
+  }).join('');
+  $$('[data-tpl]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = TEMPLATES[parseInt(b.dataset.tpl, 10)];
+      if (navigator.clipboard) { navigator.clipboard.writeText(t.text).catch(function () {}); }
+      b.textContent = '已复制 ✓';
+      setTimeout(function () { b.textContent = '复制模板'; }, 1600);
+      toast('模板「' + t.name + '」已复制到剪贴板', 'ok');
+    });
+  });
+}
+
+/* ---------------- 三期迭代 ---------------- */
+function renderRoadmap() {
+  $('#roadmapTl').innerHTML = PHASES.map(function (p, i) {
+    return '<div class="tl-item ' + (state.activePhase === i ? 'active' : '') + '" data-phase="' + i + '">' +
+      '<h4>' + esc(p.name) + ' <span class="pill" style="margin-left:5px">' + p.status + '</span></h4>' +
+      '<p>' + esc(p.period) + ' · ' + p.points.length + ' 项关键动作</p>' +
+      '</div>';
+  }).join('');
+  $$('[data-phase]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      state.activePhase = parseInt(el.dataset.phase, 10);
+      renderRoadmap();
+      renderPhaseDetail();
+    });
+  });
+  renderPhaseDetail();
+}
+
+function renderPhaseDetail() {
+  var p = PHASES[state.activePhase];
+  $('#phaseDetail').innerHTML = '<h3 style="font-size:13.5px;margin-bottom:4px">' + esc(p.name) + '</h3>' +
+    '<div class="muted mono" style="font-size:11px;margin-bottom:11px">' + esc(p.period) + ' · ' + p.status + '</div>' +
+    '<h4 style="font-size:12.5px;margin-bottom:7px">关键动作</h4>' +
+    '<ul style="font-size:12.5px;line-height:1.9;padding-left:17px;margin:0 0 13px">' +
+    p.points.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+    '<h4 style="font-size:12.5px;margin-bottom:7px">度量指标</h4>' +
+    '<div class="grid g-3" style="margin-bottom:13px">' +
+    p.kpi.map(function (k) {
+      return '<div class="card" style="padding:10px"><div class="muted mono" style="font-size:10px">' + k[0] + '</div>' +
+        '<div class="mono" style="font-size:18px;font-weight:800;color:#A78BFA">' + k[1] + '</div></div>';
+    }).join('') + '</div>' +
+    '<div class="card" style="border-color:rgba(251,191,36,.4)"><div class="pill y">风险</div>' +
+    '<p class="muted" style="font-size:12px;margin:7px 0 0">' + esc(p.risk) + '</p></div>';
+}
+
+/* ---------------- MCP ---------------- */
+function renderMcp() {
+  $('#mcpBody').innerHTML = MCP_TOOLS.map(function (t, i) {
+    return '<section class="tool">' +
+      '<header class="tool-head" data-toggle="' + i + '">' +
+      '<div><div class="tool-name">' + t.name + '</div><div class="tool-desc">' + esc(t.desc) + '</div></div>' +
+      '<span class="pill" style="flex:none">展开</span></header>' +
+      '<div class="tool-body">' +
+      '<p class="sec-label">parameters · JSON Schema</p>' +
+      '<div class="codeblock">' + esc(JSON.stringify(t.params, null, 2)) + '</div>' +
+      '<p class="sec-label">返回示例 · result</p>' +
+      '<div class="codeblock">' + esc(JSON.stringify(t.result, null, 2)) + '</div>' +
+      '<div class="row" style="margin-top:10px"><button class="btn sm primary" data-call="' + i + '">▶ 模拟调用</button>' +
+      '<span class="muted mono" style="font-size:10px">实际调用携带当前工作区上下文</span></div>' +
+      '<div class="codeblock res" data-res="' + i + '" style="display:none"></div>' +
+      '</div></section>';
+  }).join('');
+
+  $$('[data-toggle]').forEach(function (h) {
+    h.addEventListener('click', function () {
+      var sec = h.parentNode;
+      sec.classList.toggle('open');
+      $('.pill', h).textContent = sec.classList.contains('open') ? '收起' : '展开';
+    });
+  });
+  $$('[data-call]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = parseInt(b.dataset.call, 10);
+      var t = MCP_TOOLS[i];
+      var out = $('[data-res="' + i + '"]');
+      out.style.display = 'block';
+      out.textContent = '// calling ' + t.name + ' …';
+      b.disabled = true;
+      setTimeout(function () {
+        var payload = JSON.parse(JSON.stringify(t.result));
+        payload._meta = { tool: t.name, latency_ms: 240 + Math.floor(Math.random() * 700), mocked: true, ctx: REQUIREMENTS[state.reqIndex].id, ts: new Date().toISOString() };
+        out.textContent = '// ' + t.name + ' -> 200 OK\n' + JSON.stringify(payload, null, 2);
+        b.disabled = false;
+        toast('MCP 调用成功：' + t.name, 'ok');
+      }, 500);
+    });
+  });
+}
+function initMcp() {
+  renderMcp();
+  $('#mcpFab').addEventListener('click', function () { $('#mcpDrawer').classList.add('open'); });
+  $('#mcpClose').addEventListener('click', function () { $('#mcpDrawer').classList.remove('open'); });
+}
+
+/* ---------------- 启动 ---------------- */
+function boot() {
+  initTabs();
+  initRoleTabs();
+  initMetrics();
+  initAudit();
+  initCourse();
+  initTemplates();
+  initRoadmap();
+  initMcp();
+
+  renderTree();
+  renderFileTabs();
+  openInEditor(0, 'pm');
+
+  setTimeout(function () {
+    toast('Spec 工作台已就绪：3 个需求 · 12 份 Spec 文档 · 团队 5 人');
+  }, 600);
+}
+function initCourse() { renderCourse(); }
+function initTemplates() { renderTemplates(); }
+function initRoadmap() { renderRoadmap(); }
+
+document.addEventListener('DOMContentLoaded', boot);
+</script>
+</body>
+</html>

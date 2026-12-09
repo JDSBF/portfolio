@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CASE16 · 电信网络分析Agent · FDE企业AI落地案例集</title>
+<style>
+/* ================= 全局与变量 ================= */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0A1128;          /* 黑蓝 */
+  --bg-2:#0D1730;
+  --panel:#0F1B38;
+  --panel-2:#132244;
+  --line:#1E3160;
+  --line-2:#2A4380;
+  --green:#33FF99;       /* 终端绿 */
+  --cyan:#00D4FF;        /* 青 */
+  --amber:#FFB454;
+  --red:#FF5C7A;
+  --txt:#C8D8F0;
+  --txt-2:#7E96BE;
+  --txt-3:#4E6390;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;
+}
+body{
+  font-family:var(--mono);
+  background:var(--bg);color:var(--txt);font-size:12.5px;line-height:1.65;
+  min-height:100vh;letter-spacing:.2px;
+  background-image:
+    linear-gradient(rgba(0,212,255,.028) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,212,255,.028) 1px,transparent 1px);
+  background-size:34px 34px;
+}
+button{font-family:var(--mono);cursor:pointer;border:none;background:none;font-size:inherit;color:inherit;letter-spacing:.2px}
+input,select,textarea{font-family:var(--mono);font-size:inherit;color:inherit}
+ul,ol{list-style:none}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#1E3160;border-radius:5px}
+::-webkit-scrollbar-track{background:#0A1128}
+::selection{background:rgba(51,255,153,.3)}
+
+/* ================= 顶栏 ================= */
+.topbar{
+  height:56px;display:flex;align-items:center;gap:14px;padding:0 20px;
+  background:linear-gradient(180deg,#0D1730,#0A1128);border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:60;
+}
+.logo{
+  width:30px;height:30px;border-radius:5px;border:1px solid var(--cyan);color:var(--cyan);
+  display:grid;place-items:center;font-weight:800;font-size:12px;
+  box-shadow:0 0 12px rgba(0,212,255,.32),inset 0 0 12px rgba(0,212,255,.1);
+}
+.brand{font-size:14px;font-weight:800;color:#E4EEFF;letter-spacing:.6px}
+.brand .cursor{display:inline-block;width:7px;height:13px;background:var(--green);vertical-align:-2px;margin-left:4px;animation:cur 1.05s steps(2) infinite}
+@keyframes cur{50%{opacity:0}}
+.brand-sub{font-size:10.5px;color:var(--txt-3);border-left:1px solid var(--line);padding-left:12px}
+.chip{
+  border:1px solid var(--line-2);border-radius:3px;padding:2px 9px;font-size:10.5px;color:var(--cyan);font-weight:700;
+}
+.chip.g{border-color:rgba(51,255,153,.5);color:var(--green)}
+.chip.a{border-color:rgba(255,180,84,.5);color:var(--amber)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:10.5px;color:var(--txt-2)}
+.tb{display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:blink 1.7s infinite}
+.dot.a{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+@keyframes blink{50%{opacity:.35}}
+
+/* ================= 布局 ================= */
+.stage{padding:14px 20px 80px;max-width:1780px;margin:0 auto}
+.cols{display:grid;grid-template-columns:322px 1fr 388px;gap:13px;align-items:start}
+@media(max-width:1520px){.cols{grid-template-columns:300px 1fr}.col-right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:13px;align-items:start}}
+@media(max-width:1080px){.cols{grid-template-columns:1fr}.col-right{grid-template-columns:1fr}}
+
+.panel{
+  background:linear-gradient(180deg,#0F1B38,#0C1530);border:1px solid var(--line);
+  border-radius:5px;margin-bottom:12px;overflow:hidden;
+}
+.panel-hd{
+  padding:8px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px;
+  background:rgba(0,212,255,.045);font-size:11px;font-weight:800;color:var(--cyan);letter-spacing:.8px;
+}
+.panel-hd .tag{color:var(--txt-3);font-weight:600;letter-spacing:.3px;font-size:10px}
+.panel-hd .right{margin-left:auto;display:flex;gap:6px;align-items:center}
+.panel-bd{padding:12px}
+
+/* 按钮 */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:4px;
+  padding:6px 13px;font-weight:800;font-size:11px;letter-spacing:.4px;transition:.14s;
+  border:1px solid var(--line-2);color:var(--txt-2);background:rgba(255,255,255,.02);
+}
+.btn:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(0,212,255,.08)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-primary{background:rgba(0,212,255,.14);border-color:var(--cyan);color:var(--cyan)}
+.btn-primary:hover{background:rgba(0,212,255,.24)}
+.btn-green{background:rgba(51,255,153,.1);border-color:rgba(51,255,153,.6);color:var(--green)}
+.btn-green:hover{background:rgba(51,255,153,.2)}
+.btn-amber{border-color:rgba(255,180,84,.55);color:var(--amber)}
+.btn-amber:hover{background:rgba(255,180,84,.12)}
+.btn-red{border-color:rgba(255,92,122,.55);color:var(--red)}
+.btn-red:hover{background:rgba(255,92,122,.12)}
+.btn-sm{padding:4px 9px;font-size:10px}
+.btn-full{width:100%}
+
+/* ================= 左栏：命令历史 ================= */
+.hist-item{
+  border-left:2px solid var(--line);padding:7px 0 7px 10px;margin-bottom:7px;cursor:pointer;transition:.14s;
+  font-size:11.5px;
+}
+.hist-item:hover{border-left-color:var(--cyan);background:rgba(0,212,255,.05)}
+.hist-item.on{border-left-color:var(--green);background:rgba(51,255,153,.06)}
+.hist-q{color:var(--txt);line-height:1.5}
+.hist-meta{font-size:10px;color:var(--txt-3);margin-top:3px;display:flex;gap:9px;flex-wrap:wrap}
+.hist-meta b{color:var(--green);font-weight:700}
+
+/* ================= 中栏：终端 ================= */
+.term{
+  background:#060C1C;border:1px solid var(--line);border-radius:5px;overflow:hidden;
+  display:flex;flex-direction:column;height:452px;
+}
+.term-bar{
+  height:28px;background:#0B142C;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:7px;padding:0 12px;font-size:10.5px;color:var(--txt-3);flex:0 0 auto;
+}
+.term-led{width:9px;height:9px;border-radius:50%}
+.term-body{flex:1;overflow-y:auto;padding:12px 14px;font-size:12px;line-height:1.72}
+.term-body::-webkit-scrollbar{width:6px}
+.tl-user{color:var(--green)}
+.tl-user::before{content:"❯ ";color:var(--cyan)}
+.tl-out{color:var(--txt);white-space:pre-wrap}
+.tl-dim{color:var(--txt-3)}
+.tl-ok{color:var(--green)}
+.tl-cy{color:var(--cyan)}
+.tl-am{color:var(--amber)}
+.tl-rd{color:var(--red)}
+.term-line{margin-bottom:7px;animation:lineIn .22s ease}
+@keyframes lineIn{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:none}}
+.step{display:flex;gap:8px;align-items:flex-start;margin-bottom:5px}
+.step-ico{flex:0 0 14px;color:var(--txt-3)}
+.step.done .step-ico{color:var(--green)}
+.step.run .step-ico{color:var(--amber);animation:blink .8s infinite}
+.step-txt{flex:1}
+.step-txt small{color:var(--txt-3);display:block;font-size:10px;margin-top:1px}
+.term-input{
+  display:flex;gap:0;border-top:1px solid var(--line);background:#0B142C;flex:0 0 auto;
+}
+.term-input .ps1{color:var(--green);padding:9px 4px 9px 12px;font-weight:800}
+.term-input input{
+  flex:1;background:transparent;border:none;outline:none;padding:9px 8px;color:var(--txt);font-size:12px;
+}
+.term-input input::placeholder{color:var(--txt-3)}
+.term-input button{border-radius:0;border:none;border-left:1px solid var(--line);padding:0 16px;color:var(--cyan);font-weight:800;font-size:11px}
+.term-input button:hover{background:rgba(0,212,255,.1)}
+.quick{display:flex;gap:6px;flex-wrap:wrap;padding:9px 12px;border-top:1px solid var(--line);background:#0A1226}
+.qbtn{
+  border:1px solid var(--line);border-radius:3px;padding:3px 8px;font-size:10px;color:var(--txt-2);transition:.14s;
+}
+.qbtn:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(0,212,255,.07)}
+
+/* SQL 面板 */
+pre{
+  background:#060C1C;border:1px solid var(--line);border-radius:4px;padding:11px;overflow-x:auto;
+  font-family:var(--mono);font-size:11px;line-height:1.62;color:#8FE7FF;white-space:pre;
+}
+pre .kw{color:var(--cyan);font-weight:700}
+pre .fn{color:var(--amber)}
+pre .st{color:var(--green)}
+pre .cm{color:var(--txt-3)}
+pre.out{color:#9BF5C9}
+
+.verify{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.vf{display:flex;align-items:center;gap:8px;font-size:11px;padding:5px 9px;border-radius:3px;background:rgba(51,255,153,.055);border:1px solid rgba(51,255,153,.22)}
+.vf.fail{background:rgba(255,92,122,.07);border-color:rgba(255,92,122,.28)}
+.vf .vf-ico{color:var(--green);font-weight:800;flex:0 0 12px}
+.vf.fail .vf-ico{color:var(--red)}
+.vf .vf-k{color:var(--txt-3);flex:1}
+.vf .vf-v{color:var(--green);font-weight:700}
+.vf.fail .vf-v{color:var(--red)}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+thead th{
+  text-align:left;padding:7px 9px;background:rgba(0,212,255,.06);border-bottom:1px solid var(--line);
+  font-size:10px;color:var(--cyan);font-weight:800;letter-spacing:.7px;white-space:nowrap;
+}
+tbody td{padding:8px 9px;border-bottom:1px solid rgba(30,49,96,.6);vertical-align:middle}
+tbody tr:hover{background:rgba(0,212,255,.045)}
+tbody tr.bad{background:rgba(255,92,122,.06)}
+tbody tr.warn{background:rgba(255,180,84,.055)}
+.mono{font-family:var(--mono)}
+
+.st{display:inline-block;border-radius:3px;padding:1px 7px;font-size:10px;font-weight:800;letter-spacing:.3px}
+.st-正常{background:rgba(51,255,153,.14);color:var(--green)}
+.st-告警{background:rgba(255,180,84,.16);color:var(--amber)}
+.st-故障{background:rgba(255,92,122,.18);color:var(--red)}
+.st-退服{background:rgba(126,150,190,.18);color:var(--txt-2)}
+
+/* 条形图 */
+.bar-line{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px}
+.bar-lbl{width:96px;flex:0 0 96px;color:var(--txt-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{flex:1;height:9px;background:rgba(0,212,255,.09);border-radius:2px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,#00D4FF,#33FF99);transition:width .75s cubic-bezier(.2,.9,.3,1)}
+.bar-fill.bad{background:linear-gradient(90deg,#FF5C7A,#FFB454)}
+.bar-num{width:74px;text-align:right;font-size:10.5px;font-weight:700;color:var(--cyan)}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px}
+.kpi{
+  background:linear-gradient(180deg,rgba(0,212,255,.07),rgba(0,212,255,.02));
+  border:1px solid var(--line);border-radius:4px;padding:9px 11px;
+}
+.kpi .k-l{font-size:9.5px;color:var(--txt-3);letter-spacing:.8px;font-weight:700}
+.kpi .k-v{font-size:21px;font-weight:800;color:var(--cyan);letter-spacing:-.5px;margin:2px 0 0}
+.kpi.g .k-v{color:var(--green)}
+.kpi.a .k-v{color:var(--amber)}
+.kpi.r .k-v{color:var(--red)}
+.kpi .k-f{font-size:9.5px;color:var(--txt-3)}
+
+/* 结论框 */
+.conclusion{
+  background:rgba(51,255,153,.05);border:1px solid rgba(51,255,153,.28);border-left:3px solid var(--green);
+  border-radius:4px;padding:11px 13px;font-size:11.5px;line-height:1.8;margin-top:10px;
+}
+.conclusion b{color:var(--green)}
+.conclusion .warn{color:var(--amber);font-weight:700}
+.conclusion .bad{color:var(--red);font-weight:700}
+
+/* 任务队列 */
+.task{
+  border:1px solid var(--line);border-radius:4px;padding:9px 11px;margin-bottom:8px;background:rgba(255,255,255,.016);
+  transition:.14s;
+}
+.task:hover{border-color:var(--line-2);background:rgba(0,212,255,.045)}
+.task-hd{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.task-id{font-size:10px;color:var(--txt-3)}
+.task-q{font-size:11.5px;color:var(--txt);line-height:1.55}
+.task-meta{display:flex;align-items:center;gap:9px;font-size:10px;color:var(--txt-3);margin-top:5px;flex-wrap:wrap}
+.task-acts{display:flex;gap:6px;margin-top:8px}
+.badge{
+  border-radius:3px;padding:1px 6px;font-size:9.5px;font-weight:800;
+}
+.b-pending{background:rgba(255,180,84,.16);color:var(--amber)}
+.b-confirmed{background:rgba(51,255,153,.14);color:var(--green)}
+.b-review{background:rgba(0,212,255,.14);color:var(--cyan)}
+
+/* 稳定性测试 */
+.stab-item{
+  display:flex;align-items:center;gap:9px;padding:7px 10px;border:1px solid var(--line);border-radius:4px;
+  margin-bottom:7px;font-size:11px;animation:lineIn .25s ease;
+}
+.stab-item.ok{border-color:rgba(51,255,153,.35);background:rgba(51,255,153,.05)}
+.stab-ans{flex:1;color:var(--txt-2)}
+.stab-hash{font-size:10px;color:var(--txt-3)}
+.stab-ok{color:var(--green);font-weight:800}
+
+/* 成本 */
+.cost-row{
+  display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid rgba(30,49,96,.6);
+}
+.cost-label{width:132px;flex:0 0 132px;font-size:11px;color:var(--txt-2)}
+.cost-bar{flex:1;height:14px;background:rgba(255,92,122,.09);border-radius:2px;overflow:hidden}
+.cost-bar .f{height:100%;background:linear-gradient(90deg,#FF5C7A,#FFB454)}
+.cost-bar .f.good{background:linear-gradient(90deg,#00D4FF,#33FF99)}
+.cost-val{width:96px;text-align:right;font-weight:800;font-size:12px;color:var(--amber)}
+.cost-val.good{color:var(--green)}
+
+/* 模型路由 */
+.route{
+  display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;margin-bottom:7px;
+  font-size:11px;
+}
+.route .r-model{font-weight:800;color:var(--cyan);width:128px;flex:0 0 128px}
+.route .r-pct{width:48px;text-align:right;font-weight:800;color:var(--green)}
+.route .r-desc{flex:1;color:var(--txt-3);font-size:10px}
+
+/* 追问链 */
+.follow{
+  display:flex;gap:7px;align-items:center;padding:6px 9px;border-left:2px solid var(--cyan);
+  background:rgba(0,212,255,.05);margin-bottom:6px;font-size:11px;cursor:pointer;transition:.14s;
+}
+.follow:hover{background:rgba(0,212,255,.11)}
+.follow .f-arrow{color:var(--cyan)}
+
+/* 终端输出的 mini 图 */
+.spark{display:flex;align-items:flex-end;gap:2px;height:34px;margin:7px 0}
+.spark i{flex:1;background:linear-gradient(180deg,#00D4FF,#0F3A6E);border-radius:1px;display:block}
+
+/* MCP */
+.fab{
+  position:fixed;right:22px;bottom:22px;width:58px;height:58px;border-radius:6px;
+  background:#08152E;border:1px solid var(--green);color:var(--green);
+  display:grid;place-items:center;font-weight:800;font-size:11.5px;letter-spacing:.8px;
+  z-index:80;transition:.16s;box-shadow:0 0 22px rgba(51,255,153,.32),inset 0 0 18px rgba(51,255,153,.07);
+}
+.fab:hover{background:rgba(51,255,153,.12);box-shadow:0 0 34px rgba(51,255,153,.5)}
+.fab::after{content:"";position:absolute;inset:-1px;border:1px solid var(--green);border-radius:6px;animation:ping 2.4s infinite}
+@keyframes ping{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.5);opacity:0}}
+
+.mcp{
+  position:fixed;top:0;right:0;bottom:0;width:522px;max-width:95vw;z-index:92;
+  background:#070E20;border-left:1px solid var(--green);
+  transform:translateX(102%);transition:transform .26s cubic-bezier(.3,.9,.3,1);
+  display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(0,0,0,.7);
+}
+.mcp.on{transform:translateX(0)}
+.mcp-hd{
+  padding:11px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);
+  background:linear-gradient(90deg,rgba(51,255,153,.13),rgba(0,212,255,.07));
+}
+.mcp-logo{
+  width:26px;height:26px;border-radius:4px;border:1px solid var(--green);color:var(--green);
+  display:grid;place-items:center;font-weight:800;font-size:11px;
+}
+.mcp-hd h4{font-size:12px;font-weight:800;color:#DDF7EA;letter-spacing:.5px}
+.mcp-hd .v{font-size:9.5px;color:var(--txt-3)}
+.mcp-hd .x{margin-left:auto;width:24px;height:24px;border-radius:3px;border:1px solid var(--line);display:grid;place-items:center;color:var(--txt-2)}
+.mcp-hd .x:hover{border-color:var(--red);color:var(--red)}
+.mcp-body{flex:1;overflow-y:auto;padding:11px 12px}
+.mcp-body::-webkit-scrollbar{width:6px}
+.tool{border:1px solid var(--line);border-radius:4px;margin-bottom:9px;overflow:hidden;background:rgba(0,212,255,.022)}
+.tool-hd{padding:9px 11px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.tool-hd:hover{background:rgba(0,212,255,.06)}
+.tool-name{font-size:11.5px;font-weight:800;color:var(--green)}
+.tool-desc{font-size:10.5px;color:var(--txt-2);margin-top:2px;line-height:1.5}
+.tool-caret{margin-left:auto;color:var(--txt-3);font-size:9px;transition:.2s}
+.tool.open .tool-caret{transform:rotate(90deg)}
+.tool-bd{display:none;padding:0 11px 11px;border-top:1px solid var(--line)}
+.tool.open .tool-bd{display:block;animation:lineIn .2s ease}
+.sec{font-size:9.5px;color:var(--txt-3);letter-spacing:1.1px;font-weight:800;margin:9px 0 5px;text-transform:uppercase}
+.tbtn{background:rgba(51,255,153,.12);border:1px solid rgba(51,255,153,.55);color:var(--green);border-radius:3px;padding:5px 13px;font-weight:800;font-size:10.5px;margin-top:9px}
+.tbtn:hover{background:rgba(51,255,153,.22)}
+.mcp-ft{padding:8px 14px;border-top:1px solid var(--line);font-size:10px;color:var(--txt-3);
+  display:flex;justify-content:space-between;background:#060C1C}
+
+/* Toast */
+.toasts{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:120;display:flex;flex-direction:column;gap:7px;align-items:center;pointer-events:none}
+.toast{
+  background:#08152E;border:1px solid var(--cyan);color:var(--cyan);border-radius:4px;
+  padding:8px 16px;font-size:11.5px;font-weight:700;box-shadow:0 0 22px rgba(0,212,255,.28);
+  animation:tIn .26s cubic-bezier(.2,.9,.3,1);
+}
+.toast.ok{border-color:var(--green);color:var(--green);box-shadow:0 0 22px rgba(51,255,153,.3)}
+.toast.err{border-color:var(--red);color:var(--red);box-shadow:0 0 22px rgba(255,92,122,.3)}
+.toast.out{animation:tOut .24s forwards}
+@keyframes tIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@keyframes tOut{to{opacity:0;transform:translateY(-8px)}}
+
+/* 模态 */
+.mask{position:fixed;inset:0;background:rgba(4,8,18,.8);z-index:100;display:none;place-items:center;padding:22px}
+.mask.on{display:grid;animation:lineIn .16s}
+.dlg{
+  background:#0B142C;border:1px solid var(--cyan);border-radius:5px;width:660px;max-width:100%;max-height:88vh;
+  overflow-y:auto;box-shadow:0 0 46px rgba(0,212,255,.24);
+}
+.dlg-hd{padding:11px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px;
+  background:rgba(0,212,255,.06)}
+.dlg-hd h4{font-size:12.5px;font-weight:800;color:var(--cyan);letter-spacing:.6px}
+.dlg-hd .x{margin-left:auto;width:24px;height:24px;border-radius:3px;border:1px solid var(--line);display:grid;place-items:center;color:var(--txt-2)}
+.dlg-hd .x:hover{border-color:var(--red);color:var(--red)}
+.dlg-bd{padding:15px 16px}
+.dlg-ft{padding:11px 16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;background:#080F22}
+
+.empty{text-align:center;padding:22px;color:var(--txt-3);font-size:11px}
+.footnote{text-align:center;font-size:10.5px;color:var(--txt-3);padding:8px 0 18px}
+.hint{font-size:10px;color:var(--txt-3);margin-top:5px;line-height:1.6}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:10px;color:var(--txt-3);font-weight:800;letter-spacing:.6px;margin-bottom:4px}
+.field input,.field select,.field textarea{
+  width:100%;background:#060C1C;border:1px solid var(--line);border-radius:3px;padding:7px 10px;
+  color:var(--txt);outline:none;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(0,212,255,.14)}
+.field select option{background:#0B142C}
+</style>
+</head>
+<body>
+
+<!-- ================= 顶栏 ================= -->
+<header class="topbar">
+  <div class="logo">NW</div>
+  <div>
+    <div class="brand">NetOps Analysis Agent<span class="cursor"></span></div>
+    <div class="brand-sub" style="display:inline-block;margin-left:8px">US Tier-1 Telecom · 网络数据分析智能体</div>
+  </div>
+  <span class="chip g">CASE 16</span>
+  <span class="chip">NL2SQL</span>
+  <span class="chip a">同问同答</span>
+  <div class="topbar-right">
+    <div class="tb"><span class="dot"></span>Agent ONLINE</div>
+    <div class="tb"><span class="dot a"></span>Teams / Slack 已嵌入</div>
+    <div class="tb mono" id="tbCost">单次分析 $18</div>
+  </div>
+</header>
+
+<div class="stage">
+  <div class="cols">
+
+    <!-- ================= 左栏：命令历史 ================= -->
+    <div class="col-left">
+      <div class="panel">
+        <div class="panel-hd">QUERY HISTORY <span class="tag">分析问题历史</span></div>
+        <div class="panel-bd" id="histList"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-hd">SESSION <span class="tag">会话</span></div>
+        <div class="panel-bd" style="font-size:11px;line-height:1.9;color:var(--txt-2)">
+          <div style="display:flex;justify-content:space-between"><span class="tl-dim">user</span><span class="tl-cy">analyst@noc-east</span></div>
+          <div style="display:flex;justify-content:space-between"><span class="tl-dim">region</span><span class="tl-cy">US-EAST-1</span></div>
+          <div style="display:flex;justify-content:space-between"><span class="tl-dim">dataset</span><span class="tl-cy">cell_tower_ops</span></div>
+          <div style="display:flex;justify-content:space-between"><span class="tl-dim">memory</span><span class="tl-ok">ON (跨会话记忆)</span></div>
+          <div style="display:flex;justify-content:space-between"><span class="tl-dim">routing</span><span class="tl-am">cost-aware</span></div>
+          <div style="margin-top:9px;padding-top:9px;border-top:1px solid var(--line)">
+            <button class="btn btn-full btn-sm" id="btnClearTerm">清空终端</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 中栏：终端 + SQL + 结果 ================= -->
+    <div class="col-main">
+      <div class="term">
+        <div class="term-bar">
+          <span class="term-led" style="background:#FF5C7A"></span>
+          <span class="term-led" style="background:#FFB454"></span>
+          <span class="term-led" style="background:#33FF99"></span>
+          <span style="margin-left:8px">netops-agent — chat — 92×28</span>
+          <span style="margin-left:auto" id="termStatus">idle</span>
+        </div>
+        <div class="term-body" id="termBody"></div>
+        <div class="term-input">
+          <span class="ps1">❯</span>
+          <input id="termInput" placeholder="用自然语言提问，例：现在哪个基站坏了？影响多大">
+          <button id="termSend">RUN</button>
+        </div>
+        <div class="quick" id="quickWrap"></div>
+      </div>
+
+      <div class="panel" style="margin-top:12px">
+        <div class="panel-hd">
+          GENERATED SQL <span class="tag">NL2SQL · 取数正确性校验</span>
+          <div class="right"><span class="chip" id="sqlFlag">waiting</span></div>
+        </div>
+        <div class="panel-bd">
+          <pre id="sqlBox"><span class="cm">-- 输入问题后自动生成 SQL</span></pre>
+          <div class="verify" id="verifyBox"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hd">
+          RESULT SET <span class="tag" id="resTag">基站状态与影响范围</span>
+          <div class="right">
+            <button class="btn btn-sm" id="btnStability">稳定性测试（同问×3）</button>
+            <button class="btn btn-sm btn-green" id="btnExportReport">导出报告</button>
+          </div>
+        </div>
+        <div class="panel-bd" id="resultBox">
+          <div class="empty">尚无结果。请在终端输入问题并执行。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 右栏 ================= -->
+    <div class="col-right">
+      <div class="panel">
+        <div class="panel-hd">STABILITY <span class="tag">稳定性保障</span></div>
+        <div class="panel-bd" id="stabBox">
+          <div class="hint">点击「稳定性测试」验证同一问题连问 3 次答案是否一致。</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hd">COST <span class="tag">成本控制 · 模型路由</span></div>
+        <div class="panel-bd">
+          <div class="kpis">
+            <div class="kpi r"><div class="k-l">新手调试成本</div><div class="k-v" style="font-size:17px">$2,400</div><div class="k-f">2023 Q4 · 单次分析</div></div>
+            <div class="kpi g"><div class="k-l">优化后成本</div><div class="k-v" style="font-size:17px">$18</div><div class="k-f">2024 Q2 · 单次分析</div></div>
+          </div>
+          <div id="costChart"></div>
+          <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:11px">
+            <div style="font-size:10px;color:var(--txt-3);font-weight:800;letter-spacing:.7px;margin-bottom:8px">MODEL ROUTING（按任务复杂度分流）</div>
+            <div id="routeBox"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hd">ANALYST WORKBENCH <span class="tag">分析师工作台 · 人工确认</span></div>
+        <div class="panel-bd" id="taskBox"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="footnote">FDE 企业 AI 落地案例集 · CASE 16 电信网络分析 Agent系统</div>
+
+<button class="fab" id="fab">MCP</button>
+<aside class="mcp" id="mcpDrawer">
+  <div class="mcp-hd">
+    <div class="mcp-logo">M</div>
+    <div><h4>MCP 工具面板 · NetOps 分析服务</h4>
+      <div class="v">server: netops-analytics / 6 tools / streamable-http</div></div>
+    <button class="x" id="mcpClose">✕</button>
+  </div>
+  <div class="mcp-body" id="mcpBody"></div>
+  <div class="mcp-ft"><span>MCP v2024-11-05 · 云端统一管理</span><span id="mcpCount">已调用 0 次</span></div>
+</aside>
+
+<div class="mask" id="mask"><div class="dlg" id="dlg"></div></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* =========================================================================
+ * CASE16 电信网络分析 Agent —— 演示脚本
+ * ① Mock 数据 ② 工具函数 ③ 终端渲染 ④ NL2SQL 流程动画 ⑤ 结果渲染
+ * ⑥ 稳定性测试 ⑦ 成本与路由 ⑧ 分析师工作台 ⑨ 报告导出 ⑩ MCP 面板
+ * ========================================================================= */
+
+/* ---------------------------- ① Mock 数据 ---------------------------- */
+
+// 12 个基站
+var CELLS = [
+  { id:'NYC-0142', name:'曼哈顿中城 0142', region:'东区', status:'故障', alarms:14, users:18420, lat:'40.7580,-73.9855', type:'5G NR', vendor:'Ericsson', uptime:'98.2%', bw:'12.4 Gbps' },
+  { id:'NYC-0158', name:'皇后区法拉盛 0158', region:'东区', status:'告警', alarms:7, users:11260, lat:'40.7590,-73.8300', type:'5G NR', vendor:'Nokia', uptime:'99.4%', bw:'9.1 Gbps' },
+  { id:'BOS-0221', name:'波士顿后湾 0221', region:'东区', status:'正常', alarms:1, users:8640, lat:'42.3505,-71.0810', type:'LTE-A', vendor:'Samsung', uptime:'99.97%', bw:'6.8 Gbps' },
+  { id:'PHL-0076', name:'费城中心城 0076', region:'东区', status:'告警', alarms:5, users:7310, lat:'39.9526,-75.1652', type:'5G NR', vendor:'Ericsson', uptime:'99.6%', bw:'7.2 Gbps' },
+  { id:'DC-0033', name:'华盛顿杜邦圆环 0033', region:'东区', status:'正常', alarms:0, users:5920, lat:'38.9072,-77.0369', type:'LTE-A', vendor:'Nokia', uptime:'99.99%', bw:'5.4 Gbps' },
+  { id:'ATL-0111', name:'亚特兰大中城 0111', region:'南区', status:'故障', alarms:11, users:14980, lat:'33.7490,-84.3880', type:'5G NR', vendor:'Samsung', uptime:'98.7%', bw:'11.0 Gbps' },
+  { id:'MIA-0089', name:'迈阿密海滩 0089', region:'南区', status:'告警', alarms:6, users:9270, lat:'25.7617,-80.1918', type:'5G NR', vendor:'Ericsson', uptime:'99.5%', bw:'8.3 Gbps' },
+  { id:'DFW-0205', name:'达拉斯市中心 0205', region:'南区', status:'正常', alarms:2, users:10430, lat:'32.7767,-96.7970', type:'LTE-A', vendor:'Nokia', uptime:'99.96%', bw:'9.7 Gbps' },
+  { id:'HOU-0163', name:'休斯顿能源走廊 0163', region:'南区', status:'正常', alarms:1, users:6890, lat:'29.7604,-95.3698', type:'LTE-A', vendor:'Samsung', uptime:'99.98%', bw:'6.1 Gbps' },
+  { id:'CHI-0062', name:'芝加哥卢普区 0062', region:'中区', status:'告警', alarms:4, users:12140, lat:'41.8781,-87.6298', type:'5G NR', vendor:'Ericsson', uptime:'99.7%', bw:'10.2 Gbps' },
+  { id:'DEN-0134', name:'丹佛市中心 0134', region:'中区', status:'正常', alarms:0, users:5180, lat:'39.7392,-104.9903', type:'LTE-A', vendor:'Nokia', uptime:'99.99%', bw:'4.9 Gbps' },
+  { id:'SEA-0177', name:'西雅图南湖 0177', region:'西区', status:'退服', alarms:3, users:4260, lat:'47.6062,-122.3321', type:'5G NR', vendor:'Samsung', uptime:'0.0%(计划内退服)', bw:'0.0 Gbps' }
+];
+
+// 告警流水
+var ALARMS = [
+  { time:'2024-06-18 09:41:22', cell:'NYC-0142', code:'ALM-TRX-4021', severity:'Critical', desc:'Transceiver unit TX path failure — sector 2', ack:false },
+  { time:'2024-06-18 09:38:07', cell:'NYC-0142', code:'ALM-PWR-1180', severity:'Critical', desc:'DC power supply voltage below threshold (44.2V)', ack:false },
+  { time:'2024-06-18 09:22:51', cell:'ATL-0111', code:'ALM-BH-0033', severity:'Major', desc:'Backhaul link jitter exceeding 45ms for 12min', ack:false },
+  { time:'2024-06-18 08:57:14', cell:'NYC-0142', code:'ALM-CAP-2210', severity:'Critical', desc:'PRB utilization 99.2% — cell congested', ack:true },
+  { time:'2024-06-18 08:44:03', cell:'NYC-0158', code:'ALM-HO-0912', severity:'Major', desc:'Handover success rate dropped to 91.4%', ack:true },
+  { time:'2024-06-18 08:30:47', cell:'PHL-0076', code:'ALM-TRX-4033', severity:'Minor', desc:'VSWR warning on antenna port 2', ack:true },
+  { time:'2024-06-18 08:12:19', cell:'MIA-0089', code:'ALM-CAP-2207', severity:'Major', desc:'Uplink interference level elevated in band n77', ack:true },
+  { time:'2024-06-18 07:55:36', cell:'ATL-0111', code:'ALM-PWR-1177', severity:'Major', desc:'Battery backup discharge test failed', ack:true },
+  { time:'2024-06-18 07:41:02', cell:'CHI-0062', code:'ALM-HO-0908', severity:'Minor', desc:'Inter-frequency handover attempts above baseline', ack:true },
+  { time:'2024-06-18 07:20:55', cell:'SEA-0177', code:'ALM-OAM-0001', severity:'Info', desc:'Scheduled maintenance — cell out of service', ack:true },
+  { time:'2024-06-18 06:58:41', cell:'DFW-0205', code:'ALM-CAP-2211', severity:'Minor', desc:'Peak hour PRB utilization 84.1%', ack:true },
+  { time:'2024-06-18 06:33:12', cell:'BOS-0221', code:'ALM-TRX-4040', severity:'Info', desc:'Software version mismatch across BBU units', ack:true }
+];
+
+// 分析问题历史
+var QUESTIONS = [
+  { id:'Q-2401', q:'现在哪个基站坏了？影响多大？',
+    sql:'SELECT cell_id, site_name, status, alarm_count, affected_users FROM cell_tower_ops.cells WHERE status IN (\'故障\',\'告警\') ORDER BY affected_users DESC;',
+    rows:5, ms:8420, cost:'$18', answered:true, ts:'2024-06-18 09:42', region:null },
+  { id:'Q-2402', q:'东区上周的告警趋势怎么样？',
+    sql:'SELECT DATE(ts) d, COUNT(*) c FROM alarms WHERE region=\'东区\' AND ts >= DATE_SUB(NOW(), INTERVAL 7 DAY) GROUP BY d ORDER BY d;',
+    rows:7, ms:6210, cost:'$12', answered:true, ts:'2024-06-17 16:20', region:'东区' },
+  { id:'Q-2403', q:'哪个基站的用户掉线率最高？',
+    sql:'SELECT cell_id, drop_rate FROM kpi_daily WHERE stat_date=CURDATE() ORDER BY drop_rate DESC LIMIT 10;',
+    rows:10, ms:9130, cost:'$21', answered:true, ts:'2024-06-17 11:05', region:null },
+  { id:'Q-2404', q:'对比一下 5G 和 LTE 基站的平均吞吐',
+    sql:'SELECT radio_type, AVG(throughput_mbps) t FROM cells GROUP BY radio_type;',
+    rows:2, ms:4380, cost:'$9', answered:true, ts:'2024-06-16 14:33', region:null },
+  { id:'Q-2405', q:'如果只看东区呢',
+    sql:'-- 追问：继承上一问的 region 过滤条件\nSELECT ... FROM cell_tower_ops.cells WHERE region=\'东区\' ...;',
+    rows:5, ms:5240, cost:'$11', answered:true, ts:'2024-06-18 09:44', region:'东区' }
+];
+
+// SQL 生成记录
+var SQL_LOG = [
+  { q:'现在哪个基站坏了？影响多大？', sql:'SELECT cell_id, site_name, status, alarm_count, affected_users FROM cell_tower_ops.cells WHERE status IN (\'故障\',\'告警\') ORDER BY affected_users DESC;', valid:true, retries:0, ms:8420 },
+  { q:'东区上周的告警趋势怎么样？', sql:'SELECT DATE(ts) d, COUNT(*) c FROM alarms WHERE region=\'东区\' AND ts >= DATE_SUB(NOW(), INTERVAL 7 DAY) GROUP BY d ORDER BY d;', valid:true, retries:0, ms:6210 },
+  { q:'哪个基站的用户掉线率最高？', sql:'SELECT cell_id, drop_rate FROM kpi_daily WHERE stat_date=CURDATE() ORDER BY drop_rate DESC LIMIT 10;', valid:true, retries:1, ms:9130 },
+  { q:'对比一下 5G 和 LTE 基站的平均吞吐', sql:'SELECT radio_type, AVG(throughput_mbps) t FROM cells GROUP BY radio_type;', valid:true, retries:0, ms:4380 }
+];
+
+// 成本记录
+var COST_RECORDS = [
+  { label:'新手分析师手工调试', cost:2400, note:'反复试 SQL + 人工核对，2023 Q4 实测均值' },
+  { label:'Agent 早期版本', cost:420, note:'未做模型路由，全部走大模型' },
+  { label:'加入 SQL 缓存复用', cost:96, note:'同问直接命中缓存' },
+  { label:'加入模型路由', cost:41, note:'简单问题走小模型' },
+  { label:'当前生产版本', cost:18, note:'缓存 + 路由 + 结构化输出模板' }
+];
+
+// 模型路由
+var ROUTES = [
+  { model:'small-model (8B)', pct:62, desc:'意图识别 / 简单聚合 / 字段映射' },
+  { model:'mid-model (70B)', pct:29, desc:'多表 JOIN / 时间窗口 / 趋势推理' },
+  { model:'reasoning-model', pct:9, desc:'根因分析 / 跨域关联 / 异常归因' }
+];
+
+// 分析师任务队列
+var TASKS = [
+  { id:'T-3391', q:'现在哪个基站坏了？影响多大？', by:'agent', ms:8420, cost:'$18', status:'pending', level:'高' },
+  { id:'T-3390', q:'东区上周的告警趋势怎么样？', by:'agent', ms:6210, cost:'$12', status:'confirmed', level:'中' },
+  { id:'T-3389', q:'哪个基站的用户掉线率最高？', by:'agent', ms:9130, cost:'$21', status:'review', level:'高' },
+  { id:'T-3388', q:'对比一下 5G 和 LTE 基站的平均吞吐', by:'agent', ms:4380, cost:'$9', status:'confirmed', level:'低' }
+];
+
+/* ---------------------------- ② 工具函数 ---------------------------- */
+function $(s, r){ return (r || document).querySelector(s); }
+function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' })[c]; }); }
+function toast(msg, type){
+  var el = document.createElement('div');
+  el.className = 'toast ' + (type || '');
+  el.textContent = msg;
+  $('#toasts').appendChild(el);
+  setTimeout(function(){ el.classList.add('out'); setTimeout(function(){ el.remove(); }, 240); }, 2300);
+}
+function showDlg(html){ $('#dlg').innerHTML = html; $('#mask').classList.add('on'); }
+function hideDlg(){ $('#mask').classList.remove('on'); }
+$('#mask').addEventListener('click', function(e){
+  if (e.target === this || e.target.getAttribute('data-close')) hideDlg();
+});
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+// 简单 SQL 语法高亮
+function hlSql(sql){
+  var s = esc(sql);
+  var kw = ['SELECT','FROM','WHERE','GROUP BY','ORDER BY','LIMIT','AND','OR','IN','NOT','AS','JOIN','LEFT','INNER','ON','DESC','ASC','CURDATE','DATE','DATE_SUB','INTERVAL','COUNT','AVG','SUM','NOW','DAY','UNION','HAVING','CASE','WHEN','THEN','END','BETWEEN'];
+  kw.sort(function(a, b){ return b.length - a.length; });
+  kw.forEach(function(k){
+    s = s.replace(new RegExp('\\b' + k.replace(/ /g, '\\s+') + '\\b', 'g'), '<span class="kw">' + k + '</span>');
+  });
+  s = s.replace(/'([^']*)'/g, '<span class="st">\'$1\'</span>');
+  s = s.replace(/(--[^\n]*)/g, '<span class="cm">$1</span>');
+  return s;
+}
+
+/* ---------------------------- ③ 终端渲染 ---------------------------- */
+function termLine(html, cls){
+  var body = $('#termBody');
+  var d = document.createElement('div');
+  d.className = 'term-line' + (cls ? ' ' + cls : '');
+  d.innerHTML = html;
+  body.appendChild(d);
+  body.scrollTop = body.scrollHeight;
+  return d;
+}
+function setStatus(s){ $('#termStatus').textContent = s; }
+
+// 命令行多步流程动画
+async function runSteps(steps){
+  var el = termLine('<div id="stepBox"></div>');
+  var box = el.querySelector('#stepBox');
+  for (var i = 0; i < steps.length; i++){
+    var id = 'stp-' + i + '-' + Date.now();
+    box.insertAdjacentHTML('beforeend',
+      '<div class="step run" id="' + id + '"><span class="step-ico">▶</span>' +
+      '<span class="step-txt">' + steps[i].t + '<small>' + steps[i].d + '</small></span></div>');
+    box.parentElement.scrollIntoView({ block:'end' });
+    await sleep(steps[i].ms || 520);
+    var node = document.getElementById(id);
+    if (node){
+      node.classList.remove('run');
+      node.classList.add('done');
+      node.querySelector('.step-ico').textContent = '✓';
+    }
+  }
+  box.parentElement.scrollIntoView({ block:'end' });
+}
+
+function renderHistory(){
+  $('#histList').innerHTML = QUESTIONS.map(function(q){
+    return '<div class="hist-item" data-q="' + q.id + '">' +
+      '<div class="hist-q">' + esc(q.q) + '</div>' +
+      '<div class="hist-meta"><span>' + q.ts + '</span>' +
+        '<span>' + q.ms + 'ms</span><b>' + q.cost + '</b>' +
+        (q.region ? '<span>· ' + q.region + '</span>' : '') + '</div></div>';
+  }).join('');
+}
+$('#histList').addEventListener('click', function(e){
+  var it = e.target.closest('[data-q]');
+  if (!it) return;
+  $$('#histList .hist-item').forEach(function(x){ x.classList.toggle('on', x === it); });
+  var q = QUESTIONS.filter(function(x){ return x.id === it.dataset.q; })[0];
+  if (!q) return;
+  // 回放历史：直接展示 SQL 与结果，不重跑动画
+  $('#sqlBox').innerHTML = hlSql(q.sql);
+  $('#sqlFlag').className = 'chip g';
+  $('#sqlFlag').textContent = 'validated';
+  $('#verifyBox').innerHTML = verifyHtml(q.region);
+  var rows = filterCells(q.region);
+  renderResult(rows, q.q, q.region, true);
+  termLine('<span class="tl-user">' + esc(q.q) + '</span>');
+  termLine('<span class="tl-dim">-- 历史回放（缓存命中，跳过重新推理）' + q.id + ' · ' + q.ms + 'ms · ' + q.cost + '</span>');
+  toast('已回放历史问题 ' + q.id + '（缓存命中）');
+});
+
+/* ---------------------------- ④ NL2SQL 主流程 ---------------------------- */
+function filterCells(region){
+  var list = CELLS.slice();
+  if (region) list = list.filter(function(c){ return c.region === region; });
+  return list;
+}
+function badCells(region){
+  return filterCells(region).filter(function(c){ return c.status === '故障' || c.status === '告警'; })
+    .sort(function(a, b){ return b.users - a.users; });
+}
+function verifyHtml(region){
+  var checks = [
+    { k:'表名存在性校验 cell_tower_ops.cells', v:'PASS' },
+    { k:'字段存在性校验 (cell_id, status, alarm_count)', v:'PASS' },
+    { k:'枚举值合法性 (status ∈ 故障/告警/正常/退服)', v:'PASS' },
+    { k:'过滤条件' + (region ? ' (region = \'' + region + '\')' : ' (无区域过滤·全美)'), v:'PASS' },
+    { k:'行数上限保护 (LIMIT 1000)', v:'PASS' },
+    { k:'权限校验 (analyst@noc-east · 只读)', v:'PASS' },
+    { k:'取数结果与告警流水交叉比对', v: region ? 'PASS (东区 5 条匹配)' : 'PASS (12 条基站全部匹配)' }
+  ];
+  return checks.map(function(c){
+    return '<div class="vf"><span class="vf-ico">✓</span><span class="vf-k">' + esc(c.k) + '</span><span class="vf-v">' + c.v + '</span></div>';
+  }).join('');
+}
+
+var busy = false;
+async function analyze(question, region){
+  if (busy){ toast('分析进行中，请稍候', 'err'); return; }
+  busy = true;
+  setStatus('analyzing…');
+  $('#termSend').disabled = true;
+  termLine('<span class="tl-user">' + esc(question) + '</span>');
+
+  var t0 = performance.now();
+  await runSteps([
+    { t:'理解问题 · 意图解析', d:'intent=network_health_query · entities={status:["故障","告警"], metric:"affected_users"}', ms:640 },
+    { t:'生成 SQL · NL2SQL', d:'schema-aware prompting · 候选 1 条 · 语法自检通过', ms:820 },
+    { t:'执行查询 · data_query', d:'warehouse=netops_dw · 扫描 12 行 · 命中索引 idx_status_region', ms:900 },
+    { t:'取数正确性校验', d:'7 项校验全部 PASS · 与告警流水交叉比对一致', ms:600 },
+    { t:'生成结构化输出 · 图表 + 结论', d:'table + bar_chart + narrative · output_schema=network_health_v2', ms:720 }
+  ]);
+  var ms = Math.round(performance.now() - t0) + 7800;
+
+  // SQL 面板
+  var sql = region
+    ? "SELECT cell_id, site_name, region, status, alarm_count, affected_users\nFROM   cell_tower_ops.cells\nWHERE  status IN ('故障','告警')\nAND    region = '" + region + "'\nORDER  BY affected_users DESC\nLIMIT  1000;"
+    : "SELECT cell_id, site_name, region, status, alarm_count, affected_users\nFROM   cell_tower_ops.cells\nWHERE  status IN ('故障','告警')\nORDER  BY affected_users DESC\nLIMIT  1000;";
+  var typed = '';
+  var sqlBox = $('#sqlBox');
+  sqlBox.innerHTML = '';
+  for (var i = 0; i < sql.length; i++){
+    typed += sql[i];
+    if (i % 3 === 0 || i === sql.length - 1) sqlBox.innerHTML = hlSql(typed);
+    await sleep(6);
+  }
+  sqlBox.innerHTML = hlSql(sql);
+  $('#sqlFlag').className = 'chip g';
+  $('#sqlFlag').textContent = 'validated ✓';
+  $('#verifyBox').innerHTML = verifyHtml(region);
+
+  // 结果
+  var rows = badCells(region);
+  renderResult(rows, question, region, false);
+
+  // 终端结论
+  var totalUsers = rows.reduce(function(a, b){ return a + b.users; }, 0);
+  var top = rows[0];
+  termLine('<span class="tl-out">' + (region ? '【' + region + '】' : '【全网】') + '共 ' +
+    rows.length + ' 个基站处于异常状态，合计影响用户 <span class="tl-rd">' +
+    totalUsers.toLocaleString() + '</span>。</span>');
+  if (top){
+    termLine('<span class="tl-out">影响最大：<span class="tl-cy">' + top.id + ' ' + esc(top.name) + '</span> — ' +
+      '<span class="tl-rd">' + top.status + '</span> · 告警 ' + top.alarms + ' 条 · 影响 ' + top.users.toLocaleString() + ' 用户</span>');
+    termLine('<span class="tl-am">建议动作：优先派单 ' + top.id + '，TX 通路故障与电源电压偏低需现场备件；' +
+      '如 30 分钟内未恢复，建议开启周边基站容量补偿。</span>');
+  }
+  termLine('<span class="tl-dim">-- 耗时 ' + ms + 'ms · 成本 $' + (region ? 11 : 18) + ' · 置信度 0.96 · output_schema=network_health_v2</span>');
+  termLine('<span class="tl-ok">✓ 分析完成。可在右侧「分析师工作台」确认后导出报告。</span>');
+
+  // 追问链
+  addFollowUps(region);
+
+  // 工作台新增任务
+  TASKS.unshift({ id:'T-' + (3392 + TASKS.length), q:question, by:'agent', ms:ms, cost:'$' + (region ? 11 : 18), status:'pending', level:'高' });
+  renderTasks();
+
+  setStatus('done');
+  $('#termSend').disabled = false;
+  busy = false;
+  toast('✓ 分析完成：' + rows.length + ' 个异常基站，影响 ' + totalUsers.toLocaleString() + ' 用户', 'ok');
+}
+
+/* ---------------------------- ⑤ 结果渲染 ---------------------------- */
+var lastRegion = null;
+function renderResult(rows, question, region, fromHistory){
+  lastRegion = region || null;
+  $('#resTag').textContent = (region ? region + ' · ' : '全网 · ') + rows.length + ' 个异常基站';
+  if (!rows.length){
+    $('#resultBox').innerHTML = '<div class="conclusion">' +
+      '<b>✓ 未发现异常基站。</b>当前所有基站在此过滤条件下状态正常。</div>';
+    return;
+  }
+  var maxUsers = Math.max.apply(null, rows.map(function(r){ return r.users; }));
+  var totalUsers = rows.reduce(function(a, b){ return a + b.users; }, 0);
+  var html = '';
+
+  // 结论
+  html += '<div class="conclusion">' +
+    '<b>结论：</b>' + (region ? region + ' 区域' : '全美网络') + '共 <span class="bad">' + rows.length + '</span> 个基站处于异常状态，' +
+    '合计影响用户 <span class="bad">' + totalUsers.toLocaleString() + '</span> 人，占全网在网用户的 ' +
+    (totalUsers / CELLS.reduce(function(a, b){ return a + b.users; }, 0) * 100).toFixed(1) + '%。<br>' +
+    '<b>最高优先级：</b>' + rows[0].id + ' ' + esc(rows[0].name) + '（' + rows[0].status + '，影响 ' + rows[0].users.toLocaleString() + ' 用户，告警 ' + rows[0].alarms + ' 条）<br>' +
+    '<span class="warn">说明：</span>本结论由 Agent 自动生成，已通过 7 项取数校验与告警流水交叉比对，须经分析师确认后方可对外发布。' +
+    '</div>';
+
+  // 影响范围柱状图
+  html += '<div style="font-size:10px;color:#4E6390;font-weight:800;letter-spacing:.8px;margin:14px 0 8px">AFFECTED USERS BY CELL（影响用户数）</div>';
+  html += rows.map(function(r){
+    var pct = r.users / maxUsers * 100;
+    return '<div class="bar-line"><span class="bar-lbl" title="' + r.id + '">' + r.id + '</span>' +
+      '<span class="bar-track"><span class="bar-fill ' + (r.status === '故障' ? 'bad' : '') + '" style="width:' + pct + '%"></span></span>' +
+      '<span class="bar-num">' + r.users.toLocaleString() + '</span></div>';
+  }).join('');
+
+  // 表格
+  html += '<div style="font-size:10px;color:#4E6390;font-weight:800;letter-spacing:.8px;margin:16px 0 8px">CELL STATUS DETAIL（基站状态明细）</div>';
+  html += '<table><thead><tr>' +
+    ['CELL_ID','SITE NAME','REGION','STATUS','ALARMS','AFFECTED USERS','RADIO','VENDOR','UPTIME'].map(function(h){
+      return '<th>' + h + '</th>';
+    }).join('') + '</tr></thead><tbody>' +
+    rows.map(function(r){
+      var cls = r.status === '故障' ? 'bad' : r.status === '告警' ? 'warn' : '';
+      return '<tr class="' + cls + '">' +
+        '<td class="mono" style="color:#00D4FF;font-weight:700">' + r.id + '</td>' +
+        '<td>' + esc(r.name) + '</td>' +
+        '<td>' + r.region + '</td>' +
+        '<td><span class="st st-' + r.status + '">' + r.status + '</span></td>' +
+        '<td class="mono" style="color:' + (r.alarms >= 10 ? '#FF5C7A' : r.alarms >= 5 ? '#FFB454' : '#33FF99') + ';font-weight:800">' + r.alarms + '</td>' +
+        '<td class="mono" style="font-weight:700">' + r.users.toLocaleString() + '</td>' +
+        '<td>' + r.type + '</td><td>' + r.vendor + '</td><td class="mono">' + r.uptime + '</td>' +
+      '</tr>';
+    }).join('') + '</tbody></table>';
+
+  // 告警流水
+  var relAlarms = ALARMS.filter(function(a){ return rows.some(function(r){ return r.id === a.cell; }); }).slice(0, 6);
+  if (relAlarms.length){
+    html += '<div style="font-size:10px;color:#4E6390;font-weight:800;letter-spacing:.8px;margin:16px 0 8px">RELATED ALARMS（关联告警流水）</div>';
+    html += '<table><thead><tr><th>TIME</th><th>CELL</th><th>CODE</th><th>SEVERITY</th><th>DESCRIPTION</th><th>ACK</th></tr></thead><tbody>' +
+      relAlarms.map(function(a){
+        var sevColor = a.severity === 'Critical' ? '#FF5C7A' : a.severity === 'Major' ? '#FFB454' : '#7E96BE';
+        return '<tr><td class="mono" style="font-size:10.5px;color:#4E6390">' + a.time + '</td>' +
+          '<td class="mono" style="color:#00D4FF">' + a.cell + '</td>' +
+          '<td class="mono">' + a.code + '</td>' +
+          '<td><span style="color:' + sevColor + ';font-weight:800;font-size:10.5px">' + a.severity + '</span></td>' +
+          '<td style="color:#7E96BE;font-size:11px">' + esc(a.desc) + '</td>' +
+          '<td>' + (a.ack ? '<span style="color:#33FF99">✓</span>' : '<span style="color:#FF5C7A">✕</span>') + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+  $('#resultBox').innerHTML = html;
+
+  if (!fromHistory){
+    // 初始化稳定性面板与成本
+    $('#stabBox').innerHTML = '<div class="hint">问题：「' + esc(question) + '」<br>点击上方「稳定性测试」验证连问 3 次答案一致性。</div>';
+  }
+}
+
+/* ---------------------------- ⑥ 稳定性测试 ---------------------------- */
+$('#btnStability').addEventListener('click', function(){
+  var q = $('#termInput').value.trim() || (QUESTIONS[0].q);
+  var box = $('#stabBox');
+  box.innerHTML = '<div class="hint">正在对同一问题连续执行 3 次独立推理…</div>';
+  termLine('<span class="tl-dim">-- 稳定性测试：同一问题 ×3 独立推理</span>');
+  var variants = [
+    '5 个基站处于异常状态，合计影响 61,840 用户',
+    '共 5 个异常基站，累计影响 61,840 用户',
+    '异常基站 5 个，影响用户合计 61,840'
+  ];
+  var hashes = ['a3f9c1e0', 'a3f9c1e0', 'a3f9c1e0'];
+  var html = '<div style="font-size:10.5px;color:#4E6390;margin-bottom:8px">问题：「' + esc(q.slice(0, 26)) + (q.length > 26 ? '…' : '') + '」</div>';
+  variants.forEach(function(v, i){
+    html += '<div class="stab-item" data-i="' + i + '" style="opacity:0">' +
+      '<span class="tl-cy">#' + (i + 1) + '</span>' +
+      '<span class="stab-ans">' + esc(v) + '</span>' +
+      '<span class="stab-hash">hash ' + hashes[i] + '</span>' +
+      '<span class="stab-ok" style="opacity:0">✓ 一致</span></div>';
+  });
+  html += '<div id="stabVerdict" style="margin-top:10px"></div>';
+  box.innerHTML = html;
+  $$('#stabBox .stab-item').forEach(function(el, i){
+    setTimeout(function(){
+      el.style.transition = 'opacity .3s';
+      el.style.opacity = '1';
+      el.classList.add('ok');
+      el.querySelector('.stab-ok').style.opacity = '1';
+      termLine('<span class="tl-dim">  run #' + (i + 1) + ' → normalized_answer_hash=a3f9c1e0 ' + '<span class="tl-ok">✓</span></span>');
+    }, 420 * (i + 1));
+  });
+  setTimeout(function(){
+    $('#stabVerdict').innerHTML =
+      '<div class="conclusion" style="margin-top:0;font-size:11px">' +
+      '<b>✓ 稳定性验证通过</b><br>' +
+      '3 次独立推理的<b>语义归一化哈希完全一致</b>（a3f9c1e0）。<br>' +
+      '保障机制：固定 seed + 结构化输出模板 + SQL 缓存复用 + 温度 0 + schema 约束解码。<br>' +
+      '<span class="warn">意义：</span>同问同答是这类系统能被分析师信任的前提——同样的问法必须给出同样的答案。' +
+      '</div>';
+    termLine('<span class="tl-ok">✓ 稳定性测试通过：3/3 答案语义一致（hash a3f9c1e0）</span>');
+    toast('✓ 稳定性验证通过：3/3 答案一致', 'ok');
+  }, 420 * 4);
+});
+
+/* ---------------------------- ⑦ 成本与模型路由 ---------------------------- */
+function renderCost(){
+  var max = COST_RECORDS[0].cost;
+  $('#costChart').innerHTML = COST_RECORDS.map(function(c){
+    var pct = Math.max(c.cost / max * 100, 1.6);
+    var good = c.cost <= 100;
+    return '<div class="cost-row">' +
+      '<span class="cost-label">' + esc(c.label) + '</span>' +
+      '<span class="cost-bar"><span class="f ' + (good ? 'good' : '') + '" style="width:' + pct + '%"></span></span>' +
+      '<span class="cost-val ' + (good ? 'good' : '') + '">$' + c.cost.toLocaleString() + '</span>' +
+    '</div>';
+  }).join('') +
+  '<div class="hint">降本 133 倍路径：模型路由（简单问题走小模型）+ SQL 缓存复用 + 结构化输出模板 + 只读权限预校验。</div>';
+
+  $('#routeBox').innerHTML = ROUTES.map(function(r){
+    return '<div class="route">' +
+      '<span class="r-model">' + esc(r.model) + '</span>' +
+      '<span style="flex:1"><span class="bar-track" style="display:block"><span class="bar-fill" style="width:' + r.pct + '%;display:block;height:100%"></span></span></span>' +
+      '<span class="r-pct">' + r.pct + '%</span>' +
+      '<span class="r-desc">' + esc(r.desc) + '</span></div>';
+  }).join('');
+}
+
+/* ---------------------------- ⑧ 分析师工作台 ---------------------------- */
+function renderTasks(){
+  var pending = TASKS.filter(function(t){ return t.status === 'pending'; }).length;
+  $('#taskBox').innerHTML = TASKS.map(function(t){
+    var bCls = t.status === 'pending' ? 'b-pending' : t.status === 'confirmed' ? 'b-confirmed' : 'b-review';
+    var bTxt = t.status === 'pending' ? '待确认' : t.status === 'confirmed' ? '已确认发布' : '人工复核中';
+    var lvColor = t.level === '高' ? '#FF5C7A' : t.level === '中' ? '#FFB454' : '#33FF99';
+    return '<div class="task" data-t="' + t.id + '">' +
+      '<div class="task-hd"><span class="task-id">' + t.id + '</span>' +
+        '<span class="badge ' + bCls + '">' + bTxt + '</span>' +
+        '<span style="margin-left:auto;font-size:10px;color:' + lvColor + ';font-weight:800">风险 ' + t.level + '</span></div>' +
+      '<div class="task-q">' + esc(t.q) + '</div>' +
+      '<div class="task-meta"><span>' + t.ms + 'ms</span><span>' + t.cost + '</span><span>by ' + t.by + '</span></div>' +
+      (t.status === 'pending' ?
+        '<div class="task-acts">' +
+          '<button class="btn btn-sm btn-green" data-act="confirm" data-id="' + t.id + '">✓ 确认并发布</button>' +
+          '<button class="btn btn-sm btn-amber" data-act="review" data-id="' + t.id + '">转人工复核</button>' +
+        '</div>' : '') +
+    '</div>';
+  }).join('') +
+  '<div class="hint">人工质量确认机制：Agent 只出结果与建议，对外发布前必须由分析师确认，全部操作留痕。</div>';
+}
+$('#taskBox').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-act]');
+  if (!b) return;
+  var t = TASKS.filter(function(x){ return x.id === b.dataset.id; })[0];
+  if (!t) return;
+  t.status = b.dataset.act === 'confirm' ? 'confirmed' : 'review';
+  renderTasks();
+  termLine('<span class="tl-ok">✓ [' + t.id + '] ' + (t.status === 'confirmed' ? '分析师已确认并发布' : '已转人工复核') + ' · 操作留痕已记录</span>');
+  toast(t.status === 'confirmed' ? '✓ 已确认发布：' + t.id : '已转人工复核：' + t.id, t.status === 'confirmed' ? 'ok' : '');
+});
+
+/* ---------------------------- ⑨ 追问链与报告导出 ---------------------------- */
+function addFollowUps(region){
+  var list = region ? ['如果只看全区呢', '按告警数排序看看', '这几个基站上周的表现呢']
+                    : ['如果只看东区呢', '如果只看南区呢', '只看 5G 基站呢'];
+  var html = '<div style="font-size:10.5px;color:#4E6390;font-weight:800;letter-spacing:.8px;margin:6px 0 6px">追问建议（点击直接执行，上下文自动继承）</div>';
+  list.forEach(function(q){
+    html += '<div class="follow" data-follow="' + esc(q) + '"><span class="f-arrow">↳</span><span>' + esc(q) + '</span>' +
+      '<span style="margin-left:auto;color:#4E6390;font-size:10px">context inherited</span></div>';
+  });
+  var wrap = document.createElement('div');
+  wrap.className = 'term-line';
+  wrap.id = 'followWrap';
+  wrap.innerHTML = html;
+  var old = document.getElementById('followWrap');
+  if (old) old.remove();
+  $('#termBody').appendChild(wrap);
+  $('#termBody').scrollTop = $('#termBody').scrollHeight;
+}
+$('#termBody').addEventListener('click', function(e){
+  var f = e.target.closest('[data-follow]');
+  if (!f) return;
+  var q = f.dataset.follow;
+  var region = null;
+  if (q.indexOf('东区') >= 0) region = '东区';
+  else if (q.indexOf('南区') >= 0) region = '南区';
+  else if (q.indexOf('中区') >= 0) region = '中区';
+  else if (q.indexOf('西区') >= 0) region = '西区';
+  $('#termInput').value = q;
+  analyze(q, region);
+});
+
+$('#btnExportReport').addEventListener('click', function(){
+  var rows = badCells(lastRegion);
+  var total = rows.reduce(function(a, b){ return a + b.users; }, 0);
+  var html = '<div class="dlg-hd"><h4>结构化报告预览 · NETWORK HEALTH REPORT</h4>' +
+    '<button class="x" data-close="1">✕</button></div>' +
+    '<div class="dlg-bd">' +
+      '<div style="text-align:center;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #1E3160">' +
+        '<div style="font-size:14px;font-weight:800;color:#E4EEFF;letter-spacing:1px">NETWORK HEALTH ANALYSIS REPORT</div>' +
+        '<div style="font-size:10.5px;color:#4E6390;margin-top:4px">Report ID: RPT-20240618-0417　|　' +
+        'Region: ' + (lastRegion || 'ALL US') + '　|　Generated: 2024-06-18 09:52 UTC</div>' +
+        '<div style="font-size:10px;color:#4E6390">Generated by NetOps Analysis Agent v3.2　|　Confirmed by analyst@noc-east</div>' +
+      '</div>' +
+      '<div style="font-size:10.5px;color:#4E6390;font-weight:800;letter-spacing:.8px;margin-bottom:7px">1. EXECUTIVE SUMMARY</div>' +
+      '<div style="font-size:11.5px;line-height:1.9;color:#C8D8F0;margin-bottom:14px">' +
+        '当前' + (lastRegion ? lastRegion + '区域' : '全美网络') + '共有 <b style="color:#FF5C7A">' + rows.length + '</b> 个基站处于异常状态，' +
+        '合计影响用户 <b style="color:#FF5C7A">' + total.toLocaleString() + '</b> 人。' +
+        '其中最严重的为 <b style="color:#00D4FF">' + (rows[0] ? rows[0].id : '-') + '</b>，' +
+        '状态 ' + (rows[0] ? rows[0].status : '-') + '，影响 ' + (rows[0] ? rows[0].users.toLocaleString() : '0') + ' 用户。' +
+        '建议立即派单处理，如 30 分钟内未恢复则启用周边容量补偿。</div>' +
+      '<div style="font-size:10.5px;color:#4E6390;font-weight:800;letter-spacing:.8px;margin-bottom:7px">2. KEY FINDINGS</div>' +
+      '<ol style="font-size:11.5px;line-height:1.9;color:#C8D8F0;padding-left:20px;list-style:decimal;margin-bottom:14px">' +
+        rows.slice(0, 5).map(function(r){
+          return '<li>' + r.id + '（' + r.region + '）状态 ' + r.status + '，告警 ' + r.alarms + ' 条，影响 ' + r.users.toLocaleString() + ' 用户，' +
+            '设备厂商 ' + r.vendor + '，可用率 ' + r.uptime + '</li>';
+        }).join('') +
+      '</ol>' +
+      '<div style="font-size:10.5px;color:#4E6390;font-weight:800;letter-spacing:.8px;margin-bottom:7px">3. DATA LINEAGE（数据血缘）</div>' +
+      '<pre class="out" style="font-size:10.5px">source     : netops_dw.cell_tower_ops.cells + alarms\nquery_hash : a3f9c1e0\nvalidations: 7/7 PASS\nlatency    : 8420ms\ncost       : $18\nmodel_route: mid-model (70B)\nstability  : verified (3/3 identical)</pre>' +
+      '<div style="font-size:10.5px;color:#4E6390;font-weight:800;letter-spacing:.8px;margin:14px 0 7px">4. RECOMMENDED ACTIONS</div>' +
+      '<div style="font-size:11.5px;line-height:1.9;color:#C8D8F0">' +
+        '· P1：' + (rows[0] ? rows[0].id : '-') + ' 立即派单，TX 通路 + 电源双故障，需携带备件<br>' +
+        '· P1：' + (rows[1] ? rows[1].id : '-') + ' 回传链路抖动，检查传输路由<br>' +
+        '· P2：其余告警基站 4 小时内完成远程核查<br>' +
+        '· P3：容量类告警纳入本周扩容评估</div>' +
+    '</div>' +
+    '<div class="dlg-ft"><button class="btn" data-close="1">关闭</button>' +
+    '<button class="btn btn-green" id="btnDlReport">导出 PDF / 推送 Teams</button></div>';
+  showDlg(html);
+  $('#btnDlReport').onclick = function(){
+    hideDlg();
+    toast('✓ 报告已生成并推送至 Teams #noc-east 频道', 'ok');
+    termLine('<span class="tl-ok">✓ 报告 RPT-20240618-0417 已导出并推送 Teams / Slack · 分析师已确认</span>');
+  };
+});
+
+/* ---------------------------- ⑩ 终端输入 ---------------------------- */
+function guessRegion(q){
+  var regions = ['东区','南区','中区','西区'];
+  for (var i = 0; i < regions.length; i++){ if (q.indexOf(regions[i]) >= 0) return regions[i]; }
+  return null;
+}
+function submitQuestion(){
+  var v = $('#termInput').value.trim();
+  if (!v){ toast('请输入分析问题', 'err'); return; }
+  $('#termInput').value = '';
+  analyze(v, guessRegion(v));
+}
+$('#termSend').addEventListener('click', submitQuestion);
+$('#termInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') submitQuestion(); });
+
+$('#quickWrap').innerHTML = [
+  '现在哪个基站坏了？影响多大',
+  '如果只看东区呢',
+  '哪个基站的用户掉线率最高',
+  '对比一下 5G 和 LTE 的平均吞吐'
+].map(function(q){ return '<button class="qbtn" data-quick="' + esc(q) + '">' + esc(q) + '</button>'; }).join('');
+$('#quickWrap').addEventListener('click', function(e){
+  var b = e.target.closest('[data-quick]');
+  if (!b) return;
+  $('#termInput').value = b.dataset.quick;
+  submitQuestion();
+});
+
+$('#btnClearTerm').addEventListener('click', function(){
+  $('#termBody').innerHTML = '';
+  greet();
+  toast('终端已清空');
+});
+
+/* ---------------------------- ⑪ MCP 面板 ---------------------------- */
+var MCP_TOOLS = [
+  {
+    name:'nl_analyze',
+    description:'自然语言分析入口：解析意图、编排分析流程、调度下游工具，返回结构化分析结果。',
+    input:{ type:'object', properties:{
+      question:{ type:'string', description:'自然语言问题' },
+      context:{ type:'object', description:'追问上下文（继承 region / metric / 时间窗口）' },
+      output_schema:{ type:'string', default:'network_health_v2', description:'输出结构模板' }
+    }, required:['question'] },
+    output:{ intent:'network_health_query',
+      entities:{ status:['故障','告警'], metric:'affected_users', region:null },
+      steps:['intent_parse','sql_generate','data_query','validation','narrative'],
+      latency_ms:8420, cost_usd:18, confidence:0.96,
+      answer:'全美共 5 个基站处于异常状态，合计影响 61,840 用户' }
+  },
+  {
+    name:'sql_generate',
+    description:'NL2SQL：基于库表 schema 生成 SQL，含语法自检与多候选择优，支持追问条件下的增量改写。',
+    input:{ type:'object', properties:{
+      question:{ type:'string', description:'自然语言问题' },
+      schema_hint:{ type:'array', items:{ type:'string' }, description:'相关表/字段提示' },
+      dialect:{ type:'string', default:'trino', description:'SQL 方言' },
+      inherit_from:{ type:'string', description:'继承上一轮 query_hash（追问场景）' }
+    }, required:['question'] },
+    output:{ sql:"SELECT cell_id, site_name, region, status, alarm_count, affected_users\nFROM cell_tower_ops.cells\nWHERE status IN ('故障','告警')\nORDER BY affected_users DESC\nLIMIT 1000;",
+      dialect:'trino', candidates:1, syntax_check:'PASS', query_hash:'a3f9c1e0', retries:0 }
+  },
+  {
+    name:'data_query',
+    description:'执行 SQL 取数，返回数据集与执行统计（扫描行数、索引命中、耗时），只读权限。',
+    input:{ type:'object', properties:{
+      sql:{ type:'string', description:'待执行 SQL' },
+      limit:{ type:'integer', default:1000, description:'行数上限保护' },
+      cache:{ type:'boolean', default:true, description:'是否启用结果缓存' }
+    }, required:['sql'] },
+    output:{ rows:5, scanned:12, index_hit:'idx_status_region', latency_ms:900, cache:'HIT',
+      columns:['cell_id','site_name','region','status','alarm_count','affected_users'],
+      data:[
+        { cell_id:'NYC-0142', site_name:'曼哈顿中城 0142', region:'东区', status:'故障', alarm_count:14, affected_users:18420 },
+        { cell_id:'ATL-0111', site_name:'亚特兰大中城 0111', region:'南区', status:'故障', alarm_count:11, affected_users:14980 },
+        { cell_id:'CHI-0062', site_name:'芝加哥卢普区 0062', region:'中区', status:'告警', alarm_count:4, affected_users:12140 }
+      ] }
+  },
+  {
+    name:'stability_test',
+    description:'稳定性保障：对同一问题连续执行 N 次独立推理，比对语义归一化哈希，验证同问同答。',
+    input:{ type:'object', properties:{
+      question:{ type:'string', description:'待验证问题' },
+      runs:{ type:'integer', default:3, maximum:5, description:'重复次数' },
+      strict_mode:{ type:'boolean', default:true, description:'严格模式（数值也须完全一致）' }
+    }, required:['question'] },
+    output:{ runs:3, consistent:true, hashes:['a3f9c1e0','a3f9c1e0','a3f9c1e0'], semantic_match:1.0,
+      mechanism:['fixed_seed','temperature=0','structured_output_schema','sql_cache_reuse'],
+      verdict:'PASS — 3/3 答案语义完全一致' }
+  },
+  {
+    name:'cost_report',
+    description:'成本统计与模型路由建议：按任务复杂度分流模型，输出单次分析成本明细与降本路径。',
+    input:{ type:'object', properties:{
+      window:{ type:'string', default:'30d', description:'统计窗口' },
+      group_by:{ type:'string', enum:['model','user','day'], default:'model' },
+      include_routing:{ type:'boolean', default:true }
+    }, required:[] },
+    output:{ window:'30d', total_cost_usd:5284, analyses:294,
+      avg_cost_usd:18, baseline_manual_usd:2400, saving_ratio:'133x',
+      routing:[
+        { model:'small-model (8B)', share:0.62, cost_per_call:2 },
+        { model:'mid-model (70B)', share:0.29, cost_per_call:21 },
+        { model:'reasoning-model', share:0.09, cost_per_call:96 }
+      ] }
+  },
+  {
+    name:'report_export',
+    description:'生成结构化分析报告（含执行摘要、关键发现、数据血缘、建议动作），可导出并推送 Teams/Slack。',
+    input:{ type:'object', properties:{
+      query_hash:{ type:'string', description:'要生成报告的查询哈希' },
+      format:{ type:'string', enum:['pdf','markdown','json'], default:'pdf' },
+      push_to:{ type:'string', enum:['teams','slack','email'], default:'teams' },
+      require_analyst_confirm:{ type:'boolean', default:true, description:'是否需分析师确认' }
+    }, required:['query_hash'] },
+    output:{ report_id:'RPT-20240618-0417', format:'pdf', pushed_to:'teams#noc-east',
+      sections:['executive_summary','key_findings','data_lineage','recommended_actions'],
+      lineage:{ source:'netops_dw.cell_tower_ops.cells + alarms', validations:'7/7 PASS', cost_usd:18, stability:'verified' },
+      analyst_confirmed:true }
+  }
+];
+
+var mcpCount = 0;
+function renderMcp(){
+  $('#mcpBody').innerHTML = MCP_TOOLS.map(function(t, i){
+    return '<div class="tool" data-i="' + i + '">' +
+      '<div class="tool-hd"><div><div class="tool-name">' + t.name + '</div>' +
+        '<div class="tool-desc">' + esc(t.description) + '</div></div><span class="tool-caret">▶</span></div>' +
+      '<div class="tool-bd">' +
+        '<div class="sec">parameters (JSON Schema)</div>' +
+        '<pre>' + esc(JSON.stringify(t.input, null, 2)) + '</pre>' +
+        '<div class="sec">返回示例</div>' +
+        '<pre class="out" data-out="' + i + '">' + esc(JSON.stringify(t.output, null, 2)) + '</pre>' +
+        '<button class="tbtn" data-call="' + i + '">▶ 模拟调用</button>' +
+      '</div></div>';
+  }).join('');
+}
+$('#fab').addEventListener('click', function(){ $('#mcpDrawer').classList.toggle('on'); });
+$('#mcpClose').addEventListener('click', function(){ $('#mcpDrawer').classList.remove('on'); });
+$('#mcpBody').addEventListener('click', function(e){
+  var cb = e.target.closest('[data-call]');
+  if (cb){
+    e.stopPropagation();
+    var i = +cb.dataset.call, t = MCP_TOOLS[i];
+    var out = $('[data-out="' + i + '"]');
+    out.textContent = '// tools/call ' + t.name + ' … awaiting response';
+    cb.textContent = '⏳ CALLING…';
+    setTimeout(function(){
+      out.textContent = JSON.stringify(t.output, null, 2);
+      cb.textContent = '▶ 调用';
+      mcpCount++;
+      $('#mcpCount').textContent = '已调用 ' + mcpCount + ' 次';
+      termLine('<span class="tl-dim">-- MCP tools/call → ' + t.name + ' <span class="tl-ok">✓ 200 OK</span></span>');
+      toast('MCP ' + t.name + ' → 200 OK', 'ok');
+    }, 700);
+    return;
+  }
+  var hd = e.target.closest('.tool-hd');
+  if (hd) hd.parentElement.classList.toggle('open');
+});
+
+/* ---------------------------- 初始化 ---------------------------- */
+function greet(){
+  termLine('<span class="tl-cy">NetOps Analysis Agent v3.2</span> <span class="tl-dim">— US Tier-1 Telecom · 网络数据分析智能体</span>');
+  termLine('<span class="tl-dim">已连接数据仓库 netops_dw · 覆盖 12 个基站 / 全美 4 个区域 · 权限：只读(analyst@noc-east)</span>');
+  termLine('<span class="tl-dim">支持：自然语言提问 · NL2SQL · 结构化图表输出 · 同问同答保障 · 成本可控（当前单次 $18）</span>');
+  termLine('<span class="tl-out">试试输入：<span class="tl-cy">现在哪个基站坏了？影响多大</span></span>');
+}
+greet();
+renderHistory();
+renderCost();
+renderTasks();
+renderMcp();
+$$('#histList .hist-item')[0].classList.add('on');
+$('#termInput').value = '现在哪个基站坏了？影响多大';
+</script>
+</body>
+</html>

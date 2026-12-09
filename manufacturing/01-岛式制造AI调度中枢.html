@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>成均AI · 岛式制造AI调度中枢</title>
+<style>
+:root{
+--bg:#0a0f1e;--card:#111a2e;--card3:#0e1728;
+--cy:#22d3ee;--am:#f59e0b;--gr:#34d399;--rd:#f87171;--vi:#a78bfa;
+--txt:#c8d6e5;--txt2:#5b7089;--txt3:#8fa6bd;--txt4:#dbe9f6;
+--line:rgba(34,211,238,.14);--line2:rgba(34,211,238,.32);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+background:var(--bg);color:var(--txt);overflow:hidden;
+font-family:"Microsoft YaHei","微软雅黑","PingFang SC","Hiragino Sans GB","Segoe UI",sans-serif;
+font-size:13px;line-height:1.5;
+}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#1d3050;border-radius:5px}
+.app{display:flex;flex-direction:column;height:100vh}
+
+/* 顶栏 */
+.topbar{height:48px;display:flex;align-items:center;gap:14px;padding:0 14px;background:#0c1322;border-bottom:1px solid var(--line);flex:0 0 auto}
+.brand{display:flex;align-items:center;gap:8px;color:var(--txt4);font-size:14px;font-weight:600;white-space:nowrap}
+.brand svg{width:19px;height:19px;color:var(--cy)}
+.brand em{font-style:normal;color:var(--txt2);font-size:11.5px;font-weight:400;padding-left:8px;border-left:1px solid #1c2c47;margin-left:4px}
+.summary{font-size:12px;color:var(--txt3);padding-left:14px;border-left:1px solid #1c2c47;white-space:nowrap}
+.summary b{color:var(--am);font-weight:600}
+.summary i{font-style:normal;color:var(--cy)}
+.spacer{flex:1}
+.who{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--txt3)}
+.avatar{width:24px;height:24px;border-radius:50%;background:rgba(34,211,238,.14);border:1px solid var(--line2);color:var(--cy);display:grid;place-items:center;font-size:11.5px}
+.clock{font-family:Consolas,"Courier New",monospace;font-size:13px;color:var(--cy);letter-spacing:.5px;min-width:150px;text-align:right}
+
+/* 布局 */
+.body{flex:1;display:flex;min-height:0}
+.side{width:92px;flex:0 0 92px;background:#0b1220;border-right:1px solid var(--line);padding:8px 6px;display:flex;flex-direction:column;gap:5px}
+.navbtn{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 2px;border-radius:6px;color:var(--txt2);font-size:11.5px;cursor:pointer;border:1px solid transparent;background:none;font-family:inherit;transition:.15s;width:100%}
+.navbtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.navbtn:hover{background:#12203a;color:#a9c6de}
+.navbtn.on{background:rgba(34,211,238,.1);color:var(--cy);border-color:var(--line2)}
+.navfoot{margin-top:auto;font-size:10.5px;color:#3c506b;text-align:center;padding-bottom:6px;line-height:1.4}
+.main{flex:1;min-width:0;overflow:auto;padding:12px}
+.view{display:none}
+.view.on{display:block}
+
+/* 面板 */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.panel+.panel{margin-top:12px}
+.panel-h{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);background:#0f1930}
+.panel-h b{color:var(--txt4);font-size:13px;font-weight:600}
+.panel-h span{font-size:11.5px;color:var(--txt2)}
+.panel-h .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+
+/* 控件 */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);background:#0f1930}
+.inp,.sel{
+background:#0a1424;border:1px solid #1d3050;color:var(--txt);border-radius:5px;
+padding:5px 9px;font-size:12.5px;font-family:inherit;outline:none;transition:.15s;height:29px
+}
+.inp:focus,.sel:focus{border-color:var(--line2);box-shadow:0 0 0 2px rgba(34,211,238,.1)}
+.inp::placeholder{color:#41566f}
+.sel{cursor:pointer;padding-right:6px}
+textarea.inp{height:auto;resize:vertical;min-height:58px;line-height:1.6}
+.btn{
+display:inline-flex;align-items:center;gap:5px;height:29px;padding:0 12px;border-radius:5px;
+border:1px solid #1d3050;background:#12203a;color:var(--txt3);font-size:12.5px;
+font-family:inherit;cursor:pointer;transition:.15s;white-space:nowrap
+}
+.btn:hover{background:#172a48;color:#cfe3f2;border-color:#2a4468}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:rgba(34,211,238,.14);border-color:var(--line2);color:var(--cy)}
+.btn.primary:hover{background:rgba(34,211,238,.22)}
+.btn.sm{height:24px;padding:0 8px;font-size:11.5px;border-radius:4px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn[disabled]:hover{background:#12203a;border-color:#1d3050;color:var(--txt3)}
+.btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* 表格 */
+.tw{overflow:auto;max-height:calc(100vh - 250px)}
+table.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{
+text-align:left;font-weight:500;color:var(--txt2);background:#0d1728;
+padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;z-index:2;font-size:11.5px
+}
+.tbl td{padding:7px 10px;border-bottom:1px solid rgba(34,211,238,.07);white-space:nowrap;color:var(--txt)}
+.tbl tbody tr{cursor:pointer;transition:background .12s}
+.tbl tbody tr:hover{background:rgba(34,211,238,.055)}
+.tbl .dim{color:var(--txt3)}
+.tbl .mono{font-family:Consolas,"Courier New",monospace;font-size:12px;color:var(--cy)}
+.tbl .num{font-family:Consolas,"Courier New",monospace;font-size:12px}
+.empty{padding:26px 10px;text-align:center;color:var(--txt2);font-size:12.5px}
+.pager{display:flex;gap:6px;align-items:center;padding:9px 12px;font-size:12px;color:var(--txt3);border-top:1px solid var(--line);background:#0d1728}
+.pager .pg{min-width:26px;height:26px;padding:0 7px;border-radius:4px;border:1px solid #1d3050;background:#0a1424;color:var(--txt3);cursor:pointer;font-size:12px;font-family:inherit}
+.pager .pg:hover{border-color:#2a4468;color:#cfe3f2}
+.pager .pg.on{background:rgba(34,211,238,.15);border-color:var(--line2);color:var(--cy)}
+.pager .pg[disabled]{opacity:.35;cursor:not-allowed}
+
+/* 徽章 */
+.tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:11.5px;line-height:18px;border:1px solid transparent;white-space:nowrap}
+.tag.am{color:var(--am);background:rgba(245,158,11,.11);border-color:rgba(245,158,11,.35)}
+.tag.cy{color:var(--cy);background:rgba(34,211,238,.1);border-color:rgba(34,211,238,.32)}
+.tag.gr{color:var(--gr);background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.32)}
+.tag.rd{color:var(--rd);background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.35)}
+.tag.gy{color:#8fa6bd;background:rgba(143,166,189,.09);border-color:rgba(143,166,189,.25)}
+.tag.vi{color:var(--vi);background:rgba(167,139,250,.1);border-color:rgba(167,139,250,.32)}
+.batt{display:inline-block;width:56px;height:6px;border-radius:3px;background:#0a1a2e;overflow:hidden;vertical-align:middle;margin-right:6px;border:1px solid rgba(34,211,238,.12)}
+.batt i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#34d399)}
+.batt.mid i{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.batt.low i{background:linear-gradient(90deg,#f87171,#fb923c)}
+.prog{display:inline-block;width:52px;height:6px;border-radius:3px;background:#0a1a2e;overflow:hidden;vertical-align:middle;margin-right:6px;border:1px solid rgba(34,211,238,.12)}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#34d399)}
+
+/* 平面图 */
+.planwrap{display:flex;gap:12px;align-items:flex-start}
+.planbox{flex:1;min-width:0;background:#0b1322;border:1px solid var(--line);border-radius:8px;padding:8px}
+svg.plan{width:100%;height:auto;display:block}
+.route{fill:none;stroke:rgba(34,211,238,.22);stroke-width:14;stroke-linecap:round;stroke-linejoin:round}
+.route2{fill:none;stroke:rgba(34,211,238,.5);stroke-width:1.4;stroke-dasharray:7 7;stroke-linecap:round}
+.isl{fill:#111d33;stroke:#1e3454;stroke-width:1;cursor:pointer;transition:.15s;rx:4}
+.isl:hover{fill:#16263f;stroke:var(--line2)}
+.isl.on{fill:rgba(34,211,238,.16);stroke:var(--cy);stroke-width:1.6}
+.isl.proc{stroke:rgba(245,158,11,.6)}
+.isl-t{font-size:11px;fill:#8ea8c0;pointer-events:none;font-family:inherit}
+.isl-v{font-size:10px;fill:#5b7089;pointer-events:none;font-family:Consolas,monospace}
+.planmark{fill:var(--cy);opacity:.85}
+.planmark.am{fill:var(--am)}
+.agvdot{fill:#22d3ee;stroke:#0a0f1e;stroke-width:1}
+.agvdot.a{fill:#f59e0b}
+.planside{width:286px;flex:0 0 286px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 12px;border-bottom:1px solid rgba(34,211,238,.06);font-size:12.5px}
+.kv span{color:var(--txt2)}
+.kv b{font-weight:500;color:var(--txt4);font-family:Consolas,monospace;font-size:12px}
+.side-list{max-height:180px;overflow:auto;padding:4px 0}
+.side-list .it{display:flex;justify-content:space-between;gap:8px;padding:5px 12px;font-size:12px;cursor:pointer;border-left:2px solid transparent}
+.side-list .it:hover{background:rgba(34,211,238,.06);border-left-color:var(--cy)}
+.side-list .it em{font-style:normal;font-family:Consolas,monospace;color:var(--cy);font-size:11.5px}
+.side-list .it i{font-style:normal;color:var(--txt2);font-size:11.5px}
+
+/* 表单 */
+.form{padding:12px}
+.frow{display:flex;flex-direction:column;gap:5px;margin-bottom:11px}
+.frow>label{font-size:12px;color:var(--txt3)}
+.frow>label i{color:var(--rd);font-style:normal;margin-left:2px}
+.frow.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.frow.two>div{display:flex;flex-direction:column;gap:5px}
+.err{color:var(--rd);font-size:11.5px;min-height:15px;line-height:15px}
+.hint{color:var(--txt2);font-size:11.5px}
+.actions{display:flex;gap:8px;justify-content:flex-end;padding-top:4px}
+
+/* 抽屉 */
+.mask{position:fixed;inset:0;background:rgba(3,7,15,.6);opacity:0;pointer-events:none;transition:opacity .18s;z-index:40}
+.mask.on{opacity:1;pointer-events:auto}
+.drawer{
+position:fixed;top:0;right:0;bottom:0;width:432px;max-width:92vw;background:var(--card3);
+border-left:1px solid var(--line2);transform:translateX(101%);transition:transform .22s ease;
+z-index:41;display:flex;flex-direction:column;box-shadow:-16px 0 40px rgba(0,0,0,.45)
+}
+.drawer.on{transform:none}
+.dh{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:#0f1930}
+.dh b{font-size:13.5px;color:var(--txt4);font-weight:600}
+.dh .tag{margin-left:auto}
+.dclose{width:26px;height:26px;border-radius:5px;border:1px solid #1d3050;background:#0a1424;color:var(--txt3);cursor:pointer;display:grid;place-items:center;font-size:14px;line-height:1;font-family:inherit}
+.dclose:hover{color:var(--rd);border-color:rgba(248,113,113,.5)}
+.dbody{flex:1;overflow:auto;padding:4px 0 14px}
+.dsec{padding:10px 14px;border-bottom:1px solid rgba(34,211,238,.07)}
+.dsec h4{font-size:11.5px;color:var(--txt2);font-weight:500;margin-bottom:8px;letter-spacing:.4px}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px}
+.dgrid .it{font-size:12.5px}
+.dgrid .it span{display:block;color:var(--txt2);font-size:11.5px;margin-bottom:1px}
+.dgrid .it b{font-weight:500;color:var(--txt4);font-family:Consolas,monospace;font-size:12px}
+.tline{position:relative;padding-left:16px}
+.tline:before{content:"";position:absolute;left:4px;top:5px;bottom:5px;width:1px;background:#1d3050}
+.tline .st{position:relative;padding:0 0 10px;font-size:12.5px;color:var(--txt2)}
+.tline .st:last-child{padding-bottom:0}
+.tline .st:before{content:"";position:absolute;left:-15px;top:5px;width:7px;height:7px;border-radius:50%;background:#1d3050;border:1px solid #2a4468}
+.tline .st.ok{color:var(--txt)}
+.tline .st.ok:before{background:var(--gr);border-color:var(--gr);box-shadow:0 0 0 3px rgba(52,211,153,.13)}
+.tline .st.now:before{background:var(--am);border-color:var(--am);box-shadow:0 0 0 3px rgba(245,158,11,.14)}
+.tline .st b{color:var(--txt4);font-weight:500}
+.dfoot{padding:10px 14px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;background:#0f1930}
+
+/* 弹窗 */
+.modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-46%) scale(.97);width:428px;max-width:92vw;background:var(--card3);border:1px solid var(--line2);border-radius:9px;z-index:42;opacity:0;pointer-events:none;transition:.18s;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.modal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.mh{display:flex;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line);background:#0f1930;border-radius:9px 9px 0 0}
+.mh b{font-size:13.5px;color:var(--txt4);font-weight:600}
+.mh .dclose{margin-left:auto}
+
+/* 提示条 */
+#toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,14px);background:#12243c;border:1px solid var(--line2);color:var(--txt4);padding:8px 16px;border-radius:6px;font-size:12.5px;z-index:60;opacity:0;pointer-events:none;transition:.22s;box-shadow:0 10px 28px rgba(0,0,0,.5)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast.bad{border-color:rgba(248,113,113,.55);color:#fca5a5}
+#toast.good{border-color:rgba(52,211,153,.5);color:#86efac}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:12px;background:rgba(34,211,238,.1);border:1px solid var(--line2);color:var(--cy);font-size:11.5px}
+.chip x{cursor:pointer;font-style:normal;opacity:.75}
+.chip x:hover{opacity:1}
+.mut{color:var(--txt2);font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+<div class="brand">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 17V9l5-4 5 4v8"/><path d="M14 17V9l6 3v5"/><path d="M2 20h20"/>
+</svg>
+成均AI · 岛式制造AI调度中枢
+<em>观澜整车工厂 · 总装车间 · 早班</em>
+</div>
+<a class="gohome" href="index.html" title="返回首页" style="display:inline-flex;align-items:center;gap:5px;margin-left:14px;padding:3px 10px;border:1px solid currentColor;border-radius:999px;font-size:11.5px;color:inherit;text-decoration:none;opacity:.75;white-space:nowrap">← 返回首页</a>
+<div class="summary" id="summary">待派发 <b>—</b> · 在途 <i>—</i> · 待处理报警 <b>—</b></div>
+<div class="spacer"></div>
+<div class="who"><span>调度主管 沈建国</span><span class="avatar">沈</span></div>
+<div class="clock" id="clock">--:--:--</div>
+</header>
+
+<div class="body">
+<nav class="side" id="nav">
+<button class="navbtn on" data-view="wo">
+<svg viewBox="0 0 24 24"><path d="M8 4h8a2 2 0 0 1 2 2v14H6V6a2 2 0 0 1 2-2Z"/><path d="M9 3h6v3H9z"/><path d="M9 11h6M9 15h4"/></svg>
+<span>工单池</span>
+</button>
+<button class="navbtn" data-view="agv">
+<svg viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="7" rx="2"/><path d="M6.5 10V7.5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2V10"/><circle cx="7.5" cy="19" r="1.6"/><circle cx="16.5" cy="19" r="1.6"/></svg>
+<span>AGV 任务</span>
+</button>
+<button class="navbtn" data-view="veh">
+<svg viewBox="0 0 24 24"><path d="M3 13h18"/><path d="M6 13v4h12v-4"/><circle cx="8" cy="19" r="1.6"/><circle cx="16" cy="19" r="1.6"/><path d="M7 13l1.6-5h6.8l1.6 5"/></svg>
+<span>车辆跟踪</span>
+</button>
+<button class="navbtn" data-view="plan">
+<svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="15" width="7" height="6" rx="1"/><path d="M14 18h7"/></svg>
+<span>车间平面</span>
+</button>
+<button class="navbtn" data-view="alarm">
+<svg viewBox="0 0 24 24"><path d="M12 3.5 21 19H3z"/><path d="M12 9.5v4"/><path d="M12 16.2v.6"/></svg>
+<span>报警工单</span>
+</button>
+<button class="navbtn" data-view="shift">
+<svg viewBox="0 0 24 24"><path d="M4 6h9a3 3 0 0 1 0 6H8"/><path d="m7 9-3 3 3 3"/><path d="M20 18h-9a3 3 0 0 1 0-6h5"/><path d="m17 9 3 3-3 3"/></svg>
+<span>交接班</span>
+</button>
+<div class="navfoot">成均AI<br>调度内核 v4.2</div>
+</nav>
+
+<main class="main">
+<!-- ============ 工单池 ============ -->
+<section class="view on" id="view-wo">
+<div class="panel">
+<div class="panel-h">
+<b>生产工单池</b><span id="woCount">共 0 条</span>
+<div class="r">
+<span class="chip" id="woIslandChip" style="display:none">岛位筛选 <x id="woChipX">×</x></span>
+<button class="btn sm" id="woReset">重置筛选</button>
+</div>
+</div>
+<div class="toolbar">
+<input class="inp" id="woQ" style="width:190px" placeholder="搜索工单号 / 车型 / 配置">
+<select class="sel" id="woStatus">
+<option value="">全部状态</option>
+<option>待派发</option><option>已派发</option><option>在制</option>
+<option>待检</option><option>已完工</option><option>挂起</option>
+</select>
+<select class="sel" id="woModel">
+<option value="">全部车型</option>
+<option>观澜X7</option><option>观澜X5</option><option>观澜E6</option>
+<option>观澜E8</option><option>观澜M3</option><option>观澜V9</option>
+</select>
+<select class="sel" id="woIsland">
+<option value="">全部岛位</option>
+</select>
+<span class="spacer"></span>
+<span class="mut">行点击查看工单详情</span>
+</div>
+<div class="tw">
+<table class="tbl">
+<thead><tr>
+<th>工单号</th><th>车型</th><th>配置</th><th>计划下线时间</th><th>状态</th><th>所在岛位</th><th>责任调度</th>
+</tr></thead>
+<tbody id="woBody"></tbody>
+</table>
+</div>
+<div class="pager" id="woPager"></div>
+</div>
+</section>
+
+<!-- ============ AGV 任务 ============ -->
+<section class="view" id="view-agv">
+<div class="panel">
+<div class="panel-h">
+<b>AGV 运行列表</b><span id="agvCount">共 0 台</span>
+<div class="r"><button class="btn primary" id="callAgv">
+<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>呼叫 AGV</button></div>
+</div>
+<div class="toolbar">
+<input class="inp" id="agvQ" style="width:180px" placeholder="搜索 AGV 编号 / 任务">
+<select class="sel" id="agvStatus">
+<option value="">全部状态</option>
+<option>运行中</option><option>待命</option><option>充电中</option><option>故障</option>
+</select>
+<select class="sel" id="agvIsland"><option value="">全部岛位</option></select>
+<span class="spacer"></span>
+<span class="mut">行点击查看 AGV 详情</span>
+</div>
+<div class="tw" style="max-height:calc(100vh - 300px)">
+<table class="tbl">
+<thead><tr>
+<th>AGV 编号</th><th>电量</th><th>当前任务</th><th>位置岛位</th><th>状态</th><th>操作</th>
+</tr></thead>
+<tbody id="agvBody"></tbody>
+</table>
+</div>
+</div>
+
+<div class="panel">
+<div class="panel-h"><b>指派任务列表</b><span id="taskCount">共 0 条</span>
+<div class="r"><span class="mut">新指派的搬运任务实时进入队列</span></div>
+</div>
+<table class="tbl">
+<thead><tr>
+<th>任务号</th><th>AGV</th><th>取货岛位</th><th>送达岛位</th><th>物料</th><th>优先级</th><th>状态</th><th>创建时间</th>
+</tr></thead>
+<tbody id="taskBody"></tbody>
+</table>
+</div>
+</section>
+
+<!-- ============ 车辆跟踪 ============ -->
+<section class="view" id="view-veh">
+<div class="panel">
+<div class="panel-h">
+<b>在制车辆跟踪</b><span id="vehCount">共 0 台</span>
+<div class="r"><span class="mut">行点击查看车辆路径</span></div>
+</div>
+<div class="toolbar">
+<input class="inp" id="vehQ" style="width:190px" placeholder="搜索 VIN 尾号 / 车型">
+<select class="sel" id="vehIsland"><option value="">全部岛位</option></select>
+<select class="sel" id="vehStatus">
+<option value="">全部车辆状态</option>
+<option>在制</option><option>待检</option><option>已完成</option><option>返修</option>
+</select>
+<span class="spacer"></span>
+<span class="mut">合计 <b id="vehSum" style="color:#22d3ee;font-weight:500">0</b> 台在制</span>
+</div>
+<div class="tw">
+<table class="tbl">
+<thead><tr>
+<th>VIN 尾号</th><th>车型</th><th>当前岛位</th><th>预计交期</th><th>工序进度</th><th>车辆状态</th>
+</tr></thead>
+<tbody id="vehBody"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- ============ 车间平面 ============ -->
+<section class="view" id="view-plan">
+<div class="planwrap">
+<div class="planbox">
+<div class="panel-h" style="border:0;background:none;padding:2px 4px 8px">
+<b>总装车间岛位平面</b>
+<span class="mut">点击岛位可筛选该岛位工单与 AGV</span>
+<div class="r"><span class="mut" id="planHint">当前：全部岛位</span></div>
+</div>
+<svg class="plan" id="planSvg" viewBox="0 0 780 430">
+<rect x="0" y="0" width="780" height="430" fill="#0a1220" rx="6"/>
+<g stroke="rgba(34,211,238,.05)" stroke-width="1">
+<path d="M0 40H780M0 80H780M0 120H780M0 160H780M0 200H780M0 240H780M0 280H780M0 320H780M0 360H780M0 400H780"/>
+<path d="M40 0V430M80 0V430M120 0V430M160 0V430M200 0V430M240 0V430M280 0V430M320 0V430M360 0V430M400 0V430M440 0V430M480 0V430M520 0V430M560 0V430M600 0V430M640 0V430M680 0V430M720 0V430M760 0V430"/>
+</g>
+<path id="routePath" class="route" d="M22 122 H758 V222 H22 V342 H758"/>
+<path class="route2" d="M22 122 H758 V222 H22 V342 H758"/>
+<g id="islLayer"></g>
+<g id="markLayer"></g>
+<g id="agvLayer"></g>
+<text x="24" y="410" class="isl-v">主通道 · AGV 单向环线</text>
+<text x="640" y="410" class="isl-v">成均AI 路径编排</text>
+</svg>
+</div>
+<div class="planside">
+<div class="panel">
+<div class="panel-h"><b id="planIslandName">全部岛位</b><span id="planIslandId">—</span></div>
+<div class="kv"><span>在制工单</span><b id="planWoNum">0</b></div>
+<div class="kv"><span>在位 AGV</span><b id="planAgvNum">0</b></div>
+<div class="kv"><span>节拍达成率</span><b id="planTakt">—</b></div>
+<div class="kv"><span>岛位状态</span><span id="planState" class="tag gy">正常</span></div>
+<div class="panel-h" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:7px 12px"><b>该岛位工单</b></div>
+<div class="side-list" id="planWoList"></div>
+<div class="panel-h" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:7px 12px"><b>该岛位 AGV</b></div>
+<div class="side-list" id="planAgvList"></div>
+<div class="form" style="padding:10px 12px">
+<button class="btn primary" style="width:100%" id="planGo">在工单池中筛选该岛位</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ============ 报警工单 ============ -->
+<section class="view" id="view-alarm">
+<div class="panel">
+<div class="panel-h">
+<b>车间报警工单</b><span id="alarmCount">共 0 条</span>
+<div class="r"><span class="mut">按「处理」逐级流转：待处理 → 处理中 → 已关闭</span></div>
+</div>
+<div class="toolbar">
+<select class="sel" id="alarmStatus">
+<option value="">全部状态</option>
+<option>待处理</option><option>处理中</option><option>已关闭</option>
+</select>
+<select class="sel" id="alarmLevel">
+<option value="">全部等级</option>
+<option>紧急</option><option>重要</option><option>一般</option>
+</select>
+<input class="inp" id="alarmQ" style="width:170px" placeholder="搜索报警类型 / 岛位">
+<span class="spacer"></span>
+<span class="mut">报警来源：成均AI 设备诊断</span>
+</div>
+<div class="tw">
+<table class="tbl">
+<thead><tr>
+<th>报警时间</th><th>报警类型</th><th>岛位</th><th>等级</th><th>状态</th><th>处理人</th><th>操作</th>
+</tr></thead>
+<tbody id="alarmBody"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- ============ 交接班 ============ -->
+<section class="view" id="view-shift">
+<div class="planwrap">
+<div class="panel" style="flex:1;min-width:0">
+<div class="panel-h"><b>交接班记录</b><span id="shiftCount">共 0 条</span></div>
+<div class="tw" style="max-height:calc(100vh - 200px)">
+<table class="tbl">
+<thead><tr>
+<th>交接单号</th><th>班次</th><th>交班人</th><th>接班人</th><th>在制台数</th><th>未闭环报警</th><th>交接时间</th>
+</tr></thead>
+<tbody id="shiftBody"></tbody>
+</table>
+</div>
+</div>
+<div class="planside" style="width:330px;flex:0 0 330px">
+<div class="panel">
+<div class="panel-h"><b>新建交接单</b><span class="mut">班中交接登记</span></div>
+<form class="form" id="shiftForm" novalidate>
+<div class="frow two">
+<div>
+<label>班次<i>*</i></label>
+<select class="sel" id="sfShift">
+<option value="">请选择班次</option>
+<option>早班 08:00-16:00</option>
+<option>中班 16:00-24:00</option>
+<option>夜班 00:00-08:00</option>
+</select>
+</div>
+<div>
+<label>交班人<i>*</i></label>
+<input class="inp" id="sfFrom" placeholder="如 沈建国">
+</div>
+</div>
+<div class="err" id="sfE1"></div>
+<div class="frow two">
+<div>
+<label>接班人<i>*</i></label>
+<input class="inp" id="sfTo" placeholder="如 周晓芸">
+</div>
+<div>
+<label>在制台数<i>*</i></label>
+<input class="inp" id="sfWip" type="number" min="0" max="999" placeholder="0-999">
+</div>
+</div>
+<div class="err" id="sfE2"></div>
+<div class="frow">
+<label>未闭环报警数</label>
+<input class="inp" id="sfAlarm" type="number" min="0" max="99" placeholder="0-99">
+</div>
+<div class="frow">
+<label>异常与注意事项</label>
+<textarea class="inp" id="sfNote" maxlength="120" placeholder="填写设备异常、物料短缺、待跟进事项"></textarea>
+<span class="hint">最多 120 字，将与交接单一同归档</span>
+</div>
+<div class="err" id="sfE3"></div>
+<div class="actions">
+<button type="button" class="btn" id="sfReset">清空</button>
+<button type="submit" class="btn primary">提交交接单</button>
+</div>
+</form>
+</div>
+</div>
+</div>
+</section>
+</main>
+</div>
+</div>
+
+<div class="mask" id="mask"></div>
+
+<aside class="drawer" id="drawer">
+<div class="dh"><b id="dTitle">详情</b><span class="tag cy" id="dTag">—</span><button class="dclose" id="dClose">×</button></div>
+<div class="dbody" id="dBody"></div>
+<div class="dfoot" id="dFoot"></div>
+</aside>
+
+<div class="modal" id="modal">
+<div class="mh"><b id="mTitle">呼叫 AGV</b><button class="dclose" id="mClose">×</button></div>
+<form class="form" id="agvForm" novalidate>
+<div class="frow">
+<label>目标岛位<i>*</i></label>
+<select class="sel" id="afIsland"><option value="">请选择送达岛位</option></select>
+</div>
+<div class="frow two">
+<div>
+<label>物料类型<i>*</i></label>
+<select class="sel" id="afMat">
+<option value="">请选择物料</option>
+<option>电池包</option><option>座椅总成</option><option>车门总成</option>
+<option>前悬架</option><option>后悬架</option><option>车轮总成</option><option>仪表台</option>
+</select>
+</div>
+<div>
+<label>优先级</label>
+<select class="sel" id="afPri">
+<option>普通</option><option>加急</option>
+</select>
+</div>
+</div>
+<div class="frow two">
+<div>
+<label>指派 AGV<i>*</i></label>
+<select class="sel" id="afAgv"><option value="">请选择 AGV</option></select>
+</div>
+<div>
+<label>关联工单<i>*</i></label>
+<select class="sel" id="afWo"><option value="">请选择工单</option></select>
+</div>
+</div>
+<div class="err" id="afErr"></div>
+<div class="actions">
+<button type="button" class="btn" id="afCancel">取消</button>
+<button type="submit" class="btn primary">下发搬运任务</button>
+</div>
+</form>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s);};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+
+/* ================= 岛位 ================= */
+var ISLANDS=[
+{id:"ISL-01",name:"内饰一线",x:24,y:40,proc:false},
+{id:"ISL-02",name:"内饰二线",x:209,y:40,proc:false},
+{id:"ISL-03",name:"底盘合装",x:394,y:40,proc:true},
+{id:"ISL-04",name:"电池包装配",x:579,y:40,proc:true},
+{id:"ISL-05",name:"前悬架装配",x:24,y:145,proc:false},
+{id:"ISL-06",name:"后悬架装配",x:209,y:145,proc:false},
+{id:"ISL-07",name:"车轮装配",x:394,y:145,proc:false},
+{id:"ISL-08",name:"座椅安装",x:579,y:145,proc:false},
+{id:"ISL-09",name:"门线装配",x:24,y:250,proc:false},
+{id:"ISL-10",name:"玻璃安装",x:209,y:250,proc:false},
+{id:"ISL-11",name:"液加注",x:394,y:250,proc:false},
+{id:"ISL-12",name:"下线检测",x:579,y:250,proc:false}
+];
+var ISL_MAP={};
+ISLANDS.forEach(function(s){ISL_MAP[s.id]=s;});
+
+/* ================= 工单池数据 ================= */
+var WOS=[
+["WO-2411401","观澜X7","四驱·旗舰·玄青","09:30","在制","ISL-03","沈建国"],
+["WO-2411402","观澜X5","后驱·舒适·月白","09:45","已派发","ISL-01","周晓芸"],
+["WO-2411403","观澜E6","后驱·标准·云杉绿","10:00","待派发","ISL-05","沈建国"],
+["WO-2411404","观澜E8","四驱·智驾·曜石黑","10:15","在制","ISL-04","周晓芸"],
+["WO-2411405","观澜M3","增程·长续航·银灰","10:30","待检","ISL-12","沈建国"],
+["WO-2411406","观澜V9","四驱·旗舰·玄青","10:45","待派发","ISL-02","周晓芸"],
+["WO-2411407","观澜X7","后驱·舒适·月白","11:00","已派发","ISL-08","沈建国"],
+["WO-2411408","观澜X5","四驱·智驾·曜石黑","11:15","在制","ISL-06","周晓芸"],
+["WO-2411409","观澜E6","增程·长续航·银灰","11:30","挂起","ISL-07","沈建国"],
+["WO-2411410","观澜E8","后驱·标准·云杉绿","11:45","待检","ISL-11","周晓芸"],
+["WO-2411411","观澜V9","四驱·旗舰·玄青","13:00","待派发","ISL-09","沈建国"],
+["WO-2411412","观澜X7","后驱·标准·月白","13:15","已派发","ISL-10","周晓芸"],
+["WO-2411413","观澜M3","四驱·智驾·曜石黑","13:30","在制","ISL-03","沈建国"],
+["WO-2411414","观澜X5","增程·长续航·银灰","13:45","已完工","ISL-12","周晓芸"],
+["WO-2411415","观澜E6","后驱·舒适·云杉绿","14:00","待派发","ISL-01","沈建国"],
+["WO-2411416","观澜E8","四驱·旗舰·玄青","14:15","在制","ISL-04","周晓芸"],
+["WO-2411417","观澜X7","后驱·舒适·月白","14:30","已派发","ISL-02","沈建国"],
+["WO-2411418","观澜V9","四驱·智驾·曜石黑","14:45","待检","ISL-11","周晓芸"],
+["WO-2411419","观澜M3","增程·标准·银灰","15:00","在制","ISL-05","沈建国"],
+["WO-2411420","观澜X5","后驱·标准·云杉绿","15:15","待派发","ISL-06","周晓芸"],
+["WO-2411421","观澜E6","四驱·旗舰·玄青","15:30","已派发","ISL-07","沈建国"],
+["WO-2411422","观澜X7","增程·长续航·银灰","15:45","在制","ISL-08","周晓芸"],
+["WO-2411423","观澜V9","后驱·舒适·月白","16:00","挂起","ISL-03","沈建国"],
+["WO-2411424","观澜E8","四驱·智驾·曜石黑","16:15","待检","ISL-12","周晓芸"],
+["WO-2411425","观澜M3","后驱·标准·云杉绿","16:30","待派发","ISL-09","沈建国"],
+["WO-2411426","观澜X5","四驱·旗舰·玄青","16:45","在制","ISL-10","周晓芸"],
+["WO-2411427","观澜E6","后驱·舒适·月白","17:00","已派发","ISL-01","沈建国"],
+["WO-2411428","观澜X7","四驱·智驾·曜石黑","17:15","在制","ISL-04","周晓芸"],
+["WO-2411429","观澜V9","增程·长续航·银灰","17:30","待检","ISL-11","沈建国"],
+["WO-2411430","观澜E8","后驱·标准·云杉绿","17:45","已完工","ISL-12","周晓芸"],
+["WO-2411431","观澜M3","四驱·旗舰·玄青","18:00","待派发","ISL-02","沈建国"],
+["WO-2411432","观澜X5","后驱·舒适·月白","18:15","已派发","ISL-05","周晓芸"],
+["WO-2411433","观澜E6","四驱·智驾·曜石黑","18:30","在制","ISL-06","沈建国"],
+["WO-2411434","观澜X7","后驱·标准·云杉绿","18:45","待派发","ISL-07","周晓芸"],
+["WO-2411435","观澜V9","四驱·旗舰·玄青","19:00","挂起","ISL-08","沈建国"],
+["WO-2411436","观澜E8","增程·长续航·银灰","19:15","待检","ISL-09","周晓芸"],
+["WO-2411437","观澜M3","后驱·舒适·月白","19:30","在制","ISL-10","沈建国"],
+["WO-2411438","观澜X5","四驱·标准·云杉绿","19:45","待派发","ISL-03","周晓芸"],
+["WO-2411439","观澜E6","后驱·智驾·曜石黑","20:00","已派发","ISL-04","沈建国"],
+["WO-2411440","观澜X7","四驱·旗舰·玄青","20:15","在制","ISL-11","周晓芸"],
+["WO-2411441","观澜V9","后驱·舒适·月白","20:30","待检","ISL-01","沈建国"],
+["WO-2411442","观澜E8","四驱·标准·云杉绿","20:45","待派发","ISL-02","周晓芸"],
+["WO-2411443","观澜M3","增程·长续航·银灰","21:00","在制","ISL-05","沈建国"],
+["WO-2411444","观澜X5","后驱·智驾·曜石黑","21:15","已派发","ISL-06","周晓芸"],
+["WO-2411445","观澜E6","四驱·旗舰·玄青","21:30","待检","ISL-12","沈建国"],
+["WO-2411446","观澜X7","后驱·标准·云杉绿","21:45","待派发","ISL-07","周晓芸"],
+["WO-2411447","观澜V9","四驱·舒适·月白","22:00","在制","ISL-08","沈建国"],
+["WO-2411448","观澜E8","后驱·智驾·曜石黑","22:15","已完工","ISL-12","周晓芸"],
+["WO-2411449","观澜M3","四驱·旗舰·玄青","22:30","待派发","ISL-09","沈建国"],
+["WO-2411450","观澜X5","后驱·标准·云杉绿","22:45","已派发","ISL-10","周晓芸"]
+].map(function(r){
+return {no:r[0],model:r[1],cfg:r[2],plan:r[3],status:r[4],island:r[5],owner:r[6],urgent:false};
+});
+
+/* ================= AGV 数据（46 台） ================= */
+var AGV_TASK_WORDS=["空载待命","电池包→ISL-04","座椅总成→ISL-08","车门总成→ISL-09",
+"前悬架→ISL-05","后悬架→ISL-06","车轮总成→ISL-07","仪表台→ISL-01",
+"空箱回收→ISL-12","玻璃总成→ISL-10","液料补给→ISL-11","空载待命"];
+var AGV_STATUS=["运行中","待命","充电中","故障"];
+var AGVS=[];
+(function(){
+var bat=[92,88,76,64,58,41,33,27,19,13,86,79,71,66,52,47,38,31,24,16,
+90,83,74,69,61,55,44,36,29,21,95,87,78,72,63,57,49,42,34,26,
+18,89,68,53,37,22];
+var st=["运行中","运行中","运行中","运行中","待命","待命","充电中","运行中","故障","待命",
+"运行中","运行中","待命","运行中","运行中","充电中","待命","运行中","故障","待命",
+"运行中","运行中","运行中","待命","运行中","充电中","运行中","待命","运行中","运行中",
+"运行中","待命","运行中","运行中","充电中","运行中","待命","运行中","运行中","故障",
+"待命","运行中","运行中","充电中","运行中","待命"];
+for(var i=0;i<46;i++){
+var n=i+1, id="AGV-"+(n<10?"0"+n:n);
+var s=st[i], island="ISL-"+(n%12===0?12:n%12<10?"0"+(n%12):n%12);
+var task=s==="运行中"?AGV_TASK_WORDS[i%AGV_TASK_WORDS.length]:(s==="充电中"?"充电中":"空载待命");
+AGVS.push({id:id,bat:bat[i],task:task,island:island,status:s,trips:8+(n*3)%26,km:(6+n*0.37).toFixed(1)});
+}
+})();
+
+/* ================= 指派任务 ================= */
+var TASKS=[
+{no:"TK-9031",agv:"AGV-04",from:"ISL-04",to:"ISL-08",mat:"电池包",pri:"加急",st:"执行中",t:"09:12"},
+{no:"TK-9032",agv:"AGV-11",from:"ISL-07",to:"ISL-03",mat:"车轮总成",pri:"普通",st:"执行中",t:"09:26"},
+{no:"TK-9033",agv:"AGV-15",from:"ISL-01",to:"ISL-09",mat:"仪表台",pri:"普通",st:"已送达",t:"09:41"},
+{no:"TK-9034",agv:"AGV-22",from:"ISL-05",to:"ISL-12",mat:"前悬架",pri:"加急",st:"执行中",t:"10:03"},
+{no:"TK-9035",agv:"AGV-30",from:"ISL-10",to:"ISL-11",mat:"玻璃总成",pri:"普通",st:"待执行",t:"10:18"}
+];
+
+/* ================= 在制车辆（32 台） ================= */
+var VEHICLES=[
+["8731","观澜X7","ISL-06","08-18 12:00",62,"在制"],
+["8732","观澜X5","ISL-01","08-18 12:30",28,"在制"],
+["8733","观澜E6","ISL-04","08-18 13:00",74,"在制"],
+["8734","观澜E8","ISL-12","08-18 13:30",96,"待检"],
+["8735","观澜M3","ISL-08","08-18 14:00",55,"在制"],
+["8736","观澜V9","ISL-03","08-18 14:30",41,"在制"],
+["8737","观澜X7","ISL-07","08-18 15:00",68,"在制"],
+["8738","观澜E6","ISL-11","08-18 15:30",88,"待检"],
+["8739","观澜X5","ISL-09","08-18 16:00",33,"在制"],
+["8740","观澜M3","ISL-10","08-18 16:30",79,"在制"],
+["8741","观澜E8","ISL-05","08-18 17:00",47,"在制"],
+["8742","观澜V9","ISL-02","08-18 17:30",21,"在制"],
+["8743","观澜X7","ISL-08","08-19 09:00",59,"在制"],
+["8744","观澜E6","ISL-06","08-19 09:30",83,"在制"],
+["8745","观澜X5","ISL-12","08-19 10:00",100,"已完成"],
+["8746","观澜M3","ISL-04","08-19 10:30",52,"返修"],
+["8747","观澜E8","ISL-03","08-19 11:00",37,"在制"],
+["8748","观澜V9","ISL-01","08-19 11:30",14,"在制"],
+["8749","观澜X7","ISL-11","08-19 13:00",91,"待检"],
+["8750","观澜E6","ISL-09","08-19 13:30",66,"在制"],
+["8751","观澜X5","ISL-10","08-19 14:00",44,"在制"],
+["8752","观澜M3","ISL-07","08-19 14:30",72,"在制"],
+["8753","观澜E8","ISL-05","08-19 15:00",29,"在制"],
+["8754","观澜V9","ISL-02","08-19 15:30",57,"在制"],
+["8755","观澜X7","ISL-08","08-19 16:00",81,"在制"],
+["8756","观澜E6","ISL-06","08-19 16:30",63,"在制"],
+["8757","观澜X5","ISL-12","08-19 17:00",93,"待检"],
+["8758","观澜M3","ISL-03","08-19 17:30",48,"在制"],
+["8759","观澜E8","ISL-04","08-20 09:00",35,"在制"],
+["8760","观澜V9","ISL-11","08-20 09:30",70,"在制"]
+].map(function(r){
+return {vin:r[0],model:r[1],island:r[2],due:r[3],prog:r[4],status:r[5]};
+});
+
+/* ================= 报警工单 ================= */
+var ALARMS=[
+["08-14 08:12","扭矩枪通信中断","ISL-03","紧急","待处理","—"],
+["08-14 08:26","AGV 主通道占用超时","ISL-07","一般","待处理","—"],
+["08-14 08:41","电池包温度偏高","ISL-04","紧急","处理中","周晓芸"],
+["08-14 09:03","视觉定位超时","ISL-10","重要","待处理","—"],
+["08-14 09:18","工位节拍超时 22 秒","ISL-02","一般","处理中","沈建国"],
+["08-14 09:37","车门吊具限位异常","ISL-09","重要","待处理","—"],
+["08-14 09:52","扫码枪读码失败","ISL-11","一般","已关闭","周晓芸"],
+["08-14 10:06","举升机液压压力低","ISL-05","紧急","处理中","沈建国"],
+["08-14 10:21","座椅螺栓扭矩未达上限","ISL-08","重要","待处理","—"],
+["08-14 10:34","玻璃涂胶量偏少","ISL-10","一般","已关闭","周晓芸"],
+["08-14 10:47","AGV 电量过低报警","ISL-12","重要","待处理","—"],
+["08-14 11:02","底盘合装定位偏差异常","ISL-03","紧急","处理中","沈建国"],
+["08-14 11:15","前悬架拧紧数据缺失","ISL-05","一般","已关闭","周晓芸"],
+["08-14 11:28","线边物料短缺预警","ISL-01","重要","待处理","—"],
+["08-14 11:41","下线检测工位节拍波动","ISL-12","一般","处理中","沈建国"]
+].map(function(r,i){
+return {id:"AL-"+(2401+i),time:r[0],type:r[1],island:r[2],level:r[3],status:r[4],owner:r[5]};
+});
+
+/* ================= 交接班记录 ================= */
+var SHIFTS=[
+["SJ-24081403","早班 08:00-16:00","沈建国","周晓芸",38,3,"08-14 08:05"],
+["SJ-24081303","夜班 00:00-08:00","周晓芸","沈建国",41,2,"08-14 08:02"],
+["SJ-24081302","中班 16:00-24:00","沈建国","周晓芸",44,4,"08-13 16:04"],
+["SJ-24081301","早班 08:00-16:00","周晓芸","沈建国",39,1,"08-13 08:03"],
+["SJ-24081202","中班 16:00-24:00","沈建国","周晓芸",46,5,"08-12 16:06"],
+["SJ-24081201","早班 08:00-16:00","周晓芸","沈建国",42,2,"08-12 08:04"],
+["SJ-24081102","夜班 00:00-08:00","沈建国","周晓芸",37,3,"08-12 08:01"]
+].map(function(r){
+return {no:r[0],shift:r[1],from:r[2],to:r[3],wip:r[4],alarm:r[5],time:r[6],note:""};
+});
+
+/* ================= 状态 ================= */
+var state={
+view:"wo",
+wo:{q:"",status:"",model:"",island:"",page:1,per:12},
+agv:{q:"",status:"",island:""},
+veh:{q:"",island:"",status:""},
+alarm:{status:"",level:"",q:""},
+planIsland:""
+};
+
+/* ================= 工具 ================= */
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){
+return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];
+});}
+function toast(msg,kind){
+var t=$("#toast");
+t.textContent=msg;
+t.className="on"+(kind?" "+kind:"");
+clearTimeout(t._h);
+t._h=setTimeout(function(){t.className="";},2200);
+}
+var WO_TAG={"待派发":"am","已派发":"cy","在制":"vi","待检":"cy","已完工":"gr","挂起":"gy"};
+var AGV_TAG={"运行中":"cy","待命":"gr","充电中":"am","故障":"rd"};
+var LV_TAG={"紧急":"rd","重要":"am","一般":"gy"};
+var AL_TAG={"待处理":"am","处理中":"cy","已关闭":"gr"};
+var VH_TAG={"在制":"cy","待检":"am","已完成":"gr","返修":"rd"};
+function tag(txt,cls){return "<span class=\"tag "+cls+"\">"+esc(txt)+"</span>";}
+function battCls(v){return v<20?"low":(v<45?"mid":"");}
+
+/* ================= 顶栏 ================= */
+function refreshHead(){
+var a=WOS.filter(function(w){return w.status==="待派发";}).length;
+var b=WOS.filter(function(w){return w.status==="在制"||w.status==="待检";}).length;
+var c=ALARMS.filter(function(x){return x.status!=="已关闭";}).length;
+$("#summary").innerHTML="待派发 <b>"+a+"</b> · 在途 <i>"+b+"</i> · 待处理报警 <b>"+c+"</b>";
+}
+function tickClock(){
+var d=new Date(),p=function(n){return n<10?"0"+n:""+n;};
+var wk=["日","一","二","三","四","五","六"][d.getDay()];
+$("#clock").textContent=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" 周"+wk+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+}
+
+/* ================= 导航 ================= */
+$$(".navbtn").forEach(function(b){
+b.addEventListener("click",function(){
+$$(".navbtn").forEach(function(x){x.classList.remove("on");});
+b.classList.add("on");
+state.view=b.dataset.view;
+$$(".view").forEach(function(v){v.classList.remove("on");});
+$("#view-"+state.view).classList.add("on");
+$(".main").scrollTop=0;
+if(state.view==="agv")renderAgv();
+if(state.view==="veh")renderVeh();
+if(state.view==="plan")renderPlanSide();
+if(state.view==="alarm")renderAlarm();
+if(state.view==="shift")renderShift();
+if(state.view==="wo")renderWo();
+});
+});
+
+/* ================= 工单池 ================= */
+function fillIslandSelects(){
+var html="";
+ISLANDS.forEach(function(s){html+="<option value=\""+s.id+"\">"+s.id+" "+s.name+"</option>";});
+$("#woIsland").insertAdjacentHTML("beforeend",html);
+$("#agvIsland").insertAdjacentHTML("beforeend",html);
+$("#vehIsland").insertAdjacentHTML("beforeend",html);
+$("#afIsland").insertAdjacentHTML("beforeend",html);
+}
+function woRows(){
+var q=state.wo.q.toLowerCase();
+return WOS.filter(function(w){
+if(state.wo.status&&w.status!==state.wo.status)return false;
+if(state.wo.model&&w.model!==state.wo.model)return false;
+if(state.wo.island&&w.island!==state.wo.island)return false;
+if(q){
+var s=(w.no+" "+w.model+" "+w.cfg+" "+w.island+" "+w.owner).toLowerCase();
+if(s.indexOf(q)<0)return false;
+}
+return true;
+});
+}
+function renderWo(){
+var arr=woRows();
+var pages=Math.max(1,Math.ceil(arr.length/state.wo.per));
+if(state.wo.page>pages)state.wo.page=pages;
+var st=(state.wo.page-1)*state.wo.per;
+var rows=arr.slice(st,st+state.wo.per);
+var b=$("#woBody");
+if(!rows.length){
+b.innerHTML="<tr><td colspan=\"7\" class=\"empty\">没有符合条件的工单，请调整筛选条件</td></tr>";
+}else{
+b.innerHTML=rows.map(function(w){
+return "<tr data-no=\""+w.no+"\">"+
+"<td class=\"mono\">"+esc(w.no)+(w.urgent?" <span class=\"tag am\">加急</span>":"")+"</td>"+
+"<td>"+esc(w.model)+"</td>"+
+"<td class=\"dim\">"+esc(w.cfg)+"</td>"+
+"<td class=\"num\">"+esc(w.plan)+"</td>"+
+"<td>"+tag(w.status,WO_TAG[w.status]||"gy")+"</td>"+
+"<td class=\"num\">"+esc(w.island)+"</td>"+
+"<td class=\"dim\">"+esc(w.owner)+"</td></tr>";
+}).join("");
+}
+$("#woCount").textContent="共 "+arr.length+" 条 · 第 "+state.wo.page+"/"+pages+" 页";
+var p=$("#woPager");
+var h="<button class=\"pg\" data-p=\""+(state.wo.page-1)+"\" "+(state.wo.page<=1?"disabled":"")+">上一页</button>";
+for(var i=1;i<=pages;i++){
+if(pages>9&&Math.abs(i-state.wo.page)>2&&i!==1&&i!==pages){
+if(Math.abs(i-state.wo.page)===3)h+="<span>…</span>";
+continue;
+}
+h+="<button class=\"pg "+(i===state.wo.page?"on":"")+"\" data-p=\""+i+"\">"+i+"</button>";
+}
+h+="<button class=\"pg\" data-p=\""+(state.wo.page+1)+"\" "+(state.wo.page>=pages?"disabled":"")+">下一页</button>";
+h+="<span class=\"mut\" style=\"margin-left:8px\">每页 "+state.wo.per+" 条</span>";
+p.innerHTML=h;
+var chip=$("#woIslandChip");
+if(state.wo.island){
+chip.style.display="";
+chip.innerHTML="岛位筛选 "+state.wo.island+" <x id=\"woChipX\">×</x>";
+$("#woChipX").addEventListener("click",function(){
+state.wo.island="";$("#woIsland").value="";renderWo();
+});
+}else{chip.style.display="none";}
+}
+$("#woQ").addEventListener("input",function(e){state.wo.q=e.target.value;state.wo.page=1;renderWo();});
+$("#woStatus").addEventListener("change",function(e){state.wo.status=e.target.value;state.wo.page=1;renderWo();});
+$("#woModel").addEventListener("change",function(e){state.wo.model=e.target.value;state.wo.page=1;renderWo();});
+$("#woIsland").addEventListener("change",function(e){state.wo.island=e.target.value;state.wo.page=1;renderWo();});
+$("#woReset").addEventListener("click",function(){
+state.wo.q="";state.wo.status="";state.wo.model="";state.wo.island="";state.wo.page=1;
+$("#woQ").value="";$("#woStatus").value="";$("#woModel").value="";$("#woIsland").value="";
+renderWo();toast("已重置工单筛选条件");
+});
+$("#woPager").addEventListener("click",function(e){
+var t=e.target;
+if(t.tagName!=="BUTTON"||t.disabled)return;
+var p=parseInt(t.dataset.p,10);
+if(isNaN(p))return;
+state.wo.page=p;renderWo();
+});
+$("#woBody").addEventListener("click",function(e){
+var tr=e.target.closest("tr[data-no]");
+if(!tr)return;
+var w=WOS.filter(function(x){return x.no===tr.dataset.no;})[0];
+if(w)openWoDrawer(w);
+});
+
+function openWoDrawer(w){
+var idx=ISLANDS.map(function(s){return s.id;}).indexOf(w.island);
+var steps=ISLANDS.slice(0,Math.max(1,idx+1));
+var tl=steps.map(function(s,i){
+var cls=i<idx?"ok":"";
+if(i===idx)cls=w.status==="已完工"?"ok":"now";
+return "<div class=\"st "+cls+"\"><b>"+s.id+" "+s.name+"</b> · "+(i<idx?"已过站":"当前工序")+"</div>";
+}).join("");
+var relTasks=TASKS.filter(function(t){return t.to===w.island||t.from===w.island;});
+var taskHtml=relTasks.length?relTasks.map(function(t){
+return "<div class=\"kv\" style=\"padding:5px 0;border:0\"><span class=\"mono\" style=\"color:#22d3ee\">"+esc(t.no)+"</span><b>"+esc(t.mat)+" "+esc(t.from)+"→"+esc(t.to)+"</b></div>";
+}).join(""):"<div class=\"mut\">该岛位暂无在执行的搬运任务</div>";
+
+$("#dTitle").textContent="工单 "+w.no;
+$("#dTag").textContent=w.status;
+$("#dTag").className="tag "+(WO_TAG[w.status]||"gy");
+$("#dBody").innerHTML=
+"<div class=\"dsec\"><h4>工单信息</h4><div class=\"dgrid\">"+
+"<div class=\"it\"><span>工单号</span><b>"+esc(w.no)+"</b></div>"+
+"<div class=\"it\"><span>车型</span><b>"+esc(w.model)+"</b></div>"+
+"<div class=\"it\"><span>配置</span><b>"+esc(w.cfg)+"</b></div>"+
+"<div class=\"it\"><span>计划下线</span><b>"+esc(w.plan)+"</b></div>"+
+"<div class=\"it\"><span>所在岛位</span><b>"+esc(w.island)+"</b></div>"+
+"<div class=\"it\"><span>责任调度</span><b>"+esc(w.owner)+"</b></div>"+
+"<div class=\"it\"><span>计划台数</span><b>1</b></div>"+
+"<div class=\"it\"><span>加急标记</span><b>"+(w.urgent?"已标记":"未标记")+"</b></div>"+
+"</div></div>"+
+"<div class=\"dsec\"><h4>工艺流程位置</h4><div class=\"tline\">"+tl+"</div></div>"+
+"<div class=\"dsec\"><h4>关联 AGV 搬运任务</h4>"+taskHtml+"</div>";
+$("#dFoot").innerHTML=
+"<button class=\"btn\" data-act=\"urgent\">"+(w.urgent?"取消加急":"标记加急")+"</button>"+
+"<button class=\"btn primary\" data-act=\"dispatch\" "+(w.status!=="待派发"?"disabled":"")+">派发工单</button>";
+$("#dFoot").onclick=function(e){
+var b=e.target.closest("button");if(!b)return;
+if(b.dataset.act==="urgent"){
+w.urgent=!w.urgent;
+toast(w.urgent?"已标记为加急工单 "+w.no:"已取消加急标记","good");
+openWoDrawer(w);renderWo();refreshHead();
+}else if(b.dataset.act==="dispatch"){
+w.status="已派发";
+toast("工单 "+w.no+" 已派发至 "+w.island,"good");
+openWoDrawer(w);renderWo();refreshHead();
+}
+};
+openDrawer();
+}
+
+/* ================= AGV ================= */
+function agvRows(){
+var q=state.agv.q.toLowerCase();
+return AGVS.filter(function(a){
+if(state.agv.status&&a.status!==state.agv.status)return false;
+if(state.agv.island&&a.island!==state.agv.island)return false;
+if(q&&(a.id+" "+a.task+" "+a.island).toLowerCase().indexOf(q)<0)return false;
+return true;
+});
+}
+function agvRowHtml(a){
+return "<tr data-id=\""+a.id+"\">"+
+"<td class=\"mono\">"+esc(a.id)+"</td>"+
+"<td><span class=\"batt "+battCls(a.bat)+"\"><i style=\"width:"+a.bat+"%\"></i></span><span class=\"num\">"+a.bat+"%</span></td>"+
+"<td class=\"dim\">"+esc(a.task)+"</td>"+
+"<td class=\"num\">"+esc(a.island)+"</td>"+
+"<td>"+tag(a.status,AGV_TAG[a.status]||"gy")+"</td>"+
+"<td><button class=\"btn sm\" data-call=\""+a.id+"\">呼叫</button></td></tr>";
+}
+function renderAgv(){
+var arr=agvRows();
+$("#agvCount").textContent="共 "+arr.length+" 台 · 运行中 "+AGVS.filter(function(a){return a.status==="运行中";}).length+" 台";
+$("#agvBody").innerHTML=arr.length?arr.map(agvRowHtml).join(""):
+"<tr><td colspan=\"6\" class=\"empty\">没有符合条件的 AGV</td></tr>";
+renderTasks();
+}
+function renderTasks(){
+$("#taskCount").textContent="共 "+TASKS.length+" 条";
+$("#taskBody").innerHTML=TASKS.map(function(t){
+var stc=t.st==="已送达"?"gr":(t.st==="执行中"?"cy":"am");
+return "<tr><td class=\"mono\">"+esc(t.no)+"</td>"+
+"<td class=\"num\">"+esc(t.agv)+"</td>"+
+"<td class=\"num\">"+esc(t.from)+"</td>"+
+"<td class=\"num\">"+esc(t.to)+"</td>"+
+"<td>"+esc(t.mat)+"</td>"+
+"<td>"+tag(t.pri,t.pri==="加急"?"am":"gy")+"</td>"+
+"<td>"+tag(t.st,stc)+"</td>"+
+"<td class=\"num\">"+esc(t.t)+"</td></tr>";
+}).join("");
+}
+$("#agvQ").addEventListener("input",function(e){state.agv.q=e.target.value;renderAgv();});
+$("#agvStatus").addEventListener("change",function(e){state.agv.status=e.target.value;renderAgv();});
+$("#agvIsland").addEventListener("change",function(e){state.agv.island=e.target.value;renderAgv();});
+$("#agvBody").addEventListener("click",function(e){
+var cb=e.target.closest("button[data-call]");
+if(cb){
+e.stopPropagation();
+openAgvModal(cb.dataset.call);
+return;
+}
+var tr=e.target.closest("tr[data-id]");
+if(!tr)return;
+var a=AGVS.filter(function(x){return x.id===tr.dataset.id;})[0];
+if(a)openAgvDrawer(a);
+});
+function openAgvDrawer(a){
+$("#dTitle").textContent="AGV "+a.id;
+$("#dTag").textContent=a.status;
+$("#dTag").className="tag "+(AGV_TAG[a.status]||"gy");
+$("#dBody").innerHTML=
+"<div class=\"dsec\"><h4>运行状态</h4><div class=\"dgrid\">"+
+"<div class=\"it\"><span>AGV 编号</span><b>"+esc(a.id)+"</b></div>"+
+"<div class=\"it\"><span>当前电量</span><b>"+a.bat+"%</b></div>"+
+"<div class=\"it\"><span>所在岛位</span><b>"+esc(a.island)+"</b></div>"+
+"<div class=\"it\"><span>运行状态</span><b>"+esc(a.status)+"</b></div>"+
+"<div class=\"it\"><span>今日搬运</span><b>"+a.trips+" 次</b></div>"+
+"<div class=\"it\"><span>今日里程</span><b>"+a.km+" km</b></div>"+
+"</div></div>"+
+"<div class=\"dsec\"><h4>当前任务</h4><div class=\"kv\" style=\"padding:5px 0;border:0\"><span>任务内容</span><b>"+esc(a.task)+"</b></div>"+
+"<div class=\"kv\" style=\"padding:5px 0;border:0\"><span>编排队列</span><b>成均AI 多机协同</b></div>"+
+"<div class=\"kv\" style=\"padding:5px 0;border:0\"><span>避让策略</span><b>"+(a.status==="运行中"?"动态优先":"等待指派")+"</b></div></div>"+
+"<div class=\"dsec\"><h4>作业记载</h4><div class=\"tline\">"+
+"<div class=\"st ok\"><b>08:00</b> · 例会点检通过，投入运营</div>"+
+"<div class=\"st "+(a.status==="运行中"?"now":"ok")+"\"><b>当前</b> · "+esc(a.task)+"</div>"+
+"</div></div>";
+$("#dFoot").innerHTML=
+"<button class=\"btn\" data-act=\"charge\" "+(a.status==="故障"?"disabled":"")+">转充电位</button>"+
+"<button class=\"btn primary\" data-act=\"call\">呼叫该 AGV</button>";
+$("#dFoot").onclick=function(e){
+var b=e.target.closest("button");if(!b)return;
+if(b.dataset.act==="charge"){
+a.status="充电中";a.task="充电中";
+toast(a.id+" 已转入充电位","good");
+renderAgv();renderPlanSide();openAgvDrawer(a);
+}else{openAgvModal(a.id);}
+};
+openDrawer();
+}
+
+/* 呼叫 AGV 弹窗 */
+function openAgvModal(presetId){
+$("#mTitle").textContent="呼叫 AGV · 指派搬运任务";
+$("#afIsland").value="";
+$("#afMat").value="";
+$("#afPri").value="普通";
+$("#afAgv").innerHTML="<option value=\"\">请选择 AGV</option>"+
+AGVS.filter(function(a){return a.status!=="故障"&&a.bat>=15;}).map(function(a){
+return "<option value=\""+a.id+"\">"+a.id+" · 电量"+a.bat+"% · "+a.island+"</option>";
+}).join("");
+$("#afWo").innerHTML="<option value=\"\">请选择工单</option>"+
+WOS.filter(function(w){return w.status==="待派发"||w.status==="已派发";}).map(function(w){
+return "<option value=\""+w.no+"\">"+w.no+" · "+w.model+" · "+w.island+"</option>";
+}).join("");
+$("#afErr").textContent="";
+if(presetId){
+$("#afAgv").value=presetId;
+var ag=AGVS.filter(function(x){return x.id===presetId;})[0];
+if(ag)$("#afIsland").value=ag.island;
+}
+openModal();
+}
+$("#callAgv").addEventListener("click",function(){openAgvModal("");});
+$("#afCancel").addEventListener("click",closeModal);
+$("#mClose").addEventListener("click",closeModal);
+$("#agvForm").addEventListener("submit",function(e){
+e.preventDefault();
+var island=$("#afIsland").value,mat=$("#afMat").value,agv=$("#afAgv").value,wo=$("#afWo").value,pri=$("#afPri").value;
+var err=$("#afErr");err.textContent="";
+if(!island){err.textContent="请选择送达岛位后再下发任务";return;}
+if(!mat){err.textContent="请选择需要搬运的物料类型";return;}
+if(!agv){err.textContent="请指派一台可用 AGV（电量低于 15% 或故障的不在可选范围）";return;}
+if(!wo){err.textContent="请关联一张待派发或已派发的工单";return;}
+var a=AGVS.filter(function(x){return x.id===agv;})[0];
+if(!a){err.textContent="所选 AGV 已不可用，请重新选择";return;}
+if(a.status==="故障"){err.textContent=a.id+" 处于故障状态，无法执行任务";return;}
+if(a.bat<15){err.textContent=a.id+" 电量不足 15%，请先安排充电";return;}
+if(a.status==="运行中"&&a.task.indexOf("→")>=0&&pri!=="加急"){
+err.textContent=a.id+" 正在执行其他搬运任务，如需插单请将优先级设为加急";return;
+}
+var d=new Date(),p=function(n){return n<10?"0"+n:""+n;};
+var seq=9040;
+TASKS.forEach(function(t){var n=parseInt(String(t.no).replace("TK-",""),10);if(n>=seq)seq=n+1;});
+var no="TK-"+seq;
+var now=p(d.getHours())+":"+p(d.getMinutes());
+TASKS.unshift({no:no,agv:agv,from:a.island,to:island,mat:mat,pri:pri,st:"待执行",t:now});
+a.status="运行中";
+a.task=mat+"→"+island;
+if(a.island!==island)a.island=island;
+renderAgv();renderPlanSide();refreshHead();
+closeModal();
+toast("任务 "+no+" 已下发："+agv+" 搬运"+mat+"至 "+island,"good");
+});
+
+/* ================= 车辆跟踪 ================= */
+function vehRows(){
+var q=state.veh.q.toLowerCase();
+return VEHICLES.filter(function(v){
+if(state.veh.island&&v.island!==state.veh.island)return false;
+if(state.veh.status&&v.status!==state.veh.status)return false;
+if(q&&(v.vin+" "+v.model+" "+v.island).toLowerCase().indexOf(q)<0)return false;
+return true;
+});
+}
+function renderVeh(){
+var arr=vehRows();
+$("#vehCount").textContent="共 "+arr.length+" 台";
+$("#vehSum").textContent=arr.filter(function(v){return v.status==="在制";}).length;
+$("#vehBody").innerHTML=arr.length?arr.map(function(v){
+return "<tr data-vin=\""+v.vin+"\">"+
+"<td class=\"mono\">"+esc(v.vin)+"</td>"+
+"<td>"+esc(v.model)+"</td>"+
+"<td class=\"num\">"+esc(v.island)+"</td>"+
+"<td class=\"num\">"+esc(v.due)+"</td>"+
+"<td><span class=\"prog\"><i style=\"width:"+v.prog+"%\"></i></span><span class=\"num\">"+v.prog+"%</span></td>"+
+"<td>"+tag(v.status,VH_TAG[v.status]||"gy")+"</td></tr>";
+}).join(""):"<tr><td colspan=\"6\" class=\"empty\">没有符合条件的在制车辆</td></tr>";
+}
+$("#vehQ").addEventListener("input",function(e){state.veh.q=e.target.value;renderVeh();});
+$("#vehIsland").addEventListener("change",function(e){state.veh.island=e.target.value;renderVeh();});
+$("#vehStatus").addEventListener("change",function(e){state.veh.status=e.target.value;renderVeh();});
+$("#vehBody").addEventListener("click",function(e){
+var tr=e.target.closest("tr[data-vin]");
+if(!tr)return;
+var v=VEHICLES.filter(function(x){return x.vin===tr.dataset.vin;})[0];
+if(v)openVehDrawer(v);
+});
+function openVehDrawer(v){
+var idx=ISLANDS.map(function(s){return s.id;}).indexOf(v.island);
+var tl=ISLANDS.map(function(s,i){
+var cls=i<idx?"ok":(i===idx?"now":"");
+var note=i<idx?"已过站 · 记录齐套":(i===idx?"当前位置 · 作业中":"待进站");
+return "<div class=\"st "+cls+"\"><b>"+s.id+" "+s.name+"</b> · "+note+"</div>";
+}).join("");
+$("#dTitle").textContent="车辆 "+v.vin+" 号";
+$("#dTag").textContent=v.status;
+$("#dTag").className="tag "+(VH_TAG[v.status]||"gy");
+$("#dBody").innerHTML=
+"<div class=\"dsec\"><h4>车辆信息</h4><div class=\"dgrid\">"+
+"<div class=\"it\"><span>VIN 尾号</span><b>"+esc(v.vin)+"</b></div>"+
+"<div class=\"it\"><span>车型</span><b>"+esc(v.model)+"</b></div>"+
+"<div class=\"it\"><span>当前岛位</span><b>"+esc(v.island)+"</b></div>"+
+"<div class=\"it\"><span>预计交期</span><b>"+esc(v.due)+"</b></div>"+
+"<div class=\"it\"><span>工序进度</span><b>"+v.prog+"%</b></div>"+
+"<div class=\"it\"><span>路径编排</span><b>成均AI 动态路径</b></div>"+
+"</div></div>"+
+"<div class=\"dsec\"><h4>车辆通过路径</h4><div class=\"tline\">"+tl+"</div></div>"+
+"<div class=\"dsec\"><h4>岛位间转移记录</h4>"+
+"<div class=\"kv\" style=\"padding:5px 0;border:0\"><span>上一岛位</span><b>"+(idx>0?ISLANDS[idx-1].id+" "+ISLANDS[idx-1].name:"入线首站")+"</b></div>"+
+"<div class=\"kv\" style=\"padding:5px 0;border:0\"><span>下一岛位</span><b>"+(idx<ISLANDS.length-1?ISLANDS[idx+1].id+" "+ISLANDS[idx+1].name:"下线交付")+"</b></div>"+
+"<div class=\"kv\" style=\"padding:5px 0;border:0\"><span>转移方式</span><b>AGV 随行 + 滑板线</b></div></div>";
+$("#dFoot").innerHTML="<button class=\"btn\" data-act=\"loc\">在平面图中定位</button>"+
+"<button class=\"btn primary\" data-act=\"done\">关闭</button>";
+$("#dFoot").onclick=function(e){
+var b=e.target.closest("button");if(!b)return;
+if(b.dataset.act==="loc"){
+closeDrawer();
+state.planIsland=v.island;
+$(".navbtn[data-view=\"plan\"]").click();
+toast("已在平面图中定位 "+v.island,"good");
+}else{closeDrawer();}
+};
+openDrawer();
+}
+
+/* ================= 车间平面 ================= */
+function buildPlan(){
+var g=$("#islLayer");
+var h="";
+ISLANDS.forEach(function(s){
+h+="<g class=\"islg\" data-id=\""+s.id+"\">"+
+"<rect class=\"isl"+(s.proc?" proc":"")+"\" data-id=\""+s.id+"\" x=\""+s.x+"\" y=\""+s.y+"\" width=\"160\" height=\"62\" rx=\"4\"/>"+
+"<text class=\"isl-t\" x=\""+(s.x+10)+"\" y=\""+(s.y+24)+"\">"+s.name+"</text>"+
+"<text class=\"isl-v\" x=\""+(s.x+10)+"\" y=\""+(s.y+42)+"\">"+s.id+"</text>"+
+"<text class=\"isl-v\" data-cnt=\""+s.id+"\" x=\""+(s.x+10)+"\" y=\""+(s.y+56)+"\">在制 0 · AGV 0</text>"+
+"</g>";
+});
+g.innerHTML=h;
+var a=$("#agvLayer"),ah="";
+for(var i=0;i<10;i++){
+ah+="<circle class=\"agvdot"+(i%3===0?" a":"")+"\" r=\"3.4\" cx=\"22\" cy=\"122\" data-i=\""+i+"\"/>";
+}
+a.innerHTML=ah;
+updatePlanCounts();
+}
+function updatePlanCounts(){
+ISLANDS.forEach(function(s){
+var wn=WOS.filter(function(w){return w.island===s.id&&(w.status==="在制"||w.status==="待检"||w.status==="已派发");}).length;
+var an=AGVS.filter(function(a){return a.island===s.id;}).length;
+var el=document.querySelector("[data-cnt=\""+s.id+"\"]");
+if(el)el.textContent="在制 "+wn+" · AGV "+an;
+});
+var m=$("#markLayer"),mh="";
+ISLANDS.forEach(function(s){
+var ags=AGVS.filter(function(a){return a.island===s.id;});
+ags.slice(0,3).forEach(function(a,i){
+mh+="<rect class=\"planmark"+(a.status==="故障"?" am":"")+"\" x=\""+(s.x+126+i*10)+"\" y=\""+(s.y+48)+"\" width=\"6\" height=\"6\" rx=\"1\"/>";
+});
+});
+m.innerHTML=mh;
+}
+function renderPlanSide(){
+var id=state.planIsland;
+var wrap=$("#planWoList"),wrap2=$("#planAgvList");
+$$(".isl").forEach(function(r){
+r.classList.toggle("on",r.dataset.id===id);
+});
+if(!id){
+$("#planIslandName").textContent="全部岛位";
+$("#planIslandId").textContent=ISLANDS.length+" 个岛位";
+$("#planWoNum").textContent=WOS.filter(function(w){return w.status==="在制"||w.status==="待检";}).length;
+$("#planAgvNum").textContent=AGVS.filter(function(a){return a.status==="运行中";}).length;
+$("#planTakt").textContent="94.6%";
+$("#planState").textContent="正常";
+$("#planState").className="tag gr";
+$("#planHint").textContent="当前：全部岛位";
+wrap.innerHTML=ISLANDS.slice(0,6).map(function(s){
+var n=WOS.filter(function(w){return w.island===s.id;}).length;
+return "<div class=\"it\" data-jump=\""+s.id+"\"><em>"+s.id+"</em><span>"+s.name+"</span><i>"+n+" 单</i></div>";
+}).join("");
+wrap2.innerHTML=AGVS.slice(0,6).map(function(a){
+return "<div class=\"it\" data-agv=\""+a.id+"\"><em>"+a.id+"</em><span>"+a.island+"</span><i>"+a.status+"</i></div>";
+}).join("");
+}else{
+var s=ISL_MAP[id];
+$("#planIslandName").textContent=s.name;
+$("#planIslandId").textContent=s.id;
+var wl=WOS.filter(function(w){return w.island===s.id;});
+var al=AGVS.filter(function(a){return a.island===s.id;});
+$("#planWoNum").textContent=wl.filter(function(w){return w.status==="在制"||w.status==="待检";}).length;
+$("#planAgvNum").textContent=al.length;
+$("#planTakt").textContent=(89+(id.charCodeAt(7)%9)+0.4).toFixed(1)+"%";
+var urgent=ALARMS.filter(function(x){return x.island===s.id&&x.status!=="已关闭";}).length;
+$("#planState").textContent=urgent?"有 "+urgent+" 条报警":"正常";
+$("#planState").className="tag "+(urgent?"am":"gr");
+$("#planHint").textContent="当前："+s.id+" "+s.name;
+wrap.innerHTML=wl.length?wl.slice(0,8).map(function(w){
+return "<div class=\"it\" data-wo=\""+w.no+"\"><em>"+esc(w.no)+"</em><span class=\"dim\">"+esc(w.model)+"</span><i>"+w.status+"</i></div>";
+}).join(""):"<div class=\"it\"><span class=\"mut\">该岛位暂无工单</span></div>";
+wrap2.innerHTML=al.length?al.slice(0,8).map(function(a){
+return "<div class=\"it\" data-agv=\""+a.id+"\"><em>"+a.id+"</em><span class=\"dim\">"+esc(a.status)+"</span><i>"+a.bat+"%</i></div>";
+}).join(""):"<div class=\"it\"><span class=\"mut\">该岛位暂无 AGV</span></div>";
+}
+}
+$("#islLayer").addEventListener("click",function(e){
+var r=e.target.closest("[data-id]");
+if(!r)return;
+var id=r.dataset.id;
+state.planIsland=(state.planIsland===id?"":id);
+renderPlanSide();
+toast(state.planIsland?("已选中 "+id+" "+ISL_MAP[id].name+"，右侧联动显示该岛位任务"):"已取消岛位选择");
+});
+$("#planWoList").addEventListener("click",function(e){
+var it=e.target.closest(".it");
+if(!it)return;
+if(it.dataset.jump){
+state.planIsland=it.dataset.jump;renderPlanSide();return;
+}
+if(it.dataset.wo){
+var w=WOS.filter(function(x){return x.no===it.dataset.wo;})[0];
+if(w)openWoDrawer(w);
+}
+});
+$("#planAgvList").addEventListener("click",function(e){
+var it=e.target.closest(".it");
+if(!it||!it.dataset.agv)return;
+var a=AGVS.filter(function(x){return x.id===it.dataset.agv;})[0];
+if(a)openAgvDrawer(a);
+});
+$("#planGo").addEventListener("click",function(){
+if(!state.planIsland){toast("请先在平面图中点选一个岛位","bad");return;}
+state.wo.island=state.planIsland;state.wo.page=1;
+$("#woIsland").value=state.planIsland;
+$(".navbtn[data-view=\"wo\"]").click();
+renderWo();
+toast("工单池已按岛位 "+state.planIsland+" 筛选","good");
+});
+/* 平面图 AGV 巡航 */
+var ROUTE_PTS=[[22,122],[758,122],[758,222],[22,222],[22,342],[758,342]];
+var ROUTE_SEG=(function(){
+var seg=[],total=0;
+for(var i=0;i<ROUTE_PTS.length-1;i++){
+var a=ROUTE_PTS[i],b=ROUTE_PTS[i+1];
+var len=Math.sqrt((b[0]-a[0])*(b[0]-a[0])+(b[1]-a[1])*(b[1]-a[1]));
+seg.push({a:a,b:b,len:len,start:total});
+total+=len;
+}
+return {seg:seg,total:total};
+})();
+function posAt(ratio){
+var d=ratio*ROUTE_SEG.total;
+for(var i=0;i<ROUTE_SEG.seg.length;i++){
+var s=ROUTE_SEG.seg[i];
+if(d<=s.start+s.len||i===ROUTE_SEG.seg.length-1){
+var k=s.len?(d-s.start)/s.len:0;
+return [s.a[0]+(s.b[0]-s.a[0])*k,s.a[1]+(s.b[1]-s.a[1])*k];
+}
+}
+return ROUTE_PTS[0];
+}
+function initRoute(){
+var dotEls=$$(".agvdot",$("#agvLayer"));
+if(!dotEls.length)return;
+var ts=dotEls.map(function(el,i){return i/dotEls.length;});
+function frame(){
+for(var i=0;i<ts.length;i++){
+ts[i]=(ts[i]+0.00042)%1;
+var pt=posAt(ts[i]);
+dotEls[i].setAttribute("cx",pt[0].toFixed(1));
+dotEls[i].setAttribute("cy",pt[1].toFixed(1));
+}
+requestAnimationFrame(frame);
+}
+frame();
+}
+
+/* ================= 报警工单 ================= */
+function alarmRows(){
+var q=state.alarm.q.toLowerCase();
+return ALARMS.filter(function(a){
+if(state.alarm.status&&a.status!==state.alarm.status)return false;
+if(state.alarm.level&&a.level!==state.alarm.level)return false;
+if(q&&(a.type+" "+a.island+" "+a.id).toLowerCase().indexOf(q)<0)return false;
+return true;
+});
+}
+function renderAlarm(){
+var arr=alarmRows();
+$("#alarmCount").textContent="共 "+arr.length+" 条 · 待处理 "+ALARMS.filter(function(a){return a.status==="待处理";}).length+" 条";
+$("#alarmBody").innerHTML=arr.length?arr.map(function(a){
+var next=a.status==="待处理"?"开始处理":(a.status==="处理中"?"关闭工单":"已闭环");
+return "<tr data-id=\""+a.id+"\">"+
+"<td class=\"num\">"+esc(a.time)+"</td>"+
+"<td>"+esc(a.type)+"</td>"+
+"<td class=\"num\">"+esc(a.island)+"</td>"+
+"<td>"+tag(a.level,LV_TAG[a.level]||"gy")+"</td>"+
+"<td>"+tag(a.status,AL_TAG[a.status]||"gy")+"</td>"+
+"<td class=\"dim\">"+esc(a.owner)+"</td>"+
+"<td><button class=\"btn sm "+(a.status==="待处理"?"primary":"")+"\" data-act=\""+a.id+"\" "+(a.status==="已关闭"?"disabled":"")+">"+next+"</button></td></tr>";
+}).join(""):"<tr><td colspan=\"7\" class=\"empty\">没有符合条件的报警工单</td></tr>";
+}
+$("#alarmStatus").addEventListener("change",function(e){state.alarm.status=e.target.value;renderAlarm();});
+$("#alarmLevel").addEventListener("change",function(e){state.alarm.level=e.target.value;renderAlarm();});
+$("#alarmQ").addEventListener("input",function(e){state.alarm.q=e.target.value;renderAlarm();});
+$("#alarmBody").addEventListener("click",function(e){
+var b=e.target.closest("button[data-act]");
+if(!b)return;
+var a=ALARMS.filter(function(x){return x.id===b.dataset.act;})[0];
+if(!a||a.status==="已关闭")return;
+if(a.status==="待处理"){
+a.status="处理中";a.owner="周晓芸";
+toast("报警 "+a.id+" 已开始处理，处理人 周晓芸","good");
+}else{
+a.status="已关闭";a.owner="周晓芸";
+toast("报警 "+a.id+" 已关闭并归档","good");
+}
+renderAlarm();renderPlanSide();refreshHead();
+});
+
+/* ================= 交接班 ================= */
+function renderShift(){
+$("#shiftCount").textContent="共 "+SHIFTS.length+" 条";
+$("#shiftBody").innerHTML=SHIFTS.map(function(s){
+return "<tr><td class=\"mono\">"+esc(s.no)+"</td>"+
+"<td>"+esc(s.shift)+"</td>"+
+"<td>"+esc(s.from)+"</td>"+
+"<td>"+esc(s.to)+"</td>"+
+"<td class=\"num\">"+s.wip+"</td>"+
+"<td class=\"num\">"+s.alarm+"</td>"+
+"<td class=\"num\">"+esc(s.time)+"</td></tr>";
+}).join("");
+}
+$("#sfReset").addEventListener("click",function(){
+$("#sfShift").value="";$("#sfFrom").value="";$("#sfTo").value="";
+$("#sfWip").value="";$("#sfAlarm").value="";$("#sfNote").value="";
+$("#sfE1").textContent="";$("#sfE2").textContent="";$("#sfE3").textContent="";
+});
+$("#shiftForm").addEventListener("submit",function(e){
+e.preventDefault();
+var shift=$("#sfShift").value,from=$("#sfFrom").value.trim(),to=$("#sfTo").value.trim();
+var wip=$("#sfWip").value,alarm=$("#sfAlarm").value,note=$("#sfNote").value.trim();
+var e1=$("#sfE1"),e2=$("#sfE2"),e3=$("#sfE3");
+e1.textContent="";e2.textContent="";e3.textContent="";
+if(!shift){e1.textContent="请选择本次交接的班次";return;}
+if(from.length<2){e1.textContent="交班人姓名至少 2 个字";return;}
+if(to.length<2){e2.textContent="接班人姓名至少 2 个字";return;}
+if(from===to){e2.textContent="交班人与接班人不能是同一个人";return;}
+if(wip===""||isNaN(wip)||+wip<0||+wip>999){e2.textContent="在制台数需填写 0-999 之间的整数";return;}
+if(alarm!==""&&(isNaN(alarm)||+alarm<0||+alarm>99)){e3.textContent="未闭环报警数需填写 0-99 之间的整数";return;}
+if(note.length>120){e3.textContent="异常说明不能超过 120 字";return;}
+var d=new Date(),p=function(n){return n<10?"0"+n:""+n;};
+var time=p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
+var no="SJ-2408140"+(SHIFTS.length+1);
+SHIFTS.unshift({no:no,shift:shift,from:from,to:to,wip:+wip,alarm:alarm===""?0:+alarm,time:time,note:note});
+renderShift();
+$("#sfReset").click();
+toast("交接单 "+no+" 已提交，"+from+" → "+to,"good");
+refreshHead();
+});
+
+/* ================= 抽屉 / 弹窗 ================= */
+function openDrawer(){
+$("#drawer").classList.add("on");
+$("#mask").classList.add("on");
+}
+function closeDrawer(){
+$("#drawer").classList.remove("on");
+if(!$("#modal").classList.contains("on"))$("#mask").classList.remove("on");
+}
+function openModal(){$("#modal").classList.add("on");$("#mask").classList.add("on");}
+function closeModal(){
+$("#modal").classList.remove("on");
+if(!$("#drawer").classList.contains("on"))$("#mask").classList.remove("on");
+}
+$("#dClose").addEventListener("click",closeDrawer);
+$("#mask").addEventListener("click",function(){closeModal();closeDrawer();});
+document.addEventListener("keydown",function(e){
+if(e.key==="Escape"){closeModal();closeDrawer();}
+});
+
+/* ================= 定时变化 ================= */
+function tickData(){
+AGVS.forEach(function(a){
+if(a.status==="运行中"){
+if(Math.random()<0.5)a.bat=Math.max(6,a.bat-1);
+a.km=(parseFloat(a.km)+0.03).toFixed(1);
+}else if(a.status==="充电中"){
+if(a.bat<100)a.bat=a.bat+1;
+if(a.bat>=100){a.bat=100;a.status="待命";a.task="空载待命";}
+}else if(a.status==="待命"&&Math.random()<0.08){
+a.status="运行中";
+a.task=AGV_TASK_WORDS[Math.floor(Math.random()*AGV_TASK_WORDS.length)];
+}
+});
+VEHICLES.forEach(function(v){
+if(v.status==="在制"&&Math.random()<0.25&&v.prog<99)v.prog=v.prog+1;
+});
+if(state.view==="agv")renderAgv();
+if(state.view==="veh")renderVeh();
+if(state.view==="plan"){updatePlanCounts();}
+}
+
+/* ================= 启动 ================= */
+function boot(){
+fillIslandSelects();
+buildPlan();
+renderWo();
+renderAgv();
+renderVeh();
+renderAlarm();
+renderShift();
+renderPlanSide();
+refreshHead();
+tickClock();
+initRoute();
+setInterval(tickClock,1000);
+setInterval(tickData,3200);
+setTimeout(function(){toast("调度内核已接入 · 观澜整车工厂总装车间","");},600);
+}
+boot();
+})();
+</script>
+</body>
+</html>

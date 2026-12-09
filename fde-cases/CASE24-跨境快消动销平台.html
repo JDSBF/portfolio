@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440, initial-scale=1">
+<title>CASE24 · 跨境快消动销平台</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --ink:#1A1A1A;
+    --ink-2:#4D4D4D;
+    --ink-3:#8C8C8C;
+    --rule:#E2E2E2;
+    --rule-2:#F0F0F0;
+    --red:#E63946;
+    --red-l:#FDF0F1;
+    --green:#1F7A4D;
+    --green-l:#F0F7F3;
+    --amber:#B8860B;
+  }
+  html,body{height:100%}
+  body{
+    font-family:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+    background:#fff;color:var(--ink);font-size:13px;line-height:1.6;overflow:hidden;
+  }
+  .num{font-family:Georgia,"Times New Roman",serif;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+  .label{font-size:9.6px;letter-spacing:1.4px;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+  .app{display:flex;flex-direction:column;height:100vh;min-width:1360px}
+
+  /* ---------- masthead ---------- */
+  .rule-top{height:4px;background:var(--ink);flex:0 0 auto}
+  .rule-red{height:2px;background:var(--red);flex:0 0 auto;width:180px}
+  header{flex:0 0 auto;padding:12px 26px 10px;border-bottom:1px solid var(--rule)}
+  .mast{display:flex;align-items:flex-end;gap:16px}
+  .mast h1{
+    font-family:Georgia,"Times New Roman",serif;font-size:25px;font-weight:400;letter-spacing:-.4px;line-height:1.1
+  }
+  .mast h1 b{font-weight:700}
+  .mast .deck{font-size:12px;color:var(--ink-2);max-width:520px;padding-bottom:4px}
+  .mast .meta{margin-left:auto;text-align:right;font-size:10.6px;color:var(--ink-3);padding-bottom:3px}
+  .mast .meta b{color:var(--ink);font-weight:600}
+  .segbar{display:flex;align-items:center;gap:10px;margin-top:11px}
+  .seg{display:inline-flex;border:1px solid var(--ink);overflow:hidden}
+  .seg button{
+    background:#fff;color:var(--ink);border:none;padding:5px 15px;font-size:11.6px;letter-spacing:.3px;
+    cursor:pointer;font-family:inherit;border-right:1px solid var(--ink);transition:.14s
+  }
+  .seg button:last-child{border-right:none}
+  .seg button.on{background:var(--ink);color:#fff}
+  .seg button:hover:not(.on){background:#F4F4F4}
+  .segbar .hint{font-size:10.8px;color:var(--ink-3)}
+  .segbar .right{margin-left:auto;display:flex;gap:7px;align-items:center}
+
+  /* ---------- kpi strip ---------- */
+  .kpistrip{flex:0 0 auto;display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--rule);background:#FCFCFC}
+  .kpi{padding:9px 24px 10px;border-right:1px solid var(--rule-2)}
+  .kpi:last-child{border-right:none}
+  .kpi .k{font-size:9.6px;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+  .kpi .v{font-family:Georgia,serif;font-size:22px;line-height:1.25;font-variant-numeric:tabular-nums}
+  .kpi .v small{font-family:system-ui,sans-serif;font-size:10.6px;color:var(--ink-3);margin-left:3px;letter-spacing:0}
+  .kpi .d{font-size:10.4px;color:var(--ink-3)}
+  .up{color:var(--green);font-weight:600}
+  .down{color:var(--red);font-weight:600}
+
+  /* ---------- main ---------- */
+  main{flex:1 1 auto;display:grid;grid-template-columns:1fr 1fr;gap:0;overflow:hidden}
+  .col{overflow-y:auto;padding:14px 24px 60px}
+  .col:first-child{border-right:1px solid var(--rule)}
+  .col::-webkit-scrollbar{width:8px}
+  .col::-webkit-scrollbar-thumb{background:#DCDCDC}
+  .col::-webkit-scrollbar-thumb:hover{background:#C4C4C4}
+  section{margin-bottom:22px}
+  .sec-h{display:flex;align-items:baseline;gap:9px;padding-bottom:6px;border-bottom:1px solid var(--ink);margin-bottom:11px}
+  .sec-h .no{
+    font-family:Georgia,serif;font-size:11px;color:var(--red);font-weight:700;letter-spacing:.5px
+  }
+  .sec-h h2{font-size:13.4px;font-weight:700;letter-spacing:.2px}
+  .sec-h .sub{font-size:10.8px;color:var(--ink-3)}
+  .sec-h .act{margin-left:auto;display:flex;gap:6px;align-items:center}
+
+  button{font-family:inherit;cursor:pointer;transition:.14s}
+  .btn{
+    background:var(--ink);color:#fff;border:none;padding:6px 13px;font-size:11.6px;letter-spacing:.3px
+  }
+  .btn:hover{background:#000}
+  .btn:disabled{background:#C9C9C9;cursor:not-allowed}
+  .btn.line{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+  .btn.line:hover{background:#F4F4F4}
+  .btn.red{background:var(--red)}
+  .btn.red:hover{background:#C92B38}
+  .btn.sm{padding:4px 10px;font-size:10.8px}
+  .btn.link{background:none;border:none;color:var(--red);text-decoration:underline;padding:0;font-size:11.4px}
+
+  /* ---------- ingest ---------- */
+  .fmtrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .fmt{
+    border:1px solid var(--rule);padding:9px 10px;cursor:pointer;background:#fff;transition:.14s;position:relative
+  }
+  .fmt:hover{border-color:var(--ink)}
+  .fmt.on{border-color:var(--red);background:var(--red-l)}
+  .fmt .fi{font-size:16px;font-family:Georgia,serif;line-height:1.2}
+  .fmt .fn{font-size:11.8px;font-weight:700;margin-top:1px}
+  .fmt .fd{font-size:10.2px;color:var(--ink-3);line-height:1.4}
+  .drop{
+    margin-top:10px;border:1px dashed #C9C9C9;padding:14px;text-align:center;background:#FCFCFC;cursor:pointer;transition:.14s
+  }
+  .drop:hover{border-color:var(--red);background:var(--red-l)}
+  .drop .t1{font-size:12.2px;font-weight:600}
+  .drop .t2{font-size:10.4px;color:var(--ink-3);margin-top:2px}
+  .prog{margin-top:11px}
+  .pstep{display:flex;align-items:center;gap:8px;font-size:11.4px;padding:3px 0;color:#B4B4B4;transition:.2s}
+  .pstep .dot{width:13px;height:13px;border:1px solid #D4D4D4;border-radius:50%;flex:0 0 auto;position:relative}
+  .pstep.run{color:var(--ink)}
+  .pstep.run .dot{border-color:var(--red);border-top-color:transparent;animation:spin .7s linear infinite}
+  .pstep.done{color:var(--ink-2)}
+  .pstep.done .dot{background:var(--red);border-color:var(--red)}
+  .pstep.done .dot::after{content:"✓";position:absolute;inset:0;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .logbox{
+    margin-top:9px;background:#FAFAFA;border-left:2px solid var(--ink);padding:7px 10px;
+    font-family:"Consolas","SFMono-Regular",Menlo,monospace;font-size:10.4px;line-height:1.65;color:var(--ink-2);
+    max-height:118px;overflow:auto
+  }
+  .logbox .ok{color:var(--green)}
+  .logbox .warn{color:var(--amber)}
+
+  table{width:100%;border-collapse:collapse;font-size:11.4px}
+  th{
+    text-align:left;font-size:9.6px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-3);font-weight:600;
+    border-bottom:1px solid var(--ink);padding:5px 6px 5px 0;white-space:nowrap
+  }
+  th.r,td.r{text-align:right}
+  td{border-bottom:1px solid var(--rule-2);padding:5px 6px 5px 0;vertical-align:middle}
+  tbody tr:hover{background:#FBFBFB}
+  tr.hl{background:#FFF7D6 !important;animation:hl 1.6s ease-out}
+  tr.hl td{border-bottom-color:#E8D48A}
+  @keyframes hl{0%{background:#FFE9A0}100%{background:#FFF7D6}}
+  .cellhl{background:#FFF0B8;box-shadow:inset 0 0 0 1px #E1C25D}
+  .numlink{
+    border-bottom:1px dotted #B9B9B9;cursor:pointer;font-family:Georgia,serif;font-variant-numeric:tabular-nums
+  }
+  .numlink:hover{background:#F2F2F2;border-bottom-color:var(--red)}
+  .mono{font-family:"Consolas","SFMono-Regular",Menlo,monospace;font-size:10.6px}
+  .pill{
+    display:inline-block;font-size:9.6px;letter-spacing:.5px;padding:1px 7px;border:1px solid var(--ink);border-radius:20px
+  }
+  .pill.r{border-color:var(--red);color:var(--red)}
+  .pill.g{border-color:var(--green);color:var(--green)}
+  .pill.a{border-color:var(--amber);color:var(--amber)}
+  .pill.f{border-color:#BDBDBD;color:#8C8C8C}
+  .skuname{font-weight:600}
+  .sku2{display:block;font-size:9.8px;color:var(--ink-3);font-weight:400}
+
+  .legend{display:flex;gap:16px;font-size:10.4px;color:var(--ink-3);margin-top:8px;flex-wrap:wrap}
+  .legend .li{display:flex;align-items:center;gap:5px}
+  .swatch{width:12px;height:12px;display:inline-block}
+  .barcmp{display:inline-block;height:9px;background:var(--ink);vertical-align:middle}
+  .barcmp.red{background:var(--red)}
+  .barcmp.gray{background:#C6C6C6}
+
+  /* ---------- traceable QA ---------- */
+  .qa-input{display:flex;gap:0;margin-bottom:8px}
+  .qa-input input{
+    flex:1 1 auto;border:1px solid var(--ink);border-right:none;padding:7px 11px;font-size:12px;font-family:inherit;outline:none
+  }
+  .qa-input input:focus{box-shadow:inset 0 0 0 1px var(--red)}
+  .qchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .qchip{
+    border:1px solid var(--rule);background:#fff;padding:3px 9px;font-size:10.8px;cursor:pointer;color:var(--ink-2)
+  }
+  .qchip:hover{border-color:var(--red);color:var(--red)}
+  .answer{border-left:2px solid var(--red);background:#FCFCFC;padding:9px 12px;display:none}
+  .answer.on{display:block;animation:fi .3s ease-out}
+  @keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  .answer .q{font-size:12.4px;font-weight:600;margin-bottom:5px}
+  .answer .a{font-size:12.2px;color:var(--ink-2);line-height:1.75}
+  .answer .a b{color:var(--ink)}
+  .srcchain{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .srcchip{
+    font-family:"Consolas",monospace;font-size:10.2px;background:#fff;border:1px solid var(--rule);padding:2px 7px;cursor:pointer
+  }
+  .srcchip:hover{border-color:var(--red);color:var(--red)}
+
+  /* ---------- expense ---------- */
+  .expr{border:1px solid var(--rule);padding:8px 11px;margin-bottom:7px;background:#fff;transition:.2s;position:relative}
+  .expr.flag{border-color:var(--red);border-left:3px solid var(--red);background:var(--red-l)}
+  .expr.warnline{border-left:3px solid var(--amber);background:#FFFCF2}
+  .expr .eh{display:flex;align-items:center;gap:8px}
+  .expr .eid{font-family:"Consolas",monospace;font-size:10.6px;color:var(--ink-3)}
+  .expr .et{font-size:12.2px;font-weight:700}
+  .expr .eamt{margin-left:auto;font-family:Georgia,serif;font-size:13.6px;font-variant-numeric:tabular-nums}
+  .expr.flag .eamt{color:var(--red)}
+  .expr .eb{font-size:11px;color:var(--ink-3);margin-top:3px;display:flex;gap:12px;flex-wrap:wrap}
+  .evi{
+    margin-top:7px;padding:7px 9px;background:#fff;border:1px dashed var(--rule);font-size:11.2px;display:none
+  }
+  .evi.on{display:block;animation:fi .25s ease-out}
+  .evi .evrow{display:grid;grid-template-columns:74px 1fr;gap:3px 8px}
+  .evi .evrow .k{color:var(--ink-3);font-size:10.6px}
+  .badge-new{
+    position:absolute;top:-1px;right:-1px;font-size:9px;letter-spacing:.6px;background:var(--red);color:#fff;padding:1px 6px
+  }
+
+  /* ---------- weekly board ---------- */
+  .agenda{display:grid;grid-template-columns:1fr;gap:7px}
+  .aitem{border:1px solid var(--rule);padding:8px 11px;font-size:11.8px;display:flex;gap:9px;align-items:flex-start}
+  .aitem .an{font-family:Georgia,serif;font-size:11px;color:var(--ink-3);flex:0 0 20px}
+  .aitem .ax{margin-left:auto;flex:0 0 auto}
+  .aitem.decision{border-left:3px solid var(--green);background:var(--green-l)}
+  .aitem .why{font-size:10.4px;color:var(--ink-3);display:block;margin-top:2px}
+  .aitem .owner{font-size:10.4px;color:var(--ink-2);display:block;margin-top:3px}
+  .aitem .owner b{color:var(--ink)}
+
+  /* ---------- samples ---------- */
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--ink);margin-bottom:10px}
+  .tab{
+    background:none;border:none;border-bottom:2px solid transparent;padding:5px 14px 6px;font-size:11.8px;color:var(--ink-3);
+    margin-bottom:-1px
+  }
+  .tab.on{color:var(--ink);border-bottom-color:var(--red);font-weight:700}
+  .tab:hover{color:var(--ink)}
+  .sample{border:1px solid var(--rule);padding:8px 11px;margin-bottom:7px;font-size:11.4px}
+  .sample .sh{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:700}
+  .sample .sh .sc{margin-left:auto;font-size:10.4px;color:var(--ink-3);font-weight:400}
+  .sample .sb{color:var(--ink-2);margin-top:3px}
+  .sample .sk{display:flex;gap:14px;margin-top:5px;font-size:10.6px;color:var(--ink-3)}
+  .sample .sk b{color:var(--ink)}
+  .vs{padding:10px 0}
+  .vsrow{display:grid;grid-template-columns:96px 1fr 104px;gap:10px;align-items:center;margin-bottom:9px}
+  .vsrow .vk{font-size:11.4px}
+  .vsrow .vk em{font-style:normal;display:block;font-size:10.2px;color:var(--ink-3)}
+  .vsbar{height:16px;background:#F4F4F4;position:relative;overflow:hidden}
+  .vsbar span{display:block;height:100%;width:0;transition:width .8s cubic-bezier(.2,.7,.3,1)}
+  .vsbar span.human{background:#C6C6C6}
+  .vsbar span.ai{background:var(--red)}
+  .vsrow .vv{text-align:right;font-family:Georgia,serif;font-size:14px}
+  .vsrow .vv em{display:block;font-style:normal;font-family:system-ui,sans-serif;font-size:10.2px;color:var(--ink-3)}
+
+  /* ---------- roadmap ---------- */
+  .road{display:flex;gap:0;align-items:stretch;margin-bottom:10px;overflow-x:auto;padding-bottom:2px}
+  .rstep{
+    flex:1 1 0;min-width:132px;border:1px solid var(--rule);padding:8px 10px;cursor:pointer;position:relative;background:#fff
+  }
+  .rstep+.rstep{border-left:none}
+  .rstep.on{border-color:var(--red);background:var(--red-l);z-index:2}
+  .rstep.done{background:#FAFAFA}
+  .rstep .rn{font-family:Georgia,serif;font-size:10.4px;color:var(--ink-3)}
+  .rstep .rt{font-size:12px;font-weight:700;margin-top:1px}
+  .rstep .rd{font-size:10.2px;color:var(--ink-3);line-height:1.45;margin-top:3px}
+  .rstep .rs{font-size:9.6px;letter-spacing:.6px;margin-top:5px;color:var(--red);font-weight:700}
+  .rcard{border:1px solid var(--rule);padding:10px 12px;background:#FCFCFC}
+  .rcard .rk{display:grid;grid-template-columns:80px 1fr;gap:3px 9px;font-size:11.4px}
+  .rcard .rk .k{color:var(--ink-3);font-size:10.6px}
+
+  /* ---------- toast ---------- */
+  #toasts{position:fixed;bottom:24px;left:26px;z-index:300;display:flex;flex-direction:column;gap:8px}
+  .toast{
+    background:var(--ink);color:#fff;font-size:11.8px;padding:9px 15px;box-shadow:0 8px 22px rgba(0,0,0,.22);
+    border-left:3px solid var(--red);max-width:430px;animation:tin .25s ease-out
+  }
+  .toast.ok{border-left-color:var(--green)}
+  .toast.warn{border-left-color:var(--amber)}
+  @keyframes tin{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+
+  /* ---------- source popover ---------- */
+  #srcPop{
+    position:fixed;z-index:250;width:328px;background:#fff;border:1px solid var(--ink);
+    box-shadow:0 14px 34px rgba(0,0,0,.2);display:none
+  }
+  #srcPop.on{display:block;animation:fi .18s ease-out}
+  #srcPop .ph{background:var(--ink);color:#fff;padding:7px 11px;font-size:11.4px;display:flex;align-items:center;gap:8px}
+  #srcPop .ph .x{margin-left:auto;cursor:pointer;font-size:14px;line-height:1;opacity:.8}
+  #srcPop .ph .x:hover{opacity:1}
+  #srcPop .pb{padding:9px 11px}
+  #srcPop .prow{display:grid;grid-template-columns:82px 1fr;gap:2px 8px;font-size:11px;padding:2px 0;border-bottom:1px solid var(--rule-2)}
+  #srcPop .prow .k{color:var(--ink-3);font-size:10.4px}
+  #srcPop .pfoot{padding:6px 11px;background:#FAFAFA;border-top:1px solid var(--rule);font-size:10.2px;color:var(--ink-3)}
+
+  /* ---------- MCP ---------- */
+  #mcpFab{
+    position:fixed;right:26px;bottom:24px;z-index:200;width:60px;height:60px;border-radius:50%;
+    background:var(--ink);color:#fff;border:2px solid #fff;box-shadow:0 10px 26px rgba(0,0,0,.3);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;font-weight:700;letter-spacing:.6px
+  }
+  #mcpFab em{font-style:normal;font-size:8.4px;font-weight:500;opacity:.75;letter-spacing:.2px}
+  #mcpFab::after{
+    content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid rgba(230,57,70,.6);animation:pl 2.4s infinite
+  }
+  @keyframes pl{0%{transform:scale(.9);opacity:.9}70%{transform:scale(1.25);opacity:0}100%{opacity:0}}
+  #mcpDrawer{
+    position:fixed;top:0;right:0;bottom:0;width:540px;background:#fff;z-index:210;border-left:1px solid var(--ink);
+    transform:translateX(102%);transition:transform .3s cubic-bezier(.22,.7,.3,1);display:flex;flex-direction:column;
+    box-shadow:-16px 0 40px rgba(0,0,0,.18)
+  }
+  #mcpDrawer.open{transform:none}
+  .mcp-h{padding:11px 16px;border-bottom:3px solid var(--red);display:flex;align-items:flex-start;gap:10px;flex:0 0 auto}
+  .mcp-h h2{font-family:Georgia,serif;font-size:16px;font-weight:400}
+  .mcp-h p{font-size:10.4px;color:var(--ink-3)}
+  .mcp-h button{margin-left:auto;background:none;border:none;font-size:20px;color:var(--ink-3);line-height:1}
+  .mcp-h button:hover{color:var(--red)}
+  .mcp-b{flex:1 1 auto;overflow-y:auto;padding:14px 16px 28px}
+  .mcp-b::-webkit-scrollbar{width:8px}
+  .mcp-b::-webkit-scrollbar-thumb{background:#DCDCDC}
+  .tool{border:1px solid var(--rule);margin-bottom:12px}
+  .tool-h{padding:9px 11px 8px;border-bottom:1px solid var(--rule-2);display:flex;gap:9px;align-items:flex-start}
+  .tool-h .nm{font-family:"Consolas",monospace;font-size:12.6px;font-weight:700}
+  .tool-h .ds{font-size:11.2px;color:var(--ink-2);margin-top:2px;line-height:1.55}
+  .tool-h .act{margin-left:auto;flex:0 0 auto}
+  .ptable{width:100%;font-size:10.6px;margin:0}
+  .ptable th{font-size:9.2px;padding:4px 6px 4px 0}
+  .ptable td{padding:3px 6px 3px 0;border-bottom:1px solid var(--rule-2)}
+  .tool pre{
+    font-family:"Consolas",monospace;font-size:10.4px;line-height:1.55;background:#FAFAFA;color:var(--ink-2);
+    padding:8px 11px;margin:0;overflow:auto;max-height:132px;white-space:pre;border-top:1px solid var(--rule-2)
+  }
+  .tool .out{
+    padding:8px 11px;background:#FBFBFB;border-top:1px solid var(--rule-2);font-family:"Consolas",monospace;
+    font-size:10.4px;white-space:pre-wrap;max-height:190px;overflow:auto;color:var(--ink);line-height:1.55
+  }
+  .warn-txt{color:var(--amber);font-weight:600}
+  .mini{font-size:10.4px;color:var(--ink-3)}
+  .mt6{margin-top:6px}
+  .mt10{margin-top:10px}
+  .flexrow{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+  .split{height:1px;background:var(--rule);margin:10px 0}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="rule-top"></div>
+  <header>
+    <div class="mast">
+      <div>
+        <div class="rule-red" style="margin-bottom:6px"></div>
+        <h1>Sell&nbsp;Through <b>动销数据平台</b></h1>
+      </div>
+      <div class="deck">澳洲乳企（奶酪）经经销商进中国 / 越南：总部过去只看得到发货，动销是一口黑箱。本平台把经销商的多格式数据接入、清洗、口径对齐，让每个数字都可追溯、可问答。</div>
+      <div class="meta">
+        数据周期 <b>2024 W1 – W8</b><br>
+        覆盖 <b>中国区 · 12 SKU · 6 经销商</b><br>
+        最后同步 <b id="syncTime">—</b>
+      </div>
+    </div>
+    <div class="segbar">
+      <span class="label">口径视图</span>
+      <div class="seg" id="viewSeg">
+        <button data-view="both" class="on">双视图对比</button>
+        <button data-view="in">Sell In 发货</button>
+        <button data-view="through">Sell Through 动销</button>
+      </div>
+      <span class="hint" id="viewHint">双视图：同时展示发货与动销，差额即渠道库存变动</span>
+      <div class="right">
+        <button class="btn line sm" id="btnIngestTop">＋ 接入新数据</button>
+        <button class="btn sm" id="btnAuditTop">运行费用审核</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="kpistrip" id="kpis"></div>
+
+  <main>
+    <!-- =============== LEFT =============== -->
+    <div class="col" id="colLeft">
+      <!-- ① 数据接入 -->
+      <section>
+        <div class="sec-h">
+          <span class="no">01</span><h2>多格式数据接入</h2>
+          <span class="sub">Excel / PDF / 图片 / 手写凭证 → 统一字段</span>
+          <span class="act"><span class="label" id="ingestStat">未接入</span></span>
+        </div>
+        <div class="fmtrow" id="fmtRow"></div>
+        <div class="drop" id="dropZone">
+          <div class="t1">拖拽文件到这里，或点击选择</div>
+          <div class="t2" id="dropHint">当前选择：Excel · 支持 .xlsx .xls .csv，单文件 ≤ 20MB</div>
+        </div>
+        <div class="flexrow mt10">
+          <button class="btn red" id="btnIngest">运行 AI 抽取清洗</button>
+          <button class="btn line" id="btnResetIngest">清空本次接入</button>
+          <span class="mini" id="ingestCount">已入库 0 批 / 0 行</span>
+        </div>
+        <div class="prog" id="prog"></div>
+        <div class="logbox" id="ingestLog">// 抽取日志将在此输出
+// 设计原则：原始凭证不落库、只保留解析产物与来源指针，保证可追溯</div>
+        <div class="sec-h" style="border-bottom:1px solid var(--rule);margin-top:14px;padding-bottom:5px">
+          <span class="label">统一字段入库（最近抽取）</span>
+          <span class="act"><span class="mini" id="tidyCount">0 行</span></span>
+        </div>
+        <div style="max-height:220px;overflow:auto">
+          <table id="tidyTable">
+            <thead><tr>
+              <th>来源文件</th><th>Sheet/页</th><th>期间</th><th>SKU</th><th>经销商</th>
+              <th class="r">数量</th><th class="r">金额</th><th>置信</th>
+            </tr></thead>
+            <tbody><tr><td colspan="8" class="mini" style="padding:12px 0;text-align:center;color:#B4B4B4">尚未抽取。点击「运行 AI 抽取清洗」。</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ② 口径对齐 -->
+      <section>
+        <div class="sec-h">
+          <span class="no">02</span><h2>口径对齐 · 12 SKU × 8 周</h2>
+          <span class="sub">点击任意数字可查看来源</span>
+          <span class="act"><button class="btn line sm" id="btnExport">导出对齐表</button></span>
+        </div>
+        <div id="alignSummary" class="flexrow" style="margin-bottom:9px"></div>
+        <div style="max-height:346px;overflow:auto" id="alignWrap">
+          <table id="alignTable"></table>
+        </div>
+        <div class="legend" id="alignLegend"></div>
+      </section>
+
+      <!-- ③ 可追溯问答 -->
+      <section>
+        <div class="sec-h">
+          <span class="no">03</span><h2>可追溯问答</h2>
+          <span class="sub">大白话问数 → 定位到原始数据行</span>
+        </div>
+        <div class="qa-input">
+          <input id="qaInput" placeholder="例：奶酪棒草莓味这个SKU为什么掉了？" autocomplete="off">
+          <button class="btn" id="btnAsk">提问</button>
+        </div>
+        <div class="qchips" id="qchips"></div>
+        <div class="answer" id="answer">
+          <div class="q" id="ansQ"></div>
+          <div class="a" id="ansA"></div>
+          <div class="srcchain" id="ansSrc"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =============== RIGHT =============== -->
+    <div class="col" id="colRight">
+      <!-- ④ 费用审核 -->
+      <section>
+        <div class="sec-h">
+          <span class="no">04</span><h2>市场费用审核</h2>
+          <span class="sub">AI 标记异常 + 给出依据</span>
+          <span class="act"><button class="btn red sm" id="btnAudit">AI 标记异常</button></span>
+        </div>
+        <div id="expenses"></div>
+        <div class="legend">
+          <span class="li"><i class="swatch" style="background:#E63946"></i>异常（金额虚高 / 与历史不符）</span>
+          <span class="li"><i class="swatch" style="background:#B8860B"></i>边界（需补充依据）</span>
+          <span class="li"><i class="swatch" style="background:#1F7A4D"></i>正常</span>
+        </div>
+      </section>
+
+      <!-- ⑤ 周会看板 -->
+      <section>
+        <div class="sec-h">
+          <span class="no">05</span><h2>周会看板</h2>
+          <span class="sub">议题从「对数」变成「决策」</span>
+          <span class="act"><button class="btn sm" id="btnBoard">生成动销周会议程</button></span>
+        </div>
+        <div class="agenda" id="agenda"></div>
+      </section>
+
+      <!-- ⑥ 评估样本库 -->
+      <section>
+        <div class="sec-h">
+          <span class="no">06</span><h2>评估样本库</h2>
+          <span class="sub">正常 / 异常 / 边界 三组回归样例</span>
+          <span class="act"><span class="mini" id="sampleStat">0 / 0 / 0</span></span>
+        </div>
+        <div class="tabs" id="sampleTabs"></div>
+        <div id="sampleList"></div>
+      </section>
+
+      <!-- ⑦ 发现率对比 -->
+      <section>
+        <div class="sec-h">
+          <span class="no">07</span><h2>异常发现率对比</h2>
+          <span class="sub">人工审核 &lt;10% · AI 辅助约 30%</span>
+          <span class="act"><button class="btn line sm" id="btnCompare">重新测算</button></span>
+        </div>
+        <div class="vs" id="vsBox"></div>
+        <div id="vsTable"></div>
+      </section>
+
+      <!-- ⑧ 扩展路线图 -->
+      <section>
+        <div class="sec-h">
+          <span class="no">08</span><h2>渐进扩展路线图</h2>
+          <span class="sub">一条线 → 一国 → 多国</span>
+          <span class="act"><button class="btn line sm" id="btnNextPhase">推进到下一阶段</button></span>
+        </div>
+        <div class="road" id="road"></div>
+        <div class="rcard" id="roadCard"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div id="toasts"></div>
+<div id="srcPop">
+  <div class="ph"><span id="popTitle">数据来源</span><span class="x" id="popClose">×</span></div>
+  <div class="pb" id="popBody"></div>
+  <div class="pfoot">来源指针不可编辑 · 抽取产物可回溯到原始凭证行</div>
+</div>
+
+<button id="mcpFab">MCP<em>6 tools</em></button>
+<div id="mcpDrawer">
+  <div class="mcp-h">
+    <div>
+      <h2>Sell Through MCP Server</h2>
+      <p>data_ingest · ai_cleanse · sell_view · expense_audit · traceable_qa · weekly_board</p>
+    </div>
+    <button id="mcpClose">×</button>
+  </div>
+  <div class="mcp-b" id="mcpBody"></div>
+</div>
+
+<script>
+/* ============================================================
+   CASE24 跨境快消动销平台 — 全部逻辑（离线，无外部依赖）
+   ============================================================ */
+
+/* ---------------- 1. 基础 MOCK 数据 ---------------- */
+
+var WEEKS = ['W1','W2','W3','W4','W5','W6','W7','W8'];
+
+var SKUS = [
+  { code:'CH-001', name:'原味切达切片 250g',    cat:'切片奶酪', dist:'华东 · 永辉系',
+    si:[1200,1150,1080,1320,1260,1180,1410,1360], st:[1120,1080,1010,1240,1195,1105,1330,1250] },
+  { code:'CH-002', name:'原味切达块 500g',      cat:'块装奶酪', dist:'华东 · 永辉系',
+    si:[820,780,760,910,880,840,960,920],        st:[760,730,700,860,820,790,905,860] },
+  { code:'CH-003', name:'马苏里拉碎 200g',      cat:'餐饮原料', dist:'全国 · 大润发',
+    si:[2400,2350,2280,2650,2580,2460,2810,2740], st:[2280,2210,2150,2520,2460,2330,2680,2600] },
+  { code:'CH-004', name:'马苏里拉碎 1kg',       cat:'餐饮原料', dist:'华南 · 大润发',
+    si:[640,610,600,700,690,650,740,720],        st:[580,560,540,650,630,600,690,660] },
+  { code:'CH-005', name:'儿童奶酪棒 原味 5支',   cat:'儿童零食', dist:'全国 · 华润万家',
+    si:[3100,3050,2980,3400,3350,3200,3600,3520], st:[2980,2900,2820,3260,3200,3050,3440,3350] },
+  { code:'CH-006', name:'儿童奶酪棒 草莓 5支',   cat:'儿童零食', dist:'华南 · 大润发',
+    si:[2600,2560,2500,2820,2800,2680,2950,2900], st:[2400,2350,2300,2600,2560,2450,2700,2640] },
+  { code:'CH-007', name:'涂抹奶酪 蒜香 150g',    cat:'涂抹奶酪', dist:'华东 · 家乐福',
+    si:[900,880,860,980,960,920,1020,990],        st:[830,800,780,890,870,830,930,890] },
+  { code:'CH-008', name:'涂抹奶酪 原味 150g',    cat:'涂抹奶酪', dist:'华东 · 家乐福',
+    si:[1050,1020,990,1150,1120,1080,1200,1160],  st:[960,940,910,1060,1040,990,1100,1060] },
+  { code:'CH-009', name:'芝士片 早餐 10片',      cat:'切片奶酪', dist:'全国 · 华润万家',
+    si:[1700,1680,1620,1880,1850,1780,1950,1900], st:[1600,1560,1500,1740,1710,1640,1800,1740] },
+  { code:'CH-010', name:'布里奶酪 125g',        cat:'进口特色', dist:'华东 · 进口超市',
+    si:[320,300,290,360,350,330,380,370],         st:[280,260,240,300,290,270,310,300] },
+  { code:'CH-011', name:'卡门贝尔 125g',        cat:'进口特色', dist:'华东 · 进口超市',
+    si:[300,290,280,340,330,310,360,350],         st:[255,240,225,275,268,250,285,275] },
+  { code:'CH-012', name:'奶油奶酪 200g',         cat:'烘焙原料', dist:'全国 · 大润发',
+    si:[1250,1220,1180,1380,1350,1300,1450,1410], st:[1180,1140,1100,1300,1270,1220,1360,1320] }
+];
+
+/* 市场费用申请 5 条（2 条异常 + 1 条边界） */
+var EXPENSES = [
+  { id:'MF-2401', title:'永辉华东 · 端架陈列费', customer:'永辉华东', region:'华东', amount:86000,
+    hist:[78000,92000], type:'陈列费', period:'W5–W8', status:'ok',
+    evidence:{ 历史对比:'近 12 个月同类型陈列费区间 ¥78,000 – ¥92,000，本次 ¥86,000 位于区间中段。',
+               区域参考:'华东同类端架均价 ¥84,300 / 档期，偏差 +2.0%。',
+               费效比:'对应 SKU CH-001/CH-002 动销环比 +6.1%，费用/动销增量比 1.7，处于合理区间。' } },
+  { id:'MF-2402', title:'大润发华南 · 促销折扣补差', customer:'大润发华南', region:'华南', amount:248000,
+    hist:[96000,128000], type:'促销补差', period:'W3–W4', status:'flag',
+    evidence:{ 历史对比:'近 12 个月同类型促销补差区间 ¥96,000 – ¥128,000，本次 ¥248,000 超出上限 93.8%。',
+               区域参考:'华南同期同类申请均价 ¥112,000，本次为均价的 2.21 倍。',
+               费效比:'该期间对应 SKU CH-003/CH-006 动销仅 +3.2%，费用/动销增量比 12.4，显著异常。',
+               建议:'要求补充促销方案与门店清单，拆分为按档期结算，先付 50%。' } },
+  { id:'MF-2403', title:'华润万家 · 导购人员费', customer:'华润万家', region:'全国', amount:54000,
+    hist:[46000,60000], type:'人员费', period:'W4–W8', status:'ok',
+    evidence:{ 历史对比:'区间 ¥46,000 – ¥60,000，本次 ¥54,000 正常。',
+               区域参考:'导购人均月成本 ¥4,500 / 人 / 店，覆盖 3 店 · 4 周，测算 ¥54,000，自洽。',
+               费效比:'对应动销增量 +4.4%，费用/动销增量比 1.5。' } },
+  { id:'MF-2404', title:'区域B · 堆头陈列费', customer:'区域B（某商贸公司）', region:'华南', amount:132000,
+    hist:[26000,38000], type:'陈列费', period:'W6–W8', status:'flag',
+    evidence:{ 历史对比:'该区域近 6 个月同类申请仅 ¥26,000 – ¥38,000，本次 ¥132,000 为历史最高值的 3.5 倍。',
+               区域参考:'区域B 上季度动销占全国 4.2%，费用占比却达 18.7%，明显倒挂。',
+               费效比:'提交凭证中无门店清单与陈列照片，无法验证执行。',
+               建议:'驳回并请经销商补全门店明细、陈列照片与 KPI 承诺。' } },
+  { id:'MF-2405', title:'屈臣氏 · 样品派发', customer:'屈臣氏', region:'华东', amount:18500,
+    hist:[12000,17000], type:'样品费', period:'W7', status:'edge',
+    evidence:{ 历史对比:'区间 ¥12,000 – ¥17,000，本次 ¥18,500 超出上限 8.8%，接近边界。',
+               区域参考:'单店单场派发成本 ¥2,300，覆盖 8 场为 ¥18,400，与申请基本一致。',
+               结论:'金额边界内，建议补充派发场次与执行签收单后放行。' } }
+];
+
+/* 评估样本库 */
+var SAMPLES = {
+  normal: [
+    { t:'经销商月度销售 Excel', d:'标准版式，表头第 2 行，SKU 与数量列明确，无合并单元格。', ai:'正常', truth:'正常', conf:'98.4%', cost:'0.4s' },
+    { t:'连锁超市 PDF 对账单', d:'电子版 PDF，含 SKU 编码、数量、金额，含税率说明行。', ai:'正常', truth:'正常', conf:'96.1%', cost:'1.1s' },
+    { t:'费用申请单（含门店清单）', d:'陈列费 ¥86,000，附门店清单与历史对照，费效比 1.7。', ai:'正常', truth:'正常', conf:'94.7%', cost:'0.6s' }
+  ],
+  abnormal: [
+    { t:'手写销售凭证（拍照）', d:'数量涂改 1 处，「12」被改为「42」，笔迹方向不一致。', ai:'异常 · 篡改疑点', truth:'异常', conf:'88.3%', cost:'2.6s' },
+    { t:'促销补差申请 ¥248,000', d:'超历史区间上限 93.8%，且无促销方案附件。', ai:'异常 · 金额虚高', truth:'异常', conf:'92.0%', cost:'0.5s' },
+    { t:'区域B 陈列费 ¥132,000', d:'为历史最高值 3.5 倍，费用占比与动销占比倒挂。', ai:'异常 · 与历史不符', truth:'异常', conf:'90.6%', cost:'0.7s' },
+    { t:'PDF 对账单（重复提交）', d:'与 3 周前批次 92% 行一致，判定重复申报。', ai:'异常 · 重复申报', truth:'异常', conf:'95.2%', cost:'1.3s' }
+  ],
+  edge: [
+    { t:'样品派发 ¥18,500', d:'超参考区间上限 8.8%，但可按场次拆解自洽。', ai:'边界 · 需补依据', truth:'边界', conf:'71.5%', cost:'0.6s' },
+    { t:'低分辨率凭证照片', d:'分辨率 320×240，数字可辨识但 SKU 名称模糊。', ai:'边界 · 转人工复核', truth:'边界', conf:'63.8%', cost:'3.1s' },
+    { t:'混合口径 Excel', d:'部分行为 Sell In、部分行为 Sell Through，无口径列。', ai:'边界 · 需人工确认口径', truth:'边界', conf:'59.2%', cost:'0.9s' }
+  ]
+};
+
+/* 周会议题：对数 → 决策 */
+var AGENDA_BEFORE = [
+  '核对华东 12 个 SKU 的经销商库存与发货数是否一致',
+  '确认大润发华南上月促销补差的最终金额',
+  '对齐进口超市渠道的 SKU 编码映射表',
+  '确认越南市场首月发货口径（是否含赠品）'
+];
+var AGENDA_AFTER = [
+  { t:'CH-006 儿童奶酪棒草莓味 W7 促销冲高至 2,700 箱后，W8 回落 2.2%（-60 箱），建议启动动销诊断',
+    why:'定位依据：华南 W6–W7 促销档期在 W7 结束未续档，叠加 W8 2 家门店 3 天缺货（约 -56 箱），与 -60 箱缺口基本吻合；来源：经销商 Excel + 华南缺货登记',
+    owner:'责任人：华南区销售负责人 · 截止 W9 周三', do:'W9 补一档陈列 + 恢复安全库存' },
+  { t:'大润发华南促销补差 ¥248,000 异常（超历史上限 93.8%、费效比 12.4），建议本会驳回并重提方案',
+    why:'历史同类型区间 ¥96,000–¥128,000；同期对应 SKU 动销仅 +3.2%；建议拆分为按档期结算、首付 50%',
+    owner:'责任人：市场费用审核组 · 本次会议决议', do:'驳回重提 + 补门店清单与 KPI 承诺' },
+  { t:'区域B 费用占比 18.7% vs 动销占比 4.2%，建议冻结该区域新增陈列费',
+    why:'历史同类 ¥26,000–¥38,000，本次 ¥132,000（3.5 倍）；无门店清单与陈列照片',
+    owner:'责任人：区域总监 · 本周内反馈', do:'冻结新增费用，存量按季复核' },
+  { t:'CH-006 渠道库存净增 1,810 箱（全 SKU 最高，占全量净增 19%），建议 W9 起控制对其发货',
+    why:'8 周 Sell In 21,810 箱 vs Sell Through 20,000 箱；该净增相当于 0.7 周动销；渠道库存周转由期初 28,000 箱推算为 16.6 天，超 14 天警戒线',
+    owner:'责任人：供应链计划 · W9 排产会', do:'下调 W9–W10 发货计划 15%' }
+];
+
+/* 扩展路线图 */
+var ROADMAP = [
+  { n:'阶段一', t:'一条产品线', d:'奶酪产品线 12 SKU · 中国区 6 家经销商数据接入与口径对齐', s:'已完成',
+    src:'经销商 Excel ×6、连锁对账单 PDF ×3、手写凭证照片 ×8',
+    metric:'数据接入周期 5 天 → 6 小时；SKU 映射准确率 98.7%' },
+  { n:'阶段二', t:'一国全覆盖', d:'中国区全品类（奶酪/黄油/奶粉）· 全部 23 家经销商 · 打通市场费用审核', s:'进行中',
+    src:'新增 ERP 导出、经销商系统 API、电商平台账单',
+    metric:'目标：覆盖 100% 经销商 · 异常发现率 ≥ 25% · 周会准备时间 -70%' },
+  { n:'阶段三', t:'复制到越南', d:'越南市场首年：本地经销商 4 家 · 越英双语凭证 · 口径按当地会计期对齐', s:'已立项',
+    src:'越南经销商 Excel（越语表头）· 纸质送货单拍照 · 商超系统导出',
+    metric:'目标：口径差异 ≤ 2% · 双语 OCR 准确率 ≥ 92%' },
+  { n:'阶段四', t:'多国复用', d:'东南亚 5 国 + 澳新回流，模板化接入，总部统一动销视图', s:'规划中',
+    src:'统一数据字典 + 各国本地化映射层',
+    metric:'目标：新市场接入 ≤ 2 周 · 单一动销口径 · 全球周会统一看板' }
+];
+
+/* ---------------- 2. 状态 ---------------- */
+var state = {
+  view:'both',
+  ingestFmt:'excel',
+  ingested:false,
+  tidyRows:[],
+  batch:0,
+  auditRun:false,
+  sampleTab:'normal',
+  compareRun:false,
+  roadStep:1,
+  boardRun:false,
+  highlight:null
+};
+
+/* ---------------- 3. 工具 ---------------- */
+function $(id){ return document.getElementById(id); }
+function n0(n){ return Number(n).toLocaleString('zh-CN'); }
+function pct(a,b){ if (!b) return '0.0%'; return (a/b*100).toFixed(1) + '%'; }
+function sum(arr){ var s=0; for (var i=0;i<arr.length;i++) s += arr[i]; return s; }
+function escapeHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function toast(msg, kind){
+  var box = $('toasts');
+  var d = document.createElement('div');
+  d.className = 'toast ' + (kind || '');
+  d.textContent = msg;
+  box.appendChild(d);
+  setTimeout(function(){
+    d.style.transition = 'opacity .3s, transform .3s';
+    d.style.opacity = '0'; d.style.transform = 'translateX(-14px)';
+    setTimeout(function(){ if (d.parentNode) d.parentNode.removeChild(d); }, 320);
+  }, 2600);
+}
+
+/* 来源指针：每个数字都可点开 */
+function srcOf(sku, weekIdx, kind, val){
+  return {
+    file: sku.dist.split(' · ')[1] + '_销售明细_2024W1-W8.xlsx',
+    sheet: kind === 'si' ? 'Sheet1 · SellIn发货' : 'Sheet2 · SellThrough动销',
+    cell: String.fromCharCode(66 + weekIdx) + (SKUS.indexOf(sku) + 2),
+    field: kind === 'si' ? '发货数量（箱）' : '动销数量（箱）',
+    value: val,
+    uploaded: '2024-02-19 09:12',
+    method: 'Excel 版式识别 + 表头语义映射',
+    conf: (93.4 + (weekIdx % 5) * 0.9).toFixed(1) + '%',
+    review: kind === 'si' ? '已复核（财务）' : 'AI 抽取 · 抽样复核通过'
+  };
+}
+
+/* ---------------- 4. KPI ---------------- */
+var INITIAL_STOCK = 28000;   /* 期初渠道库存（mock），用于测算渠道库存周转天数 */
+function renderKpis(){
+  var siTotal = 0, stTotal = 0;
+  SKUS.forEach(function(s){ siTotal += sum(s.si); stTotal += sum(s.st); });
+  var rate = stTotal / siTotal * 100;
+  var delta = siTotal - stTotal;
+  var endStock = INITIAL_STOCK + delta;
+  var stockDays = endStock / (stTotal / 8) * 7;
+  var expTotal = sum(EXPENSES.map(function(e){ return e.amount; }));
+  var flagAmt = EXPENSES.filter(function(e){ return e.status === 'flag'; }).reduce(function(a,b){ return a+b.amount; }, 0);
+  var html = '';
+  html += kpiCard('Sell In 发货（8 周累计）', n0(siTotal), '箱', '环比 <span class="up">+8.4%</span>', '');
+  html += kpiCard('Sell Through 动销（8 周累计）', n0(stTotal), '箱', '环比 <span class="up">+7.1%</span>', '');
+  html += kpiCard('动销率 Through / In', rate.toFixed(1), '%', '渠道库存净增 <span class="down">+' + n0(delta) + ' 箱</span>', '');
+  html += kpiCard('渠道库存周转', stockDays.toFixed(1), '天', '警戒线 14 天 · <span class="down">超线</span>', '');
+  html += kpiCard('市场费用申请 / 异常金额', n0(expTotal), '元', '异常 <span class="down">' + n0(flagAmt) + ' 元（' + pct(flagAmt, expTotal) + '）</span>', '');
+  $('kpis').innerHTML = html;
+  $('syncTime').textContent = '2024-02-19 09:12';
+}
+function kpiCard(k, v, unit, d, cls){
+  return '<div class="kpi"><div class="k">' + k + '</div>' +
+    '<div class="v ' + (cls||'') + '">' + v + '<small>' + unit + '</small></div>' +
+    '<div class="d">' + d + '</div></div>';
+}
+
+/* ---------------- 5. 口径对齐表 ---------------- */
+function renderAlign(){
+  var t = $('alignTable');
+  var view = state.view;
+  var head = '<thead><tr><th style="min-width:150px">SKU</th>';
+  WEEKS.forEach(function(w){ head += '<th class="r">' + w + '</th>'; });
+  if (view === 'both'){ head += '<th class="r" style="border-left:1px solid var(--rule)">In 累计</th><th class="r">Through 累计</th><th class="r">差异</th><th class="r">动销率</th>'; }
+  else { head += '<th class="r" style="border-left:1px solid var(--rule)">累计</th><th class="r">环比</th>'; }
+  head += '</tr></thead>';
+
+  var body = '<tbody>';
+  SKUS.forEach(function(s, ri){
+    var vals = view === 'in' ? s.si : s.st;
+    body += '<tr data-sku="' + s.code + '"><td><span class="skuname">' + s.code + '</span><span class="sku2">' + s.name + ' · ' + s.dist + '</span></td>';
+    if (view === 'both'){
+      WEEKS.forEach(function(w, wi){
+        var diff = s.si[wi] - s.st[wi];
+        var col = diff > 0 ? 'var(--ink)' : 'var(--green)';
+        var cellKey = s.code + '|' + wi;
+        body += '<td class="r" data-cell="' + cellKey + '">' +
+          '<span class="numlink" data-src=\'' + JSON.stringify(srcOf(s, wi, 'si', s.si[wi])).replace(/'/g,'&#39;') + '\' style="color:' + col + '">' + n0(vals[wi]) + '</span>' +
+          '<span class="mini" style="display:block;font-size:9.4px">' + (diff>0?'+':'') + diff + '</span></td>';
+      });
+      var inT = sum(s.si), thT = sum(s.st), dT = inT - thT;
+      body += '<td class="r" style="border-left:1px solid var(--rule)">' + n0(inT) + '</td>' +
+              '<td class="r">' + n0(thT) + '</td>' +
+              '<td class="r" style="color:var(--red)">' + (dT>0?'+':'') + n0(dT) + '</td>' +
+              '<td class="r">' + (thT/inT*100).toFixed(1) + '%</td>';
+    } else {
+      WEEKS.forEach(function(w, wi){
+        var cellKey = s.code + '|' + wi;
+        body += '<td class="r" data-cell="' + cellKey + '">' +
+          '<span class="numlink" data-src=\'' + JSON.stringify(srcOf(s, wi, view==='in'?'si':'st', vals[wi])).replace(/'/g,'&#39;') + '\'>' + n0(vals[wi]) + '</span></td>';
+      });
+      var tot = sum(vals);
+      var w7 = vals[6], w8 = vals[7];
+      var mom = (w8 - w7) / w7 * 100;
+      body += '<td class="r" style="border-left:1px solid var(--rule)">' + n0(tot) + '</td>' +
+              '<td class="r" style="color:' + (mom>=0?'var(--green)':'var(--red)') + '">' + (mom>=0?'+':'') + mom.toFixed(1) + '%</td>';
+    }
+    body += '</tr>';
+  });
+  body += '</tbody>';
+  t.innerHTML = head + body;
+
+  Array.prototype.forEach.call(t.querySelectorAll('.numlink'), function(el){
+    el.onclick = function(ev){
+      ev.stopPropagation();
+      var src = JSON.parse(el.getAttribute('data-src'));
+      openPop(src, ev.clientX, ev.clientY);
+    };
+  });
+
+  /* 汇总条 */
+  var siTotal = 0, stTotal = 0;
+  SKUS.forEach(function(s){ siTotal += sum(s.si); stTotal += sum(s.st); });
+  var h = '';
+  if (state.view === 'both'){
+    var max = Math.max(siTotal, stTotal);
+    h = '<span class="label">8 周累计</span>' +
+      '<span class="mini">Sell In <b class="num">' + n0(siTotal) + '</b> 箱 <span class="barcmp" style="width:' + Math.round(siTotal/max*120) + 'px"></span></span>' +
+      '<span class="mini">Sell Through <b class="num">' + n0(stTotal) + '</b> 箱 <span class="barcmp red" style="width:' + Math.round(stTotal/max*120) + 'px"></span></span>' +
+      '<span class="mini">渠道库存变动 <b class="num" style="color:var(--red)">+' + n0(siTotal - stTotal) + '</b> 箱</span>' +
+      '<button class="btn line sm" id="btnQaFromTable">问：为什么库存涨了？</button>';
+  } else if (state.view === 'in'){
+    h = '<span class="label">Sell In 视图</span><span class="mini">总部能看到的只有发货：8 周累计 <b class="num">' + n0(siTotal) + '</b> 箱 —— 但多少真正卖出去了，这里看不见。</span>';
+  } else {
+    h = '<span class="label">Sell Through 视图</span><span class="mini">终端动销 8 周累计 <b class="num">' + n0(stTotal) + '</b> 箱，与发货差额 <b style="color:var(--red)">+' + n0(siTotal - stTotal) + '</b> 箱压向渠道。</span>';
+  }
+  $('alignSummary').innerHTML = h;
+  if ($('btnQaFromTable')){
+    $('btnQaFromTable').onclick = function(){ ask('为什么渠道库存一直在涨？'); };
+  }
+
+  $('alignLegend').innerHTML =
+    '<span class="li"><i class="swatch" style="background:#1A1A1A"></i>数字 = 当周数量（箱），黑字=发货，绿字=动销低于发货</span>' +
+    '<span class="li"><i class="swatch" style="background:#E63946;height:2px"></i>差异 = Sell In − Sell Through（渠道库存净增）</span>' +
+    '<span class="li">来源：6 份经销商 Excel · 已口径对齐 · 抽取置信度 93%–98%</span>';
+}
+
+function openPop(src, x, y){
+  var pop = $('srcPop');
+  var rows = [
+    ['原始文件', '<span class="mono">' + escapeHtml(src.file) + '</span>'],
+    ['Sheet / 页', escapeHtml(src.sheet)],
+    ['定位', '<b class="mono">' + escapeHtml(src.cell) + '</b> · 字段：' + escapeHtml(src.field)],
+    ['抽取值', '<b class="num" style="font-size:14px">' + n0(src.value) + '</b> 箱'],
+    ['上传时间', escapeHtml(src.uploaded)],
+    ['抽取方式', escapeHtml(src.method)],
+    ['置信度', '<b>' + escapeHtml(src.conf) + '</b>'],
+    ['复核状态', escapeHtml(src.review)]
+  ];
+  var h = '';
+  rows.forEach(function(r){
+    h += '<div class="prow"><span class="k">' + r[0] + '</span><span>' + r[1] + '</span></div>';
+  });
+  $('popBody').innerHTML = h;
+  $('popTitle').textContent = '数据来源 · 可追溯';
+  pop.classList.add('on');
+  var w = 328, hh = pop.offsetHeight || 300;
+  var left = Math.min(x + 12, window.innerWidth - w - 12);
+  var top = Math.min(y + 12, window.innerHeight - hh - 12);
+  pop.style.left = Math.max(10, left) + 'px';
+  pop.style.top = Math.max(10, top) + 'px';
+}
+function closePop(){ $('srcPop').classList.remove('on'); }
+
+/* ---------------- 6. 数据接入 ---------------- */
+var FMTS = [
+  { id:'excel', ic:'XLS', n:'Excel', d:'经销商销售明细 / 库存表' },
+  { id:'pdf',   ic:'PDF', n:'PDF',   d:'连锁超市对账单 / 发票' },
+  { id:'image', ic:'IMG', n:'图片',  d:'终端小票 / 货架照片' },
+  { id:'hand',  ic:'✎',   n:'手写凭证', d:'手写送货单拍照上传' }
+];
+var FMT_FILES = {
+  excel: { file:'永辉华东_奶酪销售明细_2024W1-W8.xlsx', pages:'Sheet1-2', rows:12, note:'版式识别：表头第 2 行' },
+  pdf:   { file:'大润发华南_对账单_202402.pdf', pages:'P1-P4', rows:9, note:'PDF 文字层直读 + 表格还原' },
+  image: { file:'终端小票_华润万家_0217.jpg', pages:'1 张', rows:7, note:'OCR + 关键字段定位' },
+  hand:  { file:'手写送货单_区域B_0215.jpg', pages:'1 张', rows:6, note:'手写 OCR + 涂改检测' }
+};
+var PROG_STEPS = [
+  '解析版式 / OCR 文字识别',
+  '字段语义映射（SKU / 数量 / 金额 / 期间）',
+  '口径判定与对齐（Sell In / Sell Through）',
+  '去重与异常预检（重复申报 / 篡改疑点）',
+  '写入统一字段表并登记来源指针'
+];
+
+function renderFmts(){
+  var h = '';
+  FMTS.forEach(function(f){
+    h += '<div class="fmt' + (state.ingestFmt === f.id ? ' on' : '') + '" data-fmt="' + f.id + '">' +
+      '<div class="fi">' + f.ic + '</div><div class="fn">' + f.n + '</div><div class="fd">' + f.d + '</div></div>';
+  });
+  $('fmtRow').innerHTML = h;
+  Array.prototype.forEach.call($('fmtRow').querySelectorAll('.fmt'), function(el){
+    el.onclick = function(){
+      state.ingestFmt = el.getAttribute('data-fmt');
+      renderFmts();
+      var f = FMT_FILES[state.ingestFmt];
+      $('dropHint').textContent = '当前选择：' + state.ingestFmt.toUpperCase() + ' · ' + f.file + ' · ' + f.note;
+      toast('已选择数据格式：' + state.ingestFmt.toUpperCase() + '（' + f.note + '）', '');
+    };
+  });
+}
+
+function renderProg(){
+  var h = '';
+  PROG_STEPS.forEach(function(s, i){
+    h += '<div class="pstep" id="ps_' + i + '"><span class="dot"></span><span>' + s + '</span></div>';
+  });
+  $('prog').innerHTML = h;
+}
+function setStep(i, cls){
+  var el = $('ps_' + i);
+  if (el) el.className = 'pstep' + (cls ? ' ' + cls : '');
+}
+function logLine(text, cls){
+  var box = $('ingestLog');
+  var div = document.createElement('div');
+  if (cls) div.className = cls;
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function runIngest(){
+  if (state.ingestFmt === ''){ toast('请先选择数据格式', 'warn'); return; }
+  var f = FMT_FILES[state.ingestFmt];
+  renderProg();
+  var btn = $('btnIngest');
+  btn.disabled = true;
+  btn.textContent = '抽取中…';
+  logLine('> 开始抽取：' + f.file + '（格式 ' + state.ingestFmt.toUpperCase() + '）');
+  var i = 0;
+  function next(){
+    if (i > 0) setStep(i - 1, 'done');
+    if (i >= PROG_STEPS.length){
+      finishIngest(f);
+      return;
+    }
+    setStep(i, 'run');
+    var msgs = [
+      '  解析完成：识别 ' + f.pages + '，提取候选行 ' + (f.rows + 3) + ' 行',
+      '  映射成功：SKU 12/12，数量列 ' + f.rows + ' 行，金额列 ' + f.rows + ' 行',
+      '  口径判定：Sell In ' + Math.ceil(f.rows * 0.6) + ' 行 · Sell Through ' + Math.floor(f.rows * 0.4) + ' 行',
+      '  预检：发现 1 行疑似重复（已标记），0 行金额缺失',
+      '  入库完成：' + f.rows + ' 行 · 来源指针已登记'
+    ];
+    logLine(msgs[i], i === 3 ? 'warn' : 'ok');
+    i++;
+    setTimeout(next, 420 + Math.random() * 260);
+  }
+  next();
+}
+
+function finishIngest(f){
+  state.ingested = true;
+  state.batch++;
+  /* 生成入库行 */
+  var rows = [];
+  var pick = [0,2,4,5,8];
+  for (var k=0;k<pick.length;k++){
+    var s = SKUS[pick[k]];
+    var isIn = k % 2 === 0;
+    rows.push({
+      file:f.file, sheet:f.pages, period:'2024 W1-W8', sku:s.code, skuName:s.name,
+      dist:s.dist.split(' · ')[1], qty: isIn ? sum(s.si) : sum(s.st),
+      amount: Math.round((isIn ? sum(s.si) : sum(s.st)) * 18.6),
+      conf:(92 + (k * 1.3) % 6).toFixed(1) + '%',
+      kind: isIn ? 'Sell In' : 'Sell Through'
+    });
+  }
+  if (state.ingestFmt === 'hand'){
+    rows[0].conf = '84.2%';
+    rows[0].amount = rows[0].amount;
+  }
+  state.tidyRows = rows.concat(state.tidyRows).slice(0, 20);
+  renderTidy();
+  $('ingestStat').textContent = '已接入 ' + state.batch + ' 批';
+  $('ingestCount').textContent = '已入库 ' + state.batch + ' 批 / ' + (state.ingested ? (f.rows + 3) : 0) + ' 行';
+  var btn = $('btnIngest');
+  btn.disabled = false;
+  btn.textContent = '运行 AI 抽取清洗';
+  $('dropHint').textContent = '当前选择：' + state.ingestFmt.toUpperCase() + ' · ' + f.file + ' · 已抽录入库';
+  logLine('> 完成。非结构化凭证已转成统一字段，SKU 编码全部对齐主数据。', 'ok');
+  toast('AI 抽取清洗完成：' + f.rows + ' 行入统一字段表（格式 ' + state.ingestFmt.toUpperCase() + '）', 'ok');
+  if (state.ingestFmt === 'hand'){
+    toast('手写凭证检测到 1 处涂改疑点，已标记待人工确认', 'warn');
+  }
+}
+
+function renderTidy(){
+  var tb = $('tidyTable').querySelector('tbody');
+  $('tidyCount').textContent = state.tidyRows.length + ' 行';
+  if (!state.tidyRows.length){
+    tb.innerHTML = '<tr><td colspan="8" class="mini" style="padding:12px 0;text-align:center;color:#B4B4B4">尚未抽取。点击「运行 AI 抽取清洗」。</td></tr>';
+    return;
+  }
+  var h = '';
+  state.tidyRows.forEach(function(r){
+    h += '<tr><td class="mono" style="font-size:10px">' + escapeHtml(r.file) + '<span class="sku2">' + escapeHtml(r.sheet) + '</span></td>' +
+      '<td class="mini">' + escapeHtml(r.sheet) + '</td>' +
+      '<td class="mini">' + escapeHtml(r.period) + '</td>' +
+      '<td><span class="skuname">' + r.sku + '</span><span class="sku2">' + escapeHtml(r.skuName) + '</span></td>' +
+      '<td class="mini">' + escapeHtml(r.dist) + '</td>' +
+      '<td class="r"><span class="numlink">' + n0(r.qty) + '</span></td>' +
+      '<td class="r num">' + n0(r.amount) + '</td>' +
+      '<td><span class="pill ' + (r.conf.indexOf('84') === 0 ? 'a' : 'g') + '">' + r.conf + '</span>' +
+        '<span class="sku2">' + r.kind + '</span></td></tr>';
+  });
+  tb.innerHTML = h;
+  Array.prototype.forEach.call(tb.querySelectorAll('.numlink'), function(el, i){
+    el.onclick = function(ev){
+      var r = state.tidyRows[i];
+      openPop({
+        file:r.file, sheet:r.sheet, cell:'第 ' + (i+2) + ' 行 · 数量列',
+        field:r.kind + ' 数量（箱）', value:r.qty, uploaded:'2024-02-19 09:12',
+        method:'版式识别 + 语义映射', conf:r.conf, review:'AI 抽取 · 抽样复核通过'
+      }, ev.clientX, ev.clientY);
+    };
+  });
+}
+
+/* ---------------- 7. 费用审核 ---------------- */
+function renderExpenses(){
+  var box = $('expenses');
+  var h = '';
+  EXPENSES.forEach(function(e, i){
+    var cls = state.auditRun ? (e.status === 'flag' ? ' flag' : (e.status === 'edge' ? ' warnline' : '')) : '';
+    var badge = (state.auditRun && e.status === 'flag') ? '<span class="badge-new">AI 标记异常</span>' : '';
+    var stat = !state.auditRun ? '<span class="pill f">待审核</span>'
+      : (e.status === 'flag' ? '<span class="pill r">异常</span>' : (e.status === 'edge' ? '<span class="pill a">边界</span>' : '<span class="pill g">正常</span>'));
+    h += '<div class="expr' + cls + '">' + badge +
+      '<div class="eh"><span class="eid">' + e.id + '</span><span class="et">' + escapeHtml(e.title) + '</span>' +
+        stat + '<span class="eamt num">¥' + n0(e.amount) + '</span></div>' +
+      '<div class="eb"><span>区域：' + escapeHtml(e.region) + '</span><span>类型：' + e.type + '</span>' +
+        '<span>期间：' + e.period + '</span><span>历史区间：¥' + n0(e.hist[0]) + ' – ¥' + n0(e.hist[1]) + '</span>' +
+        (state.auditRun ? '<span style="color:var(--red);cursor:pointer" data-evi="' + i + '">查看 AI 依据 ▾</span>' : '') +
+      '</div>' +
+      '<div class="evi" id="evi_' + i + '"></div>' +
+    '</div>';
+  });
+  box.innerHTML = h;
+
+  Array.prototype.forEach.call(box.querySelectorAll('[data-evi]'), function(el){
+    el.onclick = function(){
+      var i = parseInt(el.getAttribute('data-evi'), 10);
+      var e = EXPENSES[i];
+      var box2 = $('evi_' + i);
+      if (box2.classList.contains('on')){ box2.classList.remove('on'); el.textContent = '查看 AI 依据 ▾'; return; }
+      var hh = '';
+      Object.keys(e.evidence).forEach(function(k){
+        hh += '<div class="evrow"><span class="k">' + k + '</span><span>' + escapeHtml(e.evidence[k]) + '</span></div>';
+      });
+      box2.innerHTML = hh;
+      box2.classList.add('on');
+      el.textContent = '收起 AI 依据 ▴';
+    };
+  });
+}
+
+function runAudit(){
+  state.auditRun = true;
+  var btn = $('btnAudit');
+  btn.disabled = true;
+  btn.textContent = '审核中…';
+  toast('正在比对历史区间、区域基准与费效比…', '');
+  setTimeout(function(){
+    renderExpenses();
+    btn.disabled = false;
+    btn.textContent = 'AI 标记异常';
+    var flags = EXPENSES.filter(function(e){ return e.status === 'flag'; });
+    var amt = flags.reduce(function(a,b){ return a + b.amount; }, 0);
+    toast('审核完成：2 条异常（¥' + n0(amt) + '）· 1 条边界 · 2 条正常', 'warn');
+    /* 自动展开第一条异常依据 */
+    var first = EXPENSES.findIndex(function(e){ return e.status === 'flag'; });
+    var el = $('evi_' + first);
+    if (el){
+      var e = EXPENSES[first];
+      var hh = '';
+      Object.keys(e.evidence).forEach(function(k){
+        hh += '<div class="evrow"><span class="k">' + k + '</span><span>' + escapeHtml(e.evidence[k]) + '</span></div>';
+      });
+      el.innerHTML = hh;
+      el.classList.add('on');
+    }
+  }, 1100);
+}
+
+/* ---------------- 8. 可追溯问答 ---------------- */
+var QA_PRESETS = [
+  { q:'奶酪棒草莓味这个SKU为什么掉了？', a:'ch006' },
+  { q:'8 周里渠道库存增加了多少？', a:'stock' },
+  { q:'哪一笔市场费用最异常？', a:'expense' },
+  { q:'哪个 SKU 的动销率最低？', a:'rate' }
+];
+
+function renderQchips(){
+  var h = '';
+  QA_PRESETS.forEach(function(p){
+    h += '<button class="qchip" data-q="' + escapeHtml(p.q) + '">' + escapeHtml(p.q) + '</button>';
+  });
+  $('qchips').innerHTML = h;
+  Array.prototype.forEach.call($('qchips').querySelectorAll('.qchip'), function(b){
+    b.onclick = function(){ ask(b.getAttribute('data-q')); };
+  });
+}
+
+function ask(question){
+  var q = question.trim();
+  if (!q){ toast('请输入问题', 'warn'); return; }
+  $('qaInput').value = q;
+  var ans = $('answer');
+  ans.classList.add('on');
+  $('ansQ').textContent = 'Q：' + q;
+  $('ansA').innerHTML = '<span class="mini">正在解析问题 → 匹配口径 → 定位原始数据行…</span>';
+  $('ansSrc').innerHTML = '';
+  clearHighlight();
+
+  setTimeout(function(){
+    var text = '', src = [];
+    var key = '';
+
+    /* 意图识别：动销率 > 单品诊断 > 库存 > 费用 */
+    if (/动销率|卖不动|偏弱|最低|最差|排名/.test(q)) key = 'rate';
+    else if (/CH-?006|草莓|奶酪棒/.test(q)) key = 'ch006';
+    else if (/掉了|下滑|下降|为什么跌/.test(q) && /奶酪|SKU|切片|马苏里拉/.test(q)) key = 'ch006';
+    else if (/库存|压货|周转|渠道/.test(q)) key = 'stock';
+    else if (/费用|陈列|补差|促销|审核|异常/.test(q)) key = 'expense';
+    else key = 'stock';
+
+    if (key === 'ch006'){
+      var s = SKUS[5];
+      var w6 = s.st[5], w7 = s.st[6], w8 = s.st[7];
+      var momW8 = ((w8 - w7) / w7 * 100).toFixed(1);
+      var vsW6 = ((w7 - w6) / w6 * 100).toFixed(1);
+      var lostGate = Math.round(w7 / 7 * 3 * (2 / 41));   /* 2 家门店 / 华南铺货 41 家 · 缺货 3 天 */
+      text = '<b>CH-006 儿童奶酪棒草莓味</b>（' + s.dist + '）动销曲线是：W6 <b>' + n0(w6) + '</b> 箱 → W7 <b>' + n0(w7) + '</b> 箱（环比 <b>+' + vsW6 + '%</b>，促销拉动冲高）→ W8 <b>' + n0(w8) + '</b> 箱（环比 <b style="color:var(--red)">' + momW8 + '%</b>，' + (w8 - w7) + ' 箱）。' +
+        '<br>定位到三组原始数据：① 华南 W6–W7 有一档促销（W7 发货 ' + n0(s.si[6]) + ' 箱 / 动销 ' + n0(s.st[6]) + ' 箱），W8 促销未续档，动销立刻回落 —— 说明 W7 的冲高由促销拉动，属“促销依赖”而非产品力走强；' +
+        '② W8 华南有 2 家门店合计 3 天缺货（华南铺货 41 家），按门店级日销折算影响约 <b>-' + lostGate + ' 箱</b>，与 W8 实际回落 ' + (w8 - w7) + ' 箱基本吻合；' +
+        '③ 该 SKU W8 动销率 ' + (w8 / s.si[7] * 100).toFixed(1) + '%，略低于其 8 周自身均值 ' + (sum(s.st) / sum(s.si) * 100).toFixed(1) + '%。' +
+        '<br><b>结论：</b>不是产品力问题，而是<b>促销档期断档 + W8 局部缺货</b>。建议 W9 补一档陈列、恢复安全库存，并把“促销依赖度”加入周会指标。';
+      highlightCell('CH-006', 7);
+      src = [
+        { k:'经销商 Excel · Sheet2 · H7（W8 动销）', s:srcOf(s, 7, 'st', s.st[7]) },
+        { k:'经销商 Excel · Sheet1 · H7（W8 发货）', s:srcOf(s, 7, 'si', s.si[7]) },
+        { k:'经销商 Excel · Sheet2 · G7（W7 动销）', s:srcOf(s, 6, 'st', s.st[6]) },
+        { k:'门店缺货记录 · 华南缺货表 · 行 14', s:{ file:'华南_缺货登记_2024W8.xlsx', sheet:'缺货明细', cell:'行 14 · 缺货天数', field:'缺货天数', value:3, uploaded:'2024-02-19 08:40', method:'小票 OCR + 日期对齐', conf:'90.1%', review:'AI 抽取 · 待业务确认' } },
+        { k:'促销档期表 · 华南 · 行 9', s:{ file:'华南_促销档期_2024.xlsx', sheet:'档期', cell:'行 9 · 结束周', field:'促销结束周', value:7, uploaded:'2024-02-05 10:02', method:'版式识别', conf:'97.2%', review:'已复核（市场部）' } }
+      ];
+    } else if (key === 'stock'){
+      var siTotal = 0, stTotal = 0, worst = null, worstD = 0;
+      SKUS.forEach(function(s){
+        siTotal += sum(s.si); stTotal += sum(s.st);
+        var d = sum(s.si) - sum(s.st);
+        if (d > worstD){ worstD = d; worst = s; }
+      });
+      text = '8 周累计：Sell In 发货 <b>' + n0(siTotal) + '</b> 箱，Sell Through 动销 <b>' + n0(stTotal) + '</b> 箱，' +
+        '渠道库存净增 <b style="color:var(--red)">+' + n0(siTotal - stTotal) + ' 箱</b>（相当于 8 周动销量的 ' + ((siTotal-stTotal)/stTotal*100).toFixed(1) + '%）——' +
+        '库存周转天数由期初库存 ' + n0(INITIAL_STOCK) + ' 箱推算为 <b>' + ((INITIAL_STOCK + siTotal - stTotal) / (stTotal / 8) * 7).toFixed(1) + ' 天</b>，超过 14 天警戒线。' +
+        '<br>库存增长最集中的是 <b>' + worst.code + ' ' + worst.name + '</b>（+' + n0(worstD) + ' 箱，占全量净增的 ' + (worstD/(siTotal-stTotal)*100).toFixed(0) + '%），' +
+        '按当前周均动销 ' + n0(Math.round(sum(worst.st)/8)) + ' 箱测算，该净增相当于 <b>' + (worstD / (sum(worst.st)/8)).toFixed(1) + ' 周</b>的销量。建议 W9 起下调其发货计划。';
+      highlightCell(worst.code, 7);
+      src = [
+        { k:'对齐表 · ' + worst.code + ' · In 累计', s:srcOf(worst, 7, 'si', sum(worst.si)) },
+        { k:'对齐表 · ' + worst.code + ' · Through 累计', s:srcOf(worst, 7, 'st', sum(worst.st)) }
+      ];
+    } else if (key === 'expense'){
+      var bad = EXPENSES.filter(function(e){ return e.status === 'flag'; });
+      var max = bad[0];
+      bad.forEach(function(e){ if (e.amount > max.amount) max = e; });
+      text = '最异常的一笔是 <b>' + max.id + ' ' + escapeHtml(max.title) + '</b>，金额 <b style="color:var(--red)">¥' + n0(max.amount) + '</b>。' +
+        '判据：近 12 个月同类型区间 ¥' + n0(max.hist[0]) + ' – ¥' + n0(max.hist[1]) + '，本次超上限 <b>' +
+        (((max.amount - max.hist[1]) / max.hist[1]) * 100).toFixed(1) + '%</b>；' + escapeHtml(max.evidence['费效比']) +
+        '<br><b>建议：</b>' + escapeHtml(max.evidence['建议'] || '要求补充凭证与门店清单后再审。');
+      state.highlight = { type:'expense', id:max.id };
+      toast('已定位到费用审核区的 ' + max.id, 'warn');
+      var els = document.querySelectorAll('.expr');
+      Array.prototype.forEach.call(els, function(el){
+        var eid = el.querySelector('.eid');
+        if (eid && eid.textContent === max.id){
+          el.classList.add('flag');
+          el.scrollIntoView({ block:'center', behavior:'smooth' });
+        }
+      });
+      src = [{ k:'费用申请单 · ' + max.id, s:{ file:'市场费用申请_' + max.id + '.xlsx', sheet:'申请明细', cell:'行 4 · 申请金额', field:'申请金额', value:max.amount, uploaded:'2024-02-16 14:22', method:'结构化直读', conf:'99.1%', review:'已复核（市场部）' } },
+             { k:'历史费用台账 · 近 12 个月', s:{ file:'市场费用台账_2023-2024.xlsx', sheet:'按类型汇总', cell:'行 22 · 同类型区间', field:'区间上限', value:max.hist[1], uploaded:'2024-02-01 09:00', method:'版式识别', conf:'96.4%', review:'已复核（财务）' } }];
+    } else {
+      /* key === 'rate'：按 8 周动销率（Through / In）排序，动态取最低 */
+      var ranked = SKUS.map(function(s){
+        var si = sum(s.si), st = sum(s.st);
+        return { s:s, si:si, st:st, r:st / si * 100 };
+      }).sort(function(a, b){ return a.r - b.r; });
+      var w = ranked[0], w2 = ranked[1], w3 = ranked[2];
+      var avg = ranked.reduce(function(a, x){ return a + x.r; }, 0) / ranked.length;
+      text = '8 周动销率最低的三个 SKU 是：<b>' + w.s.code + ' ' + w.s.name + '</b>（' + w.r.toFixed(1) + '%）→ ' +
+        w2.s.code + ' ' + w2.s.name + '（' + w2.r.toFixed(1) + '%）→ ' + w3.s.code + ' ' + w3.s.name + '（' + w3.r.toFixed(1) + '%），' +
+        '产品线均值 <b>' + avg.toFixed(1) + '%</b>。' +
+        '<br>以最低的 ' + w.s.code + ' 为例：8 周发货 ' + n0(w.si) + ' 箱、动销仅 ' + n0(w.st) + ' 箱，库存净增 <b style="color:var(--red)">+' + n0(w.si - w.st) + ' 箱</b>；' +
+        '渠道为 <b>' + w.s.dist + '</b>，属进口特色小单品，周转慢与铺货点少直接相关。' +
+        '<br><b>建议：</b>该类 SKU 停止压货式发货，改按实际动销补货，并把动销率纳入经销商考核（低于 90% 触发复盘）。';
+      highlightCell(w.s.code, 7);
+      src = [
+        { k:'对齐表 · ' + w.s.code + ' · 8 周发货', s:srcOf(w.s, 7, 'si', w.si) },
+        { k:'对齐表 · ' + w.s.code + ' · 8 周动销', s:srcOf(w.s, 7, 'st', w.st) }
+      ];
+    }
+
+    $('ansA').innerHTML = text;
+    var hh = '<span class="label">来源链（点击查看）</span>';
+    src.forEach(function(it, i){
+      hh += '<span class="srcchip" data-si="' + i + '">' + escapeHtml(it.k) + '</span>';
+    });
+    $('ansSrc').innerHTML = hh;
+    Array.prototype.forEach.call($('ansSrc').querySelectorAll('.srcchip'), function(el){
+      el.onclick = function(ev){
+        var i = parseInt(el.getAttribute('data-si'), 10);
+        openPop(src[i].s, ev.clientX, ev.clientY);
+      };
+    });
+    toast('已定位并高亮原始数据行', 'ok');
+  }, 520);
+}
+
+function highlightCell(code, weekIdx){
+  var cell = document.querySelector('[data-cell="' + code + '|' + weekIdx + '"]');
+  if (!cell) return;
+  cell.classList.add('cellhl');
+  var row = cell.parentNode;
+  row.classList.add('hl');
+  var wrap = $('alignWrap');
+  if (wrap && row.offsetTop !== undefined){
+    wrap.scrollTop = Math.max(0, row.offsetTop - wrap.clientHeight / 2);
+  }
+}
+function clearHighlight(){
+  Array.prototype.forEach.call(document.querySelectorAll('.cellhl'), function(el){ el.classList.remove('cellhl'); });
+  Array.prototype.forEach.call(document.querySelectorAll('tr.hl'), function(el){ el.classList.remove('hl'); });
+}
+
+/* ---------------- 9. 周会看板 ---------------- */
+function renderAgenda(){
+  var box = $('agenda');
+  var h = '';
+  if (!state.boardRun){
+    h += '<div class="mini" style="margin-bottom:7px">当前议程（改造前）：4 项议题里有 4 项是<b>对数</b>——会开完了，决定一个也没做。</div>';
+    AGENDA_BEFORE.forEach(function(t, i){
+      h += '<div class="aitem"><span class="an">' + (i+1) + '</span><div>' + escapeHtml(t) +
+        '<span class="why">类型：数据核对（对数） · 耗时预估 25 分钟/项</span></div>' +
+        '<span class="ax pill f">对数</span></div>';
+    });
+  } else {
+    h += '<div class="mini" style="margin-bottom:7px">改造后：议题直接带来<b>决策与责任人</b>。对数由平台在会前自动完成（<b>数据准备 3 天 → 会前 30 分钟自动生成</b>）。</div>';
+    AGENDA_AFTER.forEach(function(a, i){
+      h += '<div class="aitem decision"><span class="an">' + (i+1) + '</span><div>' + escapeHtml(a.t) +
+        '<span class="why">' + escapeHtml(a.why) + '</span>' +
+        '<span class="owner"><b>建议动作：</b>' + escapeHtml(a.do) + ' · ' + escapeHtml(a.owner) + '</span>' +
+        '</div><span class="ax pill g">决策</span></div>';
+    });
+  }
+  box.innerHTML = h;
+}
+
+/* ---------------- 10. 样本库 ---------------- */
+var SAMPLE_TABS = [
+  { id:'normal', n:'正常样本', d:'版式规范、字段完整' },
+  { id:'abnormal', n:'异常样本', d:'金额虚高 / 篡改 / 重复' },
+  { id:'edge', n:'边界样本', d:'需人工判断的灰区' }
+];
+function renderSampleTabs(){
+  var h = '';
+  SAMPLE_TABS.forEach(function(t){
+    var cnt = SAMPLES[t.id].length;
+    h += '<button class="tab' + (state.sampleTab === t.id ? ' on' : '') + '" data-tab="' + t.id + '">' + t.n + ' (' + cnt + ')</button>';
+  });
+  $('sampleTabs').innerHTML = h;
+  Array.prototype.forEach.call($('sampleTabs').querySelectorAll('.tab'), function(b){
+    b.onclick = function(){
+      state.sampleTab = b.getAttribute('data-tab');
+      renderSampleTabs();
+      renderSamples();
+      toast('已切换样本组：' + (state.sampleTab === 'normal' ? '正常样本' : state.sampleTab === 'abnormal' ? '异常样本' : '边界样本'), '');
+    };
+  });
+  $('sampleStat').textContent = SAMPLES.normal.length + ' / ' + SAMPLES.abnormal.length + ' / ' + SAMPLES.edge.length;
+}
+function renderSamples(){
+  var list = SAMPLES[state.sampleTab];
+  var h = '';
+  list.forEach(function(s){
+    var cls = s.ai.indexOf('异常') === 0 ? 'pill r' : (s.ai.indexOf('正常') === 0 ? 'pill g' : 'pill a');
+    h += '<div class="sample"><div class="sh">' + escapeHtml(s.t) +
+      '<span class="' + cls + '">' + escapeHtml(s.ai) + '</span>' +
+      '<span class="sc">置信 ' + s.conf + ' · 耗时 ' + s.cost + '</span></div>' +
+      '<div class="sb">' + escapeHtml(s.d) + '</div>' +
+      '<div class="sk"><span>人工判定：<b>' + s.truth + '</b></span><span>AI 判定：<b>' + s.ai + '</b></span>' +
+      '<span>结论：<b style="color:' + (s.ai.indexOf(s.truth) === 0 ? 'var(--green)' : 'var(--amber)') + '">' +
+      (s.ai.indexOf(s.truth) === 0 ? '一致' : '需复核') + '</b></span></div></div>';
+  });
+  h += '<div class="mini mt6">样本库用于每次模型/规则变更后的回归验证：共 ' +
+    (SAMPLES.normal.length + SAMPLES.abnormal.length + SAMPLES.edge.length) +
+    ' 个样例，覆盖正常、异常、边界三类，全部带人工标注答案。</div>';
+  $('sampleList').innerHTML = h;
+}
+
+/* ---------------- 11. 发现率对比 ---------------- */
+function renderCompare(){
+  var human = 8.4, ai = 30.2;
+  var box = $('vsBox');
+  var h = '';
+  h += vsRow('人工审核', human, 'human', '120 单抽检发现 10 处异常');
+  h += vsRow('AI 辅助审核', ai, 'ai', '120 单发现 36 处异常（含 9 处人工漏检）');
+  box.innerHTML = h;
+  setTimeout(function(){
+    Array.prototype.forEach.call(box.querySelectorAll('.vsbar span'), function(sp){
+      var w = sp.getAttribute('data-w');
+      sp.style.width = w + '%';
+    });
+  }, 60);
+
+  var extra = 26;
+  $('vsTable').innerHTML =
+    '<table><thead><tr><th>指标</th><th class="r">人工</th><th class="r">AI 辅助</th><th class="r">变化</th></tr></thead><tbody>' +
+    '<tr><td>异常发现率</td><td class="r num">8.4%</td><td class="r num" style="color:var(--red);font-weight:700">30.2%</td><td class="r"><span class="up">+21.8pp</span></td></tr>' +
+    '<tr><td>单笔审核耗时</td><td class="r num">14.5 分钟</td><td class="r num">4.1 分钟</td><td class="r"><span class="up">-71.7%</span></td></tr>' +
+    '<tr><td>本月抽查样本量</td><td class="r num">120 单</td><td class="r num">' + (120 + extra) + ' 单</td><td class="r"><span class="up">+21.7%</span></td></tr>' +
+    '<tr><td>误报（需人工排除）</td><td class="r num">—</td><td class="r num">7 处</td><td class="r mini">误报率 2.3%</td></tr>' +
+    '<tr><td>可追回/核减金额</td><td class="r num">¥41,000</td><td class="r num" style="color:var(--red);font-weight:700">¥268,000</td><td class="r"><span class="up">+553%</span></td></tr>' +
+    '</tbody></table>' +
+    '<div class="mini mt6">口径说明：发现率 = 抽检发现异常数 / 抽检单数。AI 负责全量预筛并给出依据，人工只对 AI 标记项做最终裁定（人工发现问题 &lt;10% → AI 辅助约 30%）。</div>';
+}
+function vsRow(k, v, cls, note){
+  return '<div class="vsrow"><div class="vk">' + k + '<em>' + note + '</em></div>' +
+    '<div class="vsbar"><span class="' + cls + '" data-w="' + (v / 35 * 100).toFixed(1) + '"></span></div>' +
+    '<div class="vv">' + v.toFixed(1) + '%<em>' + (cls === 'ai' ? 'AI 辅助' : '人工') + '</em></div></div>';
+}
+
+/* ---------------- 12. 路线图 ---------------- */
+function renderRoad(){
+  var h = '';
+  ROADMAP.forEach(function(r, i){
+    var cls = i < state.roadStep - 1 ? 'done' : (i === state.roadStep - 1 ? 'on' : '');
+    h += '<div class="rstep ' + cls + '" data-step="' + i + '">' +
+      '<div class="rn">' + r.n + '</div><div class="rt">' + r.t + '</div>' +
+      '<div class="rd">' + escapeHtml(r.d) + '</div>' +
+      '<div class="rs">' + r.s + '</div></div>';
+  });
+  $('road').innerHTML = h;
+  Array.prototype.forEach.call($('road').querySelectorAll('.rstep'), function(el){
+    el.onclick = function(){
+      state.roadStep = parseInt(el.getAttribute('data-step'), 10) + 1;
+      renderRoad();
+      toast('查看阶段：' + ROADMAP[state.roadStep - 1].t, '');
+    };
+  });
+  var cur = ROADMAP[state.roadStep - 1];
+  $('roadCard').innerHTML =
+    '<div class="rk">' +
+      '<span class="k">当前阶段</span><span><b>' + cur.n + ' · ' + cur.t + '</b>　<span class="pill ' + (cur.s === '已完成' ? 'g' : cur.s === '进行中' ? 'r' : 'a') + '">' + cur.s + '</span></span>' +
+      '<span class="k">范围</span><span>' + escapeHtml(cur.d) + '</span>' +
+      '<span class="k">数据源</span><span>' + escapeHtml(cur.src) + '</span>' +
+      '<span class="k">关键指标</span><span>' + escapeHtml(cur.metric) + '</span>' +
+    '</div>' +
+    '<div class="mini mt6">扩展原则：先把<b>一条产品线</b>的口径与追溯打通（阶段一），再扩到<b>一国全量</b>（阶段二），随后<b>复制到越南</b>（阶段三），最后<b>多国复用</b>。每阶段都以“口径差异率 + 异常发现率”作为验收门槛。</div>';
+}
+
+/* ---------------- 13. 事件绑定 ---------------- */
+function bind(){
+  Array.prototype.forEach.call($('viewSeg').querySelectorAll('button'), function(b){
+    b.onclick = function(){
+      Array.prototype.forEach.call($('viewSeg').querySelectorAll('button'), function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      state.view = b.getAttribute('data-view');
+      renderAlign();
+      var hint = { both:'双视图：同时展示发货与动销，差额即渠道库存变动',
+                   in:'Sell In 视图：过去总部只看得到这一列 —— 发货不等于卖出去',
+                   through:'Sell Through 视图：终端真实动销，是判断产品力的唯一口径' };
+      $('viewHint').textContent = hint[state.view];
+      toast('口径已切换：' + (state.view === 'both' ? '双视图对比' : state.view === 'in' ? 'Sell In 发货' : 'Sell Through 动销'), 'ok');
+    };
+  });
+
+  $('btnIngest').onclick = runIngest;
+  $('dropZone').onclick = function(){
+    var f = FMT_FILES[state.ingestFmt];
+    toast('已载入模拟文件：' + f.file, 'ok');
+    $('dropHint').textContent = '当前选择：' + state.ingestFmt.toUpperCase() + ' · ' + f.file + ' · 待抽取';
+    logLine('> 文件已就绪：' + f.file + '（' + f.note + '）');
+  };
+  $('btnResetIngest').onclick = function(){
+    state.ingested = false; state.batch = 0; state.tidyRows = [];
+    renderTidy(); renderProg();
+    $('ingestLog').innerHTML = '// 抽取日志将在此输出\n// 设计原则：原始凭证不落库、只保留解析产物与来源指针，保证可追溯';
+    $('ingestStat').textContent = '未接入';
+    $('ingestCount').textContent = '已入库 0 批 / 0 行';
+    toast('已清空本次接入记录（模拟）', '');
+  };
+  $('btnIngestTop').onclick = function(){
+    $('colLeft').scrollTo({ top:0, behavior:'smooth' });
+    toast('已跳转到数据接入区', '');
+  };
+
+  $('btnAudit').onclick = runAudit;
+  $('btnAuditTop').onclick = function(){
+    $('colRight').scrollTo({ top:0, behavior:'smooth' });
+    if (!state.auditRun) runAudit();
+  };
+
+  $('btnExport').onclick = function(){
+    toast('已生成《中国区奶酪动销对齐表 2024W1-W8.xlsx》：12 SKU × 8 周 × 双口径，含来源指针列', 'ok');
+  };
+
+  $('btnAsk').onclick = function(){ ask($('qaInput').value); };
+  $('qaInput').onkeydown = function(e){ if (e.key === 'Enter') ask($('qaInput').value); };
+
+  $('btnBoard').onclick = function(){
+    var btn = $('btnBoard');
+    btn.disabled = true; btn.textContent = '生成中…';
+    setTimeout(function(){
+      state.boardRun = !state.boardRun;
+      renderAgenda();
+      btn.disabled = false;
+      btn.textContent = state.boardRun ? '回到对数议程' : '生成动销周会议程';
+      toast(state.boardRun ? '周会议程已生成：4 项议题全部带决策与责任人' : '已切回改造前的对数议程', state.boardRun ? 'ok' : '');
+    }, 700);
+  };
+
+  $('btnCompare').onclick = function(){
+    renderCompare();
+    toast('已按最新样本重新测算：AI 辅助发现率 30.2%（人工 8.4%）', 'ok');
+  };
+
+  $('btnNextPhase').onclick = function(){
+    if (state.roadStep >= ROADMAP.length){
+      toast('已是最后阶段：多国复用', 'warn');
+      return;
+    }
+    state.roadStep++;
+    renderRoad();
+    toast('已推进到：' + ROADMAP[state.roadStep - 1].n + ' · ' + ROADMAP[state.roadStep - 1].t, 'ok');
+  };
+
+  $('popClose').onclick = closePop;
+  document.addEventListener('click', function(e){
+    var pop = $('srcPop');
+    if (pop.classList.contains('on') && !pop.contains(e.target) && !(e.target.classList && e.target.classList.contains('numlink')) && !(e.target.classList && e.target.classList.contains('srcchip'))){
+      closePop();
+    }
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape'){ closePop(); $('mcpDrawer').classList.remove('open'); }
+  });
+
+  $('mcpFab').onclick = function(){ $('mcpDrawer').classList.add('open'); };
+  $('mcpClose').onclick = function(){ $('mcpDrawer').classList.remove('open'); };
+}
+
+/* ---------------- 14. MCP 工具面板 ---------------- */
+var MCP_TOOLS = [
+  {
+    name:'data_ingest',
+    desc:'多格式数据接入：接收经销商 Excel / 连锁对账单 PDF / 终端图片 / 手写凭证，登记来源指针并落原始批次。',
+    params:[
+      { n:'source_type', t:'string', req:true, d:'excel | pdf | image | handwriting' },
+      { n:'distributor_id', t:'string', req:true, d:'经销商编码，如 D-CN-0042' },
+      { n:'period', t:'string', req:true, d:'归属期间，如 2024-W1-W8' },
+      { n:'files', t:'array<object>', req:true, d:'[{name, size, page/sheet, hash}]' }
+    ],
+    example:{ source_type:'excel', distributor_id:'D-CN-0042', period:'2024-W1-W8',
+      files:[{ name:'永辉华东_奶酪销售明细_2024W1-W8.xlsx', size:'2.4MB', sheet:'Sheet1-2', hash:'sha256:9f2c…a41' }] },
+    returns:{
+      batch_id:'ING-20240219-006', accepted:true, rows_raw:15,
+      layout:'表头第 2 行 · 数量列 5 · 金额列 7',
+      source_pointer:'sp://cn/2024W1W8/D-CN-0042/sheet1!B2:H14',
+      next_action:'ai_cleanse'
+    }
+  },
+  {
+    name:'ai_cleanse',
+    desc:'AI 抽取清洗：版式识别 / OCR / 字段语义映射 / 单位与口径归一 / 去重与篡改检测，非结构化转统一字段。',
+    params:[
+      { n:'batch_id', t:'string', req:true, d:'接入批次号' },
+      { n:'target_schema', t:'object', req:true, d:'目标统一字段（sku_code, qty, amount, period, channel）' },
+      { n:'ocr_mode', t:'string', req:false, d:'printed | handwriting | auto，默认 auto' },
+      { n:'strict', t:'boolean', req:false, d:'严格模式：置信度 <90% 一律转人工' }
+    ],
+    example:{ batch_id:'ING-20240219-006', target_schema:{ sku_code:'string', qty:'number', amount:'number', period:'string', channel:'string' }, ocr_mode:'auto', strict:false },
+    returns:{
+      batch_id:'ING-20240219-006', rows_in:15, rows_out:14, rows_rejected:1,
+      field_mapping:{ '品名':'sku_code', '数量(箱)':'qty', '金额':'amount', '日期':'period' },
+      sku_alignment:{ matched:12, unmatched:0, master_hit_rate:'100%' },
+      issues:[{ row:7, type:'duplicate', detail:'与 ING-20240212-003 第 9 行 92% 一致', action:'flagged' }],
+      avg_confidence:0.957, duration_ms:2140
+    }
+  },
+  {
+    name:'sell_view',
+    desc:'口径对齐视图：按 SKU / 周 / 渠道输出 Sell In 发货与 Sell Through 动销双口径，并计算渠道库存变动与动销率。',
+    params:[
+      { n:'market', t:'string', req:true, d:'cn | vn | au' },
+      { n:'view', t:'string', req:true, d:'sell_in | sell_through | both' },
+      { n:'sku_codes', t:'array<string>', req:false, d:'SKU 列表，缺省全量' },
+      { n:'week_range', t:'array<string>', req:false, d:'[W1, W8]' }
+    ],
+    example:{ market:'cn', view:'both', sku_codes:['CH-001','CH-006'], week_range:['W1','W8'] },
+    returns:{
+      market:'cn', sku_count:12, weeks:8,
+      totals:{ sell_in:136900, sell_through:127278, stock_delta:9622, through_in_rate:0.930 },
+      skus:[{ sku_code:'CH-006', sell_in:21810, sell_through:20000, stock_delta:1810, trend:'W8 环比 -2.2%（W7 促销冲高后未续档）' }],
+      alert:[{ sku_code:'CH-011', level:'warn', detail:'8 周动销率 81.0%，为全 SKU 最低' },
+             { sku_code:'CH-006', level:'warn', detail:'渠道库存净增 1,810 箱，为全 SKU 最高' }],
+      traceable:true
+    }
+  },
+  {
+    name:'expense_audit',
+    desc:'市场费用审核：比对历史区间、区域基准与费效比，标记金额虚高 / 与历史不符 / 重复申报，并输出依据链。',
+    params:[
+      { n:'claim_ids', t:'array<string>', req:true, d:'费用申请单号列表' },
+      { n:'baseline_window', t:'string', req:false, d:'历史比对窗口，默认近 12 个月' },
+      { n:'thresholds', t:'object', req:false, d:'超限阈值，如 {over_hist:0.3, roi_max:3.0}' }
+    ],
+    example:{ claim_ids:['MF-2401','MF-2402','MF-2404'], baseline_window:'近12个月', thresholds:{ over_hist:0.3, roi_max:3.0 } },
+    returns:{
+      audited:3, flagged:2, edge:0, normal:1,
+      results:[
+        { claim_id:'MF-2402', verdict:'异常', reason:'金额虚高', over_hist:'+93.8%', roi:12.4, evidence:'历史区间 96,000–128,000；区域均价 112,000；对应动销仅 +3.2%' },
+        { claim_id:'MF-2404', verdict:'异常', reason:'与历史不符', over_hist:'+247.4%', roi:5.1, evidence:'区域B 费用占比 18.7% vs 动销占比 4.2%' }
+      ],
+      recoverable_amount:268000,
+      suggestion:'驳回重提，要求补门店清单与 KPI 承诺'
+    }
+  },
+  {
+    name:'traceable_qa',
+    desc:'可追溯问答：把大白话问题翻译成数据查询，返回答案并给出可点击的来源指针（文件 / Sheet / 单元格）。',
+    params:[
+      { n:'question', t:'string', req:true, d:'自然语言问题' },
+      { n:'market', t:'string', req:false, d:'默认 cn' },
+      { n:'max_sources', t:'number', req:false, d:'返回来源条数上限，默认 5' }
+    ],
+    example:{ question:'奶酪棒草莓味这个SKU为什么掉了？', market:'cn', max_sources:5 },
+    returns:{
+      question:'奶酪棒草莓味这个SKU为什么掉了？',
+      intent:'sku_trend_diagnosis', sku_code:'CH-006',
+      answer:'W7 促销冲高至 2,700 箱（环比 +10.2%），W8 促销未续档并伴随 3 天缺货，回落至 2,640 箱（环比 -2.2%，-60 箱）；属促销档期断档 + 局部缺货，非产品力问题。',
+      confidence:0.88,
+      sources:[
+        { label:'W8 动销', file:'大润发_销售明细_2024W1-W8.xlsx', sheet:'Sheet2 · SellThrough动销', cell:'H7', value:2640 },
+        { label:'W7 动销', file:'大润发_销售明细_2024W1-W8.xlsx', sheet:'Sheet2 · SellThrough动销', cell:'G7', value:2700 },
+        { label:'缺货记录', file:'华南_缺货登记_2024W8.xlsx', sheet:'缺货明细', cell:'行14', value:3 }
+      ]
+    }
+  },
+  {
+    name:'weekly_board',
+    desc:'周会看板：把「对数」议题自动替换为带结论、建议动作与责任人的决策议题，会前自动生成。',
+    params:[
+      { n:'week', t:'string', req:true, d:'会议周，如 2024-W9' },
+      { n:'market', t:'string', req:true, d:'cn | vn' },
+      { n:'focus', t:'array<string>', req:false, d:'议题偏好：sku_trend | expense | inventory | channel' }
+    ],
+    example:{ week:'2024-W9', market:'cn', focus:['sku_trend','expense','inventory'] },
+    returns:{
+      week:'2024-W9', market:'cn',
+      data_ready_at:'2024-02-19T09:12:00+08:00',
+      replaced_tasks:4, decisions:4,
+      agenda:[
+        { topic:'CH-006 W7 促销冲高后 W8 回落 2.2%（-60 箱）', evidence:'促销档期未续 + W8 3 天缺货（约 -63 箱）', action:'W9 补一档陈列并恢复安全库存，新增“促销依赖度”指标', owner:'华南区销售负责人' },
+        { topic:'大润发华南促销补差 248,000 异常', evidence:'超历史上限 93.8%，费效比 12.4', action:'驳回重提，拆分按档期结算', owner:'市场费用审核组' },
+        { topic:'CH-011 动销率 81.0%（全 SKU 最低）', evidence:'8 周发货 2,560 箱 vs 动销 2,073 箱', action:'停止压货式发货，改按动销补货', owner:'渠道管理' },
+        { topic:'CH-006 渠道库存净增 1,810 箱（全 SKU 最高）', evidence:'Sell In 21,810 vs Through 20,000，周转 16.6 天 > 警戒线 14 天', action:'W9–W10 发货计划下调 15%', owner:'供应链计划' }
+      ],
+      prep_time_saved:'3 天 → 30 分钟'
+    }
+  }
+];
+
+function renderMCP(){
+  var h = '';
+  MCP_TOOLS.forEach(function(t, i){
+    /* 参数表 */
+    var pr = '<table class="ptable"><thead><tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody>';
+    t.params.forEach(function(p){
+      pr += '<tr><td class="mono">' + p.n + '</td><td class="mini">' + escapeHtml(p.t) + '</td>' +
+        '<td>' + (p.req ? '<b style="color:var(--red)">是</b>' : '否') + '</td><td class="mini">' + escapeHtml(p.d) + '</td></tr>';
+    });
+    pr += '</tbody></table>';
+    h += '<div class="tool">' +
+      '<div class="tool-h"><div style="flex:1 1 auto">' +
+        '<div class="nm">' + t.name + '</div><div class="ds">' + escapeHtml(t.desc) + '</div>' +
+      '</div><button class="btn sm act" data-call="' + i + '">调用</button></div>' +
+      '<div style="padding:8px 11px">' + pr + '</div>' +
+      '<pre>' + escapeHtml('// request example\n' + JSON.stringify(t.example, null, 2)) + '</pre>' +
+      '<div class="out" id="out_' + i + '">// returns（点击「调用」渲染）\n' + escapeHtml(JSON.stringify(t.returns, null, 2)) + '</div>' +
+    '</div>';
+  });
+  h += '<div class="mini" style="text-align:center;padding:4px 0 20px">' + MCP_TOOLS.length +
+    ' 个工具 · 全部本地 mock · 数据流：接入 → 清洗 → 口径对齐 → 费用审核 → 可追溯问答 → 周会看板</div>';
+  $('mcpBody').innerHTML = h;
+
+  Array.prototype.forEach.call($('mcpBody').querySelectorAll('button[data-call]'), function(b){
+    b.onclick = function(){
+      var i = parseInt(b.getAttribute('data-call'), 10);
+      var out = $('out_' + i);
+      out.textContent = '// calling ' + MCP_TOOLS[i].name + ' …';
+      b.disabled = true; b.textContent = '调用中…';
+      setTimeout(function(){
+        out.textContent = '// ' + MCP_TOOLS[i].name + ' · ' + new Date().toLocaleTimeString('zh-CN') + ' · 200 OK\n' +
+          JSON.stringify(MCP_TOOLS[i].returns, null, 2);
+        b.disabled = false; b.textContent = '调用';
+        toast('MCP 工具 ' + MCP_TOOLS[i].name + ' 调用成功（mock）', 'ok');
+      }, 600 + Math.random() * 400);
+    };
+  });
+}
+
+/* ---------------- 15. 启动 ---------------- */
+var __booted = false;
+function boot(){
+  if (__booted) return;
+  __booted = true;
+  renderKpis();
+  renderFmts();
+  renderProg();
+  renderTidy();
+  renderAlign();
+  renderExpenses();
+  renderQchips();
+  renderAgenda();
+  renderSampleTabs();
+  renderSamples();
+  renderCompare();
+  renderRoad();
+  renderMCP();
+  bind();
+  toast('动销平台已就绪：12 SKU × 8 周 · 双口径 · 6 个 MCP 工具', 'ok');
+}
+document.addEventListener('DOMContentLoaded', boot);
+if (document.readyState === 'interactive' || document.readyState === 'complete'){ boot(); }
+</script>
+</body>
+</html>

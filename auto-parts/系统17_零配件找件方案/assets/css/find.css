@@ -1,0 +1,151 @@
+/* ============================================================
+   成均AI · 零配件找件方案 — 专属样式覆盖层
+   现代蓝 SaaS 产品质感：深色底 + #38bdf8 主色
+   ============================================================ */
+
+/* ---------- 主色变量覆盖 ---------- */
+:root{
+  --accent:#38bdf8; --accent-deep:#0ea5e9; --cyan:#38bdf8;
+  --find-glow:rgba(56,189,248,.5);
+}
+
+/* ---------- 页背景底纹（深色 + 现代蓝 radial） ---------- */
+body{
+  background:
+    radial-gradient(1200px 520px at 82% -10%, rgba(56,189,248,.10), transparent 62%),
+    radial-gradient(900px 460px at -8% 108%, rgba(14,165,233,.07), transparent 60%),
+    radial-gradient(760px 420px at 50% 50%, rgba(56,189,248,.03), transparent 70%),
+    var(--bg);
+}
+
+/* ---------- brand mark 渐变 ---------- */
+.brand .mark{
+  background:linear-gradient(135deg,#0ea5e9,#38bdf8 55%,#7dd3fc);
+  box-shadow:0 0 20px rgba(56,189,248,.4);
+}
+
+/* ---------- nav active ---------- */
+.nav-item.active{
+  background:linear-gradient(90deg,rgba(14,165,233,.18),rgba(56,189,248,.04));
+  border-color:rgba(56,189,248,.3);
+  color:#eaf6ff;
+}
+.nav-item.active::before{
+  background:linear-gradient(180deg,#38bdf8,#0ea5e9);
+  box-shadow:0 0 9px rgba(56,189,248,.65);
+}
+
+/* ---------- btn.primary ---------- */
+.btn.primary{
+  background:linear-gradient(135deg,#0284c7,#38bdf8);border-color:rgba(56,189,248,.45);color:#f0fbff;
+  box-shadow:0 2px 12px rgba(14,165,233,.3);
+}
+.btn.primary:hover{background:linear-gradient(135deg,#0369a1,#0ea5e9);box-shadow:0 2px 16px rgba(14,165,233,.45)}
+
+/* ---------- filter-chip.on ---------- */
+.filter-chip.on{background:rgba(14,165,233,.16);border-color:rgba(56,189,248,.45);color:#eaf6ff}
+.filter-chip.on .ic{color:var(--accent)}
+
+/* ---------- KPI 高亮 ---------- */
+.kpi{border-color:rgba(56,189,248,.14)}
+.kpi .v{color:#eaf6ff}
+.kpi .v .accent{color:var(--accent);text-shadow:0 0 16px rgba(56,189,248,.35)}
+.kpi::after{background:radial-gradient(circle,rgba(56,189,248,.12),transparent 72%)}
+.kpi.live{border-color:rgba(56,189,248,.35);box-shadow:inset 0 0 0 1px rgba(56,189,248,.08)}
+
+/* ---------- 专属视觉组件：找件结果卡 ---------- */
+.result-card{
+  display:grid;grid-template-columns:1.4fr .9fr auto;gap:14px;align-items:center;
+  background:linear-gradient(135deg,rgba(56,189,248,.05),transparent 60%),var(--panel);
+  border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px;margin-bottom:9px;
+  cursor:pointer;transition:all .15s;position:relative;overflow:hidden;
+  animation:riseIn .3s ease;
+}
+.result-card:hover{border-color:rgba(56,189,248,.45);transform:translateY(-1px);box-shadow:0 8px 22px rgba(0,0,0,.3)}
+.result-card .rc-name{font-size:13.5px;font-weight:600}
+.result-card .rc-meta{font-size:11px;color:var(--text3);margin-top:2px;font-family:var(--mono)}
+.result-card .rc-fit{font-size:11px;color:var(--text2);margin-top:4px}
+.result-card .rc-mid{display:flex;align-items:center;gap:16px}
+.result-card .rc-match{text-align:center}
+.result-card .rc-match .rm-v{font-family:var(--mono);font-weight:700;font-size:16px;color:var(--accent)}
+.result-card .rc-match .rm-k{font-size:9.5px;color:var(--text3)}
+.result-card .rc-price{font-weight:700;font-size:15px;color:#eaf6ff}
+.result-card .rc-stock{font-size:11px;color:var(--green)}
+.result-card .rc-stock.zero{color:var(--red)}
+.result-card .rc-right{display:flex;gap:6px}
+@keyframes riseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* 流式检索提示 */
+.stream-hint{color:var(--text2);font-size:12px;padding:10px 2px;display:flex;align-items:center;gap:8px}
+.stream-hint::before{content:"";width:12px;height:12px;border:2px solid rgba(56,189,248,.3);border-top-color:var(--accent);border-radius:50%;animation:rot .7s linear infinite}
+
+/* ---------- 订阅徽章 ---------- */
+.sub-badge{
+  display:inline-flex;align-items:center;gap:5px;font-size:10.5px;padding:3px 9px;border-radius:20px;font-weight:600;
+}
+.sub-badge.tier-gold{background:rgba(245,176,60,.14);color:var(--amber);border:1px solid rgba(245,176,60,.35)}
+.sub-badge.tier-silver{background:rgba(147,165,182,.14);color:#cbd5e1;border:1px solid rgba(147,165,182,.3)}
+.sub-badge.tier-bronze{background:rgba(251,146,60,.14);color:#fb923c;border:1px solid rgba(251,146,60,.35)}
+.sub-badge.expire{background:rgba(248,113,113,.14);color:var(--red);border:1px solid rgba(248,113,113,.4);animation:pulse 1.6s infinite}
+
+/* ---------- 找件流行 ---------- */
+.find-stream-row{display:flex;align-items:center;gap:10px;padding:10px 8px;border-bottom:1px solid var(--line);border-radius:7px;cursor:pointer;transition:background .12s}
+.find-stream-row:hover{background:var(--panel2)}
+.find-stream-row:last-child{border-bottom:none}
+
+/* ---------- VIN 车型档案 ---------- */
+.vehicle-card{
+  background:linear-gradient(135deg,rgba(56,189,248,.08),transparent 58%),var(--panel);
+  border:1px solid rgba(56,189,248,.25);border-radius:var(--radius);padding:16px;
+}
+.vehicle-card .vh-code{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--accent)}
+
+/* ---------- OE 统计卡 ---------- */
+.oe-stat-card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 13px;cursor:pointer;transition:all .12s}
+.oe-stat-card:hover{border-color:rgba(56,189,248,.4)}
+.oe-stat-card .os-v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* ---------- 矩阵表格 ---------- */
+.matrix-table td{font-family:var(--mono);font-size:11.5px;text-align:center}
+.matrix-table .fit-yes{color:var(--green)}
+.matrix-table .fit-no{color:var(--red)}
+.matrix-table .fit-wait{color:var(--amber)}
+
+/* ---------- API 密钥卡 ---------- */
+.apikey-card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:13px 14px;margin-bottom:10px}
+.apikey-card .ak-key{font-family:var(--mono);font-size:11.5px;color:var(--accent);letter-spacing:.5px}
+.apikey-card .ak-meta{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* ---------- 智能体卡 ---------- */
+.agent-card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px}
+.agent-card .ac-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.agent-card .ac-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
+.agent-card .ac-stats .v{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.agent-card .ac-stats .k{font-size:9.5px;color:var(--text3)}
+
+/* ---------- 审计行 ---------- */
+.audit-row{display:flex;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line);font-size:12px;align-items:baseline}
+.audit-row .at{color:var(--text3);font-size:11px;flex:none;width:72px;font-variant-numeric:tabular-nums}
+.audit-row .am{color:var(--text3);flex:none;width:74px;font-size:11px}
+.audit-row .aa{flex:1}
+
+/* ---------- 手册折叠 ---------- */
+.manual-item{border:1px solid var(--line);border-radius:9px;margin-bottom:8px;background:var(--panel);overflow:hidden}
+.manual-item .mi-head{display:flex;align-items:center;gap:9px;padding:11px 13px;cursor:pointer}
+.manual-item .mi-head:hover{background:var(--panel2)}
+.manual-item .mi-body{display:none;padding:12px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--text2);line-height:1.8}
+.manual-item.open .mi-body{display:block}
+
+/* ---------- 视频卡 ---------- */
+.video-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px;cursor:pointer;transition:all .15s}
+.video-card:hover{border-color:rgba(56,189,248,.4)}
+.video-thumb{height:88px;border-radius:8px;background:linear-gradient(135deg,rgba(56,189,248,.12),rgba(14,165,233,.04)),var(--panel3);border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+
+/* ---------- 海报配色 ---------- */
+.color-chips{display:flex;gap:8px;flex-wrap:wrap}
+.color-chip{width:26px;height:26px;border-radius:7px;cursor:pointer;border:2px solid transparent;transition:all .12s}
+.color-chip.on{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
+.poster-preview{height:160px;border-radius:10px;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--text3);flex-direction:column;gap:6px}
+
+/* ---------- 角标联动闪烁 ---------- */
+.nav-item .badge.flash{animation:pulse 1.6s infinite}

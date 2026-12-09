@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>成均AI · 客户回访智能外呼系统</title>
+<style>
+:root{
+  --bg:#070b14; --panel:#0f1524; --panel2:#161d30; --line:#232c45;
+  --txt:#e6ecf7; --sub:#8b96b0; --dim:#5a6580;
+  --cyan:#22d3ee; --blue:#3b82f6; --green:#10b981; --amber:#f59e0b; --red:#ef4444; --purple:#a78bfa;
+  --grad:linear-gradient(135deg,#22d3ee 0%,#3b82f6 100%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Noto Sans SC",-apple-system,"Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--txt);font-size:14px;line-height:1.55;
+  overflow:hidden;
+}
+.mono{font-family:"JetBrains Mono",Consolas,monospace}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#2a3554;border-radius:4px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ===== 顶部栏 ===== */
+.topbar{
+  height:56px;background:linear-gradient(180deg,#0d1424,#0a0f1d);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;
+  padding:0 20px;gap:18px;position:relative;z-index:20;
+}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.logo-mark{
+  width:30px;height:30px;border-radius:8px;background:var(--grad);
+  display:flex;align-items:center;justify-content:center;
+}
+.logo-mark svg{width:18px;height:18px}
+.logo small{color:var(--sub);font-weight:400;font-size:12px;margin-left:4px}
+.nav{display:flex;gap:4px;margin-left:20px}
+.nav-item{
+  padding:7px 14px;border-radius:8px;cursor:pointer;color:var(--sub);
+  font-size:13px;transition:.15s;user-select:none;
+}
+.nav-item:hover{color:var(--txt);background:#1a2238}
+.nav-item.active{color:#fff;background:linear-gradient(135deg,rgba(34,211,238,.18),rgba(59,130,246,.18));border:1px solid rgba(34,211,238,.35)}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:12px;color:var(--sub)}
+.pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ===== 主布局 ===== */
+.app{height:calc(100vh - 56px);overflow:hidden}
+.view{display:none;height:100%;overflow:auto}
+.view.active{display:block}
+
+/* ===== 通用组件 ===== */
+.kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;padding:18px 20px 0}
+.kpi{
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;
+  position:relative;overflow:hidden;
+}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent,var(--cyan))}
+.kpi .label{font-size:12px;color:var(--sub);margin-bottom:8px}
+.kpi .value{font-size:26px;font-weight:700;letter-spacing:-.5px}
+.kpi .delta{font-size:11px;margin-top:6px;color:var(--dim)}
+.kpi .delta.up{color:var(--green)}
+.kpi .delta.down{color:var(--red)}
+.charts-row{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;padding:14px 20px}
+.panel{
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;
+}
+.panel h3{font-size:13px;color:var(--sub);font-weight:500;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.panel h3 .tag{font-size:11px;color:var(--dim);font-weight:400}
+.chart{width:100%;height:260px}
+
+/* ===== 实时通话视图（三栏） ===== */
+.call-layout{display:grid;grid-template-columns:300px 1fr 360px;height:calc(100vh - 56px)}
+.queue-pane{border-right:1px solid var(--line);background:var(--panel);overflow-y:auto}
+.queue-head{padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:2}
+.queue-head .t{font-size:14px;font-weight:600}
+.queue-head .sub{font-size:11px;color:var(--dim);margin-top:2px}
+.queue-item{
+  padding:12px 16px;border-bottom:1px solid #1a2238;cursor:pointer;transition:.15s;
+  display:flex;gap:10px;align-items:center;
+}
+.queue-item:hover{background:#141b2e}
+.queue-item.calling{background:linear-gradient(90deg,rgba(34,211,238,.12),transparent);border-left:2px solid var(--cyan)}
+.queue-item.done{opacity:.55}
+.avatar{
+  width:36px;height:36px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff;
+}
+.qi-info{flex:1;min-width:0}
+.qi-name{font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px}
+.qi-meta{font-size:11px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qi-status{font-size:10px;padding:2px 7px;border-radius:10px;flex-shrink:0}
+.st-wait{background:#2a3554;color:#9fb0d0}
+.st-call{background:rgba(34,211,238,.15);color:var(--cyan)}
+.st-done{background:rgba(16,185,129,.15);color:var(--green)}
+.st-skip{background:rgba(239,68,68,.15);color:var(--red)}
+
+/* 中间对话区 */
+.chat-pane{display:flex;flex-direction:column;background:#0a0f1d}
+.chat-head{
+  padding:12px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;
+  background:var(--panel);
+}
+.chat-caller{display:flex;align-items:center;gap:10px}
+.chat-caller .avatar{width:40px;height:40px;font-size:14px}
+.cc-name{font-size:14px;font-weight:600}
+.cc-meta{font-size:11px;color:var(--dim)}
+.call-timer{
+  margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:14px;color:var(--cyan);
+  background:rgba(34,211,238,.08);padding:4px 12px;border-radius:6px;
+}
+.controls{display:flex;gap:8px}
+.ctrl-btn{
+  padding:6px 14px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);
+  color:var(--txt);font-size:12px;cursor:pointer;transition:.15s;font-family:inherit;
+}
+.ctrl-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.ctrl-btn.primary{background:var(--grad);border:none;color:#001018;font-weight:600}
+.chat-body{flex:1;overflow-y:auto;padding:24px 28px;display:flex;flex-direction:column;gap:16px}
+.bubble{max-width:72%;display:flex;gap:10px;animation:fadeUp .35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.bubble .avatar{width:32px;height:32px;font-size:12px;flex-shrink:0}
+.b-body{background:var(--panel2);padding:11px 14px;border-radius:12px;border-top-left-radius:3px;font-size:13.5px}
+.b-ai .b-body{background:linear-gradient(135deg,rgba(34,211,238,.12),rgba(59,130,246,.08));border:1px solid rgba(34,211,238,.25)}
+.b-user{align-self:flex-end;flex-direction:row-reverse}
+.b-user .b-body{background:#1e2a45;border-top-left-radius:12px;border-top-right-radius:3px}
+.b-meta{font-size:10px;color:var(--dim);margin-top:4px}
+.b-user .b-meta{text-align:right}
+.b-tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:4px;margin-left:6px;vertical-align:middle}
+.tag-intent{background:rgba(167,139,250,.15);color:var(--purple)}
+.tag-sent{background:rgba(245,158,11,.15);color:var(--amber)}
+.tag-sat{background:rgba(16,185,129,.15);color:var(--green)}
+
+/* 右侧智能体面板 */
+.agent-pane{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto}
+.agent-sec{padding:14px 16px;border-bottom:1px solid var(--line)}
+.agent-sec h4{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;font-weight:600}
+.sat-ring{display:flex;align-items:center;gap:14px}
+.ring{position:relative;width:88px;height:88px}
+.ring svg{transform:rotate(-90deg)}
+.ring-val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700}
+.ring-val small{font-size:11px;color:var(--dim);font-weight:400}
+.sat-labels{flex:1;font-size:12px;color:var(--sub);line-height:1.9}
+.sat-labels b{color:var(--txt)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:11px;padding:4px 9px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);color:var(--sub)}
+.chip.active{background:rgba(34,211,238,.12);border-color:var(--cyan);color:var(--cyan)}
+.rag-item{
+  background:var(--panel2);border-left:2px solid var(--purple);padding:8px 10px;border-radius:0 6px 6px 0;
+  font-size:11.5px;color:var(--sub);margin-bottom:6px;
+}
+.rag-item .src{color:var(--purple);font-size:10px;margin-bottom:2px}
+.rule-item{font-size:11.5px;padding:6px 8px;background:var(--panel2);border-radius:6px;margin-bottom:5px;display:flex;justify-content:space-between}
+.rule-item .hit{color:var(--green)}
+.rule-item .miss{color:var(--dim)}
+/* MCP 日志 */
+.log-pane{height:240px;border-top:1px solid var(--line);background:#05080f;padding:10px 16px;overflow-y:auto;font-family:"JetBrains Mono",monospace;font-size:11.5px}
+.log-line{padding:2px 0;line-height:1.6;word-break:break-all}
+.log-time{color:var(--dim)}
+.log-tool{color:var(--cyan)}
+.log-arg{color:var(--sub)}
+.log-ok{color:var(--green)}
+.log-arrow{color:var(--dim)}
+
+/* ===== 架构视图 ===== */
+.arch-wrap{padding:30px 40px;max-width:1280px;margin:0 auto}
+.arch-layer{display:flex;justify-content:center;margin-bottom:8px}
+.arch-node{
+  padding:14px 28px;border-radius:10px;text-align:center;min-width:200px;
+}
+.arch-node .n-t{font-weight:600;font-size:14px}
+.arch-node .n-s{font-size:11px;opacity:.75;margin-top:3px}
+.layer-data{background:linear-gradient(135deg,#064e3b,#065f46);border:1px solid #10b981;box-shadow:0 0 24px rgba(16,185,129,.15)}
+.layer-core{background:linear-gradient(135deg,#1e3a8a,#1e40af);border:1px solid #60a5fa;box-shadow:0 0 30px rgba(59,130,246,.25);padding:18px 40px;min-width:340px}
+.layer-modules{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;width:100%}
+.mod-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;cursor:pointer;transition:.2s;
+}
+.mod-card:hover{border-color:var(--cyan);transform:translateY(-2px);box-shadow:0 8px 20px rgba(34,211,238,.12)}
+.mod-card .m-num{font-size:10px;color:var(--cyan);font-weight:700;letter-spacing:1px}
+.mod-card .m-t{font-size:13px;font-weight:600;margin:6px 0 4px}
+.mod-card .m-s{font-size:11px;color:var(--dim);line-height:1.5}
+.layer-action{background:linear-gradient(135deg,#78350f,#92400e);border:1px solid #f59e0b;padding:14px 30px}
+.arch-connector{display:flex;justify-content:center;padding:6px 0;color:var(--dim);font-size:18px}
+.feedback-loop{
+  position:absolute;right:30px;top:180px;border:1px dashed var(--purple);border-radius:10px;
+  padding:10px 14px;font-size:11px;color:var(--purple);writing-mode:vertical-rl;letter-spacing:2px;
+}
+.mod-detail{
+  margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;
+  display:none;
+}
+.mod-detail.show{display:block;animation:fadeUp .3s}
+.mod-detail h3{font-size:16px;margin-bottom:8px;color:var(--cyan)}
+.mod-detail .desc{color:var(--sub);font-size:13px;margin-bottom:14px}
+.mod-detail .feat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.mod-detail .feat div{background:var(--panel2);padding:10px;border-radius:8px;font-size:12px;color:var(--sub)}
+.mod-detail .feat b{color:var(--txt);display:block;margin-bottom:3px;font-size:12.5px}
+
+/* ===== CRM 视图 ===== */
+.crm-layout{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:18px 20px;height:100%;overflow:auto}
+.task-col h3{font-size:13px;color:var(--sub);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.task-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;
+  display:flex;gap:12px;align-items:flex-start;
+}
+.task-priority{width:4px;align-self:stretch;border-radius:2px;flex-shrink:0}
+.p-high{background:var(--red)}.p-mid{background:var(--amber)}.p-low{background:var(--blue)}
+.task-main{flex:1}
+.task-title{font-size:13px;font-weight:500}
+.task-meta{font-size:11px;color:var(--dim);margin-top:4px}
+.task-badge{font-size:10px;padding:2px 7px;border-radius:4px;background:var(--panel2);color:var(--sub);flex-shrink:0}
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kan-col{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:200px}
+.kan-col h4{font-size:12px;color:var(--sub);margin-bottom:10px;display:flex;justify-content:space-between}
+.kan-card{background:var(--panel2);border-radius:8px;padding:9px 11px;margin-bottom:8px;font-size:12px;border-left:3px solid var(--blue)}
+.kan-card .who{color:var(--dim);font-size:10.5px;margin-top:3px}
+
+/* toast */
+.toast{
+  position:fixed;bottom:30px;left:50%;transform:translateX(-50%);
+  background:#1a2238;border:1px solid var(--cyan);color:var(--txt);
+  padding:10px 20px;border-radius:8px;font-size:13px;z-index:100;
+  opacity:0;transition:.25s;pointer-events:none;
+}
+.toast.show{opacity:1}
+
+@media (max-width:1200px){
+  .kpi-grid{grid-template-columns:repeat(3,1fr)}
+  .charts-row{grid-template-columns:1fr}
+  .call-layout{grid-template-columns:240px 1fr}
+  .agent-pane{display:none}
+  .layer-modules{grid-template-columns:repeat(2,1fr)}
+  .top-right .engine-txt{display:none}
+  .nav{overflow-x:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#001018" stroke-width="2.4"><path d="M12 2a3 3 0 00-3 3v7a3 3 0 006 0V5a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v3"/></svg>
+    </div>
+    智呼 · 客户回访智能外呼系统
+    <small>Interactive Demo v2.0</small>
+  </div>
+  <div class="nav" id="nav">
+    <div class="nav-item active" data-view="dashboard">作战驾驶舱</div>
+    <div class="nav-item" data-view="call">实时外呼</div>
+    <div class="nav-item" data-view="arch">五大模块架构</div>
+    <div class="nav-item" data-view="crm">CRM跟进看板</div>
+    <div class="nav-item" data-view="sat">满意度分析</div>
+  </div>
+  <div class="top-right">
+    <span class="pulse-dot"></span>
+    <span class="engine-txt">引擎在线 · LLM-4o + RAG + 规则引擎</span>
+    <span class="mono" id="clock">--:--:--</span>
+  </div>
+</div>
+
+<div class="app">
+<!-- ============ 视图：驾驶舱 ============ -->
+<div class="view active" id="view-dashboard">
+  <div class="kpi-grid" id="kpiGrid"></div>
+  <div class="charts-row">
+    <div class="panel">
+      <h3>今日外呼量与接通趋势 <span class="tag">按 30 分钟粒度</span></h3>
+      <div class="chart" id="trendChart"></div>
+    </div>
+    <div class="panel">
+      <h3>满意度分布 <span class="tag">CSAT 5分制</span></h3>
+      <div class="chart" id="satChart"></div>
+    </div>
+  </div>
+  <div class="charts-row">
+    <div class="panel">
+      <h3>问题类型分布 <span class="tag">自动识别归类</span></h3>
+      <div class="chart" id="issueChart" style="height:240px"></div>
+    </div>
+    <div class="panel">
+      <h3>实时通话流 <span class="tag">最近 8 条</span></h3>
+      <div id="liveFeed" style="height:240px;overflow-y:auto"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 视图：实时外呼 ============ -->
+<div class="view" id="view-call">
+  <div class="call-layout">
+    <div class="queue-pane">
+      <div class="queue-head">
+        <div class="t">今日回访队列</div>
+        <div class="sub" id="queueSub">计划外呼 128 通 · 已完成 0</div>
+      </div>
+      <div id="queueList"></div>
+    </div>
+
+    <div class="chat-pane">
+      <div class="chat-head">
+        <div class="chat-caller" id="callerInfo">
+          <div class="avatar" style="background:#3b82f6">?</div>
+          <div>
+            <div class="cc-name">未开始</div>
+            <div class="cc-meta">选择左侧客户队列开始外呼</div>
+          </div>
+        </div>
+        <div class="call-timer mono" id="timer">00:00</div>
+        <div class="controls">
+          <button class="ctrl-btn primary" id="btnStart">开始外呼</button>
+          <button class="ctrl-btn" id="btnPause">暂停</button>
+          <button class="ctrl-btn" id="btnSpeed">1x</button>
+          <button class="ctrl-btn" id="btnSkip">挂断</button>
+        </div>
+      </div>
+      <div class="chat-body" id="chatBody"></div>
+      <div class="log-pane" id="logPane">
+        <div style="color:var(--dim);margin-bottom:6px">▶ MCP 工具调用日志（tool_calls）</div>
+      </div>
+    </div>
+
+    <div class="agent-pane">
+      <div class="agent-sec">
+        <h4>实时满意度评分</h4>
+        <div class="sat-ring">
+          <div class="ring">
+            <svg width="88" height="88">
+              <circle cx="44" cy="44" r="38" stroke="#1e2a45" stroke-width="7" fill="none"/>
+              <circle id="ringFg" cx="44" cy="44" r="38" stroke="#10b981" stroke-width="7" fill="none"
+                stroke-dasharray="238.7" stroke-dashoffset="238.7" stroke-linecap="round" style="transition:.6s"/>
+            </svg>
+            <div class="ring-val"><span id="satVal">--</span><small>/5</small></div>
+          </div>
+          <div class="sat-labels">
+            客户情绪：<b id="emoVal">等待中</b><br>
+            意图识别：<b id="intentVal">--</b><br>
+            NPS 推荐值：<b id="npsVal">--</b><br>
+            通话阶段：<b id="stageVal">--</b>
+          </div>
+        </div>
+      </div>
+      <div class="agent-sec">
+        <h4>识别到的客户标签</h4>
+        <div class="chips" id="tagChips"><span class="chip">等待通话…</span></div>
+      </div>
+      <div class="agent-sec">
+        <h4>RAG 知识检索 <span style="text-transform:none;letter-spacing:0;font-weight:400">top_k=3</span></h4>
+        <div id="ragBox"><div style="color:var(--dim);font-size:11.5px">对话触发后自动检索产品/政策知识库</div></div>
+      </div>
+      <div class="agent-sec">
+        <h4>规则引擎触发结果</h4>
+        <div id="ruleBox"><div style="color:var(--dim);font-size:11.5px">Rule Engine v3.2 · 等待事件</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 视图：架构 ============ -->
+<div class="view" id="view-arch">
+  <div class="arch-wrap" style="position:relative">
+    <div class="arch-layer">
+      <div class="arch-node layer-data">
+        <div class="n-t">业务数据接入层</div>
+        <div class="n-s">CRM / 订单 / 工单 / 会员系统 · 标准化 REST & Webhook 接口</div>
+      </div>
+    </div>
+    <div class="arch-connector">▼</div>
+    <div class="arch-layer">
+      <div class="arch-node layer-core">
+        <div class="n-t" style="font-size:16px">AI 智能体核心引擎</div>
+        <div class="n-s">LLM 大模型 · RAG 检索增强 · 规则引擎 · 多轮对话管理</div>
+      </div>
+    </div>
+    <div class="arch-connector">▼</div>
+    <div class="arch-layer">
+      <div class="layer-modules" id="moduleGrid"></div>
+    </div>
+    <div class="arch-connector">▼</div>
+    <div class="arch-layer">
+      <div class="arch-node layer-action">
+        <div class="n-t">业务输出与行动</div>
+        <div class="n-s">满意度报告 · CRM 自动回写 · 工单派发 · 跟进任务 · 短信触达</div>
+      </div>
+    </div>
+    <div class="feedback-loop">效果反馈闭环 · 持续优化话术与模型</div>
+    <div class="mod-detail" id="modDetail"></div>
+  </div>
+</div>
+
+<!-- ============ 视图：CRM ============ -->
+<div class="view" id="view-crm">
+  <div style="padding:18px 20px 0">
+    <h3 style="font-size:15px;margin-bottom:12px">自动生成的跟进任务（按优先级）</h3>
+  </div>
+  <div class="crm-layout" style="grid-template-columns:1fr">
+    <div class="kanban" id="kanban"></div>
+  </div>
+  <div style="padding:14px 20px 20px">
+    <div class="panel">
+      <h3>CRM 自动写入记录（最近 10 条）<span class="tag">回访结束后实时同步</span></h3>
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px" id="crmTable"></table>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 视图：满意度 ============ -->
+<div class="view" id="view-sat">
+  <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)" id="satKpi"></div>
+  <div class="charts-row">
+    <div class="panel"><h3>近 14 天满意度趋势</h3><div class="chart" id="satTrendChart"></div></div>
+    <div class="panel"><h3>NPS 净推荐值分布</h3><div class="chart" id="npsChart"></div></div>
+  </div>
+  <div class="charts-row">
+    <div class="panel"><h3>各业务维度评分（1-5分）</h3><div class="chart" id="dimChart" style="height:280px"></div></div>
+    <div class="panel"><h3>客户原声 · 问题关键词</h3><div id="voiceBox" style="height:280px;overflow-y:auto"></div></div>
+  </div>
+</div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==================== 示例业务数据 ==================== */
+const CUSTOMERS = [
+  {id:"CU-10021", name:"王建国", company:"恒远机械制造", industry:"制造业", phone:"138****6621", color:"#3b82f6",
+   persona:"happy", score:5, nps:10, tags:["VIP老客户","采购量大"],
+   issues:[],
+   script:[
+    {r:"ai", t:"您好，请问是恒远机械制造的王建国先生吗？我是云启SaaS客户成功专员小启，今天占用您两分钟，对您上个月采购的智能客服系统做一次使用回访，您现在方便吗？", stage:"开场", intent:"身份核验+来意说明", emo:"中性", sat:3.5,
+      tools:[{t:"crm.lookup_customer", a:'{id:"CU-10021"}', r:'200 · 命中"王建国"·VIP·合作2年'},
+             {t:"tts.synthesize", a:'{voice:"zh_warm_female", len:52}', r:"audio.wav · 5.2s"}]},
+    {r:"u", t:"方便的，你们这个系统我用了快一个月了，整体还不错。", stage:"产品使用", intent:"正向反馈", emo:"愉悦", sat:4.5, tags:["产品认可"]},
+    {r:"ai", t:"感谢王总认可！想请教一下，系统在售后工单流转这块，响应时效和处理结果您打几分？5分是非常满意。", stage:"满意度调查", intent:"CSAT评分", emo:"中性", sat:4.5,
+      tools:[{t:"rag.search", a:'{query:"售后工单流转满意度话术", top_k:3}', r:"命中3条FAQ"}]},
+    {r:"u", t:"五分吧，上周我们产线那边提了个故障，半天就有工程师对接了，比之前那家用的强多了。", stage:"满意度评分", intent:"5分", emo:"非常满意", sat:5, tags:["售后响应快"],
+      voice:"半天就有工程师对接，比之前那家强多了"},
+    {r:"ai", t:"太感谢了王总！您提到的产线故障我们这边会同步给成功经理。另外想问一下，您有多大可能把我们推荐给同行？0到10分。", stage:"NPS调研", intent:"NPS评分", emo:"中性", sat:5,
+      tools:[{t:"rule.evaluate", a:'{node:"csat>=4"}', r:"action: upsell_prevent_churn"}]},
+    {r:"u", t:"10分啊，我隔壁机床厂的老张我已经推荐过了。", stage:"NPS评分", intent:"NPS 10", emo:"非常满意", sat:5, tags:["主动转介绍"], nps:10},
+    {r:"ai", t:"真的太感谢您了王总，后续我们会把转介绍的专属优惠发给您。本次回访结束，祝您工作顺利，再见！", stage:"结束", intent:"收尾", emo:"中性", sat:5,
+      tools:[{t:"crm.update", a:'{id:"CU-10021", csat:5, nps:10, tags:[...]}', r:"200 · CRM已同步"},
+             {t:"task.create", a:'{type:"转介绍跟进", owner:"李经理", due:"T+1"}', r:"TASK-8841 创建"},
+             {t:"sms.send", a:'{to:"王建国", tpl:"referral_thanks"}', r:"delivered"}]},
+   ]},
+
+  {id:"CU-10022", name:"李淑芬", company:"味多美餐饮连锁", industry:"餐饮", phone:"139****0873", color:"#f59e0b",
+   persona:"neutral", score:3, nps:6, tags:["连锁门店","新客户"],
+   issues:[{type:"产品体验", desc:"点单系统高峰期偶发卡顿", priority:"中"}],
+   script:[
+    {r:"ai", t:"您好，味多美的李淑芬女士吗？我是云启SaaS客户成功专员，想对您上个月上线的门店点单系统做个回访，大约两分钟，方便吗？", stage:"开场", intent:"来意说明", emo:"中性", sat:3,
+      tools:[{t:"crm.lookup_customer", a:'{id:"CU-10022"}', r:"200 · 新客户·上线30天"}]},
+    {r:"u", t:"哦你们啊，正好我有个事想反映，中午高峰期系统偶尔会卡一下。", stage:"问题反馈", intent:"产品卡顿", emo:"中性偏不满", sat:2.5, tags:["系统卡顿"],
+      voice:"中午高峰期系统偶尔会卡一下"},
+    {r:"ai", t:"非常抱歉给您带来困扰！请问这个卡顿一般出现在午市11点半到1点之间吗？大概一周出现几次？", stage:"问题定位", intent:"故障详情收集", emo:"中性", sat:2.5,
+      tools:[{t:"rag.search", a:'{query:"高峰期卡顿 排查FAQ", top_k:3}', r:"命中：CDN扩容/门店带宽"},
+             {t:"asr.emotion", a:'{stream}', r:"情绪指数 0.42（中性）"}]},
+    {r:"u", t:"对，一周大概三四次吧，就是店员点单转菜单的时候卡个两三秒。", stage:"问题定位", intent:"补充细节", emo:"中性", sat:3},
+    {r:"ai", t:"明白了。综合下来您对这次系统上线的整体满意度打几分？1到5分。", stage:"满意度调查", intent:"CSAT", emo:"中性", sat:3},
+    {r:"u", t:"三分吧，整体能用，就是这个卡顿问题得解决。", stage:"满意度评分", intent:"CSAT 3", emo:"中性", sat:3},
+    {r:"ai", t:"感谢李女士如实反馈。我们会在24小时内安排技术同事远程排查门店带宽并推送优化补丁，处理进度会同步到您的企业微信。", stage:"收尾", intent:"承诺跟进", emo:"中性", sat:3,
+      tools:[{t:"crm.update", a:'{id:"CU-10022", csat:3, issue:"高峰期卡顿"}', r:"200"},
+             {t:"ticket.create", a:'{title:"点单系统高峰期卡顿", pri:"中", owner:"技术支持组"}', r:"TKT-20260911-012"},
+             {t:"task.create", a:'{type:"问题修复跟进", due:"T+1"}', r:"TASK-8842"}]},
+   ]},
+
+  {id:"CU-10023", name:"张伟", company:"智联科技有限公司", industry:"科技", phone:"186****3345", color:"#ef4444",
+   persona:"angry", score:2, nps:3, tags:["投诉中","流失风险高"],
+   issues:[{type:"售后响应", desc:"工单48小时未响应", priority:"高"},{type:"服务态度", desc:"客服推诿", priority:"高"}],
+   script:[
+    {r:"ai", t:"您好，智联科技的张伟先生吗？我是云启客户成功部，看到您前天提了一个工单一直没得到处理，今天专门打电话跟您致歉并跟进，您现在方便吗？", stage:"开场", intent:"致歉+问题跟进", emo:"中性", sat:2.5,
+      tools:[{t:"crm.lookup_customer", a:'{id:"CU-10023"}', r:"200 · 打开工单 WK-7782"},
+             {t:"rule.evaluate", a:'{node:"ticket_sla_breach>24h"}', r:"action: escalate"}]},
+    {r:"u", t:"方便？我都等了三天了！你们客服每次都说帮我催，催到现在没人理我。", stage:"情绪爆发", intent:"强烈不满", emo:"愤怒", sat:1.5, tags:["工单超时","情绪激动"],
+      voice:"等了三天了，每次都说帮我催，没人理我"},
+    {r:"ai", t:"张总我完全理解您的火气，这件事确实是我们内部流转出了问题。我现在当着您的面把工单升级到技术总监一级，并且今天下午5点前一定给您一个明确的处理方案，您看这样可以吗？", stage:"安抚承诺", intent:"升级处理", emo:"共情", sat:2,
+      tools:[{t:"asr.emotion", a:'{stream}', r:"情绪指数 0.87（愤怒）"},
+             {t:"rag.search", a:'{query:"SLA超时 补偿政策", top_k:3}', r:"命中：延长1个月服务"}]},
+    {r:"u", t:"那行，我再信你们一次。要是下午还没人找我，我就直接走退费流程。", stage:"松动", intent:"有条件接受", emo:"不满", sat:2.5, tags:["退费威胁"]},
+    {r:"ai", t:"一定不让您失望。顺便想了解下，抛开这次工单问题，您对我们产品本身打几分？", stage:"满意度调查", intent:"剥离情绪评分", emo:"中性", sat:2.5},
+    {r:"u", t:"产品本身还行，两分吧，主要是售后太让人失望。", stage:"满意度评分", intent:"CSAT 2", emo:"失望", sat:2},
+    {r:"ai", t:"感谢您坦诚。我把补偿方案也一并申请了——为您延长1个月专业版服务。下午我亲自跟进这个事，再见张总。", stage:"收尾", intent:"补偿+闭环", emo:"中性", sat:2,
+      tools:[{t:"crm.update", a:'{id:"CU-10023", csat:2, risk:"churn_high"}', r:"200"},
+             {t:"ticket.escalate", a:'{id:"WK-7782", to:"技术总监"}', r:"已升级"},
+             {t:"task.create", a:'{type:"高危挽回", owner:"客户成功总监", due:"今日17:00", pri:"高"}', r:"TASK-8843"},
+             {t:"sms.send", a:'{to:"张伟", tpl:"escalation_apology"}', r:"delivered"}]},
+   ]},
+
+  {id:"CU-10024", name:"陈静", company:"悦己美妆连锁", industry:"零售", phone:"135****9902", color:"#10b981",
+   persona:"happy", score:5, nps:9, tags:["连锁扩张中","标杆客户"],
+   issues:[],
+   script:[
+    {r:"ai", t:"您好，悦己美妆的陈静女士吗？我是云启客户成功专员小启，想对您新上线的会员营销系统做个回访，两分钟，方便吗？", stage:"开场", intent:"来意说明", emo:"中性", sat:4,
+      tools:[{t:"crm.lookup_customer", a:'{id:"CU-10024"}', r:"200 · 新拓店12家"}]},
+    {r:"u", t:"方便，你们那个会员分层推送挺好用的，我们复购率这周涨了8个点。", stage:"正向反馈", intent:"业务价值认可", emo:"愉悦", sat:5, tags:["复购提升"]},
+    {r:"ai", t:"太棒了！这正是我们最想听到的。那您对这次上线的整体满意度打几分？", stage:"满意度调查", intent:"CSAT", emo:"中性", sat:5},
+    {r:"u", t:"必须5分，实施顾问小林特别专业。", stage:"满意度评分", intent:"CSAT 5", emo:"非常满意", sat:5, tags:["表扬实施"]},
+    {r:"ai", t:"谢谢您！那0到10分，您愿意推荐给其他连锁品牌吗？", stage:"NPS", intent:"NPS", emo:"中性", sat:5},
+    {r:"u", t:"9分，留一分怕你们骄傲。下次我们开新店还找你们。", stage:"NPS评分", intent:"NPS 9", emo:"愉悦", sat:5, nps:9, tags:["续费意向强"]},
+    {r:"ai", t:"哈哈谢谢陈总！我把您标记为标杆客户，后续新功能内测优先邀请您。祝您生意兴隆！", stage:"收尾", intent:"关系沉淀", emo:"中性", sat:5,
+      tools:[{t:"crm.update", a:'{id:"CU-10024", csat:5, nps:9, flag:"champion"}', r:"200"},
+             {t:"task.create", a:'{type:"标杆客户案例", owner:"市场部", due:"T+7"}', r:"TASK-8844"}]},
+   ]},
+
+  {id:"CU-10025", name:"刘磊", company:"启航教育集团", industry:"教育", phone:"158****2210", color:"#a78bfa",
+   persona:"suggest", score:4, nps:7, tags:["年框客户"],
+   issues:[{type:"发票", desc:"专票开具慢", priority:"低"}],
+   script:[
+    {r:"ai", t:"刘磊老师您好，我是云启客户成功部，对您使用的教务管理系统做季度回访，方便聊两句吗？", stage:"开场", intent:"来意说明", emo:"中性", sat:4,
+      tools:[{t:"crm.lookup_customer", a:'{id:"CU-10025"}', r:"200 · 年框客户"}]},
+    {r:"u", t:"系统挺好的，就是上次开专票开了快两周，财务催了我好几次。", stage:"问题反馈", intent:"发票慢", emo:"中性", sat:4,
+      voice:"专票开了快两周，财务催了好几次"},
+    {r:"ai", t:"抱歉刘老师，这个我们马上推动财务组加急，并且以后您的发票走VIP通道。整体满意度您打几分？", stage:"问题处理", intent:"发票加急", emo:"中性", sat:4,
+      tools:[{t:"rag.search", a:'{query:"专票开具时效 SOP", top_k:2}', r:"命中：VIP 3工作日"}]},
+    {r:"u", t:"四分吧，扣一分就是因为发票。别的都挺满意。", stage:"满意度评分", intent:"CSAT 4", emo:"中性", sat:4},
+    {r:"ai", t:"理解。NPS的话，0到10您给几分？", stage:"NPS", intent:"NPS", emo:"中性", sat:4},
+    {r:"u", t:"7分，发票这块改进了我就给9分。", stage:"NPS评分", intent:"NPS 7", emo:"中性", sat:4, nps:7},
+    {r:"ai", t:"收到！我把发票加急工单今天就推出去，下周给您回个话。感谢刘老师！", stage:"收尾", intent:"承诺", emo:"中性", sat:4,
+      tools:[{t:"ticket.create", a:'{title:"专票开具慢", pri:"低", owner:"财务组"}', r:"TKT-013"},
+             {t:"crm.update", a:'{id:"CU-10025", csat:4, nps:7}', r:"200"}]},
+   ]},
+
+  {id:"CU-10026", name:"赵敏", company:"康泰医疗门诊部", industry:"医疗", phone:"137****5567", color:"#64748b",
+   persona:"refuse", score:null, nps:null, tags:["拒访"],
+   issues:[],
+   script:[
+    {r:"ai", t:"赵医生您好，我是云启SaaS客户成功部，想对您使用的门诊预约系统做个两分钟回访，方便吗？", stage:"开场", intent:"来意说明", emo:"中性", sat:3,
+      tools:[{t:"crm.lookup_customer", a:'{id:"CU-10026"}', r:"200"}]},
+    {r:"u", t:"我现在有手术，没空，你们别老打电话了。", stage:"拒访", intent:"拒绝", emo:"烦躁", sat:2, tags:["拒访","忙碌"],
+      voice:"有手术，没空，别老打电话"},
+    {r:"ai", t:"好的赵医生，非常抱歉打扰您！那我把回访改成企业微信消息发您，您有空的时候填一下即可，祝您手术顺利，再见。", stage:"礼貌收尾", intent:"改渠道", emo:"温和", sat:2,
+      tools:[{t:"rule.evaluate", a:'{node:"user_refused"}', r:"action: defer_to_sms"},
+             {t:"crm.update", a:'{id:"CU-10026", status:"deferred_sms"}', r:"200"},
+             {t:"sms.send", a:'{to:"赵敏", tpl:"callback_survey_link"}', r:"delivered"}]},
+   ]},
+
+  {id:"CU-10027", name:"孙强", company:"顺达物流", industry:"物流", phone:"150****7788", color:"#ef4444",
+   persona:"angry", score:1, nps:0, tags:["多次投诉","严重流失风险"],
+   issues:[{type:"系统故障", desc:"连续3天派单异常", priority:"高"},{type:"账单", desc:"多扣费用", priority:"高"}],
+   script:[
+    {r:"ai", t:"孙总您好，我是云启客户成功总监助理，看到您最近反馈了派单系统和账单问题一直没解决，今天专程来跟进。", stage:"开场", intent:"主管回访", emo:"中性", sat:1.5,
+      tools:[{t:"crm.lookup_customer", a:'{id:"CU-10027"}', r:"200 · 历史投诉4次"},
+             {t:"rule.evaluate", a:'{node:"complaint_count>=3"}', r:"action: executive_callback"}]},
+    {r:"u", t:"你们还好意思打电话？我系统坏了三天，货都送不出去，损失谁赔？", stage:"情绪爆发", intent:"强烈愤怒", emo:"暴怒", sat:1, tags:["重大故障","索赔"],
+      voice:"系统坏了三天，货都送不出去，损失谁赔"},
+    {r:"ai", t:"孙总，我代表公司向您郑重道歉。派单故障已经定位，是我们上周一次升级导致的，技术团队正在热修复，今晚8点前一定恢复。费用多扣部分我们已经在后台核对，明天中午前原路退回。", stage:"致歉+方案", intent:"根因+补偿", emo:"共情", sat:1.5,
+      tools:[{t:"asr.emotion", a:'{stream}', r:"情绪指数 0.93（暴怒）"},
+             {t:"rag.search", a:'{query:"服务故障 补偿SOP", top_k:3}', r:"命中：故障赔付"}]},
+    {r:"u", t:"那你们赶紧弄，我损失可不只那点费用。", stage:"松动", intent:"施压", emo:"不满", sat:2, tags:["索赔金额待谈"]},
+    {r:"ai", t:"理解，我会把您今天反馈的损失情况整理成报告，由客户成功总监明天上午专程上门沟通赔付方案。本次满意度您打几分我们都接受，主要是不希望您再受困扰。", stage:"收尾", intent:"高层介入", emo:"诚恳", sat:2,
+      tools:[{t:"ticket.create", a:'{title:"派单系统故障+费用多扣", pri:"紧急", owner:"技术总监", sla:"今晚20:00"}', r:"TKT-014"},
+             {t:"crm.update", a:'{id:"CU-10027", csat:1, risk:"churn_critical"}', r:"200"},
+             {t:"task.create", a:'{type:"上门赔付沟通", owner:"客户成功总监", due:"明日10:00", pri:"紧急"}', r:"TASK-8845"}]},
+   ]},
+
+  {id:"CU-10028", name:"周婷", company:"优选跨境电商", industry:"电商", phone:"188****3399", color:"#22d3ee",
+   persona:"suggest", score:4, nps:8, tags:["成长型客户"],
+   issues:[{type:"功能建议", desc:"希望支持多币种对账", priority:"低"}],
+   script:[
+    {r:"ai", t:"周婷你好，云启客户成功小启，对你们使用的跨境电商ERP做个回访，方便吗？", stage:"开场", intent:"来意说明", emo:"中性", sat:4,
+      tools:[{t:"crm.lookup_customer", a:'{id:"CU-10028"}', r:"200"}]},
+    {r:"u", t:"用着还行，就是我们现在做东南亚站了，希望系统能直接多币种对账，现在得导出来自己算。", stage:"需求建议", intent:"功能建议", emo:"中性", sat:4,
+      voice:"做东南亚站了，希望支持多币种对账"},
+    {r:"ai", t:"这个需求特别典型，我帮您提交到产品需求池，多币种对账已经在Q4路线图里了。满意度您打几分？", stage:"需求受理", intent:"需求记录", emo:"中性", sat:4,
+      tools:[{t:"product.submit_feedback", a:'{feature:"多币种对账", source:"周婷"}', r:"FEED-2211"}]},
+    {r:"u", t:"四分，你们产品迭代挺快的，这个功能出了我肯定用。", stage:"满意度评分", intent:"CSAT 4", emo:"认可", sat:4},
+    {r:"ai", t:"太好了！NPS 0到10？", stage:"NPS", intent:"NPS", emo:"中性", sat:4},
+    {r:"u", t:"8分，继续保持。", stage:"NPS评分", intent:"NPS 8", emo:"中性", sat:4, nps:8},
+    {r:"ai", t:"谢谢您周婷，Q4功能上线第一时间通知您！", stage:"收尾", intent:"闭环", emo:"中性", sat:4,
+      tools:[{t:"crm.update", a:'{id:"CU-10028", csat:4, nps:8, wish:"多币种对账"}', r:"200"}]},
+   ]},
+
+  {id:"CU-10029", name:"吴国强", company:"宏达汽车4S店", industry:"汽车", phone:"139****1122", color:"#3b82f6",
+   persona:"happy", score:4, nps:7, tags:["连锁经销商"], issues:[],
+   script:[
+    {r:"ai", t:"吴总您好，云启客户成功部，对您门店的客户管理系统做季度回访，方便吗？", stage:"开场", intent:"来意说明", emo:"中性", sat:4,
+      tools:[{t:"crm.lookup_customer", a:'{id:"CU-10029"}', r:"200"}]},
+    {r:"u", t:"挺好的，销售跟进提醒比之前清楚多了。", stage:"正向反馈", intent:"产品认可", emo:"愉悦", sat:4},
+    {r:"ai", t:"感谢吴总。整体满意度和NPS分别打几分？", stage:"评分", intent:"CSAT+NPS", emo:"中性", sat:4},
+    {r:"u", t:"4分，NPS给7分。", stage:"评分", intent:"CSAT 4 / NPS 7", emo:"中性", sat:4, nps:7},
+    {r:"ai", t:"收到，祝您门店大卖，再见吴总！", stage:"收尾", intent:"闭环", emo:"中性", sat:4,
+      tools:[{t:"crm.update", a:'{id:"CU-10029", csat:4, nps:7}', r:"200"}]},
+   ]},
+
+  {id:"CU-10030", name:"郑晓燕", company:"蓝天物业服务", industry:"物业", phone:"136****8899", color:"#f59e0b",
+   persona:"neutral", score:3, nps:5, tags:["一般客户"],
+   issues:[{type:"操作", desc:"业主端界面偏复杂", priority:"低"}],
+   script:[
+    {r:"ai", t:"郑女士您好，云启客户成功部，对您小区上线的物业系统做个回访，方便吗？", stage:"开场", intent:"来意说明", emo:"中性", sat:3,
+      tools:[{t:"crm.lookup_customer", a:'{id:"CU-10030"}', r:"200"}]},
+    {r:"u", t:"能用，就是我们小区老人多，业主端字太小操作复杂，好几个阿姨问我。", stage:"问题反馈", intent:"适老化", emo:"中性", sat:3,
+      voice:"老人多，业主端字太小操作复杂"},
+    {r:"ai", t:"这个我们记下了，适老化大字版已经在排期。满意度打几分？", stage:"问题受理", intent:"适老化需求", emo:"中性", sat:3},
+    {r:"u", t:"三分吧，功能都有，就是不够简单。", stage:"满意度评分", intent:"CSAT 3", emo:"中性", sat:3},
+    {r:"ai", t:"感谢反馈，大字版上线后第一时间通知您。再见！", stage:"收尾", intent:"闭环", emo:"中性", sat:3,
+      tools:[{t:"crm.update", a:'{id:"CU-10030", csat:3}', r:"200"},
+             {t:"product.submit_feedback", a:'{feature:"适老化大字版"}', r:"FEED-2212"}]},
+   ]},
+
+  {id:"CU-10031", name:"黄志远", company:"金鼎金融服务", industry:"金融", phone:"189****6677", color:"#10b981",
+   persona:"happy", score:5, nps:10, tags:["战略客户"], issues:[],
+   script:[
+    {r:"ai", t:"黄总您好，我是云启客户成功总监助理，对贵司的智能风控系统做季度高层回访，方便吗？", stage:"开场", intent:"高层回访", emo:"中性", sat:4.5,
+      tools:[{t:"crm.lookup_customer", a:'{id:"CU-10031"}', r:"200 · 战略客户·年框200万"}]},
+    {r:"u", t:"很不错，你们上个月那个欺诈模型更新后，我们拦截率又涨了。", stage:"业务价值", intent:"模型效果", emo:"愉悦", sat:5, tags:["ROI高"]},
+    {r:"ai", t:"太好了！那整体满意度和NPS？", stage:"评分", intent:"CSAT+NPS", emo:"中性", sat:5},
+    {r:"u", t:"5分，NPS 10，没话说。", stage:"评分", intent:"CSAT 5 / NPS 10", emo:"非常满意", sat:5, nps:10},
+    {r:"ai", t:"感谢黄总认可，下季度我们邀请您参加金融科技闭门会。再见！", stage:"收尾", intent:"高层关系", emo:"中性", sat:5,
+      tools:[{t:"crm.update", a:'{id:"CU-10031", csat:5, nps:10}', r:"200"},
+             {t:"task.create", a:'{type:"闭门会邀请", owner:"客户成功总监", due:"T+3"}', r:"TASK-8846"}]},
+   ]},
+
+  {id:"CU-10032", name:"林芳", company:"晨曦美妆集合店", industry:"美妆", phone:"133****4455", color:"#ef4444",
+   persona:"angry", score:2, nps:2, tags:["产品投诉"],
+   issues:[{type:"产品质量", desc:"扫码购频繁报错", priority:"中"}],
+   script:[
+    {r:"ai", t:"林女士您好，云启客户成功部，看到您反馈扫码购功能报错，专程跟进。", stage:"开场", intent:"问题跟进", emo:"中性", sat:2.5,
+      tools:[{t:"crm.lookup_customer", a:'{id:"CU-10032"}', r:"200"}]},
+    {r:"u", t:"你们那个扫码购，我周末促销的时候一堆客人扫不出来，损失了好多单。", stage:"投诉", intent:"促销事故", emo:"生气", sat:2,
+      voice:"周末促销扫码购扫不出来，损失好多单"},
+    {r:"ai", t:"非常抱歉！我们查了日志，是当时并发量超过了您当前套餐的QPS上限。我现在帮您临时升配到企业版，下周促销不再出现同样问题，并且赠送一周企业版使用时长作为补偿。", stage:"方案", intent:"升配+补偿", emo:"共情", sat:2.5,
+      tools:[{t:"rag.search", a:'{query:"QPS超限 升配补偿", top_k:2}', r:"命中：临时升配SOP"}]},
+    {r:"u", t:"那行，你们赶紧弄，下周末还要做活动。", stage:"接受", intent:"接受方案", emo:"缓和", sat:3},
+    {r:"ai", t:"满意度您打几分？", stage:"评分", intent:"CSAT", emo:"中性", sat:2.5},
+    {r:"u", t:"两分吧，希望下次别出这种事。", stage:"评分", intent:"CSAT 2", emo:"中性", sat:2},
+    {r:"ai", t:"一定改进。我把升配工单今晚处理完，再见林女士。", stage:"收尾", intent:"闭环", emo:"中性", sat:2,
+      tools:[{t:"ticket.create", a:'{title:"扫码购QPS超限", pri:"高", owner:"运维组", sla:"今晚"}', r:"TKT-015"},
+             {t:"crm.update", a:'{id:"CU-10032", csat:2, comp:"企业版7天"}', r:"200"}]},
+   ]},
+];
+
+/* 工单/任务数据（用于CRM视图） */
+const TASKS = [
+  {title:"高危挽回 · 张伟 智联科技", who:"客户成功总监", due:"今日 17:00", pri:"高", type:"电话回访", from:"CU-10023"},
+  {title:"上门赔付沟通 · 孙强 顺达物流", who:"客户成功总监", due:"明日 10:00", pri:"紧急", type:"上门", from:"CU-10027"},
+  {title:"点单系统卡顿远程排查 · 李淑芬", who:"技术支持组", due:"T+1", pri:"中", type:"技术工单", from:"CU-10022"},
+  {title:"转介绍优惠发放 · 王建国", who:"李经理", due:"T+1", pri:"低", type:"商务", from:"CU-10021"},
+  {title:"标杆客户案例包装 · 陈静", who:"市场部", due:"T+7", pri:"低", type:"市场", from:"CU-10024"},
+  {title:"专票加急开具 · 刘磊", who:"财务组", due:"T+2", pri:"低", type:"财务", from:"CU-10025"},
+  {title:"派单故障热修复跟进 · 孙强", who:"技术总监", due:"今日 20:00", pri:"紧急", type:"技术", from:"CU-10027"},
+  {title:"扫码购升配到企业版 · 林芳", who:"运维组", due:"今日", pri:"高", type:"运维", from:"CU-10032"},
+  {title:"闭门会邀请 · 黄志远", who:"客户成功总监", due:"T+3", pri:"低", type:"活动", from:"CU-10031"},
+  {title:"企业微信回访推送 · 赵敏", who:"系统自动", due:"已发送", pri:"中", type:"自动化", from:"CU-10026"},
+];
+const KANBAN_COLS = [
+  {k:"待分配", color:"#64748b", items:[4,5,8]},
+  {k:"处理中", color:"#f59e0b", items:[1,2,3,7]},
+  {k:"待确认", color:"#3b82f6", items:[0,9]},
+  {k:"已完成", color:"#10b981", items:[6]},
+];
+
+/* ==================== 全局状态 ==================== */
+const state = {
+  current: null,       // 当前客户对象
+  step: 0,
+  playing: false,
+  speed: 1,
+  timer: null,
+  sec: 0,
+  finished: {},        // id -> done/skip
+};
+
+/* ==================== 工具：toast / 时钟 ==================== */
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+function tickClock(){
+  const d = new Date();
+  document.getElementById('clock').textContent =
+    d.toTimeString().slice(0,8);
+}
+setInterval(tickClock, 1000); tickClock();
+
+/* ==================== 导航 ==================== */
+document.querySelectorAll('.nav-item').forEach(n=>{
+  n.addEventListener('click', ()=>{
+    document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+    n.classList.add('active');
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    document.getElementById('view-'+n.dataset.view).classList.add('active');
+    if(n.dataset.view==='dashboard') renderDashboard();
+    if(n.dataset.view==='sat') renderSatView();
+  });
+});
+
+/* ==================== 队列渲染 ==================== */
+function statusOf(c){
+  if(state.finished[c.id]==='done') return {cls:'st-done', txt:'已回访'};
+  if(state.finished[c.id]==='skip') return {cls:'st-skip', txt:'已跳过'};
+  if(state.current && state.current.id===c.id && state.playing) return {cls:'st-call', txt:'通话中'};
+  return {cls:'st-wait', txt:'待回访'};
+}
+function renderQueue(){
+  const box = document.getElementById('queueList');
+  box.innerHTML = CUSTOMERS.map(c=>{
+    const st = statusOf(c);
+    const initial = c.name[0];
+    return `<div class="queue-item ${state.current&&state.current.id===c.id?'calling':''} ${state.finished[c.id]?'done':''}" data-id="${c.id}">
+      <div class="avatar" style="background:${c.color}">${initial}</div>
+      <div class="qi-info">
+        <div class="qi-name">${c.name}<span style="font-size:10px;color:var(--dim);font-weight:400">${c.industry}</span></div>
+        <div class="qi-meta">${c.company} · ${c.phone}</div>
+      </div>
+      <span class="qi-status ${st.cls}">${st.txt}</span>
+    </div>`;
+  }).join('');
+  box.querySelectorAll('.queue-item').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const c = CUSTOMERS.find(x=>x.id===el.dataset.id);
+      startCall(c);
+    });
+  });
+  const done = Object.keys(state.finished).length;
+  document.getElementById('queueSub').textContent = `计划外呼 ${CUSTOMERS.length} 通 · 已完成 ${done}`;
+}
+
+/* ==================== 通话引擎 ==================== */
+function startCall(c){
+  stopTimer();
+  state.current = c; state.step = 0; state.sec = 0; state.playing = true;
+  document.getElementById('chatBody').innerHTML = '';
+  document.getElementById('logPane').innerHTML = '<div style="color:var(--dim);margin-bottom:6px">▶ MCP 工具调用日志（tool_calls）</div>';
+  document.getElementById('timer').textContent = '00:00';
+  document.getElementById('callerInfo').innerHTML = `
+    <div class="avatar" style="background:${c.color}">${c.name[0]}</div>
+    <div><div class="cc-name">${c.name} · ${c.company}</div>
+    <div class="cc-meta">${c.industry} · ${c.phone} · 回访类型：满意度+问题收集</div></div>`;
+  resetPanel();
+  logLine('system', 'session.start', `{campaign:"Q3客户回访", customer:"${c.id}"}`, '200 · 建立呼叫通道');
+  logLine('tts', 'dial_out', `{to:"${c.phone}", voice:"zh_warm_female"}`, '响铃 3 声 · 接通');
+  renderQueue();
+  nextStep();
+}
+function resetPanel(){
+  document.getElementById('satVal').textContent = '--';
+  document.getElementById('ringFg').style.strokeDashoffset = 238.7;
+  document.getElementById('emoVal').textContent = '等待中';
+  document.getElementById('intentVal').textContent = '--';
+  document.getElementById('npsVal').textContent = '--';
+  document.getElementById('stageVal').textContent = '--';
+  document.getElementById('tagChips').innerHTML = '<span class="chip">通话中…</span>';
+  document.getElementById('ragBox').innerHTML = '<div style="color:var(--dim);font-size:11.5px">对话触发后自动检索…</div>';
+  document.getElementById('ruleBox').innerHTML = '<div style="color:var(--dim);font-size:11.5px">Rule Engine v3.2 · 监听事件</div>';
+}
+function nextStep(){
+  if(!state.playing || !state.current) return;
+  const c = state.current;
+  if(state.step >= c.script.length){ finishCall(); return; }
+  const line = c.script[state.step];
+  appendBubble(c, line);
+  // 同步右侧面板
+  updatePanel(c, line);
+  // 工具调用
+  if(line.tools) line.tools.forEach((t,i)=>{
+    setTimeout(()=>logLine(t.t.split('.')[0], t.t, t.a, t.r), i*350*state.speed);
+  });
+  state.step++;
+  const pause = (line.r==='ai'? 1800: 1400) / state.speed + Math.min(line.t.length*18, 1200);
+  state.timer = setTimeout(nextStep, pause);
+}
+function appendBubble(c, line){
+  const box = document.getElementById('chatBody');
+  const isAI = line.r==='ai';
+  const tags = [];
+  if(line.intent) tags.push(`<span class="b-tag tag-intent">${line.intent}</span>`);
+  if(line.emo && !isAI) tags.push(`<span class="b-tag tag-sent">${line.emo}</span>`);
+  if(line.sat && isAI===false && line.sat<=2.5) tags.push(`<span class="b-tag tag-sat">满意度↓ ${line.sat}</span>`);
+  const div = document.createElement('div');
+  div.className = 'bubble ' + (isAI?'b-ai':'b-user');
+  div.innerHTML = `
+    <div class="avatar" style="background:${isAI?'linear-gradient(135deg,#22d3ee,#3b82f6)':c.color}">${isAI?'小启':c.name[0]}</div>
+    <div>
+      <div class="b-body">${line.t}${tags.join('')}</div>
+      <div class="b-meta">${isAI?'AI 智能体':'客户'} · ${new Date().toTimeString().slice(0,8)}</div>
+    </div>`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+function updatePanel(c, line){
+  document.getElementById('stageVal').textContent = line.stage||'--';
+  if(line.emo) document.getElementById('emoVal').textContent = line.emo;
+  if(line.intent) document.getElementById('intentVal').textContent = line.intent;
+  if(typeof line.sat==='number'){
+    const v = line.sat;
+    document.getElementById('satVal').textContent = v.toFixed(1);
+    const off = 238.7 * (1 - v/5);
+    const ring = document.getElementById('ringFg');
+    ring.style.strokeDashoffset = off;
+    ring.style.stroke = v>=4?'#10b981':v>=3?'#f59e0b':'#ef4444';
+  }
+  if(line.nps!=null) document.getElementById('npsVal').textContent = line.nps;
+  if(line.tags && line.tags.length){
+    const exist = new Set([...document.querySelectorAll('#tagChips .chip')].map(e=>e.textContent));
+    line.tags.forEach(t=>{
+      if(!exist.has(t)){
+        const s = document.createElement('span');
+        s.className = 'chip active'; s.textContent = t;
+        document.getElementById('tagChips').appendChild(s);
+      }
+    });
+  }
+  if(line.tools){
+    line.tools.filter(t=>t.t==='rag.search').forEach(t=>{
+      const div = document.createElement('div');
+      div.className = 'rag-item';
+      div.innerHTML = `<div class="src">${t.a.match(/"query":"([^"]+)"/)?.[1]||'知识检索'}</div>
+        ${c.issues[0]? c.issues[0].desc : '命中3条相关知识片段 · 引用自产品手册/工单SOP/补偿政策库'}`;
+      document.getElementById('ragBox').appendChild(div);
+    });
+    line.tools.filter(t=>t.t.startsWith('rule.')).forEach(t=>{
+      const div = document.createElement('div');
+      div.className = 'rule-item';
+      div.innerHTML = `<span>${t.a}</span><span class="hit">→ ${t.r}</span>`;
+      document.getElementById('ruleBox').appendChild(div);
+    });
+  }
+}
+function logLine(mod, tool, args, result){
+  const p = document.getElementById('logPane');
+  const d = document.createElement('div');
+  d.className = 'log-line';
+  d.innerHTML = `<span class="log-time">[${new Date().toTimeString().slice(0,8)}]</span> `+
+    `<span class="log-tool">${mod}</span>.<span class="log-tool">${tool.split('.').pop()}</span> `+
+    `<span class="log-arg">${args}</span> <span class="log-arrow">→</span> <span class="log-ok">${result}</span>`;
+  p.appendChild(d); p.scrollTop = p.scrollHeight;
+}
+function stopTimer(){ state.playing=false; clearTimeout(state.timer); }
+function finishCall(skip){
+  state.playing = false;
+  if(!state.current) return;
+  const id = state.current.id;
+  state.finished[id] = skip? 'skip':'done';
+  logLine('crm', 'session.close', `{call_id:${id}, outcome:"${skip?'skipped':'completed'}", duration:${state.sec}s}`, '200 · 归档');
+  toast(skip? '已手动挂断，会话已归档' : `回访完成：${state.current.name} 的数据已自动写入CRM并触发跟进任务`);
+  renderQueue();
+}
+/* 通话计时 */
+setInterval(()=>{
+  if(state.playing){
+    state.sec++;
+    const m = String(Math.floor(state.sec/60)).padStart(2,'0');
+    const s = String(state.sec%60).padStart(2,'0');
+    document.getElementById('timer').textContent = `${m}:${s}`;
+  }
+}, 1000);
+/* 控制按钮 */
+document.getElementById('btnStart').addEventListener('click', ()=>{
+  if(!state.current){
+    startCall(CUSTOMERS[0]);
+  } else {
+    state.playing = true; nextStep();
+    toast('继续播放');
+  }
+});
+document.getElementById('btnPause').addEventListener('click', ()=>{
+  if(state.playing){ stopTimer(); toast('已暂停'); }
+  else if(state.current){ state.playing=true; nextStep(); toast('继续播放'); }
+});
+document.getElementById('btnSpeed').addEventListener('click', (e)=>{
+  state.speed = state.speed===1? 2 : state.speed===2? 4 : 1;
+  e.target.textContent = state.speed+'x';
+  toast(`播放速度 ${state.speed}x`);
+});
+document.getElementById('btnSkip').addEventListener('click', ()=>{
+  if(state.current) finishCall(true);
+});
+
+/* ==================== 驾驶舱 ==================== */
+const CJ_CHARTS = {};
+function renderDashboard(){
+  const doneC = Object.keys(state.finished).length;
+  const kpis = [
+    {label:'今日计划外呼', value:128, delta:'较昨日 +12', accent:'#22d3ee'},
+    {label:'已完成回访', value:doneC + 86, delta:'完成率 '+Math.round((doneC+86)/128*100)+'%', up:true, accent:'#3b82f6'},
+    {label:'接通率', value:'78.4%', delta:'+2.1pp', up:true, accent:'#10b981'},
+    {label:'平均满意度 CSAT', value:'4.12', delta:'+0.18', up:true, accent:'#10b981'},
+    {label:'收集问题', value:23, delta:'高优先级 6', accent:'#f59e0b'},
+    {label:'自动建单/任务', value:31, delta:'自动闭环 93%', up:true, accent:'#a78bfa'},
+  ];
+  document.getElementById('kpiGrid').innerHTML = kpis.map(k=>`
+    <div class="kpi" style="--accent:${k.accent}">
+      <div class="label">${k.label}</div>
+      <div class="value">${k.value}</div>
+      <div class="delta ${k.up?'up':''}">${k.delta}</div>
+    </div>`).join('');
+
+  // 趋势图
+  const hours = ['09:00','09:30','10:00','10:30','11:00','11:30','13:00','13:30','14:00','14:30','15:00','15:30','16:00','16:30'];
+  const dialed = [8,12,18,22,25,19,14,20,26,24,22,18,12,7];
+  const connected = [6,9,14,17,20,15,11,15,19,18,16,13,9,5];
+  drawTrend('trendChart', hours, [
+    { name:'外呼量', data:dialed, color:'#3b82f6' },
+    { name:'接通量', data:connected, color:'#22d3ee' }
+  ]);
+  // 满意度分布
+  drawBars('satChart', [
+    {label:'1分', value:4,  color:'#ef4444'},
+    {label:'2分', value:7,  color:'#f59e0b'},
+    {label:'3分', value:15, color:'#eab308'},
+    {label:'4分', value:28, color:'#3b82f6'},
+    {label:'5分', value:32, color:'#10b981'}
+  ]);
+  // 问题类型
+  drawDonut('issueChart', [
+    {name:'售后响应', value:8, color:'#ef4444'},
+    {name:'产品卡顿', value:6, color:'#f59e0b'},
+    {name:'账单发票', value:4, color:'#3b82f6'},
+    {name:'功能建议', value:3, color:'#a78bfa'},
+    {name:'操作体验', value:2, color:'#22d3ee'}
+  ]);
+  // 实时通话流
+  const feed = [
+    ['16:23','CU-10031 黄志远','已完成 · CSAT 5 · NPS 10','#10b981'],
+    ['16:21','CU-10027 孙强','通话中 · 情绪：暴怒 · 已升级主管','#ef4444'],
+    ['16:19','CU-10028 周婷','已完成 · CSAT 4 · 已记录功能需求','#22d3ee'],
+    ['16:15','CU-10026 赵敏','拒访 · 已改企微回访','#64748b'],
+    ['16:12','CU-10023 张伟','已完成 · CSAT 2 · 已建高危挽回任务','#f59e0b'],
+    ['16:08','CU-10024 陈静','已完成 · CSAT 5 · NPS 9 · 标杆客户','#10b981'],
+    ['16:02','CU-10022 李淑芬','已完成 · CSAT 3 · 已建工单 TKT-012','#f59e0b'],
+    ['15:58','CU-10021 王建国','已完成 · CSAT 5 · 转介绍任务已派发','#10b981'],
+  ];
+  document.getElementById('liveFeed').innerHTML = feed.map(f=>`
+    <div style="padding:7px 4px;border-bottom:1px dashed #1a2238;font-size:12.5px;display:flex;gap:10px;align-items:center">
+      <span class="mono" style="color:var(--dim);font-size:11px">${f[0]}</span>
+      <span style="flex:1">${f[1]}</span>
+      <span style="color:${f[3]};font-size:11.5px">${f[2]}</span>
+    </div>`).join('');
+}
+/* ==================== 本地图表渲染（无外部依赖） ==================== */
+function mkChart(id, height){
+  var host = document.getElementById(id);
+  if(!host) return null;
+  host.innerHTML = '';
+  var cv = document.createElement('canvas');
+  cv.style.width = '100%';
+  cv.style.height = height + 'px';
+  host.appendChild(cv);
+  var dpr = window.devicePixelRatio || 1;
+  var w = Math.max(host.clientWidth, 300);
+  cv.width = w * dpr;
+  cv.height = height * dpr;
+  var ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { ctx: ctx, w: w, h: height };
+}
+function drawTrend(id, labels, series, opts){
+  opts = opts || {};
+  var c = mkChart(id, opts.height || 260); if(!c) return;
+  var ctx = c.ctx, W = c.w, H = c.h;
+  var padL = 34, padR = 12, padT = 26, padB = 24;
+  var min = opts.min != null ? opts.min : 0;
+  var max = opts.max != null ? opts.max : (function(){
+    var m = 0;
+    series.forEach(function(s){ s.data.forEach(function(v){ if(v > m) m = v; }); });
+    return Math.ceil(m / 10) * 10;
+  })();
+  var range = max - min;
+  var iw = W - padL - padR, ih = H - padT - padB;
+  var lx = padL;
+  series.forEach(function(s){
+    ctx.fillStyle = s.color; ctx.fillRect(lx, 10, 8, 8);
+    ctx.fillStyle = '#8b96b0'; ctx.font = '11px sans-serif'; ctx.textBaseline = 'top';
+    ctx.fillText(s.name, lx + 12, 8);
+    lx += 12 + ctx.measureText(s.name).width + 16;
+  });
+  ctx.strokeStyle = '#1a2238'; ctx.fillStyle = '#8b96b0'; ctx.font = '10px sans-serif';
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for(var g = 0; g <= 4; g++){
+    var y = padT + ih * g / 4;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillText(String(Math.round(max - range * g / 4)), padL - 6, y);
+  }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  labels.forEach(function(lb, i){
+    if(i % 2 !== 0 && i !== labels.length - 1) return;
+    var x = padL + iw * i / (labels.length - 1);
+    ctx.fillText(lb, x, H - padB + 6);
+  });
+  series.forEach(function(s){
+    var pts = s.data.map(function(v, i){
+      return [padL + iw * i / (s.data.length - 1), padT + ih - ih * (v - min) / range];
+    });
+    var grd = ctx.createLinearGradient(0, padT, 0, padT + ih);
+    grd.addColorStop(0, s.color + '55'); grd.addColorStop(1, s.color + '05');
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], padT + ih);
+    pts.forEach(function(p){ ctx.lineTo(p[0], p[1]); });
+    ctx.lineTo(pts[pts.length - 1][0], padT + ih);
+    ctx.closePath(); ctx.fillStyle = grd; ctx.fill();
+    ctx.beginPath();
+    pts.forEach(function(p, i){ if(i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); });
+    ctx.strokeStyle = s.color; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+    var lp = pts[pts.length - 1];
+    ctx.beginPath(); ctx.arc(lp[0], lp[1], 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = s.color; ctx.fill();
+    ctx.strokeStyle = '#070b14'; ctx.lineWidth = 1.5; ctx.stroke();
+  });
+  CJ_CHARTS[id] = function(){ drawTrend(id, labels, series, opts); };
+}
+function drawBars(id, items){
+  var c = mkChart(id, 260); if(!c) return;
+  var ctx = c.ctx, W = c.w, H = c.h;
+  var padL = 30, padR = 14, padT = 20, padB = 26;
+  var max = 0;
+  items.forEach(function(it){ if(it.value > max) max = it.value; });
+  max = Math.ceil(max / 10) * 10;
+  var iw = W - padL - padR, ih = H - padT - padB;
+  ctx.strokeStyle = '#1a2238'; ctx.fillStyle = '#8b96b0'; ctx.font = '10px sans-serif';
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for(var g = 0; g <= 4; g++){
+    var y = padT + ih * g / 4;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillText(String(Math.round(max - max * g / 4)), padL - 6, y);
+  }
+  var n = items.length, slot = iw / n, bw = slot * 0.52;
+  ctx.textAlign = 'center';
+  items.forEach(function(it, i){
+    var cx = padL + slot * i + slot / 2;
+    var bh = ih * it.value / max;
+    var y0 = padT + ih - bh;
+    var r = Math.min(6, bw / 2);
+    ctx.beginPath();
+    ctx.moveTo(cx - bw / 2, y0 + r);
+    ctx.arcTo(cx - bw / 2, y0, cx - bw / 2 + r, y0, r);
+    ctx.lineTo(cx + bw / 2 - r, y0);
+    ctx.arcTo(cx + bw / 2, y0, cx + bw / 2, y0 + r, r);
+    ctx.lineTo(cx + bw / 2, padT + ih);
+    ctx.lineTo(cx - bw / 2, padT + ih);
+    ctx.closePath();
+    ctx.fillStyle = it.color; ctx.fill();
+    ctx.fillStyle = '#e6ecf7'; ctx.font = '11px sans-serif'; ctx.textBaseline = 'bottom';
+    ctx.fillText(String(it.value), cx, y0 - 4);
+    ctx.fillStyle = '#8b96b0'; ctx.font = '10px sans-serif'; ctx.textBaseline = 'top';
+    ctx.fillText(it.label, cx, H - padB + 6);
+  });
+  CJ_CHARTS[id] = function(){ drawBars(id, items); };
+}
+function drawDonut(id, items){
+  var c = mkChart(id, 240); if(!c) return;
+  var ctx = c.ctx, W = c.w, H = c.h;
+  var total = 0;
+  items.forEach(function(it){ total += it.value; });
+  var cx = W * 0.3, cy = H / 2, R = Math.min(H * 0.34, W * 0.22), r = R * 0.62;
+  var a0 = -Math.PI / 2;
+  items.forEach(function(it){
+    var a1 = a0 + Math.PI * 2 * it.value / total;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, a0, a1);
+    ctx.arc(cx, cy, r, a1, a0, true);
+    ctx.closePath();
+    ctx.fillStyle = it.color; ctx.fill();
+    a0 = a1;
+  });
+  ctx.fillStyle = '#e6ecf7'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '600 18px sans-serif'; ctx.fillText(String(total), cx, cy - 8);
+  ctx.fillStyle = '#8b96b0'; ctx.font = '10px sans-serif'; ctx.fillText('问题总数', cx, cy + 10);
+  var lx = W * 0.52, ly = H / 2 - (items.length * 20) / 2 + 10;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  items.forEach(function(it){
+    ctx.fillStyle = it.color; ctx.fillRect(lx, ly - 5, 9, 9);
+    ctx.fillStyle = '#e6ecf7'; ctx.font = '11px sans-serif';
+    ctx.fillText(it.name + ' · ' + it.value, lx + 15, ly);
+    ctx.fillStyle = '#8b96b0'; ctx.textAlign = 'right'; ctx.font = '10px sans-serif';
+    ctx.fillText(Math.round(it.value / total * 100) + '%', W - 14, ly);
+    ctx.textAlign = 'left';
+    ly += 20;
+  });
+  CJ_CHARTS[id] = function(){ drawDonut(id, items); };
+}
+function drawRadar(id, indicators, series, height){
+  var c = mkChart(id, height || 280); if(!c) return;
+  var ctx = c.ctx, W = c.w, H = c.h;
+  var n = indicators.length;
+  var cx = W * 0.52, cy = H * 0.52, R = Math.min(H * 0.32, W * 0.28);
+  var lx = 16, ly = 12;
+  ctx.textBaseline = 'top';
+  series.forEach(function(s){
+    ctx.fillStyle = s.color; ctx.fillRect(lx, ly + 3, 9, 9);
+    ctx.fillStyle = '#8b96b0'; ctx.font = '10px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(s.name, lx + 13, ly + 2);
+    lx += 13 + ctx.measureText(s.name).width + 14;
+  });
+  function pt(i, r){
+    var a = -Math.PI / 2 + i * Math.PI * 2 / n;
+    return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+  }
+  function poly(r, fill, stroke){
+    ctx.beginPath();
+    for(var i = 0; i < n; i++){
+      var p = pt(i, r);
+      if(i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+    }
+    ctx.closePath();
+    if(fill){ ctx.fillStyle = fill; ctx.fill(); }
+    if(stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+  }
+  for(var ring = 1; ring <= 4; ring++){
+    var r = R * ring / 4;
+    poly(r, ring % 2 === 0 ? 'rgba(20,27,46,.30)' : 'rgba(20,27,46,.60)', '#232c45');
+  }
+  ctx.font = '10px sans-serif';
+  for(var i = 0; i < n; i++){
+    var p = pt(i, R);
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(p[0], p[1]);
+    ctx.strokeStyle = '#232c45'; ctx.lineWidth = 1; ctx.stroke();
+    var lp = pt(i, R + 16);
+    ctx.fillStyle = '#8b96b0';
+    ctx.textAlign = Math.abs(lp[0] - cx) < 12 ? 'center' : (lp[0] > cx ? 'left' : 'right');
+    ctx.textBaseline = 'middle';
+    ctx.fillText(indicators[i].name, lp[0], lp[1]);
+  }
+  series.forEach(function(s){
+    ctx.beginPath();
+    for(var j = 0; j < n; j++){
+      var p = pt(j, R * s.values[j] / 5);
+      if(j === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+    }
+    ctx.closePath();
+    ctx.fillStyle = s.fill; ctx.fill();
+    ctx.strokeStyle = s.color; ctx.lineWidth = 1.6; ctx.stroke();
+    for(var k = 0; k < n; k++){
+      var q = pt(k, R * s.values[k] / 5);
+      ctx.beginPath(); ctx.arc(q[0], q[1], 2.6, 0, Math.PI * 2);
+      ctx.fillStyle = s.color; ctx.fill();
+    }
+  });
+  CJ_CHARTS[id] = function(){ drawRadar(id, indicators, series, height); };
+}
+window.addEventListener('resize', function(){ Object.keys(CJ_CHARTS).forEach(function(k){ CJ_CHARTS[k](); }); });
+
+/* ==================== 架构视图 ==================== */
+const MODULES = [
+  {n:'M1', t:'AI 语音外呼智能体', s:'对接业务系统与数据源，标准化接口 + 可配置规则，灵活扩展与定制化部署。',
+   feats:[['ASR/TTS 引擎','多音色、多方言、实时打断'],['外呼调度','并发控制、时段策略、重拨规则'],['接口适配','REST/Webhook/SDK 三端接入'],['规则配置','低代码话术流编排']]},
+  {n:'M2', t:'拟人化对话回访', s:'大模型驱动多轮对话，自然停顿、情绪感知、上下文记忆，像真人不像机器人。',
+   feats:[['LLM 对话','GPT-4o 级理解，多轮上下文'],['情绪感知','实时识别喜怒哀乐，调整话术'],['语音拟真','自然停顿、口癖、打断处理'],['话术进化','效果反馈闭环，A/B 自动优选']]},
+  {n:'M3', t:'自动完成满意度调查', s:'基于规则与策略引擎自动完成 CSAT/NPS 调研，条件分支、异常处理、全程可审计。',
+   feats:[['CSAT 1-5分','自然语言引导，不生硬'],['NPS 0-10','自动追问推荐理由'],['分支逻辑','低分自动转人工/升级'],['全程留痕','通话录音+结构化结果']]},
+  {n:'M4', t:'问题收集', s:'自动识别客户抱怨、需求、建议，结构化归类并打标签，无需人工听写。',
+   feats:[['意图识别','自动归类 12 类问题'],['情感分析','正负向+紧急度打分'],['实体抽取','产品/工单/金额自动提取'],['问题去重','跨客户聚类相似问题']]},
+  {n:'M5', t:'回访数据自动入CRM并触发跟进任务', s:'回访结束即同步 CRM，按规则自动派单、建任务、发短信，全流程自动化闭环。',
+   feats:[['CRM 双向同步','客户档案/跟进记录实时写回'],['任务自动派发','按优先级/负责人路由'],['SLA 升级','超时未处理自动升级主管'],['触达自动化','短信/企微/邮件模板触发']]},
+];
+function renderArch(){
+  document.getElementById('moduleGrid').innerHTML = MODULES.map((m,i)=>`
+    <div class="mod-card" data-i="${i}">
+      <div class="m-num">${m.n}</div>
+      <div class="m-t">${m.t}</div>
+      <div class="m-s">${m.s}</div>
+    </div>`).join('');
+  document.querySelectorAll('.mod-card').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const m = MODULES[+el.dataset.i];
+      const d = document.getElementById('modDetail');
+      d.classList.add('show');
+      d.innerHTML = `<h3>${m.n} · ${m.t}</h3>
+        <div class="desc">${m.s}</div>
+        <div class="feat">${m.feats.map(f=>`<div><b>${f[0]}</b>${f[1]}</div>`).join('')}</div>`;
+    });
+  });
+}
+renderArch();
+
+/* ==================== CRM 视图 ==================== */
+function renderCRM(){
+  document.getElementById('kanban').innerHTML = KANBAN_COLS.map(col=>`
+    <div class="kan-col">
+      <h4><span style="color:${col.color}">● ${col.k}</span><span>${col.items.length}</span></h4>
+      ${col.items.map(ti=>{
+        const t = TASKS[ti];
+        const pcls = t.pri==='紧急'||t.pri==='高'?'p-high':t.pri==='中'?'p-mid':'p-low';
+        return `<div class="kan-card" style="border-left-color:${col.color}">
+          <div style="display:flex;justify-content:space-between;gap:6px">
+            <span>${t.title}</span>
+            <span class="task-badge" style="color:${col.color}">${t.pri}</span>
+          </div>
+          <div class="who">负责人：${t.who} · ${t.due}</div>
+        </div>`;
+      }).join('')}
+    </div>`).join('');
+  const rows = CUSTOMERS.filter(c=>c.score!=null).slice(0,10).map(c=>`
+    <tr style="border-bottom:1px solid #1a2238">
+      <td style="padding:8px 10px;color:var(--dim)">${c.id}</td>
+      <td style="padding:8px 10px">${c.name} · ${c.company}</td>
+      <td style="padding:8px 10px">${c.industry}</td>
+      <td style="padding:8px 10px;color:${c.score>=4?'#10b981':c.score>=3?'#f59e0b':'#ef4444'}">${c.score} 分</td>
+      <td style="padding:8px 10px">${c.nps??'—'}</td>
+      <td style="padding:8px 10px">${c.issues.length? c.issues.map(i=>i.desc).join('；') : '<span style="color:var(--green)">无问题</span>'}</td>
+      <td style="padding:8px 10px;color:var(--cyan)">自动建单 ${c.issues.length} 条 · 任务已派发</td>
+    </tr>`).join('');
+  document.getElementById('crmTable').innerHTML =
+    `<tr style="color:var(--dim);font-size:11px">
+      <th style="padding:6px 10px;text-align:left;font-weight:500">客户ID</th>
+      <th style="padding:6px 10px;text-align:left;font-weight:500">客户</th>
+      <th style="padding:6px 10px;text-align:left;font-weight:500">行业</th>
+      <th style="padding:6px 10px;text-align:left;font-weight:500">CSAT</th>
+      <th style="padding:6px 10px;text-align:left;font-weight:500">NPS</th>
+      <th style="padding:6px 10px;text-align:left;font-weight:500">问题摘要</th>
+      <th style="padding:6px 10px;text-align:left;font-weight:500">自动化动作</th>
+    </tr>` + rows;
+}
+
+/* ==================== 满意度视图 ==================== */
+function renderSatView(){
+  const kpis = [
+    {label:'CSAT 平均分', value:'4.12', delta:'本月 +0.18', up:true, accent:'#10b981'},
+    {label:'NPS 净推荐值', value:'+42', delta:'推广者 58% / 贬损者 16%', up:true, accent:'#22d3ee'},
+    {label:'问题自动识别率', value:'94.6%', delta:'人工复核仅 5.4%', up:true, accent:'#3b82f6'},
+    {label:'跟进任务闭环率', value:'93.2%', delta:'SLA 内完成', up:true, accent:'#a78bfa'},
+  ];
+  document.getElementById('satKpi').innerHTML = kpis.map(k=>`
+    <div class="kpi" style="--accent:${k.accent}">
+      <div class="label">${k.label}</div>
+      <div class="value">${k.value}</div>
+      <div class="delta up">${k.delta}</div>
+    </div>`).join('');
+  const days = Array.from({length:14},(_,i)=>`9/${i+1}`);
+  drawTrend('satTrendChart', days, [
+    { name:'CSAT', data:[3.95,4.02,4.08,3.98,4.15,4.22,4.10,4.05,4.18,4.25,4.12,4.20,4.15,4.12], color:'#10b981' }
+  ], { min:3.5, max:5 });
+  drawDonut('npsChart', [
+    {name:'推荐者(9-10)', value:58, color:'#10b981'},
+    {name:'中立者(7-8)', value:26, color:'#3b82f6'},
+    {name:'贬损者(0-6)', value:16, color:'#ef4444'}
+  ]);
+  drawRadar('dimChart', [
+    {name:'产品功能'},{name:'操作易用'},{name:'售后响应'},
+    {name:'客服态度'},{name:'问题解决'},{name:'性价比'}
+  ], [
+    {name:'本季度', values:[4.5,4.2,3.6,4.4,3.8,4.0], color:'#22d3ee', fill:'rgba(34,211,238,.25)'},
+    {name:'上季度', values:[4.3,4.0,4.0,4.2,4.1,3.9], color:'#a78bfa', fill:'rgba(167,139,250,.15)'}
+  ], 280);
+  const voices = CUSTOMERS.filter(c=>c.voice||c.issues.length).map(c=>{
+    const v = c.voice || c.issues[0].desc;
+    return {who:c.name, txt:v, score:c.score};
+  });
+  document.getElementById('voiceBox').innerHTML = voices.map(v=>`
+    <div style="padding:10px 12px;background:var(--panel2);border-radius:8px;margin-bottom:8px;border-left:3px solid ${v.score>=4?'#10b981':v.score>=3?'#f59e0b':'#ef4444'}">
+      <div style="font-size:12.5px">"${v.txt}"</div>
+      <div style="font-size:11px;color:var(--dim);margin-top:5px">—— ${v.who} · CSAT ${v.score??'拒访'}</div>
+    </div>`).join('');
+}
+
+/* ==================== 启动 ==================== */
+renderQueue();
+renderDashboard();
+renderCRM();
+</script>
+<!-- 平台门户 · 返回首页 -->
+<style>
+.cj-home-fab{position:fixed;left:18px;bottom:18px;z-index:420;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px 0 10px;border-radius:18px;background:rgba(13,23,38,.94);border:1px solid #24385a;color:#9db0c8;font-size:12px;cursor:pointer;text-decoration:none;box-shadow:0 10px 26px -10px rgba(0,0,0,.6);backdrop-filter:blur(8px);transition:all .15s;font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif}
+.cj-home-fab:hover{color:#f0cd7f;border-color:rgba(217,164,65,.55);transform:translateY(-2px)}
+.cj-home-fab svg{flex:none}
+</style>
+<a class="cj-home-fab" href="../首页_成均AI汽车和零配件行业智慧平台/index.html" title="返回平台首页">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/></svg>
+返回首页
+</a>
+</body>
+</html>
+

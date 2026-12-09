@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>成均AI · 物流运输排线调度台</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}:root{--bg:#0a1a26;--panel:#0f2231;--line:#1c3d52;--cyan:#0ea5e9;--cyan-dim:#0b6f9c;--cyan-glow:rgba(14,165,233,.18);--txt:#d6e8f2;--txt2:#7fa4b8;--ok:#22c55e;--warn:#f5a524;--bad:#ef4444;--purple:#a78bfa;}html,body{height:100%}body{background:var(--bg);color:#d6e8f2;font-family:"Microsoft YaHei","PingFang SC","Segoe UI",system-ui,sans-serif;font-size:13px;line-height:1.5;background-image:radial-gradient(circle at 12% 8%,rgba(14,165,233,.07),transparent 42%),radial-gradient(circle at 88% 92%,rgba(14,165,233,.05),transparent 40%);overflow:hidden;}#app{display:flex;flex-direction:column;height:100vh}.topbar{height:52px;flex:0 0 52px;display:flex;align-items:center;gap:16px;padding:0 16px;background:linear-gradient(180deg,#10293a,#0c1f2c);border-bottom:1px solid var(--line);position:relative;z-index:20;}.brand{display:flex;align-items:center;gap:9px;padding-right:14px;border-right:1px solid var(--line)}.brand-txt b{font-size:14px;letter-spacing:.5px;color:#eaf6ff}.brand-txt span{display:block;font-size:10px;color:var(--txt2);letter-spacing:1.6px;margin-top:-2px}.topbar .tenant{display:flex;align-items:center;gap:7px;font-size:13px;color:#bcd9e8}.tenant .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 6px var(--ok)}.spacer{flex:1}.clock{font-variant-numeric:tabular-nums;font-size:13px;color:#9fc4d8;letter-spacing:.4px}.clock small{color:var(--txt2);font-size:11px;margin-left:6px}.user{display:flex;align-items:center;gap:8px;padding-left:14px;border-left:1px solid var(--line)}.avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#0ea5e9,#0b6f9c);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;font-weight:600}.user .nm{font-size:12px;color:#cfe6f3}.user .rl{font-size:10px;color:var(--txt2)}.tabs{height:38px;flex:0 0 38px;display:flex;align-items:stretch;gap:2px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line)}.tab{display:flex;align-items:center;gap:7px;padding:0 16px;cursor:pointer;font-size:13px;color:var(--txt2);border-bottom:2px solid transparent;transition:.15s;user-select:none;position:relative}.tab:hover{color:#cdeaf9;background:rgba(14,165,233,.06)}.tab.on{color:#eaf6ff;border-bottom-color:var(--cyan);background:rgba(14,165,233,.1)}.tab .n{font-size:10px;padding:0 5px;border-radius:8px;background:#1b3c50;color:#8fb6ca;min-width:16px;text-align:center}.tab.on .n{background:var(--cyan-dim);color:#e6f7ff}.main{flex:1;overflow:hidden;position:relative}.page{position:absolute;inset:0;display:none;overflow:auto}.page.on{display:block}.pane{padding:12px 16px 16px}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.sel,input[type=text],input[type=number],input[type=date],select,textarea{background:#0b1f2c;border:1px solid var(--line);color:#cfe6f3;border-radius:4px;padding:5px 8px;font-size:12px;font-family:inherit;outline:none}.sel:focus,input:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 2px var(--cyan-glow)}input::placeholder,textarea::placeholder{color:#4f7791}.btn{display:inline-flex;align-items:center;gap:5px;background:#15374b;border:1px solid #23536d;color:#cfe6f3;border-radius:4px;padding:5px 11px;font-size:12px;cursor:pointer;transition:.15s;font-family:inherit;white-space:nowrap}.btn:hover{background:#1c4a63;border-color:#2f6a8b;color:#eaf6ff}.btn:active{transform:translateY(1px)}.btn.primary{background:linear-gradient(180deg,#0ea5e9,#0b7fb4);border-color:#0ea5e9;color:#03212f;font-weight:600}.btn.primary:hover{background:linear-gradient(180deg,#2ab4f2,#0e93cd);color:#021a26}.btn.ghost{background:transparent}.btn.danger{background:#3a1720;border-color:#7a2437;color:#ffb4c0}.btn.danger:hover{background:#4d1e2a}.btn.sm{padding:2px 7px;font-size:11px}.btn[disabled]{opacity:.42;cursor:not-allowed}.btn[disabled]:hover{background:#15374b;border-color:#23536d;color:#cfe6f3}.btn.primary[disabled]:hover{background:linear-gradient(180deg,#0ea5e9,#0b7fb4);color:#03212f}.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}.seg button{background:#0b1f2c;border:0;border-right:1px solid var(--line);color:var(--txt2);padding:5px 11px;font-size:12px;cursor:pointer;font-family:inherit;transition:.15s}.seg button:last-child{border-right:0}.seg button.on{background:var(--cyan-dim);color:#eaf6ff}.seg button:hover:not(.on){background:#14364a;color:#cfe6f3}.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}.card-h{display:flex;align-items:center;gap:8px;padding:7px 11px;background:linear-gradient(180deg,#132e40,#0f2534);border-bottom:1px solid var(--line)}.card-h b{font-size:12.5px;color:#dceef8;font-weight:600;letter-spacing:.3px}.card-h .sub{font-size:10.5px;color:var(--txt2)}.card-b{padding:10px 11px}.tbl-wrap{overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:6px}table{width:100%;border-collapse:collapse;font-size:12px}thead th{position:sticky;top:0;z-index:2;background:#132e40;color:#8fb6ca;font-weight:500;font-size:11px;letter-spacing:.5px;text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);white-space:nowrap}tbody td{padding:6px 9px;border-bottom:1px solid #17303f;color:#c8dfec;white-space:nowrap}tbody tr{cursor:pointer;transition:.1s}tbody tr:hover td{background:#143146}tbody tr.sel td{background:rgba(14,165,233,.13)}.num{font-variant-numeric:tabular-nums;text-align:right}.mono{font-family:Consolas,"Courier New",monospace;letter-spacing:.2px}.tag{display:inline-block;padding:1px 7px;border-radius:3px;font-size:10.5px;line-height:16px;border:1px solid;white-space:nowrap}.t-wait{background:rgba(245,165,36,.13);border-color:rgba(245,165,36,.45);color:#f5c169}.t-plan{background:rgba(14,165,233,.13);border-color:rgba(14,165,233,.45);color:#5cc8f7}.t-run{background:rgba(167,139,250,.13);border-color:rgba(167,139,250,.45);color:#c4b1fb}.t-done{background:rgba(34,197,94,.13);border-color:rgba(34,197,94,.45);color:#6fe39a}.t-idle{background:rgba(120,150,170,.13);border-color:rgba(120,150,170,.4);color:#9db9c9}.t-load{background:rgba(245,165,36,.13);border-color:rgba(245,165,36,.45);color:#f5c169}.t-fix{background:rgba(239,68,68,.13);border-color:rgba(239,68,68,.45);color:#ff8f8f}.t-open{background:rgba(239,68,68,.13);border-color:rgba(239,68,68,.45);color:#ff8f8f}.t-doing{background:rgba(245,165,36,.13);border-color:rgba(245,165,36,.45);color:#f5c169}.t-close{background:rgba(34,197,94,.13);border-color:rgba(34,197,94,.4);color:#6fe39a}.bar{height:6px;background:#0a1c28;border-radius:1px;overflow:hidden;position:relative;border:1px solid #1a3546}.bar i{display:block;height:100%;background:linear-gradient(90deg,#0e88c0,#0ea5e9);transition:width .35s ease}.bar.warn i{background:linear-gradient(90deg,#b8791a,#f5a524)}.bar.bad i{background:linear-gradient(90deg,#b52c3a,#ef4444)}.filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 11px;background:var(--panel);border:1px solid var(--line);border-radius:6px;margin-bottom:10px}.filter-bar .lbl{font-size:11px;color:var(--txt2);margin-right:-2px}.pager{display:flex;align-items:center;gap:6px;padding:8px 4px 0;font-size:11.5px;color:var(--txt2)}.pager .pg{min-width:24px;height:22px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:3px;background:#0b1f2c;color:#a8c7d8;cursor:pointer;font-size:11.5px;padding:0 6px}.pager .pg:hover{background:#15374b;color:#e6f6ff}.pager .pg.on{background:var(--cyan-dim);border-color:var(--cyan);color:#eaf6ff}.pager .pg.dis{opacity:.35;cursor:not-allowed}.dispatch{display:grid;grid-template-columns:minmax(300px,1fr) minmax(420px,1.28fr);gap:12px;align-items:start}@media (max-width:1120px){.dispatch{grid-template-columns:1fr}}.pool-list{max-height:calc(100vh - 268px);overflow:auto}.pool-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid #17303f;cursor:pointer;transition:.12s}.pool-item:hover{background:#143146}.pool-item.used{opacity:.45}.pool-item .pi-main{flex:1;min-width:0}.pool-item .pi-no{font-size:12px;color:#e0f2fc;font-family:Consolas,monospace}.pool-item .pi-sub{font-size:10.5px;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pool-item .pi-qty{font-size:11px;color:#9fc4d8;text-align:right;font-variant-numeric:tabular-nums}.veh-pick{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--line);background:#0d2130}.vp{display:flex;flex-direction:column;gap:1px;padding:4px 8px;border:1px solid var(--line);border-radius:4px;cursor:pointer;background:#0b1f2c;transition:.12s;min-width:96px}.vp:hover{border-color:#2f6a8b;background:#143146}.vp.on{border-color:var(--cyan);background:rgba(14,165,233,.14);box-shadow:0 0 0 1px var(--cyan-glow)}.vp .vpn{font-size:11.5px;color:#dceef8;font-family:Consolas,monospace}.vp .vps{font-size:10px;color:var(--txt2)}.vp.dis{opacity:.38;cursor:not-allowed}.load-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid #17303f;font-size:11.5px}.load-row:last-child{border-bottom:0}.load-row .lr-l{min-width:0}.load-row .lr-no{font-family:Consolas,monospace;color:#e0f2fc;font-size:11.5px}.load-row .lr-sub{font-size:10.5px;color:var(--txt2)}.meter{margin-top:8px}.meter .mt-h{display:flex;justify-content:space-between;font-size:11px;color:var(--txt2);margin-bottom:3px}.meter .mt-h b{color:#cfe6f3;font-weight:500;font-variant-numeric:tabular-nums;font-size:11.5px}.meter .mt-h .over{color:#ff8080}.stk-bar{display:flex;height:10px;gap:1px;background:#0a1c28;border:1px solid #1a3546;border-radius:1px;overflow:hidden}.stk-bar i{display:block;height:100%;transition:width .3s;background:linear-gradient(90deg,#0e88c0,#0ea5e9)}.stk-bar i.wt{background:linear-gradient(90deg,#7c5cff,#a78bfa)}.stk-bar i.over{background:linear-gradient(90deg,#b52c3a,#ef4444)}.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:34px 12px;color:#4f7791;font-size:12px;text-align:center}.empty svg{opacity:.5}.veh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.veh-card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:9px 11px;cursor:pointer;transition:.15s;position:relative;overflow:hidden}.veh-card:hover{border-color:#2f6a8b;background:#11293a;transform:translateY(-1px)}.veh-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--cyan);opacity:.5}.veh-card.loading::before{background:var(--warn)}.veh-card.running::before{background:var(--purple)}.veh-card.fixing::before{background:var(--bad)}.vc-h{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}.vc-plate{font-family:Consolas,monospace;font-size:13px;color:#eaf6ff;letter-spacing:.5px}.vc-model{font-size:10.5px;color:var(--txt2)}.vc-kv{display:flex;justify-content:space-between;font-size:11px;color:#9fc4d8;margin-top:3px}.vc-kv b{color:#cfe6f3;font-weight:500;font-variant-numeric:tabular-nums}.vc-bars{margin-top:7px}.exc-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:12px;align-items:start}@media (max-width:1100px){.exc-layout{grid-template-columns:1fr}}.form-row{display:grid;grid-template-columns:74px 1fr;gap:8px;align-items:center;margin-bottom:8px}.form-row>label{font-size:11.5px;color:var(--txt2);text-align:right}.form-row .req::after{content:"*";color:#ef4444;margin-left:2px}.form-row input,.form-row select,.form-row textarea{width:100%}.err{font-size:10.5px;color:#ff8080;margin:-4px 0 6px 82px;display:none}.err.on{display:block}.mapbox{position:relative;padding:0;overflow:hidden;background:radial-gradient(circle at 30% 40%,rgba(14,165,233,.06),transparent 55%),#0b1c28}.mapbox svg{display:block;width:100%;height:auto}.drawer-mask{position:fixed;inset:0;background:rgba(4,12,20,.62);z-index:60;display:none}.drawer-mask.on{display:block}.drawer{position:fixed;top:0;right:0;bottom:0;width:min(470px,94vw);background:var(--panel);border-left:1px solid var(--line);z-index:61;transform:translateX(102%);transition:transform .22s ease;display:flex;flex-direction:column;box-shadow:-8px 0 28px rgba(0,0,0,.45)}.drawer.on{transform:translateX(0)}.dr-h{display:flex;align-items:center;gap:9px;padding:11px 13px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#132e40,#0f2534)}.dr-h b{font-size:13px;color:#eaf6ff;font-weight:600}.dr-b{flex:1;overflow:auto;padding:12px 13px;font-size:12px}.dr-f{padding:9px 13px;border-top:1px solid var(--line);display:flex;gap:7px;justify-content:flex-end}.kv{display:grid;grid-template-columns:82px 1fr;gap:5px 9px;font-size:12px;margin-bottom:10px}.kv dt{color:var(--txt2);font-size:11.5px}.kv dd{color:#dceef8}.sec-t{font-size:11px;color:#8fb6ca;letter-spacing:.6px;margin:12px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line)}.x{width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:3px;cursor:pointer;color:var(--txt2);font-size:16px;line-height:1}.x:hover{background:#1c4a63;color:#eaf6ff}#toasts{position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}.toast{background:#123047;border:1px solid #2a6c8e;border-left:3px solid var(--cyan);color:#dff2ff;padding:7px 14px;border-radius:4px;font-size:12px;box-shadow:0 6px 22px rgba(0,0,0,.45);animation:tin .22s ease;max-width:74vw}.toast.ok{border-left-color:var(--ok)}.toast.bad{border-left-color:var(--bad)}.toast.warn{border-left-color:var(--warn)}@keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}#aiOverlay{position:fixed;inset:0;background:rgba(4,12,20,.72);z-index:80;display:none;align-items:center;justify-content:center}#aiOverlay.on{display:flex}.ai-box{background:var(--panel);border:1px solid #247a9e;border-radius:8px;width:min(430px,92vw);padding:16px 18px;box-shadow:0 14px 46px rgba(0,0,0,.6)}.ai-t{display:flex;align-items:center;gap:8px;font-size:13px;color:#eaf6ff;margin-bottom:3px}.ai-s{font-size:11px;color:var(--txt2);margin-bottom:11px}.ai-line{height:24px;display:flex;align-items:center;gap:8px;font-size:11.5px;color:#9fc4d8;opacity:0;transform:translateX(-6px);transition:.2s}.ai-line.on{opacity:1;transform:none}.ai-line .sp{width:6px;height:6px;border-radius:50%;background:var(--cyan);flex:0 0 6px;box-shadow:0 0 7px var(--cyan)}.ai-line.done .sp{background:var(--ok);box-shadow:0 0 7px var(--ok)}.ai-prog{height:2px;background:#0a1c28;border-radius:1px;overflow:hidden;margin-top:12px}.ai-prog i{display:block;height:100%;width:0;background:var(--cyan);transition:width .1s linear}.spin{width:13px;height:13px;border:2px solid #1d4b64;border-top-color:var(--cyan);border-radius:50%;animation:sp .7s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}#printView{position:fixed;inset:0;background:#0a1a26;z-index:95;display:none;overflow:auto;padding:20px}#printView.on{display:block}.sheet{background:#fff;color:#16232c;width:min(760px,100%);margin:0 auto;padding:22px 26px;border-radius:3px;font-size:12px;line-height:1.6}.sheet h1{font-size:17px;text-align:center;letter-spacing:2px;margin-bottom:2px;color:#0b2735}.sheet .sh-sub{text-align:center;font-size:11px;color:#5d7a8a;margin-bottom:12px}.sheet .sh-meta{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;font-size:11.5px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #cfdde6}.sheet table{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:10px}.sheet th,.sheet td{border:1px solid #c3d4de;padding:4px 6px;color:#1c3040;white-space:normal}.sheet th{background:#eef5f9;font-weight:600;font-size:11px}.sheet .sh-foot{display:flex;justify-content:space-between;font-size:11.5px;margin-top:14px;padding-top:9px;border-top:1px solid #cfdde6;color:#3d5a6b}.sheet .sign{margin-top:22px;display:flex;gap:40px;font-size:11.5px;color:#3d5a6b}.sheet .sign span{flex:1;border-top:1px solid #8ba6b6;padding-top:4px;text-align:center}.print-actions{width:min(760px,100%);margin:0 auto 10px;display:flex;gap:8px;justify-content:flex-end}::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:#0a1c28}::-webkit-scrollbar-thumb{background:#1d4257;border-radius:4px}@media print{body{background:#fff;overflow:visible}#app,#drawerMask,.print-actions{display:none!important}#printView{display:block!important;position:static;padding:0;background:#fff}.sheet{box-shadow:none;width:100%}}
+</style>
+</head>
+<body>
+<div id="app">
+<!-- ================= 顶栏 ================= -->
+<header class="topbar">
+<div class="brand">
+<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+<defs>
+<linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#2ab4f2"/><stop offset="1" stop-color="#0b6f9c"/>
+</linearGradient>
+</defs>
+<rect x="0.5" y="0.5" width="25" height="25" rx="6" fill="url(#bg1)" opacity=".18" stroke="#2ab4f2" stroke-opacity=".55"/>
+<path d="M5 15.5h16" stroke="#2ab4f2" stroke-width="1.3" stroke-dasharray="2 2" opacity=".7"/>
+<circle cx="8.5" cy="11" r="2.1" fill="none" stroke="#7ddcff" stroke-width="1.3"/>
+<circle cx="17.5" cy="8.5" r="1.7" fill="none" stroke="#2ab4f2" stroke-width="1.3"/>
+<circle cx="12.5" cy="17.5" r="1.7" fill="none" stroke="#7ddcff" stroke-width="1.3"/>
+<path d="M10.2 10.2 16 9" stroke="#2ab4f2" stroke-width="1.1"/>
+<path d="M9.5 12.7 11.6 16" stroke="#2ab4f2" stroke-width="1.1"/>
+</svg>
+<div class="brand-txt">
+<b>成均AI</b>
+<span>TRANSPORT DISPATCH</span>
+</div>
+</div>
+<a class="gohome" href="index.html" title="返回首页" style="display:inline-flex;align-items:center;gap:5px;margin-left:14px;padding:3px 10px;border:1px solid currentColor;border-radius:999px;font-size:11.5px;color:inherit;text-decoration:none;opacity:.75;white-space:nowrap">← 返回首页</a>
+<div class="tenant"><span class="dot"></span>安泰医药流通 · 运输调度中心</div>
+<div class="spacer"></div>
+<div class="clock" id="clock">--:--:--<small>日期加载中</small></div>
+<div class="user">
+<div class="avatar">袁</div>
+<div>
+<div class="nm">袁浩</div>
+<div class="rl">调度员 · 华东大区</div>
+</div>
+</div>
+</header>
+<!-- ================= Tab ================= -->
+<nav class="tabs" id="tabs">
+<div class="tab on" data-page="plan">发运计划<span class="n" id="nPlan">0</span></div>
+<div class="tab" data-page="dispatch">排线调度<span class="n" id="nDisp">0</span></div>
+<div class="tab" data-page="fleet">车辆与司机<span class="n" id="nFleet">0</span></div>
+<div class="tab" data-page="exception">异常上报<span class="n" id="nExc">0</span></div>
+</nav>
+<main class="main">
+<!-- ============ 发运计划 ============ -->
+<section class="page on" id="page-plan">
+<div class="pane">
+<div class="filter-bar">
+<span class="lbl">状态</span>
+<select id="fStatus" class="sel">
+<option value="">全部状态</option>
+<option value="待排">待排</option>
+<option value="已排">已排</option>
+<option value="在途">在途</option>
+<option value="送达">送达</option>
+</select>
+<span class="lbl">线路</span>
+<select id="fRoute" class="sel"><option value="">全部线路</option></select>
+<span class="lbl">搜索</span>
+<input type="text" id="fSearch" placeholder="发运单号 / 货品 / 收货方" style="width:220px">
+<button class="btn ghost" id="btnReset">重置</button>
+<div class="spacer"></div>
+<span style="font-size:11px;color:var(--txt2)" id="planSummary"></span>
+</div>
+<div class="tbl-wrap" style="max-height:calc(100vh - 250px)">
+<table>
+<thead>
+<tr>
+<th style="width:150px">发运单号</th>
+<th style="width:112px">线路</th>
+<th>货品</th>
+<th style="width:62px" class="num">件数</th>
+<th style="width:74px" class="num">体积(m³)</th>
+<th style="width:74px" class="num">重量(kg)</th>
+<th style="width:120px">收货方</th>
+<th style="width:96px">要求到货</th>
+<th style="width:66px">状态</th>
+</tr>
+</thead>
+<tbody id="planBody"></tbody>
+</table>
+</div>
+<div class="pager" id="planPager"></div>
+</div>
+</section>
+<!-- ============ 排线调度 ============ -->
+<section class="page" id="page-dispatch">
+<div class="pane">
+<div class="toolbar">
+<button class="btn primary" id="btnAI">
+<svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 .8 7.4 4.2 11 5.6 7.4 7 6 10.4 4.6 7 1 5.6 4.6 4.2Z" fill="currentColor"/></svg>
+成均AI 一键排线
+</button>
+<button class="btn" id="btnClearLoad">清空装载</button>
+<button class="btn" id="btnPrint">打印装车单</button>
+<div class="spacer"></div>
+<span style="font-size:11px;color:var(--txt2)" id="dispHint"></span>
+</div>
+<div class="dispatch">
+<!-- 左：待排发运单 -->
+<div class="card">
+<div class="card-h">
+<b>待排发运单</b>
+<span class="sub" id="poolCount"></span>
+<div class="spacer"></div>
+<input type="text" id="poolSearch" placeholder="筛选单号/线路" style="width:132px;font-size:11px;padding:3px 7px">
+</div>
+<div class="pool-list" id="poolList"></div>
+</div>
+<!-- 右：装载清单 -->
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="card">
+<div class="card-h">
+<b>车辆选择</b>
+<span class="sub">空闲 / 装载中可排</span>
+<div class="spacer"></div>
+<span class="sub" id="pickInfo"></span>
+</div>
+<div class="veh-pick" id="vehPick"></div>
+</div>
+<div class="card">
+<div class="card-h">
+<b>装载清单</b>
+<span class="sub" id="loadVeh"></span>
+<div class="spacer"></div>
+<span class="sub" id="loadCount"></span>
+</div>
+<div id="loadBody" style="max-height:calc(100vh - 500px);overflow:auto;min-height:120px"></div>
+<div class="card-b" style="border-top:1px solid var(--line);background:#0d2130">
+<div class="meter">
+<div class="mt-h">
+<span>载重校验</span>
+<span><b id="wtTxt">0 / 0 t</b> <span id="wtPct" style="font-size:10.5px;color:var(--txt2)"></span></span>
+</div>
+<div class="bar" id="wtBarWrap"><i id="wtBar" style="width:0"></i></div>
+</div>
+<div class="meter">
+<div class="mt-h">
+<span>容积校验</span>
+<span><b id="volTxt">0 / 0 m³</b> <span id="volPct" style="font-size:10.5px;color:var(--txt2)"></span></span>
+</div>
+<div class="bar" id="volBarWrap"><i id="volBar" style="width:0"></i></div>
+</div>
+<div style="margin-top:9px;font-size:11px;color:var(--txt2)" id="ckMsg">请选择车辆并添加待排发运单。</div>
+<div style="display:flex;gap:7px;margin-top:9px">
+<button class="btn primary" id="btnConfirm" style="flex:1">装载确认</button>
+<button class="btn" id="btnViewRoute">查看线路</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ============ 车辆与司机 ============ -->
+<section class="page" id="page-fleet">
+<div class="pane">
+<div class="toolbar">
+<div class="seg" id="fleetSeg">
+<button class="on" data-f="all">全部</button>
+<button data-f="空闲">空闲</button>
+<button data-f="装载中">装载中</button>
+<button data-f="在途">在途</button>
+<button data-f="维修">维修</button>
+</div>
+<div class="spacer"></div>
+<span style="font-size:11px;color:var(--txt2)" id="fleetSummary"></span>
+</div>
+<div class="card" style="margin-bottom:12px">
+<div class="card-h"><b>华东干线网</b><span class="sub">城市节点与在跑线路</span></div>
+<div class="mapbox">
+<svg viewBox="0 0 760 240" id="routeMap" aria-label="华东线路图"></svg>
+
+</div>
+</div>
+<div class="veh-grid" id="vehGrid"></div>
+</div>
+</section>
+<!-- ============ 异常上报 ============ -->
+<section class="page" id="page-exception">
+<div class="pane">
+<div class="exc-layout">
+<div>
+<div class="toolbar">
+<div class="seg" id="excSeg">
+<button class="on" data-f="all">全部</button>
+<button data-f="待处理">待处理</button>
+<button data-f="处理中">处理中</button>
+<button data-f="已关闭">已关闭</button>
+</div>
+<div class="spacer"></div>
+<span style="font-size:11px;color:var(--txt2)" id="excSummary"></span>
+</div>
+<div class="tbl-wrap" style="max-height:calc(100vh - 250px)">
+<table>
+<thead>
+<tr>
+<th style="width:130px">异常单号</th>
+<th style="width:74px">类型</th>
+<th style="width:132px">关联发运单</th>
+<th>情况说明</th>
+<th style="width:66px">上报人</th>
+<th style="width:96px">上报时间</th>
+<th style="width:66px">状态</th>
+<th style="width:88px">处理</th>
+</tr>
+</thead>
+<tbody id="excBody"></tbody>
+</table>
+</div>
+</div>
+<div class="card">
+<div class="card-h"><b>新建异常上报</b><span class="sub">上报后进入待处理队列</span></div>
+<div class="card-b">
+<div class="form-row">
+<label class="req">类型</label>
+<select id="eType">
+<option value="">请选择异常类型</option>
+<option value="晚点">晚点</option>
+<option value="破损">破损</option>
+<option value="拒收">拒收</option>
+<option value="温控">温控异常</option>
+<option value="短少">货物短少</option>
+</select>
+</div>
+<div class="err" id="errType">请选择异常类型</div>
+<div class="form-row">
+<label class="req">关联单号</label>
+<select id="eOrder"><option value="">请选择发运单</option></select>
+</div>
+<div class="err" id="errOrder">请选择关联发运单</div>
+<div class="form-row">
+<label class="req">上报人</label>
+<select id="eReporter">
+<option value="袁浩">袁浩（调度员）</option>
+<option value="石伟">石伟（司机组长）</option>
+<option value="丁敏">丁敏（押运员）</option>
+<option value="罗庆">罗庆（司机）</option>
+</select>
+</div>
+<div class="form-row">
+<label>严重度</label>
+<select id="eLevel">
+<option value="一般">一般</option>
+<option value="较重">较重</option>
+<option value="严重">严重</option>
+</select>
+</div>
+<div class="form-row" style="align-items:start">
+<label class="req" style="padding-top:5px">情况说明</label>
+<textarea id="eDesc" rows="3" placeholder="写明发生时间、地点与影响范围"></textarea>
+</div>
+<div class="err" id="errDesc">请填写不少于 6 个字的情况说明</div>
+<div style="display:flex;gap:7px;margin-top:10px">
+<button class="btn primary" id="btnAddExc" style="flex:1">提交上报</button>
+<button class="btn" id="btnResetExc">重填</button>
+</div>
+<div style="margin-top:9px;font-size:10.5px;color:var(--txt2);line-height:1.6">
+提示：异常单提交后由成均AI 异常归集自动关联发运单与车辆，进入待处理队列，需调度员跟进流转。
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+</div>
+<!-- ================= 详情抽屉 ================= -->
+<div class="drawer-mask" id="drawerMask"></div>
+<aside class="drawer" id="drawer">
+<div class="dr-h">
+<b id="drTitle">详情</b>
+<div class="spacer"></div>
+<div class="x" id="drClose">✕</div>
+</div>
+<div class="dr-b" id="drBody"></div>
+<div class="dr-f" id="drFoot"></div>
+</aside>
+<!-- ================= AI 排线覆盖层 ================= -->
+<div id="aiOverlay">
+<div class="ai-box">
+<div class="ai-t"><div class="spin"></div>成均AI 排线引擎</div>
+<div class="ai-s">正在计算装载约束、线路合并与到货时窗…</div>
+<div id="aiLines"></div>
+<div class="ai-prog"><i id="aiBar"></i></div>
+</div>
+</div>
+<!-- ================= 装车单打印视图 ================= -->
+<div id="printView">
+<div class="print-actions">
+<button class="btn" id="btnPrintClose">返回调度台</button>
+<button class="btn primary" id="btnDoPrint">打印 / 导出</button>
+</div>
+<div class="sheet" id="printSheet"></div>
+</div>
+<div id="toasts"></div>
+<script>
+(function(){
+"use strict";
+
+var ROUTES=["苏州-无锡","上海-嘉兴","杭州-绍兴","南京-镇江","宁波-台州","常州-扬州","合肥-芜湖","南通-泰州"];
+var GOODS=[
+"感冒灵颗粒","维生素片","医用纱布","头孢克肟胶囊","复方甘草片","阿莫西林胶囊",
+"布洛芬缓释胶囊","蒙脱石散","一次性输液器","医用棉签","葡萄糖注射液","藿香正气水",
+"板蓝根颗粒","复方丹参片","碘伏消毒液","医用口罩","创可贴","生理盐水"
+];
+var CONSIGNEE=[
+"无锡禾元医药有限公司","上海嘉信医药连锁","嘉兴康泰药业","杭州瑞和医药",
+"绍兴华康药店连锁","南京济生医药","镇江百草堂药业","宁波海润医药",
+"台州明德医药","常州天成药业","扬州仁和医药","苏州立德医药"
+];
+var DRIVERS=[
+{id:"D01",name:"石伟",phone:"138****2051",role:"司机组长",status:"在途",years:11},
+{id:"D02",name:"罗庆",phone:"139****6632",role:"司机",status:"在途",years:7},
+{id:"D03",name:"丁敏",phone:"137****4418",role:"押运员",status:"出车",years:4},
+{id:"D04",name:"季永年",phone:"135****7790",role:"司机",status:"收车",years:9},
+{id:"D05",name:"宋慧兰",phone:"136****3325",role:"司机",status:"出车",years:6},
+{id:"D06",name:"柯明川",phone:"133****8864",role:"司机",status:"收车",years:12},
+{id:"D07",name:"汤立群",phone:"131****5507",role:"押运员",status:"出车",years:3},
+{id:"D08",name:"钟锦帆",phone:"130****2298",role:"司机",status:"收车",years:8},
+{id:"D09",name:"荀丽君",phone:"188****7413",role:"司机",status:"收车",years:5},
+{id:"D10",name:"穆承泽",phone:"189****6620",role:"司机",status:"收车",years:10},
+{id:"D11",name:"殷书桐",phone:"187****1184",role:"押运员",status:"收车",years:2},
+{id:"D12",name:"路章平",phone:"186****9937",role:"司机",status:"维修待岗",years:14}
+];
+var VEH_MODEL={
+"4.2米厢货":{wt:3.5,vol:15},
+"6.8米厢货":{wt:8.0,vol:32},
+"9.6米厢货":{wt:14.0,vol:58}
+};
+var VEHICLES=[
+{id:"V01",plate:"苏E·72K13",model:"4.2米厢货",status:"在途",route:"苏州-无锡",driver:"D01",trips:3},
+{id:"V02",plate:"苏E·58H26",model:"6.8米厢货",status:"在途",route:"上海-嘉兴",driver:"D02",trips:5},
+{id:"V03",plate:"浙A·91M04",model:"6.8米厢货",status:"装载中",route:"杭州-绍兴",driver:"D05",trips:4},
+{id:"V04",plate:"苏A·63T77",model:"9.6米厢货",status:"空闲",route:"南京-镇江",driver:"D04",trips:6},
+{id:"V05",plate:"浙B·40Q58",model:"4.2米厢货",status:"空闲",route:"宁波-台州",driver:"D06",trips:2},
+{id:"V06",plate:"苏D·27C91",model:"6.8米厢货",status:"空闲",route:"常州-扬州",driver:"D08",trips:7},
+{id:"V07",plate:"皖A·35L62",model:"9.6米厢货",status:"在途",route:"合肥-芜湖",driver:"D10",trips:5},
+{id:"V08",plate:"苏F·84N15",model:"4.2米厢货",status:"空闲",route:"南通-泰州",driver:"D09",trips:3},
+{id:"V09",plate:"苏E·16J38",model:"6.8米厢货",status:"维修",route:"",driver:"D12",trips:1},
+{id:"V10",plate:"浙A·55W20",model:"4.2米厢货",status:"空闲",route:"杭州-绍兴",driver:"D03",trips:2},
+{id:"V11",plate:"苏A·09S46",model:"9.6米厢货",status:"空闲",route:"苏州-无锡",driver:"D11",trips:4},
+{id:"V12",plate:"沪B·72V83",model:"6.8米厢货",status:"在途",route:"上海-嘉兴",driver:"D07",trips:6}
+];
+
+var ORDERS=[];
+(function buildOrders(){
+var statusCycle=["待排","待排","已排","在途","送达","待排","已排","在途","待排","送达"];
+var seq=101;
+for(var i=0;i<38;i++){
+var g=GOODS[i % GOODS.length];
+var rt=ROUTES[i % ROUTES.length];
+var st=statusCycle[i % statusCycle.length];
+
+if(i % 3===0)st="待排";
+if(i % 7===5)st="在途";
+if(i % 11===4)st="送达";
+var boxes=12 +((i * 37)% 180);
+var vol=Math.round((boxes * 0.031 +(i%5)*0.06)* 10)/ 10;
+var wt=Math.round(boxes *(2.1 +(i % 7)* 0.42)* 10)/ 10;
+var hr=8 +(i % 10);
+var mn=(i % 4)* 15;
+ORDERS.push({
+no:"TN-20261021-" + String(seq + i).padStart(3,"0"),
+route:rt,
+goods:g,
+boxes:boxes,
+vol:vol,
+wt:wt,
+consignee:CONSIGNEE[i % CONSIGNEE.length],
+eta:"2026-10-21 " + String(hr).padStart(2,"0")+ ":" + String(mn).padStart(2,"0"),
+status:st,
+temp:(i % 3===0)?"2~8℃":"常温",
+urgent:(i % 9===0)
+});
+}
+})();
+
+var EXCEPTIONS=[
+{no:"EX-20261021-014",type:"晚点",order:"TN-20261021-104",desc:"沪昆高速嘉兴段拥堵，预计晚点 70 分钟到货",by:"石伟",time:"10-21 09:12",status:"处理中",level:"较重"},
+{no:"EX-20261021-013",type:"破损",order:"TN-20261021-109",desc:"3 件医用纱布外箱受挤压，内包装完好，已拍照留存",by:"丁敏",time:"10-21 08:47",status:"待处理",level:"一般"},
+{no:"EX-20261021-012",type:"拒收",order:"TN-20261021-112",desc:"收货方仓库盘点，当日不接收常温批次，需改派次日",by:"罗庆",time:"10-21 08:05",status:"待处理",level:"严重"},
+{no:"EX-20261020-021",type:"温控",order:"TN-20261021-118",desc:"冷藏箱温度短时升至 9.2℃，已启动复核并隔离该批次",by:"袁浩",time:"10-20 17:33",status:"处理中",level:"严重"},
+{no:"EX-20261020-019",type:"短少",order:"TN-20261021-121",desc:"到货清点较发运单少 2 件，正在与仓库二次核对",by:"石伟",time:"10-20 16:20",status:"已关闭",level:"一般"},
+{no:"EX-20261020-017",type:"晚点",order:"TN-20261021-126",desc:"杭州绕城限行，改走地面道路，晚点 40 分钟",by:"宋慧兰",time:"10-20 15:02",status:"已关闭",level:"一般"}
+];
+var excSeq=15;
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+});}
+function fmt(n,d){return Number(n).toFixed(d==null?1:d);}
+function toast(msg,kind){
+var t=document.createElement("div");
+t.className="toast" +(kind?" " + kind:"");
+t.textContent=msg;
+$("toasts").appendChild(t);
+setTimeout(function(){
+t.style.transition="opacity .25s, transform .25s";
+t.style.opacity="0";t.style.transform="translateY(-6px)";
+setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},260);
+},2400);
+}
+function statusTag(st){
+var map={"待排":"t-wait","已排":"t-plan","在途":"t-run","送达":"t-done",
+"空闲":"t-idle","装载中":"t-load","维修":"t-fix",
+"待处理":"t-open","处理中":"t-doing","已关闭":"t-close"};
+return '<span class="tag ' +(map[st]|| "t-idle")+ '">' + esc(st)+ "</span>";
+}
+function vehById(id){for(var i=0;i<VEHICLES.length;i++)if(VEHICLES[i].id===id)return VEHICLES[i];return null;}
+function drvById(id){for(var i=0;i<DRIVERS.length;i++)if(DRIVERS[i].id===id)return DRIVERS[i];return null;}
+function orderByNo(no){for(var i=0;i<ORDERS.length;i++)if(ORDERS[i].no===no)return ORDERS[i];return null;}
+function nowStr(){
+var d=new Date();
+function p(n){return String(n).padStart(2,"0");}
+return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+}
+function hmStr(){
+var d=new Date();
+function p(n){return String(n).padStart(2,"0");}
+return p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
+}
+
+var WEEK=["周日","周一","周二","周三","周四","周五","周六"];
+function tickClock(){
+var d=new Date();
+function p(n){return String(n).padStart(2,"0");}
+$("clock").innerHTML=p(d.getHours())+ ":" + p(d.getMinutes())+ ":" + p(d.getSeconds())+
+"<small>" + d.getFullYear()+ "-" + p(d.getMonth()+1)+ "-" + p(d.getDate())+ " " + WEEK[d.getDay()]+ "</small>";
+}
+tickClock();setInterval(tickClock,1000);
+
+var currentPage="plan";
+function switchPage(key){
+currentPage=key;
+var tabs=document.querySelectorAll("#tabs .tab");
+for(var i=0;i<tabs.length;i++){
+tabs[i].classList.toggle("on",tabs[i].getAttribute("data-page")===key);
+}
+var pages=document.querySelectorAll(".page");
+for(var j=0;j<pages.length;j++){
+pages[j].classList.toggle("on",pages[j].id==="page-" + key);
+}
+if(key==="fleet")renderFleet();
+if(key==="exception")renderExceptions();
+}
+$("tabs").addEventListener("click",function(e){
+var t=e.target.closest(".tab");
+if(t)switchPage(t.getAttribute("data-page"));
+});
+
+var planPage=1,PLAN_SIZE=12;
+function planFiltered(){
+var st=$("fStatus").value,rt=$("fRoute").value,kw=$("fSearch").value.trim().toLowerCase();
+return ORDERS.filter(function(o){
+if(st && o.status !==st)return false;
+if(rt && o.route !==rt)return false;
+if(kw){
+var hay=(o.no + " " + o.goods + " " + o.consignee + " " + o.route).toLowerCase();
+if(hay.indexOf(kw)<0)return false;
+}
+return true;
+});
+}
+function renderPlan(){
+var rows=planFiltered();
+var total=rows.length;
+var pages=Math.max(1,Math.ceil(total / PLAN_SIZE));
+if(planPage>pages)planPage=pages;
+var start=(planPage - 1)* PLAN_SIZE;
+var pageRows=rows.slice(start,start + PLAN_SIZE);
+var html="";
+if(!pageRows.length){
+html='<tr><td colspan="9"><div class="empty">未找到符合条件的发运单，请调整筛选条件</div></td></tr>';
+}else{
+pageRows.forEach(function(o){
+html +="<tr data-no=\"" + esc(o.no)+ "\">" +
+'<td class="mono">' + esc(o.no)+(o.urgent?' <span class="tag t-wait" style="font-size:9.5px;padding:0 4px">急</span>':"")+ "</td>" +
+"<td>" + esc(o.route)+ "</td>" +
+"<td>" + esc(o.goods)+ "</td>" +
+'<td class="num">' + o.boxes + "</td>" +
+'<td class="num">' + fmt(o.vol,1)+ "</td>" +
+'<td class="num">' + fmt(o.wt,1)+ "</td>" +
+"<td>" + esc(o.consignee)+ "</td>" +
+'<td class="mono" style="font-size:11px">' + esc(o.eta)+ "</td>" +
+"<td>" + statusTag(o.status)+ "</td>" +
+"</tr>";
+});
+}
+$("planBody").innerHTML=html;
+var sumBox=0,sumWt=0;
+rows.forEach(function(o){sumBox +=o.boxes;sumWt +=o.wt;});
+$("planSummary").textContent="共 " + total + " 单 · " + sumBox + " 件 · " + fmt(sumWt,1)+ " kg";
+
+var pg='<span>共 ' + total + " 条 · 第 " + planPage + "/" + pages + " 页</span>";
+pg +='<span class="pg ' +(planPage===1?"dis":"")+ '" data-pg="' +(planPage-1)+ '">上一页</span>';
+var from=Math.max(1,planPage - 2),to=Math.min(pages,from + 4);
+for(var p=from;p<=to;p++){
+pg +='<span class="pg ' +(p===planPage?"on":"")+ '" data-pg="' + p + '">' + p + "</span>";
+}
+pg +='<span class="pg ' +(planPage===pages?"dis":"")+ '" data-pg="' +(planPage+1)+ '">下一页</span>';
+$("planPager").innerHTML=pg;
+$("nPlan").textContent=ORDERS.length;
+}
+$("fStatus").addEventListener("change",function(){planPage=1;renderPlan();});
+$("fRoute").addEventListener("change",function(){planPage=1;renderPlan();});
+$("fSearch").addEventListener("input",function(){planPage=1;renderPlan();});
+$("btnReset").addEventListener("click",function(){
+$("fStatus").value="";$("fRoute").value="";$("fSearch").value="";
+planPage=1;renderPlan();toast("筛选条件已重置","ok");
+});
+$("planPager").addEventListener("click",function(e){
+var el=e.target.closest(".pg");
+if(!el || el.classList.contains("dis"))return;
+var p=parseInt(el.getAttribute("data-pg"),10);
+if(!isNaN(p)&& p>=1){planPage=p;renderPlan();}
+});
+$("planBody").addEventListener("click",function(e){
+var tr=e.target.closest("tr[data-no]");
+if(!tr)return;
+var no=tr.getAttribute("data-no");
+
+var all=$("planBody").querySelectorAll("tr");
+for(var i=0;i<all.length;i++)all[i].classList.remove("sel");
+tr.classList.add("sel");
+openOrderDetail(no);
+});
+
+function openOrderDetail(no){
+var o=orderByNo(no);
+if(!o)return;
+var veh=null;
+VEHICLES.forEach(function(v){if(v.loadedList && v.loadedList.indexOf(no)>=0)veh=v;});
+var body='<dl class="kv">' +
+"<dt>发运单号</dt><dd class=\"mono\">" + esc(o.no)+ "</dd>" +
+"<dt>线路</dt><dd>" + esc(o.route)+ "</dd>" +
+"<dt>货品</dt><dd>" + esc(o.goods)+ "</dd>" +
+"<dt>件数</dt><dd>" + o.boxes + " 件</dd>" +
+"<dt>体积</dt><dd>" + fmt(o.vol,1)+ " m³</dd>" +
+"<dt>重量</dt><dd>" + fmt(o.wt,1)+ " kg</dd>" +
+"<dt>收货方</dt><dd>" + esc(o.consignee)+ "</dd>" +
+"<dt>要求到货</dt><dd class=\"mono\">" + esc(o.eta)+ "</dd>" +
+"<dt>运输温区</dt><dd>" + esc(o.temp)+ "</dd>" +
+"<dt>当前状态</dt><dd>" + statusTag(o.status)+(o.urgent?' <span class="tag t-wait">加急</span>':"")+ "</dd>" +
+"</dl>";
+if(veh){
+body +='<div class="sec-t">装载车辆</div><dl class="kv">' +
+"<dt>车牌</dt><dd class=\"mono\">" + esc(veh.plate)+ "</dd>" +
+"<dt>车型</dt><dd>" + esc(veh.model)+ "</dd>" +
+"<dt>司机</dt><dd>" + esc((drvById(veh.driver)||{}).name || "—")+ "</dd>" +
+"</dl>";
+}
+body +='<div class="sec-t">作业提示</div>' +
+'<div style="font-size:11.5px;color:#9fc4d8;line-height:1.7">' +
+(o.status==="待排"?"该单尚未分配车辆，可前往排线调度页加入装载清单。":
+o.status==="已排"?"该单已完成装载确认，等待司机出车。":
+o.status==="在途"?"该单处于运输途中，可在异常上报页登记途中情况。":
+"该单已完成签收，如需回单影像请联系调度员袁浩。")+ "</div>";
+var foot="";
+if(o.status==="待排")foot='<button class="btn primary" id="drGoDispatch">前往排线</button>';
+else foot='<button class="btn" id="drExc">登记异常</button>';
+openDrawer("发运单 · " + esc(o.no),body,foot);
+var g=$("drGoDispatch");
+if(g)g.addEventListener("click",function(){
+closeDrawer();switchPage("dispatch");
+toast("已定位到排线调度，请在左侧选择该发运单","ok");
+var item=$("poolList").querySelector('[data-no="' + o.no + '"]');
+if(item){
+item.style.outline="1px solid var(--cyan)";
+setTimeout(function(){item.style.outline="";},1400);
+}
+});
+var ex=$("drExc");
+if(ex)ex.addEventListener("click",function(){
+closeDrawer();switchPage("exception");
+$("eOrder").value=o.no;
+});
+}
+
+function openDrawer(title,bodyHtml,footHtml){
+$("drTitle").innerHTML=title;
+$("drBody").innerHTML=bodyHtml;
+$("drFoot").innerHTML=footHtml || "";
+$("drawerMask").classList.add("on");
+$("drawer").classList.add("on");
+}
+function closeDrawer(){
+$("drawerMask").classList.remove("on");
+$("drawer").classList.remove("on");
+}
+$("drClose").addEventListener("click",closeDrawer);
+$("drawerMask").addEventListener("click",closeDrawer);
+document.addEventListener("keydown",function(e){
+if(e.key==="Escape"){
+if($("printView").classList.contains("on"))closePrintView();
+else closeDrawer();
+}
+});
+
+var selectedVeh=null;
+function availableVehicles(){
+return VEHICLES.filter(function(v){return v.status==="空闲" || v.status==="装载中";});
+}
+function renderPool(){
+var kw=$("poolSearch").value.trim().toLowerCase();
+var pool=ORDERS.filter(function(o){return o.status==="待排";});
+var shown=pool.filter(function(o){
+if(!kw)return true;
+return(o.no + o.route + o.goods).toLowerCase().indexOf(kw)>=0;
+});
+var html="";
+if(!shown.length){
+html='<div class="empty">没有待排发运单<br>可切换筛选或稍后刷新</div>';
+}else{
+shown.forEach(function(o){
+var used=selectedVeh && selectedVeh.list.indexOf(o.no)>=0;
+html +='<div class="pool-item' +(used?" used":"")+ '" data-no="' + esc(o.no)+ '">' +
+'<div class="pi-main">' +
+'<div class="pi-no">' + esc(o.no)+ "</div>" +
+'<div class="pi-sub">' + esc(o.route)+ " · " + esc(o.goods)+ "</div>" +
+"</div>" +
+'<div class="pi-qty">' + o.boxes + " 件<br>" + fmt(o.wt,1)+ "kg</div>" +
+'<button class="btn sm" data-add="' + esc(o.no)+ '"' +(used?" disabled":"")+ ">" +
+(used?"已加入":"加入")+ "</button>" +
+"</div>";
+});
+}
+$("poolList").innerHTML=html;
+$("poolCount").textContent="共 " + pool.length + " 单待排";
+$("nDisp").textContent=pool.length;
+$("dispHint").textContent="待排 " + pool.length + " 单 · 可用车辆 " + availableVehicles().length + " 台";
+}
+function renderVehPick(){
+var vs=availableVehicles();
+var html="";
+vs.forEach(function(v){
+var spec=VEH_MODEL[v.model];
+var on=selectedVeh && selectedVeh.id===v.id;
+html +='<div class="vp' +(on?" on":"")+ '" data-vid="' + v.id + '">' +
+'<span class="vpn">' + esc(v.plate)+ "</span>" +
+'<span class="vps">' + esc(v.model)+ " · " + statusTag(v.status)+ "</span>" +
+"</div>";
+});
+var busy=VEHICLES.filter(function(v){
+return v.status !=="空闲" && v.status !=="装载中";
+});
+busy.forEach(function(v){
+html +='<div class="vp dis">' +
+'<span class="vpn">' + esc(v.plate)+ "</span>" +
+'<span class="vps">' + esc(v.model)+ " · " + statusTag(v.status)+ "</span>" +
+"</div>";
+});
+$("vehPick").innerHTML=html;
+$("pickInfo").textContent=selectedVeh?("已选 " + vehById(selectedVeh.id).plate):"未选车辆";
+}
+function currentVehObj(){
+return selectedVeh?vehById(selectedVeh.id):null;
+}
+function loadTotals(){
+var vol=0,wt=0,boxes=0;
+if(selectedVeh){
+selectedVeh.list.forEach(function(no){
+var o=orderByNo(no);
+if(o){vol +=o.vol;wt +=o.wt;boxes +=o.boxes;}
+});
+}
+return{vol:vol,wt:wt,boxes:boxes};
+}
+function renderLoad(){
+var veh=currentVehObj();
+var body=$("loadBody");
+if(!veh){
+body.innerHTML='<div class="empty">' +
+'<svg width="30" height="30" viewBox="0 0 30 30"><rect x="4" y="7" width="22" height="16" rx="2" fill="none" stroke="#3d6b84" stroke-width="1.4"/><path d="M4 12h22" stroke="#3d6b84" stroke-width="1.2"/></svg>' +
+"请先在右侧上方选择一台车辆</div>";
+$("loadVeh").textContent="";
+$("loadCount").textContent="";
+$("wtTxt").textContent="0 / 0 t";
+$("volTxt").textContent="0 / 0 m³";
+$("wtBar").style.width="0%";
+$("volBar").style.width="0%";
+$("wtPct").textContent="";$("volPct").textContent="";
+$("wtBarWrap").className="bar";$("volBarWrap").className="bar";
+$("ckMsg").textContent="请选择车辆并添加待排发运单。";
+$("ckMsg").style.color="var(--txt2)";
+$("btnConfirm").disabled=true;
+$("btnPrint").disabled=true;
+return;
+}
+var spec=VEH_MODEL[veh.model];
+var t=loadTotals();
+if(!selectedVeh.list.length){
+body.innerHTML='<div class="empty">装载清单为空<br>从左侧待排发运单点击「加入」</div>';
+}else{
+var h="";
+selectedVeh.list.forEach(function(no,idx){
+var o=orderByNo(no);
+if(!o)return;
+h +='<div class="load-row">' +
+'<div class="lr-l">' +
+'<div class="lr-no">' +(idx+1)+ ". " + esc(o.no)+ "</div>" +
+'<div class="lr-sub">' + esc(o.route)+ " → " + esc(o.consignee)+ "</div>" +
+'<div class="lr-sub" style="color:#7fa4b8">' + esc(o.goods)+ " · " + o.boxes + " 件 · " +
+fmt(o.vol,1)+ "m³ · " + fmt(o.wt,1)+ "kg" +
+(o.temp !=="常温"?' · <span style="color:#5cc8f7">' + esc(o.temp)+ "</span>":"")+ "</div>" +
+"</div>" +
+'<div style="display:flex;flex-direction:column;gap:3px;align-items:flex-end">' +
+'<button class="btn sm danger" data-rm="' + esc(o.no)+ '">移除</button>' +
+'<button class="btn sm" data-up="' + esc(o.no)+ '"' +(idx===0?" disabled":"")+ ">↑</button>" +
+"</div>" +
+"</div>";
+});
+body.innerHTML=h;
+}
+var wtPct=spec.wt>0?(t.wt / 1000 / spec.wt)* 100:0;
+var volPct=spec.vol>0?(t.vol / spec.vol)* 100:0;
+$("loadVeh").innerHTML='<span class="mono">' + esc(veh.plate)+ "</span> · " + esc(veh.model);
+$("loadCount").textContent=selectedVeh.list.length + " 单 / " + t.boxes + " 件";
+$("wtTxt").textContent=fmt(t.wt / 1000,2)+ " / " + fmt(spec.wt,1)+ " t";
+$("volTxt").textContent=fmt(t.vol,1)+ " / " + fmt(spec.vol,0)+ " m³";
+$("wtPct").textContent=fmt(wtPct,0)+ "%";
+$("volPct").textContent=fmt(volPct,0)+ "%";
+$("wtBar").style.width=Math.min(100,wtPct)+ "%";
+$("volBar").style.width=Math.min(100,volPct)+ "%";
+var wtOver=wtPct>100,volOver=volPct>100;
+var wtWarn=wtPct>90 && !wtOver,volWarn=volPct>90 && !volOver;
+$("wtBarWrap").className="bar" +(wtOver?" bad":wtWarn?" warn":"");
+$("volBarWrap").className="bar" +(volOver?" bad":volWarn?" warn":"");
+var msg="";
+if(wtOver || volOver){
+msg="⚠ 已超" +(wtOver?"载重":"")+(wtOver && volOver?"与":"")+(volOver?"容积":"")+
+"上限，请移除部分发运单后再确认装载。";
+$("ckMsg").style.color="#ff8080";
+}else if(!selectedVeh.list.length){
+msg="装载清单为空，请从左侧加入待排发运单。";
+$("ckMsg").style.color="var(--txt2)";
+}else if(wtWarn || volWarn){
+msg="已接近上限（载重 " + fmt(wtPct,0)+ "% / 容积 " + fmt(volPct,0)+ "%），建议留意后续追加。";
+$("ckMsg").style.color="#f5c169";
+}else{
+msg="校验通过：载重与容积均在上限内，可执行装载确认。";
+$("ckMsg").style.color="#6fe39a";
+}
+$("ckMsg").textContent=msg;
+$("btnConfirm").disabled=(wtOver || volOver || !selectedVeh.list.length);
+$("btnPrint").disabled=!selectedVeh.list.length;
+}
+function renderDispatch(){
+renderPool();renderVehPick();renderLoad();
+}
+
+$("vehPick").addEventListener("click",function(e){
+var el=e.target.closest(".vp");
+if(!el || el.classList.contains("dis"))return;
+var vid=el.getAttribute("data-vid");
+if(selectedVeh && selectedVeh.id===vid){
+selectedVeh=null;
+}else{
+var v=vehById(vid);
+if(!v.loadedList)v.loadedList=[];
+selectedVeh={id:vid,list:v.loadedList.slice()};
+}
+renderDispatch();
+});
+
+$("poolList").addEventListener("click",function(e){
+var btn=e.target.closest("button[data-add]");
+if(btn){
+var no=btn.getAttribute("data-add");
+e.stopPropagation();
+addToLoad(no);
+return;
+}
+var item=e.target.closest(".pool-item");
+if(item){
+var no2=item.getAttribute("data-no");
+var o=orderByNo(no2);
+if(o)openOrderDetail(o.no);
+}
+});
+function addToLoad(no){
+if(!selectedVeh){toast("请先选择一台车辆","warn");return;}
+if(selectedVeh.list.indexOf(no)>=0){toast("该发运单已在清单中","warn");return;}
+var o=orderByNo(no);
+if(!o)return;
+var veh=currentVehObj();
+var spec=VEH_MODEL[veh.model];
+var t=loadTotals();
+var nw=t.wt + o.wt,nv=t.vol + o.vol;
+if(nw / 1000>spec.wt){
+toast("加入后将超出载重上限（" + fmt(spec.wt,1)+ " t），已阻止","bad");
+return;
+}
+if(nv>spec.vol){
+toast("加入后将超出容积上限（" + fmt(spec.vol,0)+ " m³），已阻止","bad");
+return;
+}
+selectedVeh.list.push(no);
+renderDispatch();
+toast("已加入 " + no + "，载重 " + fmt(nw/1000,2)+ " t","ok");
+}
+$("loadBody").addEventListener("click",function(e){
+if(!selectedVeh)return;
+var rm=e.target.closest("button[data-rm]");
+if(rm){
+var no=rm.getAttribute("data-rm");
+var i=selectedVeh.list.indexOf(no);
+if(i>=0){selectedVeh.list.splice(i,1);renderDispatch();toast("已移除 " + no,"ok");}
+return;
+}
+var up=e.target.closest("button[data-up]");
+if(up && !up.disabled){
+var no2=up.getAttribute("data-up");
+var i2=selectedVeh.list.indexOf(no2);
+if(i2>0){
+var tmp=selectedVeh.list[i2-1];
+selectedVeh.list[i2-1]=selectedVeh.list[i2];
+selectedVeh.list[i2]=tmp;
+renderDispatch();
+}
+}
+});
+$("btnClearLoad").addEventListener("click",function(){
+if(!selectedVeh){toast("请先选择车辆","warn");return;}
+if(!selectedVeh.list.length){toast("清单已为空","warn");return;}
+selectedVeh.list=[];
+renderDispatch();
+toast("装载清单已清空","ok");
+});
+$("poolSearch").addEventListener("input",renderPool);
+
+$("btnConfirm").addEventListener("click",function(){
+if(!selectedVeh || !selectedVeh.list.length)return;
+var veh=currentVehObj();
+var spec=VEH_MODEL[veh.model];
+var t=loadTotals();
+if(t.wt/1000>spec.wt || t.vol>spec.vol){
+toast("存在超限项，无法确认装载","bad");
+return;
+}
+veh.loadedList=selectedVeh.list.slice();
+veh.status="装载中";
+veh.route=orderByNo(selectedVeh.list[0]).route;
+selectedVeh.list.forEach(function(no){
+var o=orderByNo(no);
+if(o)o.status="已排";
+});
+renderDispatch();
+renderFleet();
+renderPlan();
+toast("装载已确认：" + veh.plate + " 共 " + selectedVeh.list.length + " 单，车辆转入装载中","ok");
+});
+
+$("btnViewRoute").addEventListener("click",function(){
+if(!selectedVeh || !selectedVeh.list.length){toast("清单为空，请先加入发运单","warn");return;}
+var veh=currentVehObj();
+var seq=[],sees={};
+selectedVeh.list.forEach(function(no){
+var o=orderByNo(no);
+if(o && !sees[o.route]){sees[o.route]=1;seq.push(o);}
+});
+var body='<div style="font-size:11.5px;color:var(--txt2);margin-bottom:8px">' +
+esc(veh.plate)+ " · " + esc(veh.model)+ " · " + seq.length + " 个送货点</div>";
+body +='<div class="sec-t">建议停靠顺序（成均AI 排线引擎）</div>';
+seq.forEach(function(o,i){
+body +='<div style="display:flex;gap:8px;padding:7px 0;border-bottom:1px dashed #1c3d52">' +
+'<div style="width:20px;height:20px;border-radius:50%;background:#123047;border:1px solid #2a6c8e;' +
+'display:flex;align-items:center;justify-content:center;font-size:10.5px;color:#5cc8f7;flex:0 0 20px">' +(i+1)+ "</div>" +
+'<div><div style="font-size:12px;color:#dceef8">' + esc(o.route)+ " · " + esc(o.consignee)+ "</div>" +
+'<div style="font-size:10.5px;color:#7fa4b8">' + esc(o.goods)+ " · " + o.boxes + " 件 · 要求到货 " + esc(o.eta)+ "</div></div>" +
+"</div>";
+});
+openDrawer("线路预览",body,'<button class="btn" id="drClose2">关闭</button>');
+$("drClose2").addEventListener("click",closeDrawer);
+});
+
+var aiRunning=false;
+$("btnAI").addEventListener("click",function(){
+if(aiRunning)return;
+var pool=ORDERS.filter(function(o){return o.status==="待排";});
+var vs=availableVehicles().filter(function(v){return v.status==="空闲";});
+if(!pool.length){toast("当前没有待排发运单","warn");return;}
+if(!vs.length){toast("没有空闲车辆可供排线","warn");return;}
+aiRunning=true;
+$("btnAI").disabled=true;
+$("aiOverlay").classList.add("on");
+$("aiBar").style.width="0%";
+$("aiLines").innerHTML="";
+var steps=[
+{t:"读取待排发运单 " + pool.length + " 张",d:130},
+{t:"按线路聚类并计算装载组合",d:230},
+{t:"匹配可用车辆与载重容积",d:230},
+{t:"校验温区与到货时窗",d:200},
+{t:"生成排线结果",d:180}
+];
+var idx=0,totalD=0;
+steps.forEach(function(s){totalD +=s.d;});
+(function run(){
+if(idx<steps.length){
+var el=document.createElement("div");
+el.className="ai-line";
+el.innerHTML='<span class="sp"></span><span>' + esc(steps[idx].t)+ "</span>";
+$("aiLines").appendChild(el);
+requestAnimationFrame(function(){el.classList.add("on");});
+var acc=0;
+for(var k=0;k<=idx;k++)acc +=steps[k].d;
+setTimeout(function(){
+el.classList.add("done");
+$("aiBar").style.width=Math.round((acc/totalD)*100)+ "%";
+},steps[idx].d - 10);
+setTimeout(function(){idx++;run();},steps[idx].d);
+}else{
+setTimeout(finishAI,480);
+}
+})();
+});
+function finishAI(){
+var pool=ORDERS.filter(function(o){return o.status==="待排";});
+var vs=availableVehicles().filter(function(v){return v.status==="空闲";});
+var assigned=0,usedVeh=[];
+
+var byRoute={};
+pool.forEach(function(o){
+if(!byRoute[o.route])byRoute[o.route]=[];
+byRoute[o.route].push(o);
+});
+vs.forEach(function(v){
+if(!v.loadedList)v.loadedList=[];
+var spec=VEH_MODEL[v.model];
+var curW=0,curV=0;
+v.loadedList.forEach(function(no){
+var o=orderByNo(no);if(o){curW +=o.wt;curV +=o.vol;}
+});
+var okRoutes=Object.keys(byRoute);
+for(var r=0;r<okRoutes.length && assigned<pool.length;r++){
+var grp=byRoute[okRoutes[r]].filter(function(o){return o.status==="待排";});
+for(var i=0;i<grp.length;i++){
+var o=grp[i];
+if(curW + o.wt>spec.wt*1000)continue;
+if(curV + o.vol>spec.vol)continue;
+v.loadedList.push(o.no);
+o.status="已排";
+curW +=o.wt;curV +=o.vol;
+assigned++;
+if(usedVeh.indexOf(v.id)<0)usedVeh.push(v.id);
+if(curW>spec.wt*1000*0.92 || curV>spec.vol*0.92)break;
+}
+}
+if(v.loadedList.length){
+v.status="装载中";
+v.route=orderByNo(v.loadedList[0]).route;
+}
+});
+$("aiOverlay").classList.remove("on");
+$("btnAI").disabled=false;
+aiRunning=false;
+renderDispatch();renderFleet();renderPlan();
+if(assigned>0){
+toast("成均AI 排线完成：已分配 " + assigned + " 单至 " + usedVeh.length + " 台车，装载确认后转出","ok");
+var left=ORDERS.filter(function(o){return o.status==="待排";}).length;
+setTimeout(function(){
+toast("仍有 " + left + " 张待排发运单，建议追加车辆或拆单运输",left>0?"warn":"ok");
+},700);
+
+if(usedVeh.length){
+var v0=vehById(usedVeh[0]);
+selectedVeh={id:v0.id,list:v0.loadedList.slice()};
+renderDispatch();
+}
+}else{
+toast("成均AI 未能完成分配：可用车辆载重或容积不足","bad");
+}
+}
+
+var fleetFilter="all";
+$("fleetSeg").addEventListener("click",function(e){
+var b=e.target.closest("button[data-f]");
+if(!b)return;
+var btns=$("fleetSeg").querySelectorAll("button");
+for(var i=0;i<btns.length;i++)btns[i].classList.remove("on");
+b.classList.add("on");
+fleetFilter=b.getAttribute("data-f");
+renderFleet();
+});
+function vehLoadInfo(v){
+if(!v.loadedList || !v.loadedList.length)return{vol:0,wt:0,n:0};
+var vol=0,wt=0;
+v.loadedList.forEach(function(no){
+var o=orderByNo(no);
+if(o){vol +=o.vol;wt +=o.wt;}
+});
+return{vol:vol,wt:wt,n:v.loadedList.length};
+}
+function renderFleet(){
+var list=VEHICLES.filter(function(v){
+return fleetFilter==="all" || v.status===fleetFilter;
+});
+var html="";
+list.forEach(function(v){
+var spec=VEH_MODEL[v.model];
+var li=vehLoadInfo(v);
+var wtP=spec.wt>0?Math.min(100,(li.wt/1000/spec.wt)*100):0;
+var volP=spec.vol>0?Math.min(100,(li.vol/spec.vol)*100):0;
+var cls=v.status==="装载中"?" loading":v.status==="在途"?" running":v.status==="维修"?" fixing":"";
+var drv=drvById(v.driver)||{};
+html +='<div class="veh-card' + cls + '" data-vid="' + v.id + '">' +
+'<div class="vc-h">' +
+'<div><div class="vc-plate">' + esc(v.plate)+ '</div>' +
+'<div class="vc-model">' + esc(v.model)+ " · 载重 " + fmt(spec.wt,1)+ "t / " + fmt(spec.vol,0)+ "m³</div></div>" +
+"<div>" + statusTag(v.status)+ "</div>" +
+"</div>" +
+'<div class="vc-kv"><span>司机</span><b>' + esc(drv.name || "—")+ "</b></div>" +
+'<div class="vc-kv"><span>当前线路</span><b>' + esc(v.route || "未排")+ "</b></div>" +
+'<div class="vc-kv"><span>在装</span><b>' + li.n + " 单 / " + fmt(li.wt,1)+ "kg</b></div>" +
+'<div class="vc-bars">' +
+'<div class="stk-bar" style="margin-bottom:3px"><i class="vol' +(volP>=100?" over":"")+ '" style="width:' + volP + '%"></i></div>' +
+'<div class="stk-bar"><i class="wt' +(wtP>=100?" over":"")+ '" style="width:' + wtP + '%"></i></div>' +
+"</div>" +
+"</div>";
+});
+$("vehGrid").innerHTML=html || '<div class="empty">该状态下暂无车辆</div>';
+var cFree=VEHICLES.filter(function(v){return v.status==="空闲";}).length;
+var cLoad=VEHICLES.filter(function(v){return v.status==="装载中";}).length;
+var cRun=VEHICLES.filter(function(v){return v.status==="在途";}).length;
+var cFix=VEHICLES.filter(function(v){return v.status==="维修";}).length;
+$("fleetSummary").textContent="全队 " + VEHICLES.length + " 台 · 空闲 " + cFree + " / 装载中 " + cLoad + " / 在途 " + cRun + " / 维修 " + cFix;
+$("nFleet").textContent=VEHICLES.length;
+drawMap();
+}
+$("vehGrid").addEventListener("click",function(e){
+var c=e.target.closest(".veh-card");
+if(!c)return;
+var v=vehById(c.getAttribute("data-vid"));
+if(v)openVehDetail(v);
+});
+function openVehDetail(v){
+var spec=VEH_MODEL[v.model];
+var drv=drvById(v.driver)||{};
+var li=vehLoadInfo(v);
+var body='<dl class="kv">' +
+"<dt>车牌</dt><dd class=\"mono\">" + esc(v.plate)+ "</dd>" +
+"<dt>车型</dt><dd>" + esc(v.model)+ "</dd>" +
+"<dt>核定载重</dt><dd>" + fmt(spec.wt,1)+ " t</dd>" +
+"<dt>核定容积</dt><dd>" + fmt(spec.vol,0)+ " m³</dd>" +
+"<dt>当前状态</dt><dd>" + statusTag(v.status)+ "</dd>" +
+"<dt>当前线路</dt><dd>" + esc(v.route || "未排")+ "</dd>" +
+"<dt>在装单量</dt><dd>" + li.n + " 单 / " + fmt(li.wt/1000,2)+ " t / " + fmt(li.vol,1)+ " m³</dd>" +
+"</dl>";
+body +='<div class="sec-t">司机信息</div><dl class="kv">' +
+"<dt>姓名</dt><dd>" + esc(drv.name || "—")+ "</dd>" +
+"<dt>岗位</dt><dd>" + esc(drv.role || "—")+ "</dd>" +
+"<dt>联系电话</dt><dd class=\"mono\">" + esc(drv.phone || "—")+ "</dd>" +
+"<dt>驾龄</dt><dd>" +(drv.years || 0)+ " 年</dd>" +
+"<dt>司机状态</dt><dd id=\"drvState\">" + statusTag(drv.status || "收车")+ "</dd>" +
+"</dl>";
+if(v.loadedList && v.loadedList.length){
+body +='<div class="sec-t">本次装载（' + v.loadedList.length + ' 单）</div>';
+v.loadedList.forEach(function(no,i){
+var o=orderByNo(no);
+if(!o)return;
+body +='<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed #1c3d52">' +
+'<div><div class="mono" style="font-size:11.5px;color:#dceef8">' + esc(o.no)+ "</div>" +
+'<div style="font-size:10.5px;color:#7fa4b8">' + esc(o.route)+ " · " + esc(o.goods)+ "</div></div>" +
+'<div style="font-size:11px;color:#9fc4d8;text-align:right">' + o.boxes + " 件<br>" + fmt(o.wt,1)+ "kg</div>" +
+"</div>";
+});
+}else{
+body +='<div class="sec-t">本次装载</div><div style="font-size:11.5px;color:#5b83a0;padding:4px 0">暂无装载记录</div>';
+}
+body +='<div class="sec-t">近期行程</div>';
+var dri=new Date();
+for(var i=0;i<Math.min(v.trips||0,3);i++){dri.setDate(dri.getDate()-1);body +='<div class="vc-kv"><span>'+esc((dri.getMonth()+1)+"-"+String(dri.getDate()).padStart(2,"0")+' · '+(v.route||ROUTES[(i+v.trips)%ROUTES.length]))+'</span>'+statusTag("送达")+'</div>';}openDrawer("车辆 · " + esc(v.plate),body,"");
+var isOn=drv.status==="出车" || drv.status==="在途";
+var b1=document.createElement("button");
+b1.className="btn primary";
+b1.textContent=isOn?"收车登记":"出车登记";
+b1.addEventListener("click",function(){
+drv.status=isOn?"收车":"出车";
+var st=$("drvState");
+if(st)st.innerHTML=statusTag(drv.status);
+b1.textContent=drv.status==="出车"?"收车登记":"出车登记";
+isOn=drv.status==="出车";
+toast((drv.name || "司机")+ " 已" +(isOn?"登记出车":"登记收车，车辆归场"),"ok");
+renderFleet();
+});
+var b2=document.createElement("button");
+b2.className="btn";
+b2.textContent="关闭";
+b2.addEventListener("click",closeDrawer);
+$("drFoot").appendChild(b1);
+$("drFoot").appendChild(b2);
+}
+
+var CITY_POS={
+"南京":[168,52],"镇江":[212,96],"常州":[262,116],"扬州":[300,86],
+"泰州":[326,132],"南通":[378,116],"苏州":[330,168],"无锡":[282,168],
+"上海":[392,196],"嘉兴":[304,208],"杭州":[230,222],"绍兴":[196,214],
+"宁波":[240,232],"台州":[186,238],"合肥":[74,120],"芜湖":[112,138]
+};
+function drawMap(){
+var svg=$("routeMap");
+if(!svg)return;
+var h='<defs>' +
+'<linearGradient id="lnk" x1="0" y1="0" x2="1" y2="0">' +
+'<stop offset="0" stop-color="#0ea5e9" stop-opacity=".55"/><stop offset="1" stop-color="#0ea5e9" stop-opacity=".12"/></linearGradient>' +
+"</defs>";
+
+for(var gx=0;gx<760;gx+=40){
+h +='<line x1="' + gx + '" y1="0" x2="' + gx + '" y2="240" stroke="#12314a" stroke-width=".5" opacity=".5"/>';
+}
+for(var gy=0;gy<240;gy+=40){
+h +='<line x1="0" y1="' + gy + '" x2="760" y2="' + gy + '" stroke="#12314a" stroke-width=".5" opacity=".5"/>';
+}
+
+ROUTES.forEach(function(r){
+var p=r.split("-");
+var a=CITY_POS[p[0]],b=CITY_POS[p[1]];
+if(!a || !b)return;
+var v=null;
+VEHICLES.forEach(function(vv){if(vv.route===r)v=vv;});
+var stroke="#1f4d68",dash="3 3",w=1.1;
+if(v){
+if(v.status==="在途"){stroke="#0ea5e9";dash="";w=1.6;}
+else if(v.status==="装载中"){stroke="#f5a524";dash="";w=1.4;}
+else if(v.status==="送达"){stroke="#22c55e";dash="";w=1.3;}
+}
+h +='<line x1="' + a[0]+ '" y1="' + a[1]+ '" x2="' + b[0]+ '" y2="' + b[1]+
+'" stroke="' + stroke + '" stroke-width="' + w + '" stroke-dasharray="' + dash + '" stroke-linecap="round" opacity=".85"/>';
+if(v && v.status==="在途"){
+var mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+h +='<circle cx="' + mx + '" cy="' + my + '" r="2" fill="#7ddcff"><animate attributeName="opacity" values="1;.25;1" dur="1.8s" repeatCount="indefinite"/></circle>';
+}
+});
+
+Object.keys(CITY_POS).forEach(function(c){
+var p=CITY_POS[c];
+h +='<circle cx="' + p[0]+ '" cy="' + p[1]+ '" r="3" fill="#0f2231" stroke="#3d84a8" stroke-width="1.2"/>';
+h +='<text x="' +(p[0]+6)+ '" y="' +(p[1]+3.5)+ '" fill="#8fb6ca" font-size="9" font-family="Microsoft YaHei,sans-serif">' + c + "</text>";
+});
+
+h +='<text x="700" y="228" fill="#2f5c76" font-size="8.5" text-anchor="end" font-family="Microsoft YaHei,sans-serif">华东干线网 · 实时排线视图</text>';
+svg.innerHTML=h;
+}
+
+var excFilter="all";
+$("excSeg").addEventListener("click",function(e){
+var b=e.target.closest("button[data-f]");
+if(!b)return;
+var btns=$("excSeg").querySelectorAll("button");
+for(var i=0;i<btns.length;i++)btns[i].classList.remove("on");
+b.classList.add("on");
+excFilter=b.getAttribute("data-f");
+renderExceptions();
+});
+function renderExceptions(){
+var list=EXCEPTIONS.filter(function(x){
+return excFilter==="all" || x.status===excFilter;
+});
+var html="";
+if(!list.length){
+html='<tr><td colspan="8"><div class="empty">该状态下暂无异常记录</div></td></tr>';
+}else{
+list.forEach(function(x){
+var nextLabel=x.status==="待处理"?"受理":x.status==="处理中"?"关闭":"已关闭";
+var dis=x.status==="已关闭"?" disabled":"";
+html +="<tr data-ex=\"" + esc(x.no)+ "\">" +
+'<td class="mono">' + esc(x.no)+ "</td>" +
+"<td>" + esc(x.type)+ "</td>" +
+'<td class="mono" style="font-size:11px">' + esc(x.order)+ "</td>" +
+'<td style="max-width:280px;overflow:hidden;text-overflow:ellipsis">' + esc(x.desc)+ "</td>" +
+"<td>" + esc(x.by)+ "</td>" +
+'<td class="mono" style="font-size:11px">' + esc(x.time)+ "</td>" +
+"<td>" + statusTag(x.status)+ "</td>" +
+'<td><button class="btn sm" data-adv="' + esc(x.no)+ '"' + dis + ">" + nextLabel + "</button></td>" +
+"</tr>";
+});
+}
+$("excBody").innerHTML=html;
+var open=EXCEPTIONS.filter(function(x){return x.status==="待处理";}).length;
+var doing=EXCEPTIONS.filter(function(x){return x.status==="处理中";}).length;
+var closed=EXCEPTIONS.filter(function(x){return x.status==="已关闭";}).length;
+$("excSummary").textContent="共 " + EXCEPTIONS.length + " 条 · 待处理 " + open + " / 处理中 " + doing + " / 已关闭 " + closed;
+$("nExc").textContent=open;
+}
+$("excBody").addEventListener("click",function(e){
+var btn=e.target.closest("button[data-adv]");
+if(!btn || btn.disabled)return;
+e.stopPropagation();
+var no=btn.getAttribute("data-adv");
+var x=null;
+EXCEPTIONS.forEach(function(it){if(it.no===no)x=it;});
+if(!x)return;
+if(x.status==="待处理"){x.status="处理中";toast(x.no + " 已受理，转入处理中","ok");}
+else if(x.status==="处理中"){x.status="已关闭";toast(x.no + " 已处理完成并关闭","ok");}
+renderExceptions();
+});
+$("excBody").addEventListener("click",function(e){
+var tr=e.target.closest("tr[data-ex]");
+if(!tr)return;
+if(e.target.closest("button"))return;
+var no=tr.getAttribute("data-ex");
+var x=null;
+EXCEPTIONS.forEach(function(it){if(it.no===no)x=it;});
+if(!x)return;
+var o=orderByNo(x.order);
+var body='<dl class="kv">' +
+"<dt>异常单号</dt><dd class=\"mono\">" + esc(x.no)+ "</dd>" +
+"<dt>类型</dt><dd>" + esc(x.type)+ "</dd>" +
+"<dt>严重度</dt><dd>" + esc(x.level || "一般")+ "</dd>" +
+"<dt>关联发运单</dt><dd class=\"mono\">" + esc(x.order)+ "</dd>" +
+"<dt>上报人</dt><dd>" + esc(x.by)+ "</dd>" +
+"<dt>上报时间</dt><dd class=\"mono\">" + esc(x.time)+ "</dd>" +
+"<dt>当前状态</dt><dd>" + statusTag(x.status)+ "</dd>" +
+"</dl>" +
+'<div class="sec-t">情况说明</div>' +
+'<div style="font-size:12px;color:#c8dfec;line-height:1.75">' + esc(x.desc)+ "</div>";
+if(o){
+body +='<div class="sec-t">关联发运单</div><dl class="kv">' +
+"<dt>线路</dt><dd>" + esc(o.route)+ "</dd>" +
+"<dt>货品</dt><dd>" + esc(o.goods)+ " · " + o.boxes + " 件</dd>" +
+"<dt>收货方</dt><dd>" + esc(o.consignee)+ "</dd>" +
+"<dt>要求到货</dt><dd class=\"mono\">" + esc(o.eta)+ "</dd>" +
+"</dl>";
+}
+openDrawer("异常 · " + esc(x.no),body,'<button class="btn" id="drExClose">关闭</button>');
+$("drExClose").addEventListener("click",closeDrawer);
+});
+
+function clearExcErr(){
+["errType","errOrder","errDesc"].forEach(function(id){$(id).classList.remove("on");});
+}
+$("btnAddExc").addEventListener("click",function(){
+clearExcErr();
+var type=$("eType").value;
+var order=$("eOrder").value;
+var desc=$("eDesc").value.trim();
+var bad=false;
+if(!type){$("errType").classList.add("on");bad=true;}
+if(!order){$("errOrder").classList.add("on");bad=true;}
+if(desc.length<6){$("errDesc").classList.add("on");bad=true;}
+if(bad){toast("请补全必填项后再提交","bad");return;}
+excSeq++;
+var no="EX-20261021-" + String(excSeq).padStart(3,"0");
+var rec={
+no:no,type:type,order:order,desc:desc,
+by:$("eReporter").value,time:hmStr(),status:"待处理",level:$("eLevel").value
+};
+EXCEPTIONS.unshift(rec);
+renderExceptions();
+$("eType").value="";$("eOrder").value="";$("eDesc").value="";
+toast("异常 " + no + " 已上报，等待受理","ok");
+});
+$("btnResetExc").addEventListener("click",function(){
+clearExcErr();
+$("eType").value="";$("eOrder").value="";$("eDesc").value="";
+$("eReporter").value="袁浩";$("eLevel").value="一般";
+toast("表单已重置","ok");
+});
+
+function closePrintView(){
+$("printView").classList.remove("on");
+}
+$("btnPrintClose").addEventListener("click",closePrintView);
+$("btnDoPrint").addEventListener("click",function(){window.print();});
+$("btnPrint").addEventListener("click",function(){
+if(!selectedVeh || !selectedVeh.list.length){
+toast("装载清单为空，无法生成装车单","warn");
+return;
+}
+var veh=currentVehObj();
+var spec=VEH_MODEL[veh.model];
+var drv=drvById(veh.driver)||{};
+var t=loadTotals();
+var rows="";
+selectedVeh.list.forEach(function(no,i){
+var o=orderByNo(no);
+if(!o)return;
+rows +="<tr>" +
+"<td style=\"text-align:center\">" +(i+1)+ "</td>" +
+"<td>" + esc(o.no)+ "</td>" +
+"<td>" + esc(o.route)+ "</td>" +
+"<td>" + esc(o.goods)+ "</td>" +
+"<td style=\"text-align:right\">" + o.boxes + "</td>" +
+"<td style=\"text-align:right\">" + fmt(o.vol,1)+ "</td>" +
+"<td style=\"text-align:right\">" + fmt(o.wt,1)+ "</td>" +
+"<td>" + esc(o.temp)+ "</td>" +
+"<td>" + esc(o.consignee)+ "</td>" +
+"</tr>";
+});
+var html="<h1>药 品 运 输 装 车 单</h1>" +
+'<div class="sh-sub">安泰医药流通 · 运输调度中心 &nbsp;|&nbsp; 成均AI 排线引擎生成</div>' +
+'<div class="sh-meta">' +
+"<span>装车单号：ZL-" + esc(veh.id)+ "-20261021</span>" +
+"<span>打印时间：" + nowStr()+ "</span>" +
+"<span>车牌号码：" + esc(veh.plate)+ "</span>" +
+"<span>车型：" + esc(veh.model)+ "</span>" +
+"<span>驾驶员：" + esc(drv.name || "—")+ "（" + esc(drv.role || "司机")+ "）</span>" +
+"<span>核定载重/容积：" + fmt(spec.wt,1)+ " t / " + fmt(spec.vol,0)+ " m³</span>" +
+"</div>" +
+"<table><thead><tr>" +
+"<th style=\"width:34px\">序号</th><th>发运单号</th><th>线路</th><th>货品名称</th>" +
+"<th style=\"width:46px\">件数</th><th style=\"width:56px\">体积(m³)</th><th style=\"width:62px\">重量(kg)</th>" +
+"<th style=\"width:60px\">温区</th><th>收货单位</th>" +
+"</tr></thead><tbody>" + rows + "</tbody></table>" +
+'<div class="sh-foot">' +
+"<span>合计：" + selectedVeh.list.length + " 单 · " + t.boxes + " 件 · " + fmt(t.vol,1)+ " m³ · " + fmt(t.wt,1)+ " kg（" + fmt(t.wt/1000,2)+ " t）</span>" +
+"<span>装载率：载重 " + fmt(spec.wt>0?(t.wt/1000/spec.wt*100):0,0)+ "% / 容积 " + fmt(spec.vol>0?(t.vol/spec.vol*100):0,0)+ "%</span>" +
+"</div>" +
+'<div class="sign">' +
+"<span>装车人签字</span><span>驾驶员签字</span><span>仓库复核</span><span>调度员签字</span>" +
+"</div>";
+$("printSheet").innerHTML=html;
+$("printView").classList.add("on");
+});
+
+setInterval(function(){
+
+var idles=VEHICLES.filter(function(v){return v.status==="空闲";});
+if(idles.length && Math.random()<0.16){
+var v=idles[Math.floor(Math.random()* idles.length)];
+if(!selectedVeh || selectedVeh.id !==v.id){
+v.trips=(v.trips || 0);
+if(currentPage==="fleet")renderFleet();
+}
+}
+
+if(Math.random()<0.1){
+var run=ORDERS.filter(function(o){return o.status==="在途";});
+if(run.length){
+var o=run[Math.floor(Math.random()* run.length)];
+
+if(Math.random()<0.25){
+o.status="送达";
+if(currentPage==="plan")renderPlan();
+}
+}
+}
+
+if(currentPage==="dispatch"){
+var pool=ORDERS.filter(function(o){return o.status==="待排";}).length;
+$("dispHint").textContent="待排 " + pool + " 单 · 可用车辆 " + availableVehicles().length + " 台 · " + nowStr();
+}
+},9000);
+
+function init(){
+
+var rs=$("fRoute");
+ROUTES.forEach(function(r){
+var op=document.createElement("option");
+op.value=r;op.textContent=r;
+rs.appendChild(op);
+});
+
+var eo=$("eOrder");
+ORDERS.forEach(function(o){
+var op=document.createElement("option");
+op.value=o.no;
+op.textContent=o.no + " · " + o.route + " · " + o.goods;
+eo.appendChild(op);
+});
+VEHICLES.forEach(function(v){if(!v.loadedList)v.loadedList=[];});
+renderPlan();
+renderDispatch();
+renderFleet();
+renderExceptions();
+
+var firstFree=VEHICLES.filter(function(v){return v.status==="空闲";})[0];
+if(firstFree){
+selectedVeh={id:firstFree.id,list:firstFree.loadedList.slice()};
+renderDispatch();
+}
+}
+init();
+})();
+</script>
+</body>
+</html>

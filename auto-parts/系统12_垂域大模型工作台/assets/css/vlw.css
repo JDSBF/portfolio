@@ -1,0 +1,126 @@
+/* ============================================================
+   成均AI · 垂域大模型工作台 — 专属样式（粉紫 / 模型工作台 / 流式）
+   ============================================================ */
+:root{
+  --accent:#f472b6; --accent-deep:#db2777; --cyan:#f9a8d4;
+}
+/* 页背景底纹：渐变氛围 */
+body{
+  background-image:
+    radial-gradient(1200px 500px at 85% -10%, rgba(244,114,182,.12), transparent 60%),
+    radial-gradient(900px 420px at -10% 110%, rgba(217,70,239,.09), transparent 60%),
+    radial-gradient(700px 400px at 50% 120%, rgba(249,168,212,.06), transparent 60%);
+}
+/* brand mark */
+.brand .mark{background:linear-gradient(135deg,#db2777,#f9a8d4);box-shadow:0 0 18px rgba(244,114,182,.4)}
+.avatar{background:linear-gradient(135deg,#f9a8d4,#f472b6);color:#180812}
+/* nav active */
+.nav-item.active{
+  background:linear-gradient(90deg,rgba(244,114,182,.16),rgba(244,114,182,.04));
+  color:#fdf2f8;border-color:rgba(244,114,182,.28);
+}
+.nav-item.active::before{
+  background:linear-gradient(180deg,var(--cyan),var(--accent-deep));
+  box-shadow:0 0 8px rgba(244,114,182,.6);
+}
+/* btn.primary */
+.btn.primary{
+  background:linear-gradient(135deg,#be185d,#f472b6);border-color:rgba(244,114,182,.42);color:#fdf2f8;
+  box-shadow:0 2px 10px rgba(244,114,182,.28);
+}
+.btn.primary:hover{background:linear-gradient(135deg,#9d174d,#db2777);box-shadow:0 2px 14px rgba(244,114,182,.45)}
+/* filter-chip.on */
+.filter-chip.on{background:rgba(244,114,182,.15);border-color:rgba(244,114,182,.45);color:#fdf2f8}
+/* KPI 高亮 */
+.kpi::after{background:radial-gradient(circle,rgba(244,114,182,.12),transparent 70%)}
+.kpi .v{color:#fdf2f8}
+.kpi .v em{font-style:normal;color:var(--cyan)}
+.page-title .tag{color:var(--cyan);border-color:rgba(244,114,182,.35);background:rgba(244,114,182,.1)}
+a{color:var(--cyan)}
+
+/* ---------- 场景卡（渐变） ---------- */
+.scene-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:1280px){.scene-grid{grid-template-columns:repeat(2,1fr)}}
+.scene-card{
+  position:relative;background:linear-gradient(160deg,rgba(244,114,182,.09),rgba(217,70,239,.04) 55%,transparent),var(--panel);
+  border:1px solid var(--line);border-radius:var(--radius);padding:14px;cursor:pointer;transition:all .16s;overflow:hidden;
+}
+.scene-card:hover{border-color:rgba(244,114,182,.5);transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.4)}
+.scene-card.on{border-color:rgba(244,114,182,.6);box-shadow:0 0 0 1px rgba(244,114,182,.3),0 10px 28px rgba(0,0,0,.4)}
+.scene-card .sc-ic{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:rgba(244,114,182,.12);color:var(--accent);border:1px solid rgba(244,114,182,.25);margin-bottom:10px}
+.scene-card .sc-name{font-size:13.5px;font-weight:600}
+.scene-card .sc-desc{font-size:11px;color:var(--text3);margin-top:3px;min-height:30px}
+.scene-card .sc-stats{display:flex;gap:12px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:10.5px;color:var(--text3)}
+.scene-card .sc-stats b{color:var(--text);font-variant-numeric:tabular-nums}
+.scene-card .sc-bar{height:4px;border-radius:2px;background:var(--panel3);margin-top:8px;overflow:hidden}
+.scene-card .sc-bar i{display:block;height:100%;background:linear-gradient(90deg,#be185d,#f9a8d4)}
+
+/* ---------- 流式文本光标 ---------- */
+.stream-text{font-family:var(--mono);font-size:12.5px;line-height:1.7;white-space:pre-wrap;color:var(--text)}
+.type-cursor{display:inline-block;width:8px;height:14px;background:var(--accent);vertical-align:-2px;animation:blink .8s steps(1) infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+/* 引用溯源 */
+.cite-tag{font-family:var(--mono);font-size:9.5px;color:var(--cyan);background:rgba(244,114,182,.08);border:1px solid rgba(244,114,182,.25);border-radius:4px;padding:1px 6px;cursor:pointer}
+.cite-tag:hover{background:rgba(244,114,182,.16)}
+
+/* ---------- 版本徽章 ---------- */
+.ver-badge{font-family:var(--mono);font-size:10px;padding:1px 7px;border-radius:6px;background:rgba(244,114,182,.1);border:1px solid rgba(244,114,182,.3);color:var(--cyan)}
+
+/* ---------- 知识库 ---------- */
+.kb-item{border:1px solid var(--line);border-radius:10px;margin-bottom:9px;background:var(--panel);overflow:hidden}
+.kb-item .kb-head{display:flex;align-items:center;gap:10px;padding:11px 13px;cursor:pointer;transition:background .12s}
+.kb-item .kb-head:hover{background:var(--panel2)}
+.kb-item .kb-body{padding:0 13px 12px;border-top:1px solid var(--line)}
+.kb-item .kb-doc{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:11.5px}
+.kb-item .kb-doc:last-child{border-bottom:none}
+
+/* ---------- 模型卡 ---------- */
+.model-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:1280px){.model-grid{grid-template-columns:repeat(2,1fr)}}
+.model-card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:12px;cursor:pointer;transition:all .14s}
+.model-card:hover{border-color:rgba(244,114,182,.45)}
+.model-card .mc-top{display:flex;align-items:center;gap:8px}
+.model-card .mc-name{font-size:13px;font-weight:600;margin:7px 0 6px}
+.model-card .mc-stat{display:flex;gap:10px;font-size:10px;color:var(--text3)}
+.model-card .mc-stat b{color:var(--text)}
+.model-card .mc-bar{height:4px;border-radius:2px;background:var(--panel3);margin-top:8px;overflow:hidden}
+.model-card .mc-bar i{display:block;height:100%;background:linear-gradient(90deg,#be185d,#f9a8d4)}
+
+/* ---------- 生成资产 ---------- */
+.asset-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.asset-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px;transition:all .14s}
+.asset-card:hover{border-color:rgba(244,114,182,.4)}
+.asset-card .as-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.asset-card .as-txt{font-size:12px;color:var(--text2);line-height:1.6;max-height:60px;overflow:hidden}
+.asset-card .as-foot{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+
+/* ---------- 提示词工作区 ---------- */
+#prompt-layout{display:grid;grid-template-columns:1fr 340px;gap:12px;height:calc(100vh - 220px);min-height:480px}
+.prompt-panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;overflow:hidden}
+.prompt-panel .pp-head{padding:11px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px}
+.prompt-panel .pp-body{flex:1;overflow-y:auto;padding:14px}
+.prompt-panel .pp-input{padding:12px 14px;border-top:1px solid var(--line)}
+.prompt-panel textarea.input{min-height:74px}
+.msg-gen{display:flex;gap:10px;margin-bottom:14px}
+.msg-gen .m-avatar{width:30px;height:30px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.msg-gen.user .m-avatar{background:linear-gradient(135deg,#db2777,#f472b6);color:#180812}
+.msg-gen.bot .m-avatar{background:linear-gradient(135deg,#7c3aed,#d946ef);color:#fff}
+.msg-gen .bubble{background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:10px 13px;font-size:12.8px;flex:1;min-width:0}
+.msg-gen.user .bubble{background:rgba(244,114,182,.1);border-color:rgba(244,114,182,.3)}
+
+/* ---------- 智能体编排 ---------- */
+.agent-pipe{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.agent-pipe .ap-node{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:11.5px;cursor:pointer}
+.agent-pipe .ap-node:hover{border-color:rgba(244,114,182,.5)}
+.agent-pipe .ap-arrow{color:var(--text3)}
+
+/* 审计 */
+.audit-row{display:flex;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line);font-size:12px;align-items:baseline}
+.audit-row .at{color:var(--text3);font-size:11px;flex:none;width:70px;font-variant-numeric:tabular-nums}
+.audit-row .am{color:var(--text3);flex:none;width:74px;font-size:11px}
+.audit-row .aa{flex:1}
+
+/* 评测集 */
+.eval-row{display:flex;align-items:center;gap:11px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;margin-bottom:8px;background:var(--panel);cursor:pointer;transition:all .14s}
+.eval-row:hover{border-color:rgba(244,114,182,.45)}
+.eval-row .er-score{font-family:var(--mono);font-size:18px;font-weight:700;width:54px;flex:none;text-align:center}

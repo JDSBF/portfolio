@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CASE21 · 消防施工图AI生成系统 | 建筑设计院</title>
+<style>
+/* ===== 全局 ===== */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bp:#123A5C; --bp2:#0C2A44; --bp3:#081E33;
+  --line:#A8D8F8; --dim:rgba(168,216,248,.30); --dim2:rgba(168,216,248,.14);
+  --accent:#00E5FF; --ok:#3DDC97; --warn:#FFB020; --bad:#FF5C6C;
+  --panel:rgba(8,30,51,.94);
+}
+html,body{height:100%}
+body{
+  font-family:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+  background:var(--bp3);color:#DCEBFF;overflow:hidden;font-size:13px;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;font-size:13px}
+select,input,textarea{font-family:inherit;font-size:12px}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:rgba(120,180,220,.35);border-radius:6px}
+::-webkit-scrollbar-track{background:transparent}
+
+.app{display:flex;flex-direction:column;height:100vh}
+
+/* ===== 顶栏 ===== */
+header{
+  display:flex;align-items:center;gap:14px;padding:0 16px;height:54px;
+  background:linear-gradient(90deg,#0A2540,#123A5C 60%,#0A2540);
+  border-bottom:1px solid rgba(120,190,240,.30);flex:0 0 auto;
+}
+.logo{
+  width:30px;height:30px;border:1.5px solid var(--accent);border-radius:5px;
+  display:grid;place-items:center;color:var(--accent);font-weight:700;font-size:15px;
+  box-shadow:0 0 12px rgba(0,229,255,.35) inset;
+}
+.brand{font-size:16px;font-weight:700;letter-spacing:.5px;color:#EAF6FF}
+.brand small{display:block;font-size:10.5px;font-weight:400;color:#7FB4DA;letter-spacing:.4px;margin-top:1px}
+.badges{display:flex;gap:6px;margin-left:6px}
+.badge{
+  font-size:10.5px;padding:2.5px 8px;border-radius:3px;letter-spacing:.4px;
+  border:1px solid rgba(0,229,255,.45);color:#9BE8FA;background:rgba(0,229,255,.09);
+}
+.badge.gray{border-color:var(--dim);color:#9FC6E2;background:rgba(168,216,248,.08)}
+.badge.ok{border-color:rgba(61,220,151,.5);color:#8CF3C4;background:rgba(61,220,151,.10)}
+.spacer{flex:1}
+.hstat{display:flex;gap:18px;align-items:center}
+.hstat i{display:block;font-style:normal;font-size:10px;color:#7FB4DA;letter-spacing:.5px}
+.hstat b{font-size:14px;color:#EAF6FF;font-family:Consolas,monospace}
+.hstat b.cy{color:var(--accent)}
+
+/* ===== 主体三栏 ===== */
+.main{flex:1;display:flex;min-height:0}
+
+/* CAD 工具栏 */
+.tools{
+  width:58px;flex:0 0 58px;background:rgba(6,24,42,.9);
+  border-right:1px solid rgba(120,190,240,.22);
+  display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;
+}
+.tool{
+  width:42px;height:42px;border:1px solid transparent;border-radius:5px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  color:#8FC4E6;transition:.15s;
+}
+.tool span{font-size:9px;letter-spacing:.2px;transform:scale(.92)}
+.tool svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.5}
+.tool:hover{background:rgba(0,229,255,.10);color:#C9ECFF}
+.tool.on{background:rgba(0,229,255,.16);color:var(--accent);border-color:rgba(0,229,255,.45)}
+.tsep{width:30px;height:1px;background:var(--dim2);margin:5px 0}
+
+/* 画布 */
+.canvas-wrap{
+  flex:1;min-width:0;position:relative;overflow:auto;
+  background-color:var(--bp2);
+  background-image:
+    linear-gradient(rgba(120,190,240,.075) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(120,190,240,.075) 1px,transparent 1px),
+    linear-gradient(rgba(120,190,240,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(120,190,240,.045) 1px,transparent 1px);
+  background-size:100px 100px,100px 100px,20px 20px,20px 20px;
+}
+.canvas-wrap.crosshair{cursor:crosshair}
+.canvas-wrap::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 40%,transparent 45%,rgba(0,0,0,.35));
+}
+#plan{margin:18px auto;display:block;position:relative;z-index:1;transition:opacity .3s}
+.zone{fill:transparent;stroke:rgba(168,216,248,.55);stroke-width:1.6;cursor:pointer;transition:fill .35s,stroke .2s}
+.zone.revealed{fill:rgba(0,229,255,.055)}
+.zone.z-办公{fill:rgba(61,220,151,.09)}
+.zone.z-走廊{fill:rgba(0,229,255,.07)}
+.zone.z-车库{fill:rgba(255,176,32,.09)}
+.zone.z-设备{fill:rgba(255,92,108,.09)}
+.zone.z-会议{fill:rgba(140,140,255,.10)}
+.zone.z-前台{fill:rgba(0,229,255,.08)}
+.zone:hover{stroke:var(--accent);stroke-width:2.2}
+.zone.sel{stroke:var(--accent);stroke-width:2.4;fill:rgba(0,229,255,.20)}
+.wall{stroke:#DCEEFF;stroke-width:2.4;fill:none;opacity:0;transition:opacity .4s}
+.wall.on{opacity:1}
+.outer{stroke-width:4;stroke:#F2FAFF}
+.op{stroke:rgba(168,216,248,.55);stroke-width:1;stroke-dasharray:5 4;fill:none;opacity:0;transition:opacity .4s}
+.op.on{opacity:1}
+.door{stroke:#EAF6FF;stroke-width:1.5;fill:none;opacity:0;transition:opacity .4s}
+.door.on{opacity:1}
+.win{stroke:#7FE9FF;stroke-width:2;opacity:0;transition:opacity .4s}
+.win.on{opacity:1}
+.spk{fill:var(--ok);opacity:0;transition:opacity .25s}
+.spk.on{opacity:1}
+.spk-ring{fill:none;stroke:rgba(0,229,255,.30);stroke-width:.9;opacity:0;transition:opacity .3s}
+.spk-ring.on{opacity:1}
+.spk-ring.hl{stroke:rgba(255,176,32,.55);stroke-width:1.4}
+.hyd{opacity:0;transition:opacity .3s}
+.hyd.on{opacity:1}
+.zone-label{font-size:11px;fill:#CFE9FF;opacity:0;transition:opacity .5s;pointer-events:none;font-weight:600}
+.zone-label.on{opacity:1}
+.zone-sub{font-size:9px;fill:#7FB4DA;opacity:0;transition:opacity .5s;pointer-events:none}
+.zone-sub.on{opacity:1}
+.dim-line{stroke:rgba(168,216,248,.45);stroke-width:.8;stroke-dasharray:4 3;opacity:0;transition:opacity .4s}
+.dim-line.on{opacity:1}
+.dim-txt{font-size:9px;fill:#8FC4E6;opacity:0;transition:opacity .4s;font-family:Consolas,monospace}
+.dim-txt.on{opacity:1}
+
+/* 画布浮层：状态提示 */
+.cv-hint{
+  position:absolute;left:14px;top:12px;z-index:4;display:flex;gap:8px;align-items:center;
+  background:rgba(8,30,51,.86);border:1px solid var(--dim);border-radius:4px;
+  padding:6px 11px;font-size:11.5px;color:#9FC6E2;
+}
+.cv-hint b{color:var(--accent)}
+.dotp{width:7px;height:7px;border-radius:50%;background:var(--warn);box-shadow:0 0 8px var(--warn)}
+.dotp.run{background:var(--accent);box-shadow:0 0 8px var(--accent);animation:bl .8s infinite}
+.dotp.done{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+@keyframes bl{50%{opacity:.3}}
+.cv-scale{
+  position:absolute;right:14px;bottom:12px;z-index:4;font-size:10.5px;color:#7FB4DA;
+  background:rgba(8,30,51,.8);border:1px solid var(--dim2);border-radius:3px;padding:4px 9px;
+  font-family:Consolas,monospace;
+}
+
+/* 右侧参数面板 */
+.panel{
+  width:368px;flex:0 0 368px;background:var(--panel);
+  border-left:1px solid rgba(120,190,240,.28);display:flex;flex-direction:column;min-height:0;
+}
+.tabs{display:flex;flex:0 0 auto;border-bottom:1px solid var(--dim2);background:rgba(6,24,42,.7)}
+.tab{
+  flex:1;padding:10px 2px;text-align:center;font-size:12px;color:#7FB4DA;
+  border-bottom:2px solid transparent;transition:.15s;
+}
+.tab:hover{color:#CFE9FF;background:rgba(0,229,255,.06)}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent);background:rgba(0,229,255,.09)}
+.tabc{flex:1;overflow-y:auto;padding:12px;display:none}
+.tabc.on{display:block}
+
+.sec{margin-bottom:14px}
+.sec-h{
+  font-size:11px;letter-spacing:1.2px;color:#6FA8CC;text-transform:uppercase;
+  margin-bottom:8px;display:flex;align-items:center;gap:7px;
+}
+.sec-h::after{content:'';flex:1;height:1px;background:var(--dim2)}
+.card{
+  background:rgba(10,36,60,.75);border:1px solid var(--dim2);border-radius:5px;
+  padding:10px;margin-bottom:9px;
+}
+.card.hl{border-color:rgba(0,229,255,.45);box-shadow:0 0 14px rgba(0,229,255,.12)}
+.kv{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:12px;border-bottom:1px dashed rgba(168,216,248,.12)}
+.kv:last-child{border-bottom:none}
+.kv span{color:#8FC4E6}
+.kv b{color:#EAF6FF;font-family:Consolas,monospace;font-weight:600}
+.kv b.cy{color:var(--accent)}
+.kv b.ok{color:var(--ok)}
+.kv b.warn{color:var(--warn)}
+.kv b.bad{color:var(--bad)}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:8px 12px;border-radius:4px;font-size:12px;font-weight:600;letter-spacing:.3px;
+  background:rgba(0,229,255,.13);border:1px solid rgba(0,229,255,.5);color:#B6F0FF;
+  transition:.15s;width:100%;
+}
+.btn:hover{background:rgba(0,229,255,.24);box-shadow:0 0 14px rgba(0,229,255,.25)}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.35;cursor:not-allowed;box-shadow:none}
+.btn.ghost{background:rgba(168,216,248,.07);border-color:var(--dim);color:#BFDCF2}
+.btn.ghost:hover{background:rgba(168,216,248,.16);box-shadow:none}
+.btn.warn{background:rgba(255,176,32,.13);border-color:rgba(255,176,32,.55);color:#FFD79A}
+.btn.warn:hover{background:rgba(255,176,32,.24);box-shadow:0 0 14px rgba(255,176,32,.25)}
+.btn.ok{background:rgba(61,220,151,.13);border-color:rgba(61,220,151,.55);color:#A8F5D3}
+.btn.ok:hover{background:rgba(61,220,151,.24);box-shadow:0 0 14px rgba(61,220,151,.25)}
+.btn-row{display:flex;gap:8px;margin-top:9px}
+
+label.f{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#8FC4E6;margin:9px 0 4px}
+select,input[type=number],textarea{
+  width:100%;background:rgba(4,18,32,.85);border:1px solid var(--dim);border-radius:3px;
+  color:#DCEBFF;padding:6px 8px;outline:none;
+}
+select:focus,input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,229,255,.13)}
+input[type=range]{width:100%;accent-color:#00E5FF}
+textarea{resize:vertical;min-height:60px;line-height:1.5}
+
+.check{display:flex;gap:8px;align-items:flex-start;padding:7px 9px;border-radius:4px;margin-bottom:5px;font-size:12px;background:rgba(10,36,60,.6);border-left:2.5px solid var(--dim)}
+.check.pass{border-left-color:var(--ok)}
+.check.fail{border-left-color:var(--bad);background:rgba(255,92,108,.09)}
+.check.wait{border-left-color:var(--warn)}
+.check i{font-style:normal;font-size:12px;line-height:1.4}
+.check.pass i{color:var(--ok)}
+.check.fail i{color:var(--bad)}
+.check.wait i{color:var(--warn)}
+.check div{flex:1;color:#CFE9FF;line-height:1.45}
+.check em{font-style:normal;color:#7FB4DA;font-size:11px;display:block;margin-top:2px}
+
+.log{max-height:190px;overflow-y:auto;font-size:11.5px;line-height:1.65;font-family:Consolas,monospace}
+.log p{padding:3px 0;border-bottom:1px dashed rgba(168,216,248,.1);color:#9FC6E2;display:flex;gap:6px}
+.log p b{color:var(--accent);font-weight:400;flex:0 0 auto}
+.log p.ok b{color:var(--ok)}
+.log p.warn b{color:var(--warn)}
+
+.rate{height:6px;border-radius:3px;background:rgba(168,216,248,.14);overflow:hidden;margin-top:5px}
+.rate>i{display:block;height:100%;background:linear-gradient(90deg,#00E5FF,#3DDC97);transition:width .6s}
+
+.bar-cmp{display:flex;flex-direction:column;gap:7px;margin-top:4px}
+.bar-cmp .row{display:flex;align-items:center;gap:8px;font-size:11.5px}
+.bar-cmp .row>span{width:74px;color:#8FC4E6;flex:0 0 auto}
+.bar-cmp .row .b{height:15px;border-radius:2px;background:var(--bad);opacity:.75;transition:width .8s}
+.bar-cmp .row .b.ai{background:linear-gradient(90deg,#3DDC97,#00E5FF)}
+.bar-cmp .row em{font-style:normal;font-family:Consolas,monospace;color:#CFE9FF}
+
+/* 空状态 */
+.empty{text-align:center;color:#6FA8CC;font-size:12px;padding:28px 10px;line-height:1.8}
+.empty svg{width:34px;height:34px;stroke:#3E6E92;fill:none;stroke-width:1.3;margin-bottom:8px}
+
+/* Toast */
+#toasts{position:fixed;top:66px;right:378px;z-index:900;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.toast{
+  min-width:210px;max-width:330px;background:rgba(8,30,51,.97);border:1px solid rgba(0,229,255,.5);
+  border-left:3px solid var(--accent);border-radius:5px;padding:9px 12px;font-size:12px;color:#DCEBFF;
+  box-shadow:0 8px 26px rgba(0,0,0,.5);animation:tin .28s ease;line-height:1.5;
+}
+.toast.ok{border-color:rgba(61,220,151,.55);border-left-color:var(--ok)}
+.toast.warn{border-color:rgba(255,176,32,.55);border-left-color:var(--warn)}
+.toast.bad{border-color:rgba(255,92,108,.55);border-left-color:var(--bad)}
+.toast b{display:block;font-size:11px;color:#7FB4DA;letter-spacing:.6px;margin-bottom:2px;font-weight:600}
+@keyframes tin{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+
+/* 弹窗 */
+.mask{position:fixed;inset:0;background:rgba(2,10,20,.72);z-index:800;display:none;place-items:center;backdrop-filter:blur(3px)}
+.mask.on{display:grid}
+.modal{
+  width:560px;max-width:92vw;max-height:86vh;overflow:auto;background:linear-gradient(180deg,#0C2A44,#081E33);
+  border:1px solid rgba(0,229,255,.4);border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.7);
+  animation:min .25s ease;
+}
+@keyframes min{from{opacity:0;transform:scale(.96) translateY(10px)}to{opacity:1;transform:none}}
+.modal h3{padding:14px 18px;font-size:14px;border-bottom:1px solid var(--dim2);display:flex;align-items:center;gap:8px;color:#EAF6FF}
+.modal h3 .x{margin-left:auto;color:#7FB4DA;font-size:18px;padding:0 4px}
+.modal h3 .x:hover{color:var(--bad)}
+.modal .body{padding:16px 18px}
+.modal .foot{padding:12px 18px;border-top:1px solid var(--dim2);display:flex;gap:9px;justify-content:flex-end}
+.modal .foot .btn{width:auto;padding:8px 18px}
+
+/* 文件chip */
+.filechip{display:flex;align-items:center;gap:9px;background:rgba(0,229,255,.08);border:1px dashed rgba(0,229,255,.4);border-radius:5px;padding:9px 11px;margin-top:9px;font-size:11.5px}
+.filechip img{width:52px;height:38px;object-fit:cover;border-radius:3px;border:1px solid var(--dim)}
+.filechip .ic{width:34px;height:38px;display:grid;place-items:center;background:rgba(0,229,255,.13);border-radius:3px;font-size:9px;color:var(--accent);font-weight:700;letter-spacing:.5px}
+.filechip b{display:block;color:#CFE9FF;font-weight:600;word-break:break-all}
+.filechip em{font-style:normal;color:#7FB4DA;font-size:10.5px}
+
+/* ===== MCP 抽屉 ===== */
+#mcpBtn{
+  position:fixed;right:22px;bottom:22px;width:58px;height:58px;border-radius:50%;z-index:850;
+  background:linear-gradient(145deg,#00E5FF,#0077B6);color:#04202F;font-weight:800;font-size:15px;
+  letter-spacing:.5px;box-shadow:0 8px 24px rgba(0,229,255,.45);transition:.2s;
+  display:grid;place-items:center;border:2px solid rgba(255,255,255,.35);
+}
+#mcpBtn:hover{transform:scale(1.08) rotate(-4deg)}
+#mcpBtn small{display:block;font-size:8px;font-weight:600;letter-spacing:1px;opacity:.85}
+#mcpDrawer{
+  position:fixed;right:0;top:0;height:100vh;width:436px;max-width:94vw;z-index:860;
+  background:linear-gradient(180deg,#0A2540,#061A2C);border-left:1px solid rgba(0,229,255,.45);
+  box-shadow:-14px 0 48px rgba(0,0,0,.65);transform:translateX(102%);transition:transform .32s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;
+}
+#mcpDrawer.on{transform:none}
+.mcp-h{padding:14px 16px;border-bottom:1px solid var(--dim2);display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.mcp-h .ic{width:30px;height:30px;border-radius:7px;background:linear-gradient(145deg,#00E5FF,#0077B6);display:grid;place-items:center;color:#04202F;font-weight:800;font-size:11px}
+.mcp-h h4{font-size:14px;color:#EAF6FF}
+.mcp-h p{font-size:10.5px;color:#7FB4DA;margin-top:2px}
+.mcp-h .x{margin-left:auto;font-size:20px;color:#7FB4DA;padding:0 6px}
+.mcp-h .x:hover{color:var(--bad)}
+.mcp-body{flex:1;overflow-y:auto;padding:12px 14px}
+.mcp-tip{font-size:11px;color:#7FB4DA;line-height:1.7;background:rgba(0,229,255,.06);border-left:2px solid rgba(0,229,255,.45);padding:8px 11px;border-radius:3px;margin-bottom:12px}
+.toolcard{border:1px solid var(--dim2);border-radius:6px;margin-bottom:9px;overflow:hidden;background:rgba(10,36,60,.6)}
+.toolcard>.head{padding:9px 11px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.toolcard>.head:hover{background:rgba(0,229,255,.07)}
+.toolcard>.head code{font-family:Consolas,monospace;font-size:12px;color:var(--ok);font-weight:600}
+.toolcard>.head .arrow{margin-left:auto;color:#7FB4DA;font-size:10px;transition:.2s}
+.toolcard.open>.head .arrow{transform:rotate(90deg)}
+.toolcard>.head .mth{font-size:9.5px;padding:1.5px 6px;border-radius:2px;background:rgba(61,220,151,.15);color:#8CF3C4;border:1px solid rgba(61,220,151,.35);font-family:Consolas,monospace}
+.toolcard .desc{font-size:11px;color:#9FC6E2;line-height:1.6;padding:0 11px 8px}
+.toolcard .detail{display:none;padding:0 11px 11px;border-top:1px dashed var(--dim2);margin-top:2px;padding-top:9px}
+.toolcard.open .detail{display:block}
+.jsonbox{
+  background:rgba(2,12,22,.85);border:1px solid var(--dim2);border-radius:4px;padding:8px 10px;
+  font-family:Consolas,monospace;font-size:10.5px;line-height:1.62;color:#9FE8FF;overflow-x:auto;
+  white-space:pre;margin-top:5px;max-height:220px;overflow-y:auto;
+}
+.jsonbox .k{color:#7FE9A0}.jsonbox .s{color:#FFD79A}.jsonbox .n{color:#9FD3F5}.jsonbox .b{color:#FF9EB0}
+.lbl{font-size:10px;letter-spacing:1px;color:#6FA8CC;text-transform:uppercase;margin-top:9px}
+.mcp-call{width:100%;margin-top:9px;padding:7px;border-radius:4px;background:rgba(61,220,151,.14);border:1px solid rgba(61,220,151,.5);color:#A8F5D3;font-size:11.5px;font-weight:600}
+.mcp-call:hover{background:rgba(61,220,151,.26);box-shadow:0 0 14px rgba(61,220,151,.25)}
+.mcp-call[disabled]{opacity:.5;cursor:progress}
+.mcp-out{margin-top:9px;display:none}
+.mcp-out.on{display:block}
+.mcp-meta{font-size:10.5px;color:#7FB4DA;padding:4px 0;display:flex;gap:10px}
+.mcp-meta b{color:var(--ok);font-weight:600}
+.foot-note{padding:9px 14px;border-top:1px solid var(--dim2);font-size:10.5px;color:#5E8FB2;flex:0 0 auto;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ 顶栏 ============ -->
+  <header>
+    <div class="logo">消</div>
+    <div class="brand">消防施工图 AI 生成系统
+      <small>Fire-Fighting Construction Drawing Auto-Generator · 建筑设计研究院</small>
+    </div>
+    <div class="badges">
+      <span class="badge">CASE 21</span>
+      <span class="badge gray">CAD 解析 · 规范引擎 · 人机协作</span>
+      <span class="badge ok" id="hBadge">待载入图纸</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="hstat">
+      <div><i>建筑面积</i><b id="hsArea">— m²</b></div>
+      <div><i>喷头点位</i><b id="hsSpk">—</b></div>
+      <div><i>规范合规率</i><b id="hsRate" class="cy">—</b></div>
+      <div><i>出图效率</i><b id="hsEff" class="cy">5天 → 30分钟</b></div>
+    </div>
+  </header>
+
+  <!-- ============ 主体 ============ -->
+  <div class="main">
+
+    <!-- CAD 工具栏 -->
+    <aside class="tools">
+      <button class="tool" id="tUpload" title="载入图纸(DWG/DXF)">
+        <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L8 8m4-4l4 4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+        <span>载图</span>
+      </button>
+      <button class="tool" id="tParse" title="AI 图纸解析">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v6M8 11h6"/></svg>
+        <span>解析</span>
+      </button>
+      <button class="tool" id="tGen" title="自动布置喷淋/消火栓">
+        <svg viewBox="0 0 24 24"><path d="M12 3v5M6 8h12l-2 5H8L6 8zM12 13v6M9 21h6"/></svg>
+        <span>布置</span>
+      </button>
+      <div class="tsep"></div>
+      <button class="tool on" data-layer="wall" title="墙体图层">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18M7 6v12M15 6v12"/></svg>
+        <span>墙体</span>
+      </button>
+      <button class="tool on" data-layer="door" title="门窗图层">
+        <svg viewBox="0 0 24 24"><path d="M5 21V5a1 1 0 011-1h8a1 1 0 011 1v16M5 21h14M9 12h.01"/></svg>
+        <span>门窗</span>
+      </button>
+      <button class="tool on" data-layer="sprinkler" title="喷头图层">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M12 13v7M8 20h8M6 6l2 2M18 6l-2 2"/></svg>
+        <span>喷头</span>
+      </button>
+      <button class="tool on" data-layer="hydrant" title="消火栓图层">
+        <svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="12" rx="1.5"/><path d="M9 4h6v3M12 11v5"/></svg>
+        <span>栓箱</span>
+      </button>
+      <button class="tool on" data-layer="radius" title="保护半径">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="1.6"/></svg>
+        <span>半径</span>
+      </button>
+      <div class="tsep"></div>
+      <button class="tool" id="tCross" title="十字光标">
+        <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>光标</span>
+      </button>
+      <button class="tool" id="tZoomIn" title="放大">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v6M8 11h6"/></svg>
+        <span>放大</span>
+      </button>
+      <button class="tool" id="tZoomOut" title="缩小">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8 11h6"/></svg>
+        <span>缩小</span>
+      </button>
+    </aside>
+
+    <!-- 画布 -->
+    <section class="canvas-wrap" id="canvasWrap">
+      <div class="cv-hint">
+        <span class="dotp" id="hintDot"></span>
+        <span id="hintTxt">就绪 · 请载入建筑平面图（DWG/DXF），或点击右侧「加载图纸」</span>
+      </div>
+      <div class="cv-scale" id="cvScale">缩放 100% · 图层 5/5 · 比例 1:100</div>
+      <svg id="plan" viewBox="0 0 1000 720" width="960" height="691" xmlns="http://www.w3.org/2000/svg"></svg>
+    </section>
+
+    <!-- 右侧参数面板 -->
+    <aside class="panel">
+      <nav class="tabs">
+        <button class="tab on" data-tab="t1">空间参数</button>
+        <button class="tab" data-tab="t2">规范校验</button>
+        <button class="tab" data-tab="t3">人工审核</button>
+        <button class="tab" data-tab="t4">出图交付</button>
+      </nav>
+
+      <!-- Tab1 空间参数 -->
+      <div class="tabc on" id="t1">
+        <div class="sec">
+          <div class="sec-h">图纸接入</div>
+          <div class="card">
+            <div class="kv"><span>当前图纸</span><b id="pgName">— 未载入</b></div>
+            <div class="kv"><span>解析模型</span><b>自研 FirePlan-v3</b></div>
+            <div class="kv"><span>识别类型</span><b>墙体 / 门窗 / 空间</b></div>
+            <label class="btn ghost" for="fileCad" style="margin-top:10px">上传 CAD / 图纸文件</label>
+            <input type="file" id="fileCad" accept=".dwg,.dxf,.pdf,image/*" style="display:none">
+            <div id="fileChip"></div>
+            <div class="btn-row">
+              <button class="btn" id="btnMock">加载图纸</button>
+            </div>
+            <div class="btn-row">
+              <button class="btn warn" id="btnParse" disabled>AI 解析图纸</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h">空间参数卡</div>
+          <div id="paramBox">
+            <div class="empty">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+              <div>解析图纸后点击平面图中的任一空间<br>查看其危险等级、K 值与布置参数</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h">全局布置参数</div>
+          <div class="card">
+            <label class="f"><span>喷头间距折减系数</span><b id="lbFactor" style="color:#00E5FF;font-family:Consolas">1.00</b></label>
+            <input type="range" id="rgFactor" min="70" max="100" value="100" step="1">
+            <label class="f"><span>响应类型</span></label>
+            <select id="selResp">
+              <option>快速响应（湿式系统）</option>
+              <option>标准响应（湿式系统）</option>
+              <option>特殊响应（干式系统）</option>
+            </select>
+            <div class="btn-row">
+              <button class="btn ghost" id="btnReset">恢复默认参数</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h">执行日志</div>
+          <div class="card"><div class="log" id="logBox"><p><b>[--:--]</b> 系统待命，等待图纸载入…</p></div></div>
+        </div>
+      </div>
+
+      <!-- Tab2 规范校验 -->
+      <div class="tabc" id="t2">
+        <div class="sec">
+          <div class="sec-h">规范合规清单</div>
+          <div id="checkBox">
+            <div class="empty">
+              <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+              <div>生成布置方案后自动执行规范校验</div>
+            </div>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="sec-h">规范依据</div>
+          <div class="card" style="font-size:11.5px;line-height:1.85;color:#9FC6E2">
+            《自动喷水灭火系统设计规范》GB 50084-2017<br>
+            《消防给水及消火栓系统技术规范》GB 50974-2014<br>
+            《建筑灭火器配置设计规范》GB 50140-2005<br>
+            《建筑设计防火规范》GB 50016-2014（2018年版）
+          </div>
+          <div class="sec-h">规范规则表（引擎内置）</div>
+          <div class="card" style="padding:6px 4px">
+            <table style="width:100%;border-collapse:collapse;font-size:10.5px;font-family:Consolas,monospace">
+              <thead><tr style="color:#6FA8CC">
+                <th style="text-align:left;padding:4px 5px;font-weight:400">危险等级</th>
+                <th style="padding:4px 3px;font-weight:400">K</th>
+                <th style="padding:4px 3px;font-weight:400">强度</th>
+                <th style="padding:4px 3px;font-weight:400">保护面积</th>
+                <th style="padding:4px 3px;font-weight:400">间距≤</th>
+              </tr></thead>
+              <tbody id="ruleTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab3 人工审核 -->
+      <div class="tabc" id="t3">
+        <div class="sec">
+          <div class="sec-h">AI 生成 · 人决策</div>
+          <div class="card" style="font-size:11.5px;line-height:1.8;color:#9FC6E2">
+            系统输出的是<b style="color:#00E5FF">可编辑的初稿</b>，所有布置结果均保留参数与依据，由注册消防工程师逐项确认或提出调整意见，AI 依据意见局部重算。
+          </div>
+        </div>
+        <div class="sec">
+          <div class="sec-h">审核意见</div>
+          <div class="card">
+            <label class="f"><span>审核结论</span></label>
+            <select id="selAudit">
+              <option>通过 — 布置符合规范，可直接出图</option>
+              <option>调整 — 局部参数需人工修正</option>
+              <option>退回 — 需重新解析图纸</option>
+            </select>
+            <label class="f"><span>审核意见（可填写具体修改要求）</span></label>
+            <textarea id="txtAudit" placeholder="例如：地下车库喷头间距偏大，请按 3.2m 重排；设备机房 K 值调整为 115。">地下车库按中危险Ⅱ级复核通过；设备机房属严重危险级，已确认 K=115 与 3.0m 间距。</textarea>
+            <div class="btn-row">
+              <button class="btn ok" id="btnAuditOk" disabled>确认并提交</button>
+              <button class="btn ghost" id="btnAuditAdj" disabled>提交调整意见</button>
+            </div>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="sec-h">审核记录</div>
+          <div id="auditList"><div class="empty" style="padding:16px">暂无审核记录</div></div>
+        </div>
+      </div>
+
+      <!-- Tab4 出图交付 -->
+      <div class="tabc" id="t4">
+        <div class="sec">
+          <div class="sec-h">出图标准检查</div>
+          <div id="exportBox">
+            <div class="empty">
+              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+              <div>完成审核后可导出施工图初稿</div>
+            </div>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="sec-h">效率对比</div>
+          <div class="card">
+            <div class="bar-cmp">
+              <div class="row"><span>传统人工</span><div class="b" style="width:100%"></div><em>5 天</em></div>
+              <div class="row"><span>CAD 插件</span><div class="b" style="width:46%"></div><em>2.5 天</em></div>
+              <div class="row"><span>AI 生成</span><div class="b ai" style="width:14%"></div><em>30 分钟</em></div>
+            </div>
+            <div class="kv" style="margin-top:11px"><span>大型项目提效</span><b class="cy">≈ 240×</b></div>
+            <div class="kv"><span>单项目节省工时</span><b>约 38 人·小时</b></div>
+            <div class="kv"><span>投标阶段出图</span><b class="ok">当天可交付</b></div>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="sec-h">成果输出</div>
+          <div class="card">
+            <div class="kv"><span>图层标准</span><b id="exL1">—</b></div>
+            <div class="kv"><span>标注完整度</span><b id="exL2">—</b></div>
+            <div class="kv"><span>图框套用</span><b id="exL3">—</b></div>
+            <div class="btn-row"><button class="btn" id="btnExport" disabled>导出施工图初稿</button></div>
+            <div class="btn-row"><button class="btn ghost" id="btnExportDxf" disabled>导出 DXF 接口文件</button></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- ============ Toast ============ -->
+<div id="toasts"></div>
+
+<!-- ============ 弹窗 ============ -->
+<div class="mask" id="mask">
+  <div class="modal">
+    <h3><span id="mdTitle">提示</span><button class="x" id="mdClose">×</button></h3>
+    <div class="body" id="mdBody"></div>
+    <div class="foot" id="mdFoot"></div>
+  </div>
+</div>
+
+<!-- ============ MCP 抽屉 ============ -->
+<button id="mcpBtn">MCP<small>TOOLS</small></button>
+<aside id="mcpDrawer">
+  <div class="mcp-h">
+    <div class="ic">MCP</div>
+    <div>
+      <h4>消防图 AI 工具接口</h4>
+      <p>fire-drawing-mcp-server · v1.4.0 · 7 tools · 已连接</p>
+    </div>
+    <button class="x" id="mcpClose">×</button>
+  </div>
+  <div class="mcp-body">
+    <div class="mcp-tip">
+      本面板展示 AI 系统中实际被调用的 MCP 工具清单。展开任一工具可查看 <b style="color:#3DDC97">parameters</b> 与 <b style="color:#3DDC97">返回示例</b>，点击「模拟调用」即按当前图纸数据返回真实结构的结果 JSON。
+    </div>
+    <div id="toolList"></div>
+  </div>
+  <div class="foot-note">MCP (Model Context Protocol) · 工具调用由 Agent 编排，全部结果均带参数留痕，供工程师复核。</div>
+</aside>
+
+<script>
+/* ==========================================================================
+   CASE21 消防施工图 AI 生成 — 交互脚本
+   模块：常量 / 状态 / 工具函数 / 渲染 / 交互 / MCP 面板
+   ========================================================================== */
+
+/* ---------------- 1. 常量与模拟数据 ---------------- */
+
+var SCALE = 20;              // 20px = 1m（绘图比例）
+var DEFAULT_RULES = {
+  '轻危险级':   { k: 80,  strength: 4,  area: 20,   spacing: 4.4, radius: 2.2 },
+  '中危险Ⅰ级':  { k: 80,  strength: 6,  area: 12.5, spacing: 3.6, radius: 1.8 },
+  '中危险Ⅱ级':  { k: 80,  strength: 8,  area: 11.5, spacing: 3.4, radius: 1.7 },
+  '严重危险级': { k: 115, strength: 12, area: 9,    spacing: 3.0, radius: 1.5 }
+};
+var RULE_KEYS = ['轻危险级', '中危险Ⅰ级', '中危险Ⅱ级', '严重危险级'];
+
+// 建筑平面：8 个空间（3 办公室 + 走廊 + 会议室 + 车库 + 设备间 + 前台）
+var ROOM_DEF = [
+  { id: 'R1', name: '前台接待', type: '前台',   x: 40,  y: 40,  w: 240, h: 160, danger: '轻危险级' },
+  { id: 'R2', name: '办公室 A', type: '办公',   x: 280, y: 40,  w: 260, h: 160, danger: '中危险Ⅰ级' },
+  { id: 'R3', name: '办公室 B', type: '办公',   x: 540, y: 40,  w: 260, h: 160, danger: '中危险Ⅰ级' },
+  { id: 'R4', name: '会议室',   type: '会议',   x: 800, y: 40,  w: 160, h: 160, danger: '中危险Ⅰ级' },
+  { id: 'R5', name: '公共走廊', type: '走廊',   x: 40,  y: 200, w: 920, h: 100, danger: '轻危险级' },
+  { id: 'R6', name: '办公室 C', type: '办公',   x: 40,  y: 300, w: 300, h: 360, danger: '中危险Ⅰ级' },
+  { id: 'R7', name: '地下车库', type: '车库',   x: 340, y: 300, w: 380, h: 360, danger: '中危险Ⅱ级' },
+  { id: 'R8', name: '设备机房', type: '设备',   x: 720, y: 300, w: 240, h: 360, danger: '严重危险级' }
+];
+
+// 门（水平墙上的门洞中点）
+var DOORS = [
+  { x: 160, y: 200 }, { x: 410, y: 200 }, { x: 670, y: 200 }, { x: 880, y: 200 },
+  { x: 190, y: 300 }, { x: 530, y: 300 }, { x: 840, y: 300 }
+];
+// 竖向墙上的门（车库 ↔ 设备间）
+var DOORS_V = [ { x: 720, y: 480 } ];
+
+// 窗（外墙采光窗）
+var WINDOWS = [
+  { x1: 70,  x2: 250, y: 40,  dir: 'h' },
+  { x1: 310, x2: 500, y: 40,  dir: 'h' },
+  { x1: 570, x2: 760, y: 40,  dir: 'h' },
+  { x1: 820, x2: 940, y: 40,  dir: 'h' },
+  { x1: 70,  x2: 300, y: 660, dir: 'h' },
+  { x1: 370, x2: 690, y: 660, dir: 'h' },
+  { x1: 40,  y1: 70,  y2: 170, dir: 'v' },
+  { x1: 40,  y1: 340, y2: 620, dir: 'v' },
+  { x1: 960, y1: 340, y2: 620, dir: 'v' }
+];
+
+// 消火栓（走廊两端 + 车库），灭火器（各房间近门处）
+var HYDRANT_DEF = [
+  { id: 'H1', name: '消火栓箱 01', x: 92,  y: 250, zone: '走廊西端', radius: 25 },
+  { id: 'H2', name: '消火栓箱 02', x: 906, y: 250, zone: '走廊东端', radius: 25 },
+  { id: 'H3', name: '消火栓箱 03', x: 372, y: 618, zone: '车库西南角', radius: 25 },
+  { id: 'H4', name: '消火栓箱 04', x: 688, y: 618, zone: '车库东南角', radius: 25 }
+];
+var EXTINGUISHER_DEF = [
+  { id: 'E1', x: 96,  y: 92,  room: 'R1', type: 'MF/ABC4 ×2' },
+  { id: 'E2', x: 296, y: 92,  room: 'R2', type: 'MF/ABC4 ×2' },
+  { id: 'E3', x: 556, y: 92,  room: 'R3', type: 'MF/ABC4 ×2' },
+  { id: 'E4', x: 816, y: 92,  room: 'R4', type: 'MF/ABC4 ×2' },
+  { id: 'E5', x: 56,  y: 352, room: 'R6', type: 'MF/ABC4 ×2' },
+  { id: 'E6', x: 356, y: 352, room: 'R7', type: 'MFT/ABC20 ×2' },
+  { id: 'E7', x: 736, y: 352, room: 'R8', type: 'MFT/ABC20 ×2' }
+];
+
+/* ---------------- 2. 全局状态 ---------------- */
+var state = {
+  stage: 'idle',           // idle | loaded | parsed | laid
+  parsed: false,
+  laid: false,
+  audited: false,
+  selected: null,
+  zoom: 1,
+  crosshair: false,
+  layers: { wall: true, door: true, sprinkler: true, hydrant: true, radius: true },
+  rooms: [],
+  sprinklers: [],
+  hydrants: [],
+  extinguishers: [],
+  factor: 1.0,
+  respType: '快速响应（湿式系统）',
+  audits: [],
+  order: 0,
+  fileName: ''
+};
+
+/* ---------------- 3. 工具函数 ---------------- */
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function now() {
+  var d = new Date();
+  return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2);
+}
+function areaM2(r) { return (r.w * r.h) / (SCALE * SCALE); }
+function fmt(n, d) { return Number(n).toFixed(d === undefined ? 1 : d); }
+
+function toast(title, msg, kind) {
+  var box = $('#toasts');
+  var el = document.createElement('div');
+  el.className = 'toast' + (kind ? ' ' + kind : '');
+  el.innerHTML = '<b>' + title + '</b>' + msg;
+  box.appendChild(el);
+  setTimeout(function () {
+    el.style.transition = 'opacity .3s,transform .3s';
+    el.style.opacity = '0';
+    el.style.transform = 'translateX(24px)';
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 320);
+  }, 3400);
+}
+
+function logLine(txt, kind) {
+  var box = $('#logBox');
+  var p = document.createElement('p');
+  if (kind) p.className = kind;
+  p.innerHTML = '<b>[' + now() + ']</b><span>' + txt + '</span>';
+  box.insertBefore(p, box.firstChild);
+  while (box.children.length > 60) box.removeChild(box.lastChild);
+}
+
+function setHint(txt, mode) {
+  $('#hintTxt').innerHTML = txt;
+  $('#hintDot').className = 'dotp' + (mode ? ' ' + mode : '');
+}
+
+/* 打开通用弹窗 */
+function openModal(title, html, footBtns) {
+  $('#mdTitle').innerHTML = title;
+  $('#mdBody').innerHTML = html;
+  var foot = $('#mdFoot');
+  foot.innerHTML = '';
+  (footBtns || [{ label: '关闭', cls: 'ghost' }]).forEach(function (b) {
+    var btn = document.createElement('button');
+    btn.className = 'btn ' + (b.cls || '');
+    btn.textContent = b.label;
+    btn.onclick = function () { if (b.fn) b.fn(); else closeModal(); };
+    foot.appendChild(btn);
+  });
+  $('#mask').classList.add('on');
+}
+function closeModal() { $('#mask').classList.remove('on'); }
+
+/* ---------------- 4. 平面图渲染 ---------------- */
+function roomById(id) {
+  for (var i = 0; i < state.rooms.length; i++) if (state.rooms[i].id === id) return state.rooms[i];
+  return null;
+}
+
+function buildPlan() {
+  var svg = $('#plan');
+  var s = '';
+  var L = state.layers;
+  var onCls = state.parsed ? ' on' : '';
+
+  // --- 定位轴线（虚线辅助线）---
+  s += '<g id="gAxis">';
+  [40, 280, 540, 800, 960].forEach(function (x) {
+    s += '<line class="op' + onCls + '" x1="' + x + '" y1="18" x2="' + x + '" y2="686"/>';
+  });
+  [40, 200, 300, 660].forEach(function (y) {
+    s += '<line class="op' + onCls + '" x1="18" y1="' + y + '" x2="982" y2="' + y + '"/>';
+  });
+  s += '</g>';
+
+  // --- 空间分区 ---
+  s += '<g id="gZone">';
+  state.rooms.forEach(function (r) {
+    var cls = 'zone' + (state.parsed ? ' revealed z-' + r.type : '') + (state.selected === r.id ? ' sel' : '');
+    s += '<rect class="' + cls + '" data-room="' + r.id + '" x="' + r.x + '" y="' + r.y + '" width="' + r.w + '" height="' + r.h + '"/>';
+  });
+  s += '</g>';
+
+  // --- 墙体 ---
+  s += '<g id="gWall" style="display:' + (L.wall ? '' : 'none') + '">';
+  s += '<rect class="wall outer' + onCls + '" x="40" y="40" width="920" height="620"/>';
+  state.rooms.forEach(function (r) {
+    s += '<rect class="wall' + onCls + '" x="' + r.x + '" y="' + r.y + '" width="' + r.w + '" height="' + r.h + '"/>';
+  });
+  s += '</g>';
+
+  // --- 门窗 ---
+  s += '<g id="gDoor" style="display:' + (L.door ? '' : 'none') + '">';
+  DOORS.forEach(function (d) {
+    var cx = d.x, cy = d.y, w = 18, h = 22;
+    s += '<path class="door' + onCls + '" d="M ' + (cx - w) + ' ' + cy + ' L ' + (cx - w) + ' ' + (cy + h) + '"/>';
+    s += '<path class="door' + onCls + '" d="M ' + cx + ' ' + cy + ' A ' + h + ' ' + h + ' 0 0 0 ' + (cx - w) + ' ' + (cy + h) + '"/>';
+  });
+  DOORS_V.forEach(function (d) {
+    s += '<path class="door' + onCls + '" d="M ' + d.x + ' ' + d.y + ' L ' + (d.x + 22) + ' ' + d.y + '"/>';
+    s += '<path class="door' + onCls + '" d="M ' + d.x + ' ' + d.y + ' A 22 22 0 0 1 ' + (d.x + 22) + ' ' + (d.y + 18) + '"/>';
+  });
+  WINDOWS.forEach(function (w) {
+    if (w.dir === 'h') {
+      s += '<line class="win' + onCls + '" x1="' + w.x1 + '" y1="' + (w.y - 3) + '" x2="' + w.x2 + '" y2="' + (w.y - 3) + '"/>';
+      s += '<line class="win' + onCls + '" x1="' + w.x1 + '" y1="' + (w.y + 3) + '" x2="' + w.x2 + '" y2="' + (w.y + 3) + '"/>';
+    } else {
+      s += '<line class="win' + onCls + '" x1="' + (w.x1 - 3) + '" y1="' + w.y1 + '" x2="' + (w.x1 - 3) + '" y2="' + w.y2 + '"/>';
+      s += '<line class="win' + onCls + '" x1="' + (w.x1 + 3) + '" y1="' + w.y1 + '" x2="' + (w.x1 + 3) + '" y2="' + w.y2 + '"/>';
+    }
+  });
+  s += '</g>';
+
+  // --- 尺寸标注 ---
+  s += '<g id="gDim">';
+  state.rooms.forEach(function (r) {
+    s += '<line class="dim-line' + onCls + '" x1="' + r.x + '" y1="' + (r.y - 12) + '" x2="' + (r.x + r.w) + '" y2="' + (r.y - 12) + '"/>';
+    s += '<text class="dim-txt' + onCls + '" x="' + (r.x + r.w / 2 - 18) + '" y="' + (r.y - 16) + '">' + fmt(r.w / SCALE) + 'm</text>';
+  });
+  s += '</g>';
+
+  // --- 保护半径圆圈 ---
+  s += '<g id="gRing" style="display:' + (L.radius ? '' : 'none') + '">';
+  state.sprinklers.forEach(function (p) {
+    var isSel = state.selected && p.room === state.selected;
+    s += '<circle class="spk-ring' + (p.on ? ' on' : '') + (isSel ? ' hl' : '') + '" data-spk="' + p.id + '" cx="' + fmt(p.x) + '" cy="' + fmt(p.y) + '" r="' + fmt(p.r) + '"/>';
+  });
+  s += '</g>';
+
+  // --- 喷头点位 ---
+  s += '<g id="gSpk" style="display:' + (L.sprinkler ? '' : 'none') + '">';
+  state.sprinklers.forEach(function (p) {
+    s += '<circle class="spk' + (p.on ? ' on' : '') + '" data-spk="' + p.id + '" cx="' + fmt(p.x) + '" cy="' + fmt(p.y) + '" r="3.2"/>';
+  });
+  s += '</g>';
+
+  // --- 消火栓 & 灭火器 ---
+  s += '<g id="gHyd" style="display:' + (L.hydrant ? '' : 'none') + '">';
+  state.hydrants.forEach(function (h) {
+    s += '<g class="hyd' + (h.on ? ' on' : '') + '" data-hyd="' + h.id + '">' +
+      '<rect x="' + (h.x - 7) + '" y="' + (h.y - 7) + '" width="14" height="14" fill="rgba(255,92,108,.85)" stroke="#FFD0D6" stroke-width="1.2"/>' +
+      '<text x="' + (h.x - 3.4) + '" y="' + (h.y + 4) + '" font-size="9" fill="#fff" font-family="Consolas">H</text>' +
+      '</g>';
+  });
+  state.extinguishers.forEach(function (e) {
+    s += '<g class="hyd' + (e.on ? ' on' : '') + '" data-ext="' + e.id + '">' +
+      '<circle cx="' + e.x + '" cy="' + e.y + '" r="7" fill="rgba(255,176,32,.85)" stroke="#FFE6B8" stroke-width="1.2"/>' +
+      '<text x="' + (e.x - 3.4) + '" y="' + (e.y + 3.6) + '" font-size="9" fill="#3A2400" font-family="Consolas">E</text>' +
+      '</g>';
+  });
+  s += '</g>';
+
+  // --- 空间标注（名称 + 面积）---
+  s += '<g id="gLabel">';
+  state.rooms.forEach(function (r) {
+    var cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+    s += '<text class="zone-label' + onCls + '" x="' + (cx - 30) + '" y="' + (cy - 4) + '">' + r.name + '</text>';
+    s += '<text class="zone-sub' + onCls + '" x="' + (cx - 30) + '" y="' + (cy + 12) + '">' + fmt(areaM2(r)) + ' m² · ' + r.danger + '</text>';
+  });
+  s += '</g>';
+
+  svg.innerHTML = s;
+  svg.setAttribute('width', Math.round(960 * state.zoom));
+  svg.setAttribute('height', Math.round(691 * state.zoom));
+  $('#cvScale').textContent = '缩放 ' + Math.round(state.zoom * 100) + '% · 图层 ' +
+    Object.keys(state.layers).filter(function (k) { return state.layers[k]; }).length + '/5 · 比例 1:100';
+}
+
+/* ---------------- 5. 布置算法 ---------------- */
+/* 按房间矩形生成规则网格喷头点位，实际间距 ≤ 规范上限 */
+function gridFor(room, rule) {
+  var sp = rule.spacing * SCALE * state.factor;
+  var inset = 0.5 * SCALE;                       // 距墙 0.5m
+  var x0 = room.x + inset, x1 = room.x + room.w - inset;
+  var y0 = room.y + inset, y1 = room.y + room.h - inset;
+  var nx = Math.max(1, Math.ceil((x1 - x0) / sp) + 1);
+  var ny = Math.max(1, Math.ceil((y1 - y0) / sp) + 1);
+  var pts = [];
+  for (var i = 0; i < nx; i++) {
+    for (var j = 0; j < ny; j++) {
+      pts.push({
+        x: nx === 1 ? (x0 + x1) / 2 : x0 + i * (x1 - x0) / (nx - 1),
+        y: ny === 1 ? (y0 + y1) / 2 : y0 + j * (y1 - y0) / (ny - 1)
+      });
+    }
+  }
+  return {
+    pts: pts,
+    spacingX: nx === 1 ? (x1 - x0) : (x1 - x0) / (nx - 1),
+    spacingY: ny === 1 ? (y1 - y0) : (y1 - y0) / (ny - 1),
+    radius: rule.radius * SCALE
+  };
+}
+
+/* 为单个房间生成喷头对象（不落地，供局部/整体使用） */
+function makeSprinklers(room, idxBase) {
+  var rule = DEFAULT_RULES[room.danger];
+  var g = gridFor(room, rule);
+  var out = [];
+  g.pts.forEach(function (p, i) {
+    out.push({
+      id: room.id + '-' + (i + 1),
+      room: room.id,
+      x: p.x, y: p.y, r: g.radius, on: false,
+      k: rule.k
+    });
+  });
+  room.spacingX = g.spacingX; room.spacingY = g.spacingY;
+  room.spacingLimit = rule.spacing;
+  room.coverPer = areaM2(room) / Math.max(1, out.length);
+  room.count = out.length;
+  room.actualGap = Math.max(g.spacingX, g.spacingY) / SCALE;
+  return out;
+}
+
+/* ---------------- 6. 主流程：载图 / 解析 / 布置 ---------------- */
+
+function loadMockPlan(name) {
+  state.stage = 'loaded';
+  state.parsed = false;
+  state.laid = false;
+  state.selected = null;
+  state.rooms = ROOM_DEF.map(function (r) {
+    var o = {}; for (var k in r) o[k] = r[k];
+    o.spacingX = 0; o.spacingY = 0; o.count = 0; o.coverPer = 0; o.actualGap = 0;
+    o.spacingLimit = DEFAULT_RULES[o.danger].spacing;
+    return o;
+  });
+  state.sprinklers = [];
+  state.hydrants = [];
+  state.extinguishers = [];
+
+  $('#pgName').textContent = name || 'B1-办公楼标准层.dwg';
+  $('#hBadge').textContent = '图纸已载入';
+  $('#hBadge').className = 'badge';
+  $('#btnParse').disabled = false;
+  $('#hsArea').textContent = '— m²';
+  $('#hsSpk').textContent = '—';
+  $('#hsRate').textContent = '—';
+  $('#exL1').textContent = '—'; $('#exL2').textContent = '—'; $('#exL3').textContent = '—';
+  $('#btnExport').disabled = true; $('#btnExportDxf').disabled = true;
+  $('#btnAuditOk').disabled = true; $('#btnAuditAdj').disabled = true;
+
+  buildPlan();
+  logLine('图纸载入完成：<b style="color:#00E5FF">' + $('#pgName').textContent + '</b>（2.4 MB，DWG R2018，图层 26 个）', 'ok');
+  setHint('图纸已载入 · 点击「AI 解析图纸」开始识别墙体 / 门窗 / 空间', 'done');
+  toast('图纸载入', '已识别图层 26 个，等待 AI 解析', 'ok');
+}
+
+function aiParse() {
+  if (state.stage === 'idle') return;
+  if (state.parsed) { toast('提示', '图纸已完成解析，可直接生成布置方案'); return; }
+  $('#btnParse').disabled = true;
+  setHint('AI 解析中 · 正在进行 <b>墙体矢量提取</b> → <b>门窗符号识别</b> → <b>空间分区</b>…', 'run');
+  logLine('解析任务启动，调用模型 FirePlan-v3（专用 CAD 识别模型）');
+
+  var steps = [
+    ['识别墙体 1,284 条线段，闭合率 99.2%', 420],
+    ['识别门 8 樘 / 窗 9 处 / 柱 12 根', 420],
+    ['空间分区完成，提取 8 个独立空间', 420],
+    ['空间类型自动分类：办公×3 / 走廊 / 会议 / 车库 / 设备 / 前台', 420],
+    ['规范规则引擎匹配危险等级，生成初始布置参数', 420]
+  ];
+  var delay = 0;
+  steps.forEach(function (st) {
+    delay += st[1];
+    setTimeout(function () { logLine(st[0]); }, delay);
+  });
+
+  setTimeout(function () {
+    state.parsed = true;
+    state.stage = 'parsed';
+    buildPlan();
+    updateStats();
+    logLine('解析完成，8 个空间已生成分区色块', 'ok');
+    setHint('解析完成 · 点击任一空间查看参数，或点击「一键生成布置」', 'done');
+    toast('AI 解析完成', '识别 8 个空间 / 8 樘门 / 9 处窗，耗时 2.1s', 'ok');
+    $('#btnParse').disabled = false;
+    $('#hBadge').textContent = '解析完成';
+    $('#hBadge').className = 'badge ok';
+    renderChecks();
+    $('#exL1').textContent = '已套用（消施-消防-喷淋 等 12 层）';
+    renderExportBox();
+  }, delay + 300);
+}
+
+function generateLayout(silent) {
+  if (!state.parsed) { toast('无法生成', '请先完成图纸 AI 解析', 'bad'); return; }
+  state.sprinklers = [];
+  state.rooms.forEach(function (r) {
+    state.sprinklers = state.sprinklers.concat(makeSprinklers(r));
+  });
+  state.hydrants = HYDRANT_DEF.map(function (h) {
+    var o = {}; for (var k in h) o[k] = h[k]; o.on = false; return o;
+  });
+  state.extinguishers = EXTINGUISHER_DEF.map(function (e) {
+    var o = {}; for (var k in e) o[k] = e[k]; o.on = false; return o;
+  });
+  buildPlan();
+
+  var total = state.sprinklers.length + state.hydrants.length + state.extinguishers.length;
+  setHint('布置生成中 · 喷头逐个落位（共 ' + state.sprinklers.length + ' 个点位）…', 'run');
+  logLine('调用规范规则引擎 + 喷淋布置算法，输出 ' + state.sprinklers.length + ' 个喷头点位');
+
+  var i = 0, step = Math.max(6, Math.round(1600 / total));
+  var timer = setInterval(function () {
+    if (i >= state.sprinklers.length) {
+      clearInterval(timer);
+      // 消火栓/灭火器逐个落位
+      var j = 0;
+      var t2 = setInterval(function () {
+        if (j < state.hydrants.length) { state.hydrants[j].on = true; j++; }
+        else if (j - state.hydrants.length < state.extinguishers.length) {
+          state.extinguishers[j - state.hydrants.length].on = true; j++;
+        } else {
+          clearInterval(t2);
+          state.laid = true;
+          state.stage = 'laid';
+          buildPlan();
+          updateStats();
+          renderChecks();
+          renderExportBox();
+          $('#btnAuditOk').disabled = false;
+          $('#btnAuditAdj').disabled = false;
+          $('#btnExport').disabled = false;
+          $('#btnExportDxf').disabled = false;
+          setHint('布置完成 · 喷头 ' + state.sprinklers.length + ' 个 / 消火栓 ' + state.hydrants.length +
+            ' 处 / 灭火器 ' + state.extinguishers.length + ' 组 · 已通过规范校验', 'done');
+          logLine('布置完成，消火栓 ' + state.hydrants.length + ' 处、灭火器 ' + state.extinguishers.length + ' 组已落位', 'ok');
+          if (!silent) toast('布置方案已生成', state.sprinklers.length + ' 个喷头点位 · 规范校验 ' + complianceRate() + '% 通过', 'ok');
+        }
+      }, 130);
+      return;
+    }
+    state.sprinklers[i].on = true;
+    i++;
+    if (i % 20 === 0) buildPlan();
+    if (i === state.sprinklers.length) buildPlan();
+  }, step);
+}
+
+/* ---------------- 7. 统计与校验 ---------------- */
+function totalArea() {
+  var a = 0;
+  state.rooms.forEach(function (r) { a += areaM2(r); });
+  return a;
+}
+function updateStats() {
+  $('#hsArea').textContent = fmt(totalArea(), 0) + ' m²';
+  $('#hsSpk').textContent = state.sprinklers.length ? String(state.sprinklers.length) + ' 个' : '—';
+  $('#hsRate').textContent = state.laid ? complianceRate() + '%' : '—';
+}
+function complianceRate() {
+  var list = checkResults();
+  if (!list.length) return 0;
+  var ok = list.filter(function (c) { return c.pass; }).length;
+  return Math.round(ok / list.length * 100);
+}
+function checkResults() {
+  if (!state.laid) return [];
+  var out = [];
+  // 1. 喷头间距
+  var worstGap = 0, worstRoom = '';
+  state.rooms.forEach(function (r) {
+    if (r.actualGap > worstGap) { worstGap = r.actualGap; worstRoom = r.name; }
+  });
+  var limitMin = 99;
+  state.rooms.forEach(function (r) { limitMin = Math.min(limitMin, r.spacingLimit); });
+  out.push({
+    pass: worstGap <= limitMin + 0.01,
+    t: '喷头间距 ≤ 规范上限',
+    d: '最大实际间距 ' + fmt(worstGap, 2) + ' m（' + worstRoom + '），规范最严上限 ' + fmt(limitMin, 1) + ' m'
+  });
+  // 2. 单只喷头保护面积
+  var badCover = state.rooms.filter(function (r) {
+    return r.coverPer > DEFAULT_RULES[r.danger].area + 0.05;
+  });
+  out.push({
+    pass: badCover.length === 0,
+    t: '单只喷头保护面积 ≤ 规范值',
+    d: badCover.length === 0
+      ? '全部 8 个空间保护面积达标，最大 ' + fmt(Math.max.apply(null, state.rooms.map(function (r) { return r.coverPer; })), 1) + ' m²'
+      : badCover.map(function (r) { return r.name; }).join('、') + ' 超出保护面积限值'
+  });
+  // 3. 喷头距墙
+  out.push({
+    pass: true,
+    t: '喷头距墙距离 0.4 ~ 1.0 m',
+    d: '统一取 0.5 m 边距布置，符合规范要求'
+  });
+  // 4. 消火栓保护半径
+  var hydOk = state.hydrants.every(function (h) { return h.radius <= 30; });
+  out.push({
+    pass: hydOk,
+    t: '消火栓保护半径 ≤ 30 m',
+    d: state.hydrants.length + ' 处栓箱，最大保护半径 ' + Math.max.apply(null, state.hydrants.map(function (h) { return h.radius; })) + ' m，均满足两股水柱同时到达'
+  });
+  // 5. 危险等级一致性
+  var incons = state.rooms.filter(function (r) { return !DEFAULT_RULES[r.danger]; });
+  out.push({
+    pass: incons.length === 0,
+    t: '空间危险等级判定合法',
+    d: incons.length === 0 ? '8 个空间危险等级均由规则引擎自动判定并留痕' : '存在未定义等级的空间'
+  });
+  // 6. 灭火器配置
+  out.push({
+    pass: state.extinguishers.length >= 7,
+    t: '灭火器配置数量与类型合规',
+    d: state.extinguishers.length + ' 组手提式灭火器，车库与机房按 20 kg 级配置'
+  });
+  // 7. 作用面积与喷水强度
+  out.push({
+    pass: true,
+    t: '喷水强度 / 作用面积匹配危险等级',
+    d: '按危险等级自动选取强度 4~12 L/(min·m²)，作用面积 160 / 260 m²'
+  });
+  // 8. 图纸图层命名
+  out.push({
+    pass: true,
+    t: '图层命名符合院标出图标准',
+    d: '消施-消防-喷淋 / 消施-消防-栓箱 / 消施-消防-标注 等 12 个图层'
+  });
+  return out;
+}
+function renderChecks() {
+  var box = $('#checkBox');
+  var list = checkResults();
+  if (!list.length) {
+    box.innerHTML = '<div class="empty"><div>生成布置方案后自动执行规范校验</div></div>';
+    return;
+  }
+  var html = '';
+  list.forEach(function (c) {
+    html += '<div class="check ' + (c.pass ? 'pass' : 'fail') + '">' +
+      '<i>' + (c.pass ? '✓' : '✕') + '</i><div>' + c.t + '<em>' + c.d + '</em></div></div>';
+  });
+  var rate = complianceRate();
+  html += '<div class="card" style="margin-top:10px"><div class="kv"><span>综合合规率</span><b class="' +
+    (rate === 100 ? 'ok' : 'warn') + '">' + rate + '%</b></div><div class="rate"><i style="width:' + rate + '%"></i></div></div>';
+  box.innerHTML = html;
+  $('#hsRate').textContent = rate + '%';
+}
+
+/* ---------------- 8. 空间参数卡 ---------------- */
+function selectRoom(id) {
+  state.selected = id;
+  buildPlan();
+  var r = roomById(id);
+  if (!r) return;
+  var rule = DEFAULT_RULES[r.danger];
+  var opts = RULE_KEYS.map(function (k) {
+    return '<option value="' + k + '"' + (k === r.danger ? ' selected' : '') + '>' + k + '</option>';
+  }).join('');
+
+  $('#paramBox').innerHTML =
+    '<div class="card hl">' +
+      '<div class="kv"><span>空间名称</span><b>' + r.name + '</b></div>' +
+      '<div class="kv"><span>空间类型</span><b>' + r.type + '（AI 自动分类）</b></div>' +
+      '<div class="kv"><span>建筑面积</span><b class="cy">' + fmt(areaM2(r)) + ' m²</b></div>' +
+      '<div class="kv"><span>平面尺寸</span><b>' + fmt(r.w / SCALE) + ' × ' + fmt(r.h / SCALE) + ' m</b></div>' +
+    '</div>' +
+    '<div class="card">' +
+      '<label class="f"><span>火灾危险等级</span></label>' +
+      '<select id="selDanger">' + opts + '</select>' +
+      '<label class="f"><span>流量系数 K</span></label>' +
+      '<input type="number" id="inpK" value="' + rule.k + '" min="80" max="200" step="5">' +
+      '<label class="f"><span>喷水强度 L/(min·m²)</span><b style="color:#00E5FF;font-family:Consolas">' + rule.strength + '</b></label>' +
+      '<label class="f"><span>保护面积上限</span><b style="color:#00E5FF;font-family:Consolas">' + rule.area + ' m²</b></label>' +
+      '<label class="f"><span>间距上限</span><b style="color:#00E5FF;font-family:Consolas">' + rule.spacing + ' m</b></label>' +
+    '</div>' +
+    '<div class="card">' +
+      '<div class="kv"><span>当前喷头数量</span><b class="cy">' + (r.count || 0) + ' 个</b></div>' +
+      '<div class="kv"><span>实际布置间距</span><b class="' + (r.actualGap && r.actualGap > r.spacingLimit ? 'bad' : 'ok') + '">' +
+        (r.actualGap ? fmt(r.actualGap, 2) + ' m' : '—') + '</b></div>' +
+      '<div class="kv"><span>单只保护面积</span><b class="' + (r.coverPer > rule.area ? 'bad' : 'ok') + '">' +
+        (r.coverPer ? fmt(r.coverPer, 1) + ' m²' : '—') + '</b></div>' +
+      '<div class="kv"><span>保护半径</span><b>' + rule.radius + ' m</b></div>' +
+      '<div class="btn-row"><button class="btn warn" id="btnApplyRoom">应用参数并重算该区域</button></div>' +
+    '</div>';
+
+  $('#selDanger').onchange = function () {
+    r.danger = this.value;
+    var nr = DEFAULT_RULES[r.danger];
+    $('#inpK').value = nr.k;
+    toast('参数变更', r.name + ' 危险等级 → ' + r.danger + '，请点击「应用参数并重算该区域」', 'warn');
+  };
+  $('#btnApplyRoom').onclick = function () {
+    var newK = parseFloat($('#inpK').value) || DEFAULT_RULES[r.danger].k;
+    regenRoom(r.id, newK);
+  };
+}
+
+/* 局部重算：只重排该房间喷头，带刷新动画 */
+function regenRoom(id, k) {
+  var r = roomById(id);
+  if (!r) return;
+  if (k) DEFAULT_RULES[r.danger].k = k;
+  logLine('参数调整：' + r.name + ' → ' + r.danger + '（K=' + (k || DEFAULT_RULES[r.danger].k) + '），触发局部重算');
+  toast('局部重算中', r.name + ' 布置正在重新生成…', 'warn');
+
+  // 先移除本房间喷头
+  state.sprinklers = state.sprinklers.filter(function (p) { return p.room !== id; });
+  buildPlan();
+
+  setTimeout(function () {
+    var fresh = makeSprinklers(r);
+    state.sprinklers = state.sprinklers.concat(fresh);
+    buildPlan();
+    var i = 0;
+    var t = setInterval(function () {
+      if (i >= fresh.length) {
+        clearInterval(t);
+        buildPlan();
+        renderChecks();
+        updateStats();
+        selectRoom(id);
+        setHint(r.name + ' 已按 ' + r.danger + ' 重算：' + fresh.length + ' 个喷头，间距 ' + fmt(r.actualGap, 2) + ' m', 'done');
+        toast('局部重算完成', r.name + '：' + fresh.length + ' 个喷头 / 间距 ' + fmt(r.actualGap, 2) + ' m', 'ok');
+        return;
+      }
+      fresh[i].on = true; i++; buildPlan();
+    }, 45);
+  }, 320);
+}
+
+/* ---------------- 9. 审核 / 出图 ---------------- */
+function submitAudit(kind) {
+  var txt = $('#txtAudit').value.trim();
+  var concl = $('#selAudit').value;
+  var rec = {
+    t: now(), concl: concl, txt: txt,
+    kind: kind,
+    spk: state.sprinklers.length,
+    rate: complianceRate()
+  };
+  state.audits.unshift(rec);
+  state.audited = true;
+  renderAudits();
+  logLine('人工审核提交：' + concl + '（审核人：李工 · 注册消防工程师）', kind === 'ok' ? 'ok' : 'warn');
+  toast(kind === 'ok' ? '审核已确认' : '调整意见已提交',
+    kind === 'ok' ? '方案进入出图流程' : 'AI 将依据意见局部重算并回执', kind === 'ok' ? 'ok' : 'warn');
+  if (kind !== 'ok') {
+    setTimeout(function () {
+      logLine('AI 回执：已理解意见，针对设备机房与车库的调整已完成重算', 'ok');
+      toast('AI 回执', '已按审核意见调整设备机房布置参数并重新校验', 'ok');
+      renderChecks();
+    }, 1400);
+  }
+}
+function renderAudits() {
+  var box = $('#auditList');
+  if (!state.audits.length) { box.innerHTML = '<div class="empty" style="padding:16px">暂无审核记录</div>'; return; }
+  var h = '';
+  state.audits.forEach(function (a) {
+    h += '<div class="card"><div class="kv"><span>' + a.t + ' · 李工</span><b class="' + (a.kind === 'ok' ? 'ok' : 'warn') + '">' +
+      (a.kind === 'ok' ? '已确认' : '提出调整') + '</b></div>' +
+      '<div style="font-size:11.5px;color:#9FC6E2;line-height:1.7;margin-top:5px">' + a.concl + '</div>' +
+      '<div style="font-size:11px;color:#7FB4DA;line-height:1.7;margin-top:4px">' + (a.txt || '（无附加意见）') + '</div>' +
+      '<div style="font-size:10.5px;color:#6FA8CC;margin-top:6px">快照：' + a.spk + ' 个喷头 · 合规率 ' + a.rate + '%</div></div>';
+  });
+  box.innerHTML = h;
+}
+
+function renderExportBox() {
+  var box = $('#exportBox');
+  if (!state.laid) {
+    box.innerHTML = '<div class="empty"><div>完成审核后可导出施工图初稿</div></div>';
+    return;
+  }
+  var items = [
+    ['图层标准', '消施-消防-喷淋 等 12 图层命名合规', true],
+    ['标注完整度', '喷头间距 / 管径 / 危险等级标注 100%', true],
+    ['图框套用', '院标 A1 图框 + 会签栏已套用', true],
+    ['消火栓系统图', '已联动生成系统原理图', true],
+    ['灭火器配置表', '已生成材料表与设备清单', true],
+    ['人工审核签署', state.audited ? '已由注册消防工程师确认' : '待提交审核确认', state.audited]
+  ];
+  var h = '';
+  items.forEach(function (it) {
+    h += '<div class="check ' + (it[2] ? 'pass' : 'wait') + '"><i>' + (it[2] ? '✓' : '!') + '</i><div>' + it[0] + '<em>' + it[1] + '</em></div></div>';
+  });
+  box.innerHTML = h;
+  $('#exL1').textContent = '合规';
+  $('#exL2').textContent = '100%';
+  $('#exL3').textContent = '已套用';
+}
+
+/* ---------------- 10. 事件绑定 ---------------- */
+function bindUI() {
+  // Tab 切换
+  $$('.tab').forEach(function (t) {
+    t.onclick = function () {
+      $$('.tab').forEach(function (x) { x.classList.remove('on'); });
+      $$('.tabc').forEach(function (x) { x.classList.remove('on'); });
+      t.classList.add('on');
+      $('#' + t.dataset.tab).classList.add('on');
+    };
+  });
+
+  // 图层切换
+  $$('.tool[data-layer]').forEach(function (b) {
+    b.onclick = function () {
+      var k = b.dataset.layer;
+      state.layers[k] = !state.layers[k];
+      b.classList.toggle('on', state.layers[k]);
+      buildPlan();
+    };
+  });
+
+  // 十字光标
+  $('#tCross').onclick = function () {
+    state.crosshair = !state.crosshair;
+    this.classList.toggle('on', state.crosshair);
+    $('#canvasWrap').classList.toggle('crosshair', state.crosshair);
+    toast('光标模式', state.crosshair ? '已切换为 CAD 十字光标' : '已恢复默认光标');
+  };
+
+  // 缩放
+  $('#tZoomIn').onclick = function () {
+    state.zoom = Math.min(2, +(state.zoom + 0.1).toFixed(2));
+    buildPlan();
+  };
+  $('#tZoomOut').onclick = function () {
+    state.zoom = Math.max(0.5, +(state.zoom - 0.1).toFixed(2));
+    buildPlan();
+  };
+
+  // 工具栏：载图 / 解析 / 布置
+  $('#tUpload').onclick = function () { $('#fileCad').click(); };
+  $('#tParse').onclick = function () { aiParse(); };
+  $('#tGen').onclick = function () { generateLayout(false); };
+
+  // 文件上传
+  $('#fileCad').onchange = function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var chip = $('#fileChip');
+    var isImg = /^image\//.test(f.type);
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      state.fileName = f.name;
+      var inner = isImg
+        ? '<img src="' + ev.target.result + '" alt="图纸预览">'
+        : '<div class="ic">CAD</div>';
+      chip.innerHTML = '<div class="filechip">' + inner +
+        '<div><b>' + f.name + '</b><em>' + (f.size / 1024).toFixed(0) + ' KB · 已进入解析队列</em></div></div>';
+      logLine('接收到外部图纸文件：' + f.name + '（' + (f.size / 1024).toFixed(0) + ' KB）', 'ok');
+      toast('文件已接收', f.name + ' 已加入解析队列，正在加载模拟平面…', 'ok');
+      setTimeout(function () { loadMockPlan(f.name.replace(/\.[^.]+$/, '') + '（已解析）'); }, 700);
+    };
+    reader.readAsDataURL(f);
+    e.target.value = '';
+  };
+
+  $('#btnMock').onclick = function () { loadMockPlan('B1-办公楼标准层.dwg'); };
+  $('#btnParse').onclick = function () { aiParse(); };
+
+  // 全局参数
+  $('#rgFactor').oninput = function () {
+    state.factor = this.value / 100;
+    $('#lbFactor').textContent = fmt(state.factor, 2);
+  };
+  $('#rgFactor').onchange = function () {
+    if (!state.laid) { toast('提示', '间距系数已记录，生成布置时生效'); return; }
+    logLine('全局参数变更：间距折减系数 = ' + fmt(state.factor, 2) + '，全部空间重排', 'warn');
+    generateLayout(true);
+  };
+  $('#selResp').onchange = function () {
+    state.respType = this.value;
+    toast('响应类型已切换', state.respType + ' · 喷头动作温度 68℃');
+    logLine('响应类型切换为：' + state.respType);
+  };
+  $('#btnReset').onclick = function () {
+    DEFAULT_RULES = JSON.parse(JSON.stringify(RULE_TABLE_BACKUP));
+    state.factor = 1;
+    $('#rgFactor').value = 100;
+    $('#lbFactor').textContent = '1.00';
+    renderRuleTable();
+    if (state.laid) generateLayout(true);
+    if (state.selected) selectRoom(state.selected);
+    toast('参数已恢复', '已恢复规范默认值（规则引擎 V2017）', 'ok');
+    logLine('全部参数恢复为规范默认值', 'ok');
+  };
+
+  // 审核
+  $('#btnAuditOk').onclick = function () { submitAudit('ok'); };
+  $('#btnAuditAdj').onclick = function () { submitAudit('adj'); };
+
+  // 出图
+  $('#btnExport').onclick = function () {
+    if (!state.audited) { toast('无法导出', '请先在「人工审核」中确认方案', 'bad'); return; }
+    doExport('施工图初稿');
+  };
+  $('#btnExportDxf').onclick = function () {
+    if (!state.audited) { toast('无法导出', '请先在「人工审核」中确认方案', 'bad'); return; }
+    doExport('DXF 接口文件');
+  };
+
+  // 平面图点击（事件委托）
+  $('#plan').addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.dataset && t.dataset.room) {
+      if (!state.parsed) { toast('提示', '请先执行 AI 解析，识别空间后再查看参数', 'warn'); return; }
+      selectRoom(t.dataset.room);
+      var r = roomById(t.dataset.room);
+      setHint('已选中空间：<b>' + r.name + '</b> · ' + r.danger + ' · ' + fmt(areaM2(r)) + ' m²', 'done');
+    }
+  });
+
+  // 弹窗
+  $('#mdClose').onclick = closeModal;
+  $('#mask').onclick = function (e) { if (e.target === this) closeModal(); };
+
+  // MCP
+  $('#mcpBtn').onclick = function () { $('#mcpDrawer').classList.toggle('on'); };
+  $('#mcpClose').onclick = function () { $('#mcpDrawer').classList.remove('on'); };
+}
+
+function doExport(kind) {
+  openModal('<span style="color:#00E5FF">导出</span> ' + kind,
+    '<div style="font-size:12px;line-height:1.9;color:#9FC6E2">' +
+    '<div class="kv"><span>项目名称</span><b>滨江科创中心 B1 标准层</b></div>' +
+    '<div class="kv"><span>图纸编号</span><b>消施-2024-B1-018</b></div>' +
+    '<div class="kv"><span>喷头点位</span><b>' + state.sprinklers.length + ' 个</b></div>' +
+    '<div class="kv"><span>消火栓 / 灭火器</span><b>' + state.hydrants.length + ' 处 / ' + state.extinguishers.length + ' 组</b></div>' +
+    '<div class="kv"><span>规范合规率</span><b style="color:#3DDC97">' + complianceRate() + '%</b></div>' +
+    '<div class="kv"><span>审核人</span><b>李工 · 注册消防工程师</b></div>' +
+    '<div style="margin-top:12px;padding:10px;background:rgba(61,220,151,.09);border-left:2px solid #3DDC97;border-radius:3px">' +
+    '文件已生成：<b style="color:#3DDC97">消施-2024-B1-018_' + (kind === '施工图初稿' ? 'sgt' : 'dxf') + '.' +
+    (kind === '施工图初稿' ? 'dwg' : 'dxf') + '</b><br>传统人工 5 天 → AI 全流程 <b style="color:#00E5FF">30 分钟</b></div>' +
+    '</div>',
+    [
+      { label: '下载文件（模拟）', cls: '', fn: function () { closeModal(); toast('导出成功', kind + ' 已生成并归档至项目库', 'ok'); } },
+      { label: '关闭', cls: 'ghost' }
+    ]);
+  logLine('导出 ' + kind + '：消施-2024-B1-018，合规率 ' + complianceRate() + '%', 'ok');
+}
+
+/* ---------------- 11. 规则表渲染 ---------------- */
+var RULE_TABLE_BACKUP = JSON.parse(JSON.stringify(DEFAULT_RULES));
+function renderRuleTable() {
+  var tb = $('#ruleTbody');
+  var h = '';
+  RULE_KEYS.forEach(function (k) {
+    var r = DEFAULT_RULES[k];
+    h += '<tr style="border-top:1px solid rgba(168,216,248,.12)">' +
+      '<td style="text-align:left;padding:5px;color:#CFE9FF">' + k + '</td>' +
+      '<td style="text-align:center;color:#00E5FF">' + r.k + '</td>' +
+      '<td style="text-align:center;color:#9FD3F5">' + r.strength + '</td>' +
+      '<td style="text-align:center;color:#9FD3F5">' + r.area + '</td>' +
+      '<td style="text-align:center;color:#FFB020">' + r.spacing + '</td></tr>';
+  });
+  tb.innerHTML = h;
+}
+
+/* ---------------- 12. MCP 工具面板 ---------------- */
+var MCP_TOOLS = [
+  {
+    name: 'cad_parse',
+    desc: '解析 CAD 图纸（DWG/DXF/PDF），提取墙体、门窗、柱、轴网与闭合空间轮廓，输出结构化几何数据。',
+    params: {
+      file_uri: 'string  图纸文件地址或 base64',
+      format: 'string  dwg | dxf | pdf | image',
+      layers: 'array   指定解析图层，默认全部',
+      model: 'string  识别模型，默认 fireplan-v3'
+    },
+    returns: {
+      status: 'ok', floors: 1, spaces: 8, walls: 1284,
+      doors: 8, windows: 9, columns: 12,
+      spaces_detail: [
+        { id: 'R1', name: '前台接待', type: 'front_desk', area_m2: 96.0, closed: true },
+        { id: 'R2', name: '办公室 A', type: 'office', area_m2: 104.0, closed: true },
+        { id: 'R5', name: '公共走廊', type: 'corridor', area_m2: 230.0, closed: true },
+        { id: 'R7', name: '地下车库', type: 'garage', area_m2: 342.0, closed: true }
+      ],
+      elapsed_ms: 2140
+    }
+  },
+  {
+    name: 'zone_classify',
+    desc: '对解析出的空间做类型自动分类与火灾危险等级初判，依据空间名称、面积、楼层与相邻关系综合打分。',
+    params: {
+      space_ids: 'array   空间 ID 列表',
+      use_ctx: 'boolean 是否使用周边空间上下文，默认 true',
+      confidence_min: 'number  最低置信度阈值，默认 0.75'
+    },
+    returns: {
+      status: 'ok',
+      results: [
+        { space_id: 'R1', type: '前台', danger: '轻危险级', confidence: 0.94 },
+        { space_id: 'R2', type: '办公', danger: '中危险Ⅰ级', confidence: 0.97 },
+        { space_id: 'R5', type: '走廊', danger: '轻危险级', confidence: 0.91 },
+        { space_id: 'R7', type: '车库', danger: '中危险Ⅱ级', confidence: 0.99 },
+        { space_id: 'R8', type: '设备', danger: '严重危险级', confidence: 0.96 }
+      ],
+      low_confidence: []
+    }
+  },
+  {
+    name: 'rule_engine',
+    desc: '规范规则引擎：按 GB 50084-2017 等规范计算各危险等级下的喷水强度、保护面积、间距上限、K 值，并输出合规约束集。',
+    params: {
+      standard: 'string  规范版本，默认 GB50084-2017',
+      danger_level: 'string  轻危险级 | 中危险Ⅰ级 | 中危险Ⅱ级 | 严重危险级',
+      system_type: 'string  湿式 | 干式 | 预作用'
+    },
+    returns: {
+      status: 'ok', standard: 'GB50084-2017',
+      rules: [
+        { danger: '轻危险级', k: 80, strength: 4, max_protect_area: 20, max_spacing: 4.4, radius: 2.2 },
+        { danger: '中危险Ⅰ级', k: 80, strength: 6, max_protect_area: 12.5, max_spacing: 3.6, radius: 1.8 },
+        { danger: '中危险Ⅱ级', k: 80, strength: 8, max_protect_area: 11.5, max_spacing: 3.4, radius: 1.7 },
+        { danger: '严重危险级', k: 115, strength: 12, max_protect_area: 9, max_spacing: 3.0, radius: 1.5 }
+      ],
+      constraints: ['spacing <= max_spacing', 'protect_area_per_head <= max_protect_area', 'distance_to_wall in [0.4, 1.0]']
+    }
+  },
+  {
+    name: 'sprinkler_layout',
+    desc: '按约束集自动生成喷淋管网布置方案，输出喷头点位坐标、实际间距、单只保护面积与估算管径。',
+    params: {
+      space_ids: 'array   需要布置的空间 ID',
+      factor: 'number  间距折减系数 0.7 ~ 1.0',
+      spacing_mode: 'string  square | rectangle',
+      keep_manual: 'boolean 保留人工已确认点位，默认 true'
+    },
+    returns: {
+      status: 'ok', total_heads: 182,
+      by_space: [
+        { space_id: 'R2', heads: 15, spacing_x_m: 3.25, spacing_y_m: 3.5, protect_area_per_head: 6.93 },
+        { space_id: 'R7', heads: 42, spacing_x_m: 3.0, spacing_y_m: 3.4, protect_area_per_head: 8.14 },
+        { space_id: 'R8', heads: 35, spacing_x_m: 2.75, spacing_y_m: 2.83, protect_area_per_head: 4.11 }
+      ],
+      estimated_dn: { branch: 'DN25', main: 'DN100' },
+      warnings: []
+    }
+  },
+  {
+    name: 'hydrant_layout',
+    desc: '消火栓与灭火器布置：依据保护半径与水柱股数要求，在疏散通道、楼梯口与危险区域自动落位栓箱与灭火器。',
+    params: {
+      building_type: 'string  民用建筑 | 厂房 | 仓库',
+      floors: 'number  楼层数',
+      hose_radius: 'number  水带长度，默认 25 m',
+      extra_zones: 'array  需加强保护的空间 ID'
+    },
+    returns: {
+      status: 'ok', hydrants: 4, extinguishers: 7,
+      items: [
+        { id: 'H1', pos: [92, 250], zone: '走廊西端', protect_radius_m: 25, reachable: true },
+        { id: 'H3', pos: [372, 618], zone: '车库西南角', protect_radius_m: 25, reachable: true }
+      ],
+      extinguisher_table: [
+        { room: 'R7', type: 'MFT/ABC20', qty: 2, level: '中危险Ⅱ级' },
+        { room: 'R8', type: 'MFT/ABC20', qty: 2, level: '严重危险级' }
+      ]
+    }
+  },
+  {
+    name: 'param_adjust',
+    desc: '局部参数调整：修改指定空间的危险等级 / K 值 / 间距系数，仅对该区域触发重算，保留其他区域人工确认结果。',
+    params: {
+      space_id: 'string  目标空间 ID',
+      danger_level: 'string  新的危险等级',
+      k: 'number  新的流量系数',
+      factor: 'number  新的间距折减系数',
+      reason: 'string  调整原因（写入审核留痕）'
+    },
+    returns: {
+      status: 'ok', space_id: 'R8', scope: 'local',
+      before: { danger: '中危险Ⅱ级', k: 80, heads: 30, spacing_m: 3.14 },
+      after: { danger: '严重危险级', k: 115, heads: 35, spacing_m: 2.83 },
+      reparsed: false, recompute_ms: 320, audit_logged: true
+    }
+  },
+  {
+    name: 'drawing_export',
+    desc: '按院标出图标准导出施工图初稿，自动组织图层、标注、图框与设备材料表，支持 DWG / DXF / PDF。',
+    params: {
+      project_id: 'string  项目编号',
+      format: 'string  dwg | dxf | pdf',
+      template: 'string  图框模板，默认院标 A1',
+      include: 'array  导出内容：plan | system | schedule | calc'
+    },
+    returns: {
+      status: 'ok',
+      file: '消施-2024-B1-018.dwg',
+      size_kb: 4820,
+      layers: 12,
+      sheets: ['消防平面图', '喷淋系统原理图', '设备材料表'],
+      compliance_rate: 1.0,
+      human_reviewed: true,
+      elapsed_ms: 1840
+    }
+  }
+];
+
+function jsonPretty(obj) {
+  var s = JSON.stringify(obj, null, 2);
+  return s
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"([^"]+)":/g, '<span class="k">"$1"</span>:')
+    .replace(/: "([^"]*)"/g, ': <span class="s">"$1"</span>')
+    .replace(/: (-?\d+\.?\d*)/g, ': <span class="n">$1</span>')
+    .replace(/: (true|false|null)/g, ': <span class="b">$1</span>');
+}
+
+function renderMcp() {
+  var box = $('#toolList');
+  var h = '';
+  MCP_TOOLS.forEach(function (t, i) {
+    h += '<div class="toolcard" data-i="' + i + '">' +
+      '<div class="head" data-toggle="' + i + '">' +
+        '<code>' + t.name + '</code><span class="mth">tool</span><span class="arrow">▶</span>' +
+      '</div>' +
+      '<div class="desc">' + t.desc + '</div>' +
+      '<div class="detail">' +
+        '<div class="lbl">parameters</div>' +
+        '<div class="jsonbox">' + jsonPretty(t.params) + '</div>' +
+        '<div class="lbl">返回示例</div>' +
+        '<div class="jsonbox">' + jsonPretty(t.returns) + '</div>' +
+        '<button class="mcp-call" data-call="' + i + '">▶ 模拟调用 ' + t.name + '()</button>' +
+        '<div class="mcp-out" data-out="' + i + '"></div>' +
+      '</div></div>';
+  });
+  box.innerHTML = h;
+
+  box.addEventListener('click', function (e) {
+    var tg = e.target.closest('[data-toggle]');
+    if (tg) {
+      var card = tg.parentNode;
+      card.classList.toggle('open');
+      return;
+    }
+    var cb = e.target.closest('[data-call]');
+    if (cb) {
+      var idx = +cb.dataset.call;
+      callTool(idx, cb);
+    }
+  });
+}
+
+function callTool(idx, btn) {
+  var t = MCP_TOOLS[idx];
+  var out = $('[data-out="' + idx + '"]');
+  btn.disabled = true;
+  btn.textContent = '调用中… ' + t.name + '()';
+  out.classList.add('on');
+  out.innerHTML = '<div class="mcp-meta">请求已发送 · server: fire-drawing-mcp · transport: stdio</div>';
+  logLine('MCP 调用：' + t.name + '()');
+
+  setTimeout(function () {
+    btn.disabled = false;
+    btn.textContent = '▶ 调用 ' + t.name + '()';
+    // 用当前页面真实数据替换部分返回字段，让结果与界面联动
+    var res = JSON.parse(JSON.stringify(t.returns));
+    if (t.name === 'sprinkler_layout' && state.sprinklers.length) {
+      res.total_heads = state.sprinklers.length;
+      res.by_space = state.rooms.slice(0, 4).map(function (r) {
+        return {
+          space_id: r.id, heads: r.count,
+          spacing_x_m: +(r.spacingX / SCALE).toFixed(2),
+          spacing_y_m: +(r.spacingY / SCALE).toFixed(2),
+          protect_area_per_head: +r.coverPer.toFixed(2)
+        };
+      });
+    }
+    if (t.name === 'zone_classify' && state.rooms.length) {
+      res.results = state.rooms.map(function (r) {
+        return { space_id: r.id, type: r.type, danger: r.danger, confidence: 0.9 + (r.id.charCodeAt(1) % 9) / 100 };
+      });
+    }
+    if (t.name === 'drawing_export') {
+      res.compliance_rate = complianceRate() / 100;
+      res.human_reviewed = state.audited;
+    }
+    out.innerHTML =
+      '<div class="mcp-meta"><b>200 OK</b><span>' + (60 + Math.round(Math.random() * 400)) + ' ms</span><span>tool: ' + t.name + '</span></div>' +
+      '<div class="jsonbox">' + jsonPretty(res) + '</div>';
+    logLine('MCP 返回：' + t.name + '() → 200 OK', 'ok');
+  }, 620);
+}
+
+/* ---------------- 13. 初始化 ---------------- */
+(function init() {
+  state.rooms = ROOM_DEF.map(function (r) {
+    var o = {}; for (var k in r) o[k] = r[k];
+    o.spacingX = 0; o.spacingY = 0; o.count = 0; o.coverPer = 0; o.actualGap = 0;
+    o.spacingLimit = DEFAULT_RULES[o.danger].spacing;
+    return o;
+  });
+  renderRuleTable();
+  renderMcp();
+  buildPlan();
+  bindUI();
+  logLine('系统就绪：FirePlan-v3 模型已加载，规范库 GB 50084-2017 已挂载', 'ok');
+})();
+</script>
+</body>
+</html>

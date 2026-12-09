@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>浮选工艺调优智能体 · 选矿厂AI智能体管控平台</title>
+<link rel="stylesheet" href="css/common.css">
+<style>
+.kpi-num { display: inline-block; }
+#foamScore .kpi-value { font-size: 26px; }
+.mode-sw { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--txt2); }
+.mode-sw b { color: var(--cyan); }
+.viz-row .panel { min-height: 0; }
+</style>
+</head>
+<body>
+<div class="screen">
+
+  <!-- 顶部栏 -->
+  <div class="topbar">
+    <div class="tb-left">
+      <a class="btn-back" href="index.html"><span data-ic="back"></span>返回首页</a>
+      <div style="margin-left:10px">
+        <div class="tb-title" style="font-size:19px"><span data-ic="bubble" style="color:var(--cyan);font-size:20px;margin-right:8px"></span>浮选工艺调优智能体</div>
+        <div class="tb-sub">浮选工段 · 泡沫视觉识别 / 品位预测 / 药剂智能调控</div>
+      </div>
+    </div>
+    <div class="tb-center"><span class="page-tag">粗选—精选—扫选 全流程在线优化</span></div>
+    <div class="tb-right">
+      <div class="mode-sw">控制模式
+        <label class="switch"><input type="checkbox" id="swMode" checked><span class="sw-sl"></span></label>
+        <b id="modeLabel">AI自适应</b>
+      </div>
+      <span class="tb-status ok" id="tbStatus"><span class="dot ok pulse-cyan"></span>运行正常</span>
+      <div class="tb-item"><span data-ic="clock" style="font-size:16px;color:var(--cyan)"></span><span class="tb-time" data-clock>--:--:--</span></div>
+      <div class="dd" id="ddRefresh">
+        <button class="dd-btn"><span data-ic="refresh"></span><span class="dd-label">刷新 5s</span><span>▾</span></button>
+        <div class="dd-menu">
+          <div class="dd-item" data-dd-val="5s" data-act="setRefresh"><span class="dd-lb">刷新 5s</span></div>
+          <div class="dd-item" data-dd-val="10s" data-act="setRefresh"><span class="dd-lb">刷新 10s</span></div>
+          <div class="dd-item" data-dd-val="30s" data-act="setRefresh"><span class="dd-lb">刷新 30s</span></div>
+        </div>
+      </div>
+      <div class="dd" id="ddDrill">
+        <button class="dd-btn btn-warn" style="border-color:rgba(255,176,32,.5);color:var(--yellow)"><span data-ic="fire"></span><span class="dd-label">场景演练</span><span>▾</span></button>
+        <div class="dd-menu">
+          <div class="dd-item" data-dd-val="grade" data-act="doDrill"><span class="dd-lb">入料品位下降演练</span></div>
+          <div class="dd-item" data-dd-val="overflow" data-act="doDrill"><span class="dd-lb">跑槽预警演练</span></div>
+          <div class="dd-sep"></div>
+          <div class="dd-item" data-dd-val="history" data-act="showHistory"><span class="dd-lb">历史调参记录</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="body">
+    <!-- 左侧功能标签 -->
+    <div class="fn-tabs" data-tabs="panels">
+      <div class="fn-item active" data-tab="monitor"><span class="fn-ic" data-ic="monitor"></span><span class="fn-name">实时监测</span><span class="fn-en">REALTIME</span></div>
+      <div class="fn-item" data-tab="trend"><span class="fn-ic" data-ic="chart"></span><span class="fn-name">趋势分析</span><span class="fn-en">TREND</span></div>
+      <div class="fn-item" data-tab="alarms"><span class="fn-ic" data-ic="bell"></span><span class="fn-name">告警记录</span><span class="fn-en">ALARM</span></div>
+      <div class="fn-item" data-tab="config"><span class="fn-ic" data-ic="gear"></span><span class="fn-name">参数配置</span><span class="fn-en">CONFIG</span></div>
+      <div class="fn-card fn-foot">
+        <div style="font-weight:700;color:var(--cyan);margin-bottom:5px"><span data-ic="chip" style="margin-right:6px"></span>智能体状态</div>
+        <div class="fc-row"><span>推理引擎</span><b class="hl-green">在线</b></div>
+        <div class="fc-row"><span>品位预测精度</span><b>94.7%</b></div>
+        <div class="fc-row"><span>数据链路</span><b class="hl-green">正常</b></div>
+        <div class="fc-row"><span>本次会话</span><b>3.2 h</b></div>
+      </div>
+    </div>
+
+    <!-- 中部主区 -->
+    <div class="main" id="panels">
+      <!-- ===== 实时监测 ===== -->
+      <div class="tab-panel active" data-panel="monitor">
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <div class="kpi-label">精矿铜品位 <span class="kpi-unit">目标 ≥22.0%</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kConc">22.4</span><span class="unit">%</span></div>
+            <div class="kpi-foot"><span class="delta up">▲ +0.2%</span><span class="kpi-sub">较2小时前 · 化验值 22.3%</span></div>
+          </div>
+          <div class="kpi-card c-green">
+            <div class="kpi-label">尾矿品位 <span class="kpi-unit">控制 ≤0.08%</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kTailing">0.07</span><span class="unit">%</span></div>
+            <div class="kpi-foot"><span class="delta up">▼ -0.01%</span><span class="kpi-sub">低于控制上限 0.01pp</span></div>
+          </div>
+          <div class="kpi-card c-purple">
+            <div class="kpi-label">精矿回收率 <span class="kpi-unit">人工基准 89.5%</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kRecovery">90.6</span><span class="unit">%</span></div>
+            <div class="kpi-foot"><span class="delta up" id="kRecDelta">▲ +1.1pp</span><span class="kpi-sub">AI优化持续增益</span></div>
+          </div>
+          <div class="kpi-card c-warn">
+            <div class="kpi-label">药剂单耗 <span class="kpi-unit">人工基准 502 g/t</span></div>
+            <div class="kpi-value"><span class="kpi-num" id="kReagent">458</span><span class="unit">g/t</span></div>
+            <div class="kpi-foot"><span class="delta up" id="kReagDelta">▼ -8.7%</span><span class="kpi-sub">当日节省约 1,240 元</span></div>
+          </div>
+        </div>
+
+        <div class="viz-row" style="flex:none;height:46%;gap:12px;display:flex">
+          <!-- 泡沫视觉识别 -->
+          <div class="panel" style="flex:5.2">
+            <div class="panel-hd">
+              <div class="ph-t">浮选泡沫视觉识别</div>
+              <div class="ph-r">
+                <span class="tag info">3#粗选槽 · 前置摄像</span>
+                <span class="tag ok">识别置信度 96.2%</span>
+                <span class="tag ok" id="foamStateTag">泡沫状态：适中</span>
+              </div>
+            </div>
+            <div class="panel-bd">
+              <div class="vision" id="foamVision">
+                <canvas id="foamCanvas"></canvas>
+                <div class="v-overlay">
+                  <div class="v-corner c1"></div><div class="v-corner c2"></div><div class="v-corner c3"></div><div class="v-corner c4"></div>
+                  <div class="scanline"></div>
+                  <div class="v-hud h-tl">CAM-03 · 粗选一槽</div>
+                  <div class="v-hud h-tr" id="hudTime">--:--:--</div>
+                  <div class="v-hud h-bl" id="hudScore">泡沫状态评分 <b style="color:var(--cyan)">87 分</b></div>
+                  <div class="v-hud h-br" id="hudSpeed">泡沫流速 4.8 mm/s</div>
+                  <div class="v-legend">
+                    <div class="vl-row"><span class="vl-c" style="background:rgba(41,197,255,.9)"></span>细密泡沫（品位载体）</div>
+                    <div class="vl-row"><span class="vl-c" style="background:rgba(160,200,255,.5)"></span>粗泡（矿化不足）</div>
+                    <div class="vl-row"><span class="vl-c" style="background:rgba(255,197,61,.8)"></span>含泥高亮区</div>
+                  </div>
+                  <div class="anno" id="annoSize" style="left:14%;top:38%;width:13%;height:22%"><span class="anno-tag">泡沫尺寸 2.3mm</span></div>
+                  <div class="anno" id="annoColor" style="left:52%;top:26%;width:16%;height:30%"><span class="anno-tag">颜色评分 8.2/10</span></div>
+                  <div class="anno" id="annoFlow" style="left:72%;top:52%;width:14%;height:24%"><span class="anno-tag">流速 4.8mm/s</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- 实时品位预测 -->
+          <div class="panel" style="flex:4.8">
+            <div class="panel-hd">
+              <div class="ph-t">精矿/尾矿品位实时预测</div>
+              <div class="ph-r"><span class="mut">置信区间 95%</span><span class="tag ok">化验值自动校准</span></div>
+            </div>
+            <div class="panel-bd"><div class="chart" id="chGrade"></div></div>
+          </div>
+        </div>
+
+        <div class="viz-row" style="flex:1;min-height:0;gap:12px;display:flex">
+          <div class="panel">
+            <div class="panel-hd">
+              <div class="ph-t">药剂加药量趋势（近2小时）</div>
+              <div class="ph-r"><span class="tag info">标注 ● 为AI调整节点</span></div>
+            </div>
+            <div class="panel-bd"><div class="chart" id="chReagent"></div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-hd">
+              <div class="ph-t">当日药剂单耗对比</div>
+              <div class="ph-r"><span class="tag ok">AI较人工基准 -8.7%</span></div>
+            </div>
+            <div class="panel-bd"><div class="chart" id="chCompare"></div></div>
+          </div>
+        </div>
+
+        <div class="detail-strip">
+          <div class="panel">
+            <div class="panel-hd"><div class="ph-t">关键参数实时数据</div><div class="ph-r"><span class="mut" data-hd-update>更新于 刚刚</span></div></div>
+            <div class="panel-bd tbl-scroll"><div id="tblRealtime"></div></div>
+          </div>
+          <div class="panel" style="max-width:420px">
+            <div class="panel-hd"><div class="ph-t">AI调参执行记录</div><div class="ph-r"><span class="tag info">今日 8 次</span></div></div>
+            <div class="panel-bd" style="overflow-y:auto"><div id="logPanel" style="padding:8px 10px"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 趋势分析 ===== -->
+      <div class="tab-panel" data-panel="trend">
+        <div class="viz" style="flex:1;min-height:0">
+          <div class="viz-col c1">
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">精矿/尾矿品位 · 24小时趋势</div><div class="ph-r"><span class="mut">红线为目标区间</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendGrade"></div></div>
+            </div>
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">回收率 · 24小时趋势</div><div class="ph-r"><span class="tag ok">AI控制时段占比 91%</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendRec"></div></div>
+            </div>
+          </div>
+          <div class="viz-col c1">
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">药剂累计用量 · 24小时</div><div class="ph-r"><span class="mut">单位 kg</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendReag"></div></div>
+            </div>
+            <div class="panel">
+              <div class="panel-hd"><div class="ph-t">AI调参效果复盘 · 近7日</div><div class="ph-r"><span class="tag ok">回收率日均 +0.9pp</span></div></div>
+              <div class="panel-bd"><div class="chart" id="chTrendEffect"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 告警记录 ===== -->
+      <div class="tab-panel" data-panel="alarms">
+        <div class="panel" style="flex:1">
+          <div class="panel-hd">
+            <div class="ph-t">浮选工段告警记录（近7日）</div>
+            <div class="ph-r">
+              <span class="tag err">未处置 1</span><span class="tag warn">处置中 1</span><span class="tag gray">已处置 23</span>
+            </div>
+          </div>
+          <div class="panel-bd tbl-scroll"><div id="tblAlarms"></div></div>
+        </div>
+      </div>
+
+      <!-- ===== 参数配置 ===== -->
+      <div class="tab-panel" data-panel="config">
+        <div class="panel" style="flex:1">
+          <div class="panel-hd"><div class="ph-t">浮选优化控制参数</div><div class="ph-r"><span class="tag info">修改需工艺主管权限</span></div></div>
+          <div class="panel-bd pad" style="overflow:auto">
+            <div class="frm" style="max-width:760px;margin:6px auto">
+              <div class="frm-row"><div class="frm-label">精矿品位目标值</div><div class="frm-ctrl"><input class="inp" value="22.0" placeholder="%"><div class="inp-hint">低于目标值时智能体将联动上调药剂</div></div></div>
+              <div class="frm-row"><div class="frm-label">尾矿品位控制上限</div><div class="frm-ctrl"><input class="inp" value="0.08" placeholder="%"><div class="inp-hint">超过上限触发一级预警并联动抑尾策略</div></div></div>
+              <div class="frm-row"><div class="frm-label">加药控制模式</div><div class="frm-ctrl"><select class="sel"><option>AI自适应调控</option><option>AI建议+人工确认</option><option>人工控制</option></select></div></div>
+              <div class="frm-row"><div class="frm-label">充气量设定</div><div class="frm-ctrl"><input class="inp" value="12.5" placeholder="m³/min"><div class="inp-hint">当前实际 12.5 m³/min · 允许范围 11.5~13.5</div></div></div>
+              <div class="frm-row"><div class="frm-label">泡沫图像采样周期</div><div class="frm-ctrl"><select class="sel"><option>2 秒/帧</option><option>5 秒/帧</option><option>10 秒/帧</option></select></div></div>
+              <div class="frm-row"><div class="frm-label">品位预测更新周期</div><div class="frm-ctrl"><select class="sel"><option>1 分钟</option><option>2 分钟</option><option>5 分钟</option></select></div></div>
+              <div class="frm-row"><div class="frm-label">预测置信区间</div><div class="frm-ctrl"><select class="sel"><option>95%</option><option>90%</option><option>80%</option></select></div></div>
+              <div class="frm-row"><div class="frm-label">单次调药幅度上限</div><div class="frm-ctrl"><input class="inp" value="15" placeholder="g/t"><div class="inp-hint">防止过度调节，单次不超过 ±15 g/t</div></div></div>
+              <div class="frm-row"><div class="frm-label"></div><div class="frm-ctrl flex gap8">
+                <button class="btn btn-primary" id="btnSaveCfg"><span data-ic="check"></span>保存配置</button>
+                <button class="btn btn-ghost" id="btnResetCfg"><span data-ic="refresh"></span>恢复默认</button>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧信息面板 -->
+    <div class="side">
+      <div class="sec">
+        <div class="sec-hd"><div class="sh-t">工况告警</div><span class="tag warn" style="font-size:11px">1 条处置中</span></div>
+        <div class="sec-bd" id="alertList"></div>
+      </div>
+      <div class="sec" style="flex:1.15">
+        <div class="sec-hd"><div class="sh-t">AI药剂调整建议</div><span class="mut" style="font-size:11px">依据实时工况生成</span></div>
+        <div class="sec-bd" id="advicePanel">
+          <div class="advice-card" id="acConc">
+            <div class="ac-h">捕收剂用量 <span class="tag info" id="acConcTag">待执行</span></div>
+            <div class="ac-body">当前 <b>252 g/t</b> → 建议 <b>262 g/t</b>（+10 g/t）<br>依据：入料铜品位 0.72%→0.69%，矿化负载下降<br>预计效果：回收率 <b>+0.4pp</b>，尾矿品位稳定</div>
+            <div class="ac-foot">
+              <button class="btn btn-sm btn-primary" data-exec="conc"><span data-ic="play"></span>一键执行</button>
+              <button class="btn btn-sm btn-ghost" data-ignore="conc">忽略</button>
+            </div>
+          </div>
+          <div class="advice-card" id="acFroth">
+            <div class="ac-h">起泡剂用量 <span class="tag gray" id="acFrothTag">暂不调整</span></div>
+            <div class="ac-body">当前 <b>118 g/t</b> · 泡沫层厚度 6.2cm，处于合理区间，暂维持。</div>
+            <div class="ac-foot"><button class="btn btn-sm btn-ghost" data-ignore="froth">维持</button></div>
+          </div>
+          <div class="advice-card green" id="acDept">
+            <div class="ac-h">抑制剂用量 <span class="tag ok" id="acDeptTag">执行中</span></div>
+            <div class="ac-body">当前 <b>88 g/t</b> · 含泥波动时段自动微调策略生效，脉石抑制正常。</div>
+          </div>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-hd"><div class="sh-t">当日效益测算</div><button class="btn btn-sm btn-ghost" id="btnBenefit">核算依据</button></div>
+        <div class="sec-bd" id="benefitPanel">
+          <div class="sum-row"><span class="sr-k">药剂节省（捕收/起泡/抑制）</span><span class="sr-v down">-1,240 元</span></div>
+          <div class="sum-row"><span class="sr-k">精矿增量</span><span class="sr-v cyan">+3.2 吨/日</span></div>
+          <div class="sum-row"><span class="sr-k">回收率提升折算收益</span><span class="sr-v up">+1.86 万元</span></div>
+          <div class="sum-total"><span class="st-k">当日合计增效</span><span class="st-v" id="benTotal">2.08 万元</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/echarts.min.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  var MODE = 'ai'; // ai | manual
+
+  /* ================= 泡沫视觉画面 ================= */
+  var cv = document.getElementById('foamCanvas');
+  var vctx = cv.getContext('2d');
+  var foamSpeed = 1, foamColor = 1, overflow = false;
+  var bubbles = [];
+  function initBubbles(n) {
+    bubbles = [];
+    for (var i = 0; i < n; i++) {
+      bubbles.push({
+        x: Math.random() * 100, y: 96 + Math.random() * 10,
+        r: 2 + Math.random() * 7,
+        vy: 0.25 + Math.random() * 0.6,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+  }
+  initBubbles(64);
+  function sizeCanvas() {
+    var w = cv.parentElement.clientWidth, h = cv.parentElement.clientHeight;
+    if (w && h) { cv.width = w; cv.height = h; }
+  }
+  sizeCanvas();
+  window.addEventListener('resize', sizeCanvas);
+  function drawFoam() {
+    var w = cv.width, h = cv.height;
+    vctx.clearRect(0, 0, w, h);
+    var g = vctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#031018'); g.addColorStop(0.55, '#07202e'); g.addColorStop(1, '#0a2c3a');
+    vctx.fillStyle = g; vctx.fillRect(0, 0, w, h);
+    // 液面
+    vctx.fillStyle = 'rgba(41,197,255,.08)';
+    vctx.fillRect(0, h * 0.52, w, h * 0.48);
+    // 泡沫
+    bubbles.forEach(function (b) {
+      b.y -= b.vy * foamSpeed;
+      b.x += Math.sin((b.y + b.phase * 40) / 60) * 0.12;
+      if (b.y < h * 0.18) { b.y = h + 6; b.x = Math.random() * w; }
+      var px = b.x / 100 * w, py = b.y / 100 * h;
+      var light = foamColor < 0.7 ? 0.45 : 1;
+      var a = 0.25 + (b.r > 6 ? 0.25 : 0.05);
+      vctx.beginPath();
+      vctx.arc(px, py, b.r, 0, Math.PI * 2);
+      vctx.strokeStyle = 'rgba(' + Math.round(140 * light + 60) + ',' + Math.round(210 * light + 30) + ',255,' + a + ')';
+      vctx.lineWidth = 1;
+      vctx.stroke();
+      vctx.beginPath();
+      vctx.arc(px - b.r * 0.3, py - b.r * 0.3, b.r * 0.28, 0, Math.PI * 2);
+      vctx.fillStyle = 'rgba(200,235,255,' + (0.28 * light) + ')';
+      vctx.fill();
+    });
+    requestAnimationFrame(drawFoam);
+  }
+  drawFoam();
+  setInterval(function () { document.getElementById('hudTime').textContent = XK.now(); }, 1000);
+  function setFoamScore(score, state, cls) {
+    document.getElementById('hudScore').innerHTML = '泡沫状态评分 <b style="color:' + (cls === 'err' ? 'var(--red)' : cls === 'warn' ? 'var(--yellow)' : 'var(--cyan)') + '">' + score + ' 分</b>';
+    var tag = document.getElementById('foamStateTag');
+    tag.textContent = '泡沫状态：' + state;
+    tag.className = 'tag ' + (cls || 'ok');
+  }
+
+  /* ================= 时间轴工具 ================= */
+  function minutesAgo(n) { return XK.hmOffset(-n); }
+  function hours(n) { var arr = []; for (var i = n * 12; i >= 0; i--) arr.push(XK.hmOffset(-i * 5)); return arr; }
+
+  /* ================= 实时品位预测图 ================= */
+  var gradeTimes = hours(2);
+  var mid = [], lower = [], upper = [], tail = [];
+  for (var i = 0; i < gradeTimes.length; i++) {
+    var m = 22.4 + Math.sin(i / 4) * 0.35 + XK.rnd(-0.15, 0.15);
+    var t = 0.072 + Math.cos(i / 5) * 0.006 + XK.rnd(-0.003, 0.003);
+    mid.push(+m.toFixed(2)); lower.push(+(m - 0.55).toFixed(2)); upper.push(1.1);
+    tail.push(+t.toFixed(3));
+  }
+  var chGrade = XK.chart('chGrade', {
+    tooltip: { trigger: 'axis', formatter: function (ps) {
+      var i = ps[0].dataIndex;
+      return ps[0].axisValue + '<br/>精矿品位预测：' + mid[i].toFixed(2) + '%（±0.55）<br/>尾矿品位预测：' + tail[i].toFixed(3) + '%';
+    } },
+    legend: { data: ['精矿品位预测', '尾矿品位预测'], top: 0 },
+    grid: { left: 10, right: 14, top: 34, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: gradeTimes, boundaryGap: false },
+    yAxis: [
+      { type: 'value', name: '精矿 %', min: 20, max: 24, splitLine: { lineStyle: { color: 'rgba(20,54,92,.55)', type: 'dashed' } } },
+      { type: 'value', name: '尾矿 %', min: 0, max: 0.12, splitLine: { show: false } }
+    ],
+    series: [
+      { name: '下界', type: 'line', stack: 'band', data: lower, symbol: 'none', lineStyle: { opacity: 0 }, tooltip: { show: false }, animation: false },
+      { name: '精矿品位预测', type: 'line', stack: 'band', data: upper, symbol: 'none', smooth: true,
+        lineStyle: { width: 2, color: '#29c5ff' }, itemStyle: { color: '#29c5ff' },
+        areaStyle: { color: 'rgba(41,197,255,.16)' },
+        markPoint: { symbol: 'pin', symbolSize: 34, data: [{ coord: [gradeTimes.length - 13, mid[gradeTimes.length - 13]], value: '化验校准', itemStyle: { color: '#ffc53d' } }],
+          label: { fontSize: 9 } },
+        markLine: { silent: true, symbol: 'none', label: { show: true, formatter: '目标 22.0', color: '#2ee6a8', fontSize: 10 },
+          lineStyle: { color: 'rgba(46,230,168,.6)', type: 'dashed' }, data: [{ yAxis: 22 }] }
+      },
+      { name: '尾矿品位预测', type: 'line', yAxisIndex: 1, data: tail, symbol: 'none', smooth: true,
+        lineStyle: { width: 1.5, color: '#ff8a3d' }, itemStyle: { color: '#ff8a3d' },
+        markLine: { silent: true, symbol: 'none', label: { show: true, formatter: '上限 0.08', color: '#ff4d5e', fontSize: 10 },
+          lineStyle: { color: 'rgba(255,77,94,.6)', type: 'dashed' }, data: [{ yAxis: 0.08 }] } }
+    ]
+  });
+  function tickGrade() {
+    gradeTimes.shift(); gradeTimes.push(XK.now().slice(0, 5));
+    mid.shift(); lower.shift(); upper.shift(); tail.shift();
+    var m, t;
+    if (drillGrade) { m = mid[mid.length - 1] - XK.rnd(0.04, 0.09); t = tail[tail.length - 1] + XK.rnd(0.001, 0.003); }
+    else { m = 22.4 + Math.sin(Date.now() / 60000) * 0.3 + XK.rnd(-0.08, 0.08); t = 0.072 + XK.rnd(-0.002, 0.002); }
+    mid.push(+m.toFixed(2)); lower.push(+(m - 0.55).toFixed(2)); upper.push(1.1); tail.push(+Math.min(t, 0.08).toFixed(3));
+    chGrade.setOption({ xAxis: { data: gradeTimes }, series: [
+      { data: lower }, { data: upper, markPoint: { data: [{ coord: [gradeTimes.length - 13, mid[gradeTimes.length - 13]], value: '化验校准' }] } }, { data: tail }
+    ] });
+  }
+  var gradeTimer = setInterval(tickGrade, 5000);
+
+  /* ================= 药剂加药曲线 ================= */
+  var reaTimes = hours(2);
+  function walk(base, amp, n, s1) { var arr = [], v = base; for (var i = 0; i < n; i++) { v += XK.rnd(-amp, amp); v = Math.max(base - 14, Math.min(base + 14, v)); arr.push(+v.toFixed(1)); } return arr; }
+  var sCollect = walk(256, 5, reaTimes.length), sFroth = walk(118, 4, reaTimes.length), sDep = walk(88, 3, reaTimes.length);
+  var chReagent = XK.chart('chReagent', {
+    tooltip: { trigger: 'axis' }, legend: { data: ['捕收剂', '起泡剂', '抑制剂'], top: 0 },
+    grid: { left: 10, right: 12, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: reaTimes, boundaryGap: false },
+    yAxis: { type: 'value', name: 'g/t', min: 50, max: 320 },
+    series: [
+      { name: '捕收剂', type: 'line', data: sCollect, smooth: true, symbol: 'none', lineStyle: { width: 2, color: '#29c5ff' },
+        areaStyle: { color: 'rgba(41,197,255,.12)' },
+        markPoint: { symbol: 'circle', symbolSize: 8, data: [
+          { coord: [reaTimes.length - 17, sCollect[reaTimes.length - 17]], value: '自动调整 +10g/t', itemStyle: { color: '#ffc53d' }, label: { fontSize: 9, position: 'top' } },
+          { coord: [reaTimes.length - 9, sCollect[reaTimes.length - 9]], value: '自动调整 -8g/t', itemStyle: { color: '#ffc53d' }, label: { fontSize: 9, position: 'bottom' } } ] } },
+      { name: '起泡剂', type: 'line', data: sFroth, smooth: true, symbol: 'none', lineStyle: { width: 2, color: '#1fe6c3' }, areaStyle: { color: 'rgba(31,230,195,.1)' } },
+      { name: '抑制剂', type: 'line', data: sDep, smooth: true, symbol: 'none', lineStyle: { width: 2, color: '#9a6bff' }, areaStyle: { color: 'rgba(154,107,255,.08)' } }
+    ]
+  });
+  function tickReagent() {
+    reaTimes.shift(); reaTimes.push(XK.now().slice(0, 5));
+    sCollect.shift(); sFroth.shift(); sDep.shift();
+    sCollect.push(+(sCollect[sCollect.length - 1] + XK.rnd(-3, 3)).toFixed(1));
+    sFroth.push(+(sFroth[sFroth.length - 1] + XK.rnd(-2.5, 2.5)).toFixed(1));
+    sDep.push(+(sDep[sDep.length - 1] + XK.rnd(-2, 2)).toFixed(1));
+    chReagent.setOption({ xAxis: { data: reaTimes }, series: [{ data: sCollect }, { data: sFroth }, { data: sDep }] });
+  }
+  var reaTimer = setInterval(tickReagent, 5000);
+
+  /* ================= 药剂消耗对比 ================= */
+  XK.chart('chCompare', {
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+    legend: { data: ['AI智能调控', '人工基准'], top: 0 },
+    grid: { left: 10, right: 10, top: 34, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: ['捕收剂', '起泡剂', '抑制剂'] },
+    yAxis: { type: 'value', name: 'g/t', max: 320 },
+    series: [
+      { name: 'AI智能调控', type: 'bar', barWidth: 20, data: [252, 118, 88], itemStyle: { color: 'rgba(41,197,255,.85)', borderRadius: [3, 3, 0, 0] },
+        label: { show: true, position: 'top', color: '#29c5ff', fontSize: 11 } },
+      { name: '人工基准', type: 'bar', barWidth: 20, data: [278, 132, 92], itemStyle: { color: 'rgba(93,127,166,.45)', borderRadius: [3, 3, 0, 0] },
+        label: { show: true, position: 'top', color: '#8fb0d6', fontSize: 11 } }
+    ]
+  });
+
+  /* ================= 实时数据表 ================= */
+  var rtRows = [
+    ['3#粗选槽 · 在线品位仪', '精矿品位', '22.4 %', '≥ 22.0', '正常', 'green'],
+    ['扫选尾矿 · 在线品位仪', '尾矿品位', '0.07 %', '≤ 0.08', '正常', 'green'],
+    ['3#粗选槽 · 充气系统', '充气量', '12.5 m³/min', '11.5~13.5', '正常', 'green'],
+    ['3#粗选槽 · 液位计', '槽内液位', '1.35 m', '1.20~1.50', '正常', 'green'],
+    ['给矿泵池 · 浓度计', '入浮浓度', '28.4 %', '26~30', '正常', 'green'],
+    ['泡沫视觉 · CAM-03', '泡沫流速', '4.8 mm/s', '3.5~6.0', '正常', 'green'],
+    ['泡沫视觉 · CAM-03', '泡沫尺寸', '2.3 mm', '2.0~2.8', '正常', 'green'],
+    ['精选段 · 药剂泵组', '捕收剂流量', '1,180 L/h', '1,000~1,400', '正常', 'green'],
+    ['精选段 · 药剂泵组', '起泡剂流量', '560 L/h', '450~650', '正常', 'green'],
+    ['精矿浓缩 · 压滤前', '精矿产量', '45.8 t/h', '≥ 42', '正常', 'green']
+  ];
+  function renderRT() {
+    XK.renderTable(document.getElementById('tblRealtime'), {
+      head: [{ t: '监测点位' }, { t: '参数' }, { t: '当前值' }, { t: '目标区间' }, { t: '状态', center: true }],
+      rows: rtRows.map(function (r) {
+        return [r[0], r[1], { v: r[2], c: 'cyan', bold: true }, r[3], { v: '<span class="tag ' + r[5] + '">' + r[4] + '</span>', center: true }];
+      })
+    });
+  }
+  renderRT();
+
+  /* ================= 调参日志 ================= */
+  var logEl = document.getElementById('logPanel');
+  var LOGS = [
+    { time: '14:32', tag: 'AI执行', txt: '捕收剂 262→252 g/t，入料品位回升后回退', cls: 'ok' },
+    { time: '13:05', tag: 'AI执行', txt: '起泡剂 122→118 g/t，泡沫层厚度回归 6.2cm', cls: 'ok' },
+    { time: '11:48', tag: 'AI执行', txt: '充气量 12.0→12.5 m³/min，配合品位抬升', cls: 'ok' },
+    { time: '10:21', tag: 'AI建议', txt: '捕收剂建议 +12 g/t，经工艺主管确认执行', cls: 'warn' },
+    { time: '09:14', tag: 'AI执行', txt: '抑制剂 84→88 g/t，含泥量升高预调', cls: 'ok' },
+    { time: '08:02', tag: 'AI执行', txt: '捕收剂 248→256 g/t，精矿品位修复', cls: 'ok' }
+  ];
+  LOGS.slice().reverse().forEach(function (l) {
+    XK.pushLog(logEl, { time: l.time, tag: l.tag, txt: '<b>' + l.txt + '</b>', tagCls: 'tag ' + l.cls });
+  });
+
+  /* ================= 告警 ================= */
+  var ALERTS = [
+    { lvl: 2, title: '入料浓度异常', tag: '处置中', tagCls: 'warn', time: '15:42', desc: '入浮浓度 28.4%→30.6%，接近上限，已联动补加水 +4 m³/h，持续观察中。' },
+    { lvl: 3, title: '泡沫层偏厚提示', tag: '已处置', tagCls: 'gray', time: '13:05', desc: '3#粗选槽泡沫层 7.8cm 超限，自动下调起泡剂 -4 g/t 后恢复 6.2cm。' },
+    { lvl: 3, title: '精矿品位下探', tag: '已处置', tagCls: 'gray', time: '08:02', desc: '品位 21.6% 低于目标，AI上调捕收剂 +8 g/t，40 分钟后恢复 22.3%。' },
+    { lvl: 4, title: '充气量波动提示', tag: '已处置', tagCls: 'gray', time: '06:55', desc: '充气量短时波动 ±0.8 m³/min，自动稳流阀介入，未影响指标。' }
+  ];
+  function renderAlerts() {
+    XK.renderAlerts(document.getElementById('alertList'), ALERTS, function (it) {
+      XK.modal('<div class="m-block"><div class="mb-t"><span data-ic="bell"></span>' + it.title + '</div><div class="mb-txt">' + it.desc + '</div></div>' +
+        '<div class="m-block"><div class="mb-t"><span data-ic="hand"></span>处置措施</div><div class="mb-txt">由浮选调优智能体自动联动或工艺主管确认处置，处置后指标回归目标区间并闭环记录。</div></div>',
+        { title: '告警详情', icon: 'bell', buttons: [{ key: 'c', label: '关闭', cls: 'btn-primary', onclick: XK.closeModal }] });
+    });
+  }
+  renderAlerts();
+
+  /* ================= 演练场景 ================= */
+  var drillGrade = false, drillOverflow = false;
+  function doDrillGrade() {
+    if (drillGrade) return;
+    drillGrade = true;
+    XK.toast('检测到入料铜品位下降：0.72% → 0.61%', 'warn', 4200);
+    XK.setStatus(document.getElementById('tbStatus'), 'warn');
+    foamColor = 0.55;
+    setFoamScore(71, '偏浅', 'warn');
+    ALERTS.unshift({ lvl: 2, title: '入料品位下降', tag: '研判中', tagCls: 'warn', alerting: true, time: XK.now(), desc: '给矿铜品位由 0.72% 降至 0.61%，AI 正在生成药剂调整方案。' });
+    renderAlerts();
+    XK.pushLog(logEl, { time: XK.now(), tag: '工况识别', txt: '<b>入料品位下降至 0.61%，启动加药优化策略</b>', tagCls: 'tag warn' });
+    setTimeout(function () {
+      var ac = document.getElementById('acConc');
+      ac.querySelector('.ac-body').innerHTML = '当前 <b>252 g/t</b> → 建议 <b>267 g/t</b>（+15 g/t）<br>依据：入料铜品位 0.72%→0.61%，需强化捕收补偿<br>预计效果：回收率 <b>+0.5pp</b>，精矿品位守住 22%';
+      var tg = document.getElementById('acConcTag'); tg.textContent = '已生成'; tg.className = 'tag warn';
+      XK.toast('AI已生成药剂调整建议：捕收剂 +15 g/t', 'info', 4200);
+      setTimeout(function () {
+        ac.querySelector('.ac-body').innerHTML = '执行结果：捕收剂 <b>252→267 g/t</b>，品位预测曲线已回升<br>尾矿品位稳定在 0.070%，回收率守住 <b>90.5%</b>';
+        var t2 = document.getElementById('acConcTag'); t2.textContent = '已执行'; t2.className = 'tag ok';
+        foamColor = 1;
+        setFoamScore(86, '适中', 'ok');
+        XK.setStatus(document.getElementById('tbStatus'), 'ok');
+        XK.pushLog(logEl, { time: XK.now(), tag: 'AI执行', txt: '<b>捕收剂 +15 g/t 执行完毕，品位预测回升</b>', tagCls: 'tag ok' });
+        ALERTS[0] = { lvl: 2, title: '入料品位下降', tag: '已处置', tagCls: 'gray', time: XK.now(), desc: 'AI联动上调捕收剂 +15 g/t 后品位回升，处置闭环。' };
+        renderAlerts();
+        drillGrade = false;
+        setTimeout(function () { document.getElementById('acConcTag').textContent = '待执行'; document.getElementById('acConcTag').className = 'tag info';
+          document.getElementById('acConc').querySelector('.ac-body').innerHTML = '当前 <b>267 g/t</b> · 品位回归后已于 14:32 自动回退至 <b>252 g/t</b>，策略执行正常。'; }, 4000);
+      }, 5200);
+    }, 2600);
+  }
+  function doDrillOverflow() {
+    if (drillOverflow) return;
+    drillOverflow = true;
+    XK.toast('3#粗选槽泡沫流速突增：4.8 → 7.2 mm/s，跑槽风险', 'err', 4200);
+    XK.setStatus(document.getElementById('tbStatus'), 'err');
+    overflow = true; foamSpeed = 2.4;
+    document.getElementById('hudSpeed').innerHTML = '泡沫流速 <b style="color:var(--red)">7.2 mm/s</b>';
+    var af = document.getElementById('annoFlow');
+    af.className = 'anno err'; af.querySelector('.anno-tag').textContent = '流速突增 7.2mm/s';
+    setFoamScore(58, '跑槽风险', 'err');
+    ALERTS.unshift({ lvl: 1, title: '跑槽预警', tag: '应急处置中', tagCls: 'err', alerting: true, time: XK.now(), desc: '3#粗选槽泡沫流速 7.2 mm/s 超限，泡沫层失稳，AI 已启动防跑槽联动。' });
+    renderAlerts();
+    XK.pushLog(logEl, { time: XK.now(), tag: '一级预警', txt: '<b>跑槽预警触发，自动下调起泡剂并降充气量</b>', tagCls: 'tag err' });
+    var ac = document.getElementById('acFroth');
+    ac.querySelector('.ac-h').innerHTML = '起泡剂用量 <span class="tag err">联动执行中</span>';
+    ac.querySelector('.ac-body').innerHTML = '当前 <b>118 g/t</b> → 联动 <b>103 g/t</b>（-15 g/t）<br>充气量 12.5 → <b>12.0 m³/min</b>（-0.5）<br>预计 6 分钟内泡沫层恢复稳定';
+    setTimeout(function () {
+      overflow = false; foamSpeed = 1;
+      document.getElementById('hudSpeed').innerHTML = '泡沫流速 4.9 mm/s';
+      af.className = 'anno'; af.querySelector('.anno-tag').textContent = '流速 4.9mm/s';
+      setFoamScore(85, '适中', 'ok');
+      XK.setStatus(document.getElementById('tbStatus'), 'ok');
+      ALERTS[0] = { lvl: 1, title: '跑槽预警', tag: '已处置', tagCls: 'gray', time: XK.now(), desc: '联动降起泡剂 -15 g/t、充气量 -0.5 m³/min 后泡沫层恢复，处置闭环。' };
+      renderAlerts();
+      XK.pushLog(logEl, { time: XK.now(), tag: 'AI执行', txt: '<b>防跑槽联动完成，泡沫流速恢复 4.9 mm/s</b>', tagCls: 'tag ok' });
+      ac.querySelector('.ac-h').innerHTML = '起泡剂用量 <span class="tag ok">已回调</span>';
+      ac.querySelector('.ac-body').innerHTML = '处置完成：起泡剂暂调 <b>103 g/t</b>，待泡沫层稳定后自动回调至 <b>118 g/t</b>。';
+      drillOverflow = false;
+    }, 6000);
+  }
+
+  /* ================= 历史调参记录弹窗 ================= */
+  var HISTORY = [
+    ['15:42', '入料品位下降', '捕收剂 +15 g/t', '回收率守住 90.5%', '有效'],
+    ['14:32', '品位回归', '捕收剂 -10 g/t', '尾矿品位稳定', '有效'],
+    ['13:05', '泡沫层偏厚', '起泡剂 -4 g/t', '泡沫层 7.8→6.2cm', '有效'],
+    ['11:48', '精矿品位抬升', '充气量 +0.5 m³/min', '品位 +0.3pp', '有效'],
+    ['10:21', '含泥量升高', '抑制剂 +4 g/t', '脉石抑制改善', '有效'],
+    ['08:02', '品位下探', '捕收剂 +8 g/t', '40min 恢复目标', '有效'],
+    ['06:15', '泡沫偏脆', '起泡剂 +6 g/t', '泡沫稳定性提升', '有效'],
+    ['03:40', '夜班负荷调整', '捕收剂 -6 g/t', '单耗下降 2.3%', '有效']
+  ];
+  function showHistory() {
+    XK.modal(
+      '<div class="m-block"><div class="mb-t"><span data-ic="clock"></span>近24小时 AI 调参复盘</div>' +
+      '<table class="tbl"><tr><th>时间</th><th>触发工况</th><th>调整动作</th><th>效果复盘</th><th>结论</th></tr>' +
+      HISTORY.map(function (h) {
+        return '<tr><td class="c-cyan num">' + h[0] + '</td><td>' + h[1] + '</td><td>' + h[2] + '</td><td>' + h[3] + '</td><td class="c-green">' + h[4] + '</td></tr>';
+      }).join('') + '</table></div>' +
+      '<div class="m-block"><div class="mb-t"><span data-ic="chart"></span>复盘小结</div><div class="mb-txt">24 小时内 AI 共执行调参 <b>8 次</b>，全部有效；平均每次调整响应耗时 <b>42 秒</b>，指标波动幅度较人工控制收窄 <b>63%</b>。</div></div>',
+      { title: 'AI调参历史记录与效果复盘', icon: 'list', buttons: [{ key: 'c', label: '关闭', cls: 'btn-primary', onclick: XK.closeModal }] }
+    );
+  }
+
+  /* ================= 一键执行建议 ================= */
+  document.querySelectorAll('[data-exec]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var key = btn.getAttribute('data-exec');
+      if (key === 'conc') {
+        btn.classList.add('disabled');
+        document.getElementById('acConcTag').textContent = '执行中…';
+        document.getElementById('acConcTag').className = 'tag warn';
+        XK.toast('正在执行：捕收剂 252→262 g/t，充气量微调 +0.2', 'info', 3200);
+        setTimeout(function () {
+          document.getElementById('acConcTag').textContent = '已执行';
+          document.getElementById('acConcTag').className = 'tag ok';
+          XK.pushLog(logEl, { time: XK.now(), tag: 'AI执行', txt: '<b>捕收剂 252→262 g/t 执行完成，品位预测上行</b>', tagCls: 'tag ok' });
+          XK.toast('执行完成：回收率预测 +0.4pp', 'ok', 3200);
+        }, 2800);
+      }
+    });
+  });
+  document.querySelectorAll('[data-ignore]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      XK.toast('已记录：本条建议保持观察', 'info', 2400);
+    });
+  });
+
+  /* ================= 人工/AI 对比 ================= */
+  document.getElementById('swMode').addEventListener('change', function (e) {
+    MODE = e.target.checked ? 'ai' : 'manual';
+    document.getElementById('modeLabel').textContent = MODE === 'ai' ? 'AI自适应' : '人工操作';
+    var r = document.getElementById('kRecovery'), rg = document.getElementById('kReagent');
+    var rD = document.getElementById('kRecDelta'), gD = document.getElementById('kReagDelta');
+    if (MODE === 'ai') {
+      XK.animateNumber(r, 90.6, { dec: 1 }); XK.animateNumber(rg, 458, { dec: 0 });
+      rD.innerHTML = '▲ +1.1pp'; rD.className = 'delta up';
+      gD.innerHTML = '▼ -8.7%'; gD.className = 'delta up';
+      document.getElementById('benefitPanel').innerHTML =
+        '<div class="sum-row"><span class="sr-k">药剂节省</span><span class="sr-v down">-1,240 元</span></div>' +
+        '<div class="sum-row"><span class="sr-k">精矿增量</span><span class="sr-v cyan">+3.2 吨/日</span></div>' +
+        '<div class="sum-row"><span class="sr-k">回收率提升折算</span><span class="sr-v up">+1.86 万元</span></div>' +
+        '<div class="sum-total"><span class="st-k">AI模式当日增效</span><span class="st-v">2.08 万元</span></div>';
+      XK.toast('已切换至 AI 自适应控制，实时策略生效', 'ok', 3000);
+    } else {
+      XK.animateNumber(r, 89.5, { dec: 1 }); XK.animateNumber(rg, 502, { dec: 0 });
+      rD.innerHTML = '▼ -1.1pp（相对AI）'; rD.className = 'delta down';
+      gD.innerHTML = '▲ +8.7%（相对AI）'; gD.className = 'delta down';
+      document.getElementById('benefitPanel').innerHTML =
+        '<div class="sum-row"><span class="sr-k">药剂单耗差</span><span class="sr-v down">+44 g/t</span></div>' +
+        '<div class="sum-row"><span class="sr-k">回收率差</span><span class="sr-v down">-1.1pp</span></div>' +
+        '<div class="sum-row"><span class="sr-k">品位波动幅度</span><span class="sr-v down">+63%</span></div>' +
+        '<div class="sum-total"><span class="st-k">AI 相对人工当日增效</span><span class="st-v">+2.08 万元</span></div>';
+      XK.toast('已切换人工基准对比视图（不影响实际控制）', 'warn', 3000);
+    }
+  });
+
+  /* ================= 效益核算依据 ================= */
+  document.getElementById('btnBenefit').addEventListener('click', function () {
+    XK.modal(
+      '<div class="m-block"><div class="mb-t"><span data-ic="chart"></span>当日效益核算明细</div>' +
+      '<table class="tbl"><tr><th>项目</th><th>计算口径</th><th>金额</th></tr>' +
+      '<tr><td>捕收剂节省</td><td>(278-252) g/t × 1.1万t × 0.026 元/g</td><td class="c-green num">743 元</td></tr>' +
+      '<tr><td>起泡剂节省</td><td>(132-118) g/t × 1.1万t × 0.022 元/g</td><td class="c-green num">339 元</td></tr>' +
+      '<tr><td>抑制剂节省</td><td>(92-88) g/t × 1.1万t × 0.040 元/g</td><td class="c-green num">158 元</td></tr>' +
+      '<tr><td>精矿增量收益</td><td>3.2 t × 精矿计价 5,820 元/t</td><td class="c-green num">1.86 万元</td></tr>' +
+      '<tr><td style="font-weight:700">合计</td><td>药剂降本 + 回收率增收</td><td class="c-green num" style="font-weight:700">2.08 万元</td></tr></table></div>' +
+      '<div class="m-block"><div class="mb-t"><span data-ic="bolt"></span>月度滚动</div><div class="mb-txt">近30日浮选智能体累计增效 <b>56.4 万元</b>，药剂单耗稳定下降趋势保持。</div></div>',
+      { title: '效益测算依据', icon: 'chart', buttons: [{ key: 'c', label: '关闭', cls: 'btn-primary', onclick: XK.closeModal }] }
+    );
+  });
+
+  /* ================= 告警记录 Tab 数据 ================= */
+  var ALARM_ROWS = [
+    ['2025-09-30 15:42', '二级', '入料浓度异常', '入浮浓度升至 30.6%，接近上限', '处置中'],
+    ['2025-09-30 13:05', '三级', '泡沫层偏厚', '3#粗选槽泡沫层 7.8cm 超限', '已处置'],
+    ['2025-09-30 08:02', '三级', '精矿品位下探', '品位 21.6% 低于目标 22%', '已处置'],
+    ['2025-09-30 06:55', '四级', '充气量波动', '充气量短时波动 ±0.8 m³/min', '已处置'],
+    ['2025-09-29 22:40', '三级', '泡沫颜色偏浅', '颜色评分 6.1，矿化不足', '已处置'],
+    ['2025-09-29 17:12', '二级', '给矿浓度偏低', '浓度 25.2% 低于下限 26%', '已处置'],
+    ['2025-09-29 10:33', '四级', '药剂泵流量偏差', '起泡剂泵流量偏差 +6%', '已处置'],
+    ['2025-09-28 21:05', '三级', '扫选尾矿品位抬头', '尾矿品位 0.082% 超上限', '已处置'],
+    ['2025-09-28 14:47', '三级', '精选段液位波动', '液位波动 ±0.12m', '已处置'],
+    ['2025-09-27 19:30', '二级', '入料品位波动', '品位 15min 内下降 0.09pp', '已处置']
+  ];
+  XK.renderTable(document.getElementById('tblAlarms'), {
+    head: [{ t: '时间' }, { t: '等级', center: true }, { t: '类型' }, { t: '内容' }, { t: '状态', center: true }],
+    rows: ALARM_ROWS.map(function (r) {
+      var lvlCls = r[1] === '一级' ? 'lvl-1' : r[1] === '二级' ? 'lvl-2' : r[1] === '三级' ? 'lvl-3' : 'lvl-4';
+      var stCls = r[4] === '处置中' ? 'warn' : 'gray';
+      return [{ v: r[0], c: 'mut' }, { v: '<span class="lvl ' + lvlCls + '">' + r[1] + '</span>', center: true }, r[2], r[3], { v: '<span class="tag ' + stCls + '">' + r[4] + '</span>', center: true }];
+    })
+  });
+
+  /* ================= 趋势分析 Tab 图表 ================= */
+  var h24 = hours(24);
+  var tg = walk(22.4, 0.3, h24.length), tt = walk(0.07, 0.004, h24.length), tr = walk(90.6, 0.5, h24.length);
+  XK.chart('chTrendGrade', {
+    tooltip: { trigger: 'axis' }, legend: { data: ['精矿品位', '尾矿品位'], top: 0 },
+    grid: { left: 10, right: 14, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: h24, boundaryGap: false },
+    yAxis: [{ type: 'value', name: '精矿 %', min: 20, max: 24 }, { type: 'value', name: '尾矿 %', min: 0, max: 0.12, splitLine: { show: false } }],
+    series: [
+      { name: '精矿品位', type: 'line', data: tg, smooth: true, symbol: 'none', lineStyle: { width: 2, color: '#29c5ff' }, areaStyle: { color: 'rgba(41,197,255,.12)' },
+        markLine: { silent: true, symbol: 'none', label: { formatter: '目标 22.0', color: '#2ee6a8', fontSize: 10 }, lineStyle: { color: 'rgba(46,230,168,.6)', type: 'dashed' }, data: [{ yAxis: 22 }] } },
+      { name: '尾矿品位', type: 'line', yAxisIndex: 1, data: tt, smooth: true, symbol: 'none', lineStyle: { width: 1.5, color: '#ff8a3d' },
+        markLine: { silent: true, symbol: 'none', label: { formatter: '上限 0.08', color: '#ff4d5e', fontSize: 10 }, lineStyle: { color: 'rgba(255,77,94,.6)', type: 'dashed' }, data: [{ yAxis: 0.08 }] } }
+    ]
+  });
+  XK.chart('chTrendRec', {
+    tooltip: { trigger: 'axis' }, legend: { data: ['回收率'], top: 0 },
+    grid: { left: 10, right: 12, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: h24, boundaryGap: false },
+    yAxis: { type: 'value', name: '%', min: 87, max: 93 },
+    series: [{ name: '回收率', type: 'line', data: tr, smooth: true, symbol: 'none', lineStyle: { width: 2, color: '#1fe6c3' }, areaStyle: { color: 'rgba(31,230,195,.12)' } }]
+  });
+  XK.chart('chTrendReag', {
+    tooltip: { trigger: 'axis' }, legend: { data: ['捕收剂累计', '起泡剂累计', '抑制剂累计'], top: 0 },
+    grid: { left: 10, right: 12, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: h24, boundaryGap: false },
+    yAxis: { type: 'value', name: 'kg' },
+    series: [
+      { name: '捕收剂累计', type: 'line', data: walk(280, 3, h24.length).map(function (v, i) { return +(v * (i + 1) * 0.045).toFixed(0); }), smooth: true, symbol: 'none', lineStyle: { width: 2, color: '#29c5ff' } },
+      { name: '起泡剂累计', type: 'line', data: walk(120, 2, h24.length).map(function (v, i) { return +(v * (i + 1) * 0.045).toFixed(0); }), smooth: true, symbol: 'none', lineStyle: { width: 2, color: '#1fe6c3' } },
+      { name: '抑制剂累计', type: 'line', data: walk(90, 2, h24.length).map(function (v, i) { return +(v * (i + 1) * 0.045).toFixed(0); }), smooth: true, symbol: 'none', lineStyle: { width: 2, color: '#9a6bff' } }
+    ]
+  });
+  XK.chart('chTrendEffect', {
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+    legend: { data: ['AI调参次数', '回收率日均提升'], top: 0 },
+    grid: { left: 10, right: 12, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: ['09-24', '09-25', '09-26', '09-27', '09-28', '09-29', '09-30'] },
+    yAxis: [{ type: 'value', name: '次数' }, { type: 'value', name: 'pp', max: 1.6, splitLine: { show: false } }],
+    series: [
+      { name: 'AI调参次数', type: 'bar', barWidth: 16, data: [5, 7, 6, 8, 7, 9, 8], itemStyle: { color: 'rgba(41,197,255,.7)', borderRadius: [3, 3, 0, 0] } },
+      { name: '回收率日均提升', type: 'line', yAxisIndex: 1, data: [0.6, 0.8, 0.7, 1.0, 0.9, 1.1, 1.1], smooth: true, symbol: 'circle', symbolSize: 7, lineStyle: { width: 2, color: '#ffc53d' }, itemStyle: { color: '#ffc53d' } }
+    ]
+  });
+
+  /* ================= 配置保存 ================= */
+  document.getElementById('btnSaveCfg').addEventListener('click', function () {
+    XK.toast('配置已保存并下发至边缘控制节点', 'ok', 3000);
+    XK.pushLog(logEl, { time: XK.now(), tag: '配置变更', txt: '<b>浮选优化控制参数已更新（操作人：工艺主管）</b>', tagCls: 'tag info' });
+  });
+  document.getElementById('btnResetCfg').addEventListener('click', function () {
+    XK.toast('已恢复默认参数', 'info', 2400);
+  });
+
+  /* ================= 动作注册 ================= */
+  XK.actions.setRefresh = function (val) {
+    var ms = val === '5s' ? 5000 : val === '10s' ? 10000 : 30000;
+    clearInterval(gradeTimer); gradeTimer = setInterval(tickGrade, ms);
+    clearInterval(reaTimer); reaTimer = setInterval(tickReagent, ms);
+    XK.toast('数据刷新频率已切换为 ' + val, 'info', 2200);
+  };
+  XK.actions.doDrill = function (val) {
+    if (val === 'grade') doDrillGrade();
+    else if (val === 'overflow') doDrillOverflow();
+  };
+  XK.actions.showHistory = showHistory;
+
+  /* ================= 顶部更新时间 ================= */
+  XK.startJitter(5000, function () { document.querySelector('[data-hd-update]').textContent = '更新于 ' + XK.now(); });
+})();
+</script>
+</body>
+</html>
