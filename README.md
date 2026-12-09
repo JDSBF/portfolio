@@ -1,4 +1,4 @@
-# AI 应用落地作品集 · 周振雄
+﻿# AI 应用落地作品集 · 周振雄
 
 > AI 解决方案销售 / 售前顾问 / FDE · 杭州
 
@@ -7,7 +7,7 @@
 
 ## 在线预览
 
-打开仓库首页的 GitHub Pages 地址即可：**https://<your-name>.github.io/portfolio/**
+打开仓库首页的 GitHub Pages 地址即可：**https://JDSBF.github.io/portfolio/**
 
 （如果还没开启 Pages：Settings → Pages → Source 选 `main` / `root` → Save）
 
